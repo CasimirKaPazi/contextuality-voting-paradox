@@ -442,7 +442,7 @@ theorem prop5_tie (B TB : ∀ m, Rule m) (Tie : ∀ m, Multiset (List (Fin m)) �
 /-! ### The example of Section 4: a random voter choosing among all alternatives -/
 
 /-- x is above y on the ballot b. -/
-def above (b : List (Fin m)) (x y : Fin m) : Bool := decide (b.idxOf x < b.idxOf y)
+def above (b : List (Fin m)) (x y : Fin m) : Bool := decide (List.Sublist [x, y] b)
 
 /-- The margin of x over y. -/
 def margZ (p : Multiset (List (Fin m))) (x y : Fin m) : ℤ :=
