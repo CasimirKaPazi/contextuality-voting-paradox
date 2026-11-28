@@ -172,7 +172,7 @@ The chain lemma was checked directly on 3,000 random totally tight forms of size
 
 With three outcomes and P = (a, e, c) these are the four configurations of the chain lemma.
 
-**Conjecture (computer-checked for four outcomes).** Let i not force a and its opponent o not force c ≠ a. Then for every order P with top a and bottom c, one of these four configurations works.
+**Conjecture (computer-checked for four outcomes).** Let a form have all its outcomes occurring, let i not force a and let its opponent o not force c ≠ a. Then for every order P with top a and bottom c, one of these four configurations works.
 
 Checks, with no failure:
 - *Four outcomes, exhaustively.* The check covers all reachable summaries of Section 3 with four outcomes present: 15,662,736 cases on totally reducible forms and 20,280,576 from the core summaries.
@@ -233,16 +233,17 @@ Over the same samples, at least one of the two tests in the opposed game fails, 
 *Checked* on random stopping games with four to six outcomes: in 994,458 merges avoiding the critical outcome of a safe line, the test still failed afterwards.
 
 **Reduction (proved).** Suppose the conjecture fails, and take a counterexample with the fewest outcomes. Fix one safe line for each test.
-- *The critical middle outcomes.* They are v and, by 1–4, at most two more: the worst outcome m_j of an r₃ of type δ, with j > q, and the best outcome m_l of an s₄ of type β, with l < q. By 2, at most one of the two lines is of type α or γ.
+- *The critical middle outcomes.* They are v and, by 1–4, at most two more: the worst outcome m_j of an r₃ of type δ, with j > q, and the best outcome m_l of an s₄ of type β, with l < q.
 - *No free pair.* No two adjacent middle outcomes are both non-critical. Otherwise merging them would give a counterexample with fewer outcomes.
 - *Nothing outside the critical ones.* No middle outcome lies below m_j or above m_l. The row r₃ of type δ holds nothing below its critical outcome m_j, so m_j can be merged with the outcome below it. Likewise s₄ of type β holds nothing above m_l.
 
-So the middle outcomes have one of three forms, where [x] stands for at most one non-critical outcome:
+So the middle outcomes have one of four forms, where [x] stands for at most one non-critical outcome:
+- [x] v [x], for α with γ;
 - [x] v [x] m_j, for α with δ;
 - m_l [x] v [x], for β with γ;
 - m_l [x] v [x] m_j, for β with δ.
 
-A smallest counterexample therefore has at most seven outcomes, or six in the first two forms.
+A smallest counterexample therefore has at most seven outcomes, or six in the second and third forms and five in the first. Fact 2 excludes the first form for totally tight forms, but the bound does not need it, and fact 2 is the only step that uses total tightness: the reduction holds for every form, and so within every class closed under merging outcomes, games of perfect information among them. *(Checked in Lean, `lean/ChainReduction.lean`: the saddle value, facts 1, 3 and 4, that merging keeps a safe line safe under both rules (`safe1_merge`), the choice of the outcomes to merge (`choose_merge`), and the reduction for any class closed under merging (`reduction`). With the chain for totally tight forms with at most seven outcomes as the one hypothesis, which the structure theorem and the two searches give, it yields the theorem of Section 1 (`prop5'`). Fact 2 is not formalised, since nothing needs it.)*
 
 **Stopping games (proved, with a computer search for five to seven outcomes).** On stopping games the conjecture reduces to a finite search. Rename the outcomes so that P = (0, 1, …, k − 1), and swap players if needed so that i is player 0. Then only the four configurations of the chain matter. The summary search of Section 3, tracking only these four, covers every stopping game with k outcomes, of any size. It is exact: states are stored in full, without hashing, and the symmetry that swaps the players and reverses the outcomes halves them.
 
