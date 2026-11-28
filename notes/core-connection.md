@@ -106,7 +106,7 @@ So with one issue and losses proportional to distance, rationality of the others
 **Proposition (concave loss).** Let the outcomes be points on a line, u_j(x) = β_j − α_j h(|x − p_j|) with α_j > 0 and h strictly concave and increasing, h(0) = 0, and let every peak be an available outcome. For a group S with distinct peaks q₁ < … < q_s, let A_S be the matrix with entries h(|q_k − q_m|).
 
 1. A lottery that puts mass away from the members' peaks is strictly worse for every member than one that moves that mass onto the peaks.
-2. A_S is invertible and the weights w = A_S⁻¹ 1 are all positive. They are proportional to the lottery over the peaks that maximises the expected loss h(|X − Y|) between two independent draws X, Y from it.
+2. If s ≥ 2, A_S is invertible and the weights w = A_S⁻¹ 1 are all positive. They are proportional to the lottery over the peaks that maximises the expected loss h(|X − Y|) between two independent draws X, Y from it.
 3. The random ballot over S is the only lottery that every member weakly prefers to it.
 4. The only individually rational behaviour is that every group calls. The sequential variant then coincides with the one-shot variant, and every participant holds exactly their endowment.
 
@@ -118,7 +118,7 @@ So with one issue and losses proportional to distance, rationality of the others
 
 3. By 1, a lottery that every member weakly prefers to the random ballot u lies on the peaks, say p (with u its weights on the distinct peaks, if members share a peak). The members' losses are the entries of A_S p and A_S u, after rescaling each member's utility. Since A_S is symmetric and A_S w = 1, the weighted totals wᵀA_S p and wᵀA_S u both equal 1. With positive weights no entry of A_S p can be smaller than that of A_S u without another being larger, so A_S p = A_S u, and p = u by invertibility.
 
-4. By induction on the size of the group: if every smaller group calls, a call at S leads to the random ballot over S, and by 3 that is the only individually rational lottery at S. ∎
+4. By induction on the size of the group: if every smaller group calls, a call at S leads to the random ballot over S, and by 3 that is the only individually rational lottery at S. ∎ *(Checked in Lean, `lean/CoreConcave.lean`, for outcomes at different points of the line: the fact, for every point of the line and not only at peaks (`fact`); 2 for s ≥ 2, with s = 1 the matrix is the single entry h(0) = 0 (`maximiser`, `maximiser_unique`, `weights`, `lossM_inj`); 1 (`part1`); 3 (`part3`), with one peak handled directly; 4 (`part4`, `part4_endowment`). In Lean, 3 is proved without 1: the weighted loss of the weights is at least 1 everywhere and exactly 1 at the peaks, so the weighted total of the members' losses is at least 1 for every lottery and exactly 1 for the random ballot.)*
 
 For three members the weights are explicit. Write x = h(q₂ − q₁), y = h(q₃ − q₂) and z = h(q₃ − q₁); then w = ((x + z − y)/(2xz), (x + y − z)/(2xy), (y + z − x)/(2yz)), and the middle weight is positive exactly because z < x + y, the strict triangle inequality that strict concavity gives. With linear loss the most spread-out lottery puts everything on the two extreme peaks, the interior weights vanish, and the argument stops: that is where compromises begin to have value. The script checks the positivity numerically for 2 to 11 members and several losses, and shows a zero weight for min(d, 0.3), which is concave but not strictly (part 5). *(Proved here.)*
 
