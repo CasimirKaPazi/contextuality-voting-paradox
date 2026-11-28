@@ -77,10 +77,9 @@ at `S` is the average of `i`'s utilities `U i j` for the ideals of the members `
 
 The proposition on concave loss (Section 3b) is in `CoreConcave.lean`, the proposition on cautious
 proposers (Section 3h) in `CoreCautious.lean`, the theorem on strategy-proof rules on the line
-(Section 3h) in `CoreRandomBallot.lean`. Not formalised here:
-Strassen's characterisation of
-safe agreements as poolings and the outcome as the expected ideal of the eventual dictator
-(Section 3f, part 3), and the computations.
+(Section 3h) in `CoreRandomBallot.lean`, part 3 of safe agreements, with Strassen's theorem as a
+hypothesis, in `CoreStrassen.lean`. Not formalised here: Strassen's theorem itself, and the
+computations.
 -/
 
 open Finset
