@@ -54,7 +54,7 @@ These are definitions and toolkits that several later items need. Doing them fir
    - Not bridged: `RationalDiagonal.lean` (certificates for voting rules on lists of rankings) and `Gibbard73.lean` (n players, relations).
    - Proposition 5‴, Theorems A and B of *A tight form without a rational diagonal*, is in place in the frame (`ThreeOutcomes.lean`).
    - Proposition 7, approval with a veto, is in place for any number of players (`ApprovalVeto.lean`, with its own n-player notion of a strict Nash strategy).
-   - Next: the assembly of Proposition 5′ (thread D).
+   - In place: the chain conjecture stated in the frame, and the theorem from it (`Chain.lean`). Next: the reduction to seven outcomes (thread D).
 2. **Lotteries and joint draws as a toolkit.**
    - In place: Lemma 3 in both directions and the coupling lemma (`Couplings.lean`).
    - In place as well: Strassen's theorem for a chain, on the positions of a ranking (`mono_iff_dom`).
@@ -84,9 +84,9 @@ These are the results the project's claims stand on, by thread. Details below th
   - a reduction to at most seven outcomes;
   - two exact searches.
 
-  The summary and the update rule are checked, and so is the case of three outcomes for totally tight forms and for games of perfect information. Next:
-  - state the theorem and the reduction in the frame of Item 1.1;
-  - take the structure theorem as a hypothesis;
+  The summary and the update rule are checked, and so is the case of three outcomes for totally tight forms and for games of perfect information. The chain conjecture is stated for any number of outcomes in the frame of Item 1.1, and the theorem follows from it, for at least three outcomes (`Chain.lean`). Next:
+  - the reduction: merging two adjacent middle outcomes keeps total tightness, the forcing hypotheses and every safe line whose critical outcome is not merged, so a smallest counterexample to the chain has at most seven outcomes (moderate to large: safe lines, the facts 1–4 of the note, merging);
+  - take the structure theorem and the searches as one hypothesis, the chain for totally tight forms with at most seven outcomes;
   - check the searches, a large step.
 
   The searches are not suited to Lean: they run for minutes in C++ and meet about 970,000 summaries with seven outcomes, far beyond what the kernel can check. The case of three outcomes, which needs no search, is checked for forms with (R), hence for totally tight forms (`TotallyTight.lean`), and games of perfect information have (R) (`GameTree.lean`). Proposition 5‴, the exact criterion for three outcomes (Theorems A and B of the note *A tight form without a rational diagonal*), is checked (`ThreeOutcomes.lean`). Proposition 7, approval with a veto, is checked (`ApprovalVeto.lean`).

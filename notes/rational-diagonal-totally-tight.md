@@ -6,7 +6,7 @@
 
 A two-player game form has rows (player 1's strategies), columns (player 2's) and an outcome in each cell. Fix a player i, a strict ranking P of the outcomes for i and a strict ranking Q for the opponent. Read i's strategies as rows. Player i *works* under (P, Q) if every row of i is refuted: among the opponent's best replies to that row (the cells holding the opponent's favourite outcome y in the row) there is one whose column contains an outcome i prefers to y. Then no strategy of i is a strict Nash strategy, which is the rational diagonal. On tight forms every pair of preferences has an equilibrium, so refutation works only through repeated outcomes: the opponent is indifferent among the cells holding y, and one of them must push i away.
 
-**Theorem.** Every non-dictatorial totally tight two-player game form admits a rational diagonal with strict preferences. Moreover some player i works under some P with Q equal either to the reverse of P or to P with its top moved to the bottom. In both cases i's favourite outcome is the opponent's least favourite.
+**Theorem.** Every non-dictatorial totally tight two-player game form with at least three outcomes admits a rational diagonal with strict preferences. Moreover some player i works under some P with Q equal either to the reverse of P or to P with its top moved to the bottom. In both cases i's favourite outcome is the opponent's least favourite.
 
 *Status.* Three outcomes: by hand (Section 7). Four outcomes: by the complete search of Sections 3 and 4. Any number of outcomes: by a reduction to at most seven outcomes and an exact search (Section 7). For forms with a core, this last step uses the description of cores by Boros, Gurvich, Makino and Papp (Section 2), which allows any number of outcomes that nobody forces.
 
@@ -156,7 +156,7 @@ For three to five outcomes, an earlier version of the closure that tracked the f
 
 Neither half of the chain suffices, pessimistically, on its own: closures that track only two or three of the four configurations already fail with three outcomes.
 
-**Theorem (games of perfect information).** The chain conjecture holds for every game of perfect information, with any number of outcomes. So every non-dictatorial game of perfect information admits a rational diagonal with strict preferences, with Q the reverse of P or its rotation.
+**Theorem (games of perfect information).** The chain conjecture holds for every game of perfect information, with any number of outcomes. So every non-dictatorial game of perfect information with at least three outcomes admits a rational diagonal with strict preferences, with Q the reverse of P or its rotation.
 
 *Proof.* Merging two outcomes relabels leaves, so it keeps a tree a tree, and the reduction applies within games of perfect information. A smallest counterexample would have at most seven outcomes, and the closure excludes these. The theorem follows from the chain as for three outcomes. ∎
 
@@ -256,7 +256,7 @@ As a control, dropping the fourth configuration from the chain gives failures al
 
 Merging keeps stopping games stopping games. So a smallest counterexample among stopping games has at most seven outcomes, and there is none. With the proof of the theorem for three outcomes, which uses only the chain and the forcing sets, this gives:
 
-**Theorem (stopping games).** Every non-dictatorial stopping game, with any number of outcomes, admits a rational diagonal with strict preferences. Some player i works under some P with Q the reverse of P or its rotation.
+**Theorem (stopping games).** Every non-dictatorial stopping game, with any number of outcomes from three on, admits a rational diagonal with strict preferences. Some player i works under some P with Q the reverse of P or its rotation.
 
 **Forms with a core.** Merging keeps total tightness, so the reduction holds for all totally tight forms. A smallest counterexample has at most seven outcomes. What is needed is the same search started from the cores, with up to four outcomes that nobody forces.
 
@@ -289,7 +289,7 @@ The search from these starts adds lines in every possible way:
 
 **Theorem (all totally tight forms).** The chain conjecture holds for every number of outcomes, and so does the theorem of Section 1.
 
-*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎
+*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎ *(The last step is checked in Lean, `lean/Chain.lean` (`theorem_of_chain`), with the chain for any number of outcomes as a hypothesis (`ChainFor`). It needs at least three outcomes: with two, the stopping game in which one player stops with y or passes and the other then chooses x or y is non-dictatorial and has no rational diagonal (`two_outcomes`).)*
 
 The proof rests on three things:
 - the structure theorem of Boros, Gurvich, Makino and Papp: every totally tight form is a single cell or a core, with constant lines added;
