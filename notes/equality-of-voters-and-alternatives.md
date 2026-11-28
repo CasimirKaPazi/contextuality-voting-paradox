@@ -24,7 +24,7 @@ So the tie value that EC-V allows counts candidates: at {abc, cba} it gives the 
 
 **Proposition 3.** A rule that depends only on vote shares, satisfies EC-V and is continuous in the shares is constant.
 
-*Proof.* Let p be a profile of n voters and add k copies of the pair b, b̃. The shares tend to those of {b, b̃} as k grows, and the lottery stays L(p). By continuity L(p) = L({b, b̃}) for every p. ∎
+*Proof.* Let p be a profile of n voters and add k copies of the pair b, b̃. The shares tend to those of {b, b̃} as k grows, and the lottery stays L(p). By continuity L(p) = L({b, b̃}) for every p. ∎ *(Checked in Lean, `lean/EqualityVA.lean` (`prop3`, `prop3_const`), with continuity asked only at the shares of one pair {b, b̃}.)*
 
 So for a rule that satisfies EC-V, every value it takes occurs arbitrarily close to every balanced profile. A balanced profile is not a boundary between two sides; all sides meet there. Random ballot is continuous, which is why it cannot satisfy EC-V. For maximal lotteries the script shows the effect directly: adding a thousand reversal pairs to a cycle leaves the lottery unchanged while the pair makes up more than 99% of the electorate. *(Proved; computed, part 3.)*
 

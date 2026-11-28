@@ -43,7 +43,7 @@ Each line names the main results already checked, by thread of the project roadm
 - **Strategic information.** Propositions 1–3, the Smith set, and the steps of Proposition 4 (`LeaderRule.lean`); Propositions 5 and 6, which derive the best replies from the weights of ties, and the counting of Proposition 4 for an abstract sequence of leaders (`StrategicInformation.lean`); Proposition 4 as one statement for the walk with memory, with ties (Proposition 7) and without, and the bridge from positions to utilities (`MemoryWalk.lean`); the frame of the strategic count as a matrix, with the Proposition (counts) and the Lemma (one voter) of the README, Section 2 (`StrategicCount.lean`).
   - *Bounds from Criteria*: Lemma 1 and the first part of Propositions 2 and 7 (`Certification.lean`); the count 2^(m−1) of Proposition 2, Proposition 3 and Corollary 5, with the rank of a count of totals as a hypothesis (`LeaderRank.lean`); Proposition 7, the count a(G) with the directions without a cycle (`Ladder.lean`), and Corollary 8 (`CondorcetNaming.lean`); Proposition 4 (`OppositeVoters.lean`).
   - *The Ballot Polytope*, Propositions 2 and 4 (`BallotPolytope.lean`); *What a Ballot Reveals*, Propositions 3 and 4, the second for preferences with ties (`Revelation.lean`); *Intensities and the Utilitarian Target*, Propositions 1 and 4 (`Intensity.lean`); *The Honest Axis*, Proposition 2 (`Honest.lean`).
-- **Equality of voters and alternatives.** Propositions 1, 2, 4 and 5 with the example of Section 4, with clones as a pair (`EqualityVA.lean`); the Lemma on clones and maximal lotteries, for any set of clones on margin matrices, and for profiles with a pair of clones (`ClonesMaximal.lean`).
+- **Equality of voters and alternatives.** Propositions 1 to 5 with the example of Section 4, with clones as a pair (`EqualityVA.lean`); the Lemma on clones and maximal lotteries, for any set of clones on margin matrices, and for profiles with a pair of clones (`ClonesMaximal.lean`).
 
 ## 1. Foundations to build on
 
@@ -106,9 +106,8 @@ These are the results the project's claims stand on, by thread. Details below th
   - *Intensities and the Utilitarian Target*, Proposition 1 (best replies do not change under λu + c) and Proposition 4 (certifying the leader leaves no room for intensities, from Proposition 3 of the bounds): in place (`Intensity.lean`). *The Honest Axis*, Proposition 2 (scores 0 to k are within n/k of the best): in place (`Honest.lean`).
 
   Not planned here: Proposition 1 of *The Ballot Polytope* (the linear regime) as an analytic statement about beliefs; the notes use it as the definition of the regime. The computed parts (the smooth model, the tables of vertices) are not candidates.
-- **Equality of voters and alternatives** (note *Equality of Voters and Alternatives*). Propositions 1, 2, 4 and 5 are in place, with the example of Section 4 (maximal lotteries with a random voter at ties are not independent of clones) (`EqualityVA.lean`).
+- **Equality of voters and alternatives** (note *Equality of Voters and Alternatives*). Propositions 1 to 5 are in place, with the example of Section 4 (maximal lotteries with a random voter at ties are not independent of clones) (`EqualityVA.lean`).
   - The Lemma on clones and maximal lotteries is in place, on margin matrices for any set of clones and for profiles of strict rankings with a pair of clones (`ClonesMaximal.lean`).
-  - Moderate: Proposition 3 (continuity in the shares).
   - Large: the propositions on particular rules (6 to 20), which need the existence of maximal lotteries (minimax), Pfaffians, limits, or each rule's own definition.
 - **The two theorems taken as hypotheses.**
   - Gibbard (1977), used in `GSCorollary.lean` and `EqualityCriterion.lean`.

@@ -1,6 +1,6 @@
 /-
-  Propositions 1, 2, 4 and 5 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Sections 1, 3 and 4).
+  Propositions 1 to 5 of *Equality of Voters and Alternatives*
+  (`notes/equality-of-voters-and-alternatives.md`, Sections 1 to 4).
 
   Setting. Candidates are `Fin m`. A ballot is a list of candidates, best
   first; it is a strict ranking (`ValidB`) when it has no repetition and
@@ -41,6 +41,13 @@
     (`pair_rev_fixed`) gives its top, which carries two shares, the
     probability of its bottom, which carries one.
 
+  * `prop3`, `prop3_const` (Proposition 3): a rule that is a function F of
+    the vote shares (`share`) at nonempty profiles, satisfies EC-V and is
+    continuous in the shares at those of one pair {b, b̃} gives every
+    nonempty strict profile the lottery of that pair. Adding k pairs keeps
+    the lottery (`ecv_iter`) and moves the shares to those of the pair
+    (`share_tendsto`). Continuity is asked only at that point, and only
+    within the share vectors of profiles.
   * `prop5`, `prop5_tie` (Proposition 5): at a profile with a pair of
     clones, independence of clones gives every other candidate its
     probability at the profile without them and the clones together the
@@ -55,7 +62,7 @@
     the lotteries on a and a′ (`maxLot_pEx'_iff`), and the random voter gives
     b one third (`mlRV_pEx`).
 
-  Not here: Proposition 3 and Propositions 6 to 20.
+  Not here: Propositions 6 to 20.
 -/
 
 module
@@ -253,6 +260,82 @@ theorem prop2 (L : ∀ m, Rule m) (hlot : ∀ m, 0 < m → Lottery (L m)) (hn : 
     (hL : ∀ m, ECV (L m)) (hic : IndepClones L) : False :=
   prop2_sizes (L 2) (L 3) (hlot 2 (by norm_num)) (hlot 3 (by norm_num)) (hn 2) (hn 3) (hL 2) (hL 3)
     (hic 2 0 p₃ (validP_balanced balanced_p₃) clone_p₃).2
+
+/-! ### Proposition 3 -/
+
+/-- The vote shares of a profile: the share of every ballot. -/
+noncomputable def share (p : Multiset (List (Fin m))) : List (Fin m) → ℝ :=
+  fun c => (p.count c : ℝ) / (Multiset.card p : ℝ)
+
+lemma validP_pair {b : List (Fin m)} (hb : ValidB b) : ValidP (pair b) := fun c hc => by
+  rcases mem_pair.mp hc with rfl | rfl
+  · exact hb
+  · exact validB_reverse hb
+
+lemma ecv_iter {L : Rule m} (hL : ECV L) {p : Multiset (List (Fin m))} (hp : ValidP p)
+    {b : List (Fin m)} (hb : ValidB b) : ∀ k : ℕ, L (p + k • pair b) = L p
+  | 0 => by simp
+  | k + 1 => by
+    rw [succ_nsmul, ← add_assoc,
+      hL _ _ (validP_add hp fun c hc => validP_pair hb c (Multiset.mem_nsmul.mp hc).2) hb]
+    exact ecv_iter hL hp hb k
+
+/-- Adding k pairs {b, b̃}, the shares tend to those of the pair. -/
+lemma share_tendsto {p : Multiset (List (Fin m))} (hp0 : p ≠ 0) (b : List (Fin m)) :
+    Filter.Tendsto (fun k : ℕ => share (p + k • pair b)) Filter.atTop (nhds (share (pair b))) := by
+  rw [tendsto_pi_nhds]
+  intro c
+  have hcard : Multiset.card (pair b) = 2 := rfl
+  have hN : (0 : ℝ) < (Multiset.card p : ℝ) := by
+    exact_mod_cast Multiset.card_pos.mpr hp0
+  have e : ∀ k : ℕ, share (p + k • pair b) c =
+      ((pair b).count c : ℝ) / 2 + ((p.count c : ℝ) - (Multiset.card p : ℝ) *
+        ((pair b).count c : ℝ) / 2) / ((Multiset.card p : ℝ) + 2 * k) := by
+    intro k
+    simp only [share, Multiset.count_add, Multiset.count_nsmul, Multiset.card_add,
+      Multiset.card_nsmul, hcard]
+    have hpos : (0 : ℝ) < (Multiset.card p : ℝ) + 2 * k := by positivity
+    push_cast
+    field_simp
+    ring
+  have hval : share (pair b) c = ((pair b).count c : ℝ) / 2 := by
+    simp only [share, hcard]; push_cast; rfl
+  simp only [e, hval]
+  conv => rhs; rw [← add_zero (((pair b).count c : ℝ) / 2)]
+  refine tendsto_const_nhds.add (Filter.Tendsto.div_atTop tendsto_const_nhds ?_)
+  refine Filter.tendsto_atTop_add_const_left _ _ ?_
+  exact Filter.Tendsto.const_mul_atTop (by norm_num) tendsto_natCast_atTop_atTop
+
+/-- **Proposition 3.** A rule that depends only on the vote shares
+    (`L p = F (share p)` at every nonempty profile), satisfies EC-V and is
+    continuous in the shares at those of one pair {b, b̃} (within the share
+    vectors of profiles) gives every nonempty strict profile the lottery of
+    that pair: it is constant. -/
+theorem prop3 {L : Rule m} (F : (List (Fin m) → ℝ) → Fin m → ℝ)
+    (hF : ∀ p, ValidP p → p ≠ 0 → L p = F (share p)) (hL : ECV L) {b : List (Fin m)}
+    (hb : ValidB b) (hc : ContinuousWithinAt F (Set.range share) (share (pair b))) {p : Multiset (List (Fin m))}
+    (hp : ValidP p) (hp0 : p ≠ 0) : L p = L (pair b) := by
+  have hvalid : ∀ k : ℕ, ValidP (p + k • pair b) := fun k =>
+    validP_add hp fun c hc => validP_pair hb c (Multiset.mem_nsmul.mp hc).2
+  have hne : ∀ k : ℕ, p + k • pair b ≠ 0 := fun k h => hp0 (by
+    have := congrArg Multiset.card h
+    simp only [Multiset.card_add, Multiset.card_zero] at this
+    exact Multiset.card_eq_zero.mp (by omega))
+  have hconst : ∀ k : ℕ, F (share (p + k • pair b)) = L p := fun k => by
+    rw [← hF _ (hvalid k) (hne k), ecv_iter hL hp hb k]
+  have hlim := hc.tendsto.comp (tendsto_nhdsWithin_iff.mpr
+    ⟨share_tendsto hp0 b, Filter.Eventually.of_forall fun k => ⟨_, rfl⟩⟩)
+  have : F (share (pair b)) = L p :=
+    tendsto_nhds_unique hlim (by simp only [Function.comp_def, hconst]; exact tendsto_const_nhds)
+  rw [← this, hF _ (validP_pair hb) (by simp [pair])]
+
+/-- **Proposition 3, constant.** Under the same hypotheses, all nonempty
+    strict profiles have one lottery. -/
+theorem prop3_const {L : Rule m} (F : (List (Fin m) → ℝ) → Fin m → ℝ)
+    (hF : ∀ p, ValidP p → p ≠ 0 → L p = F (share p)) (hL : ECV L) {b : List (Fin m)}
+    (hb : ValidB b) (hc : ContinuousWithinAt F (Set.range share) (share (pair b))) {p q : Multiset (List (Fin m))}
+    (hp : ValidP p) (hp0 : p ≠ 0) (hq : ValidP q) (hq0 : q ≠ 0) : L p = L q := by
+  rw [prop3 F hF hL hb hc hp hp0, prop3 F hF hL hb hc hq hq0]
 
 /-! ### Proposition 4 -/
 
