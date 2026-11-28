@@ -1,6 +1,6 @@
 /-
-  Propositions 1 and 2 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 1).
+  Propositions 1, 2, 4 and 5 of *Equality of Voters and Alternatives*
+  (`notes/equality-of-voters-and-alternatives.md`, Sections 1, 3 and 4).
 
   Setting. Candidates are `Fin m`. A ballot is a list of candidates, best
   first; it is a strict ranking (`ValidB`) when it has no repetition and
@@ -41,7 +41,21 @@
     (`pair_rev_fixed`) gives its top, which carries two shares, the
     probability of its bottom, which carries one.
 
-  Not here: Proposition 3 and Propositions 5 to 20.
+  * `prop5`, `prop5_tie` (Proposition 5): at a profile with a pair of
+    clones, independence of clones gives every other candidate its
+    probability at the profile without them and the clones together the
+    probability of x; for a rule that breaks ties of a base rule, a tie
+    created by cloning at a profile that is not a tie can only divide the
+    share of the clones.
+  * The example of Section 4 (`mlRV_not_indepClones`): maximal lotteries
+    (`IsMaxLot`, πᵀG ≥ 0, with the margins `margZ`), ties broken by a random
+    voter choosing among all alternatives (`mlRV`). Four voters a b, two b a
+    elect a with certainty (`unique_pEx`); with a cloned into a, a′ and three
+    voters preferring each to the other, the maximal lotteries are exactly
+    the lotteries on a and a′ (`maxLot_pEx'_iff`), and the random voter gives
+    b one third (`mlRV_pEx`).
+
+  Not here: Proposition 3 and Propositions 6 to 20.
 -/
 
 module
@@ -397,5 +411,153 @@ theorem prop4 (L : ∀ m, Rule m) (hlot : ∀ m, 0 < m → Lottery (L m)) (hn : 
   rw [hρ, ← hgroup] at hy
   have hpos : (0 : ℝ) < 1 / ((k + 1 + 1 : ℕ) : ℝ) := by positivity
   linarith
+
+/-! ### Proposition 5 -/
+
+/-- **Proposition 5, first part.** At a profile with a pair of clones, every
+    other candidate keeps its probability, and the clones together get the
+    probability of x. -/
+theorem prop5 (L : ∀ m, Rule m) (hic : IndepClones L) {m : ℕ} (x : Fin m)
+    (p : Multiset (List (Fin (m + 1)))) (hp : ValidP p) (hcl : ∀ b ∈ p, IsClone x b) :
+    (∀ y : Fin m, y ≠ x → L (m + 1) p (Fin.castSucc y) = L m (p.map (unclone x)) y) ∧
+    L (m + 1) p (Fin.castSucc x) + L (m + 1) p (Fin.last m) = L m (p.map (unclone x)) x :=
+  hic m x p hp hcl
+
+/-- **Proposition 5, second part.** A rule that follows a base rule B away
+    from its ties and a tie-breaker TB at them: if the profile without the
+    clones is not a tie and the one with them is, the tie-breaker gives every
+    other candidate its probability under B and the clones together the
+    probability of x. It can only divide the share of the clones. -/
+theorem prop5_tie (B TB : ∀ m, Rule m) (Tie : ∀ m, Multiset (List (Fin m)) → Prop)
+    [∀ m, DecidablePred (Tie m)]
+    (hic : IndepClones fun m p => if Tie m p then TB m p else B m p) {m : ℕ} (x : Fin m)
+    (p : Multiset (List (Fin (m + 1)))) (hp : ValidP p) (hcl : ∀ b ∈ p, IsClone x b)
+    (h0 : ¬ Tie m (p.map (unclone x))) (h1 : Tie (m + 1) p) :
+    (∀ y : Fin m, y ≠ x → TB (m + 1) p (Fin.castSucc y) = B m (p.map (unclone x)) y) ∧
+    TB (m + 1) p (Fin.castSucc x) + TB (m + 1) p (Fin.last m) = B m (p.map (unclone x)) x := by
+  have := hic m x p hp hcl
+  simp only [h1, h0, ite_true, ite_false] at this
+  exact this
+
+/-! ### The example of Section 4: a random voter choosing among all alternatives -/
+
+/-- x is above y on the ballot b. -/
+def above (b : List (Fin m)) (x y : Fin m) : Bool := decide (b.idxOf x < b.idxOf y)
+
+/-- The margin of x over y. -/
+def margZ (p : Multiset (List (Fin m))) (x y : Fin m) : ℤ :=
+  (p.map fun b => if above b x y then (1 : ℤ) else if above b y x then -1 else 0).sum
+
+/-- π is a maximal lottery of p: a lottery that no candidate beats in
+    expectation, πᵀG ≥ 0. -/
+def IsMaxLot (p : Multiset (List (Fin m))) (π : Fin m → ℝ) : Prop :=
+  (∀ x, 0 ≤ π x) ∧ ∑ x, π x = 1 ∧ ∀ y, 0 ≤ ∑ x, π x * (margZ p x y : ℝ)
+
+/-- A random voter's first choice: the share of the ballots with x on top. -/
+noncomputable def topShare (p : Multiset (List (Fin m))) (x : Fin m) : ℝ :=
+  ((p.filter fun b => b.head? = some x).card : ℝ) / p.card
+
+/-- Maximal lotteries, and where there is more than one, a random voter
+    choosing among all alternatives. -/
+noncomputable def mlRV : ∀ m, Rule m := fun _ p => by
+  classical exact if h : ∃! π, IsMaxLot p π then Classical.choose h.exists else topShare p
+
+/-- Four voters rank a above b and two b above a; a = 0, b = 1. -/
+def pEx : Multiset (List (Fin 2)) :=
+  ↑([[0, 1], [0, 1], [0, 1], [0, 1], [1, 0], [1, 0]] : List (List (Fin 2)))
+
+/-- a replaced by a and a′ = 2 = `Fin.last 2`, three voters preferring each to
+    the other. -/
+def pEx' : Multiset (List (Fin 3)) :=
+  ↑([[0, 2, 1], [0, 2, 1], [2, 0, 1], [2, 0, 1], [1, 0, 2], [1, 2, 0]] : List (List (Fin 3)))
+
+lemma valid_pEx' : ValidP pEx' := by
+  intro b hb
+  simp only [pEx', Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hb
+  rcases hb with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+lemma clone_pEx' : ∀ b ∈ pEx', IsClone (0 : Fin 2) b := by
+  intro b hb
+  simp only [pEx', Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hb
+  rcases hb with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ⟨[], [1], Or.inl (by decide)⟩
+  · exact ⟨[], [1], Or.inl (by decide)⟩
+  · exact ⟨[], [1], Or.inr (by decide)⟩
+  · exact ⟨[], [1], Or.inr (by decide)⟩
+  · exact ⟨[1], [], Or.inl (by decide)⟩
+  · exact ⟨[1], [], Or.inr (by decide)⟩
+
+lemma unclone_pEx' : pEx'.map (unclone (0 : Fin 2)) = pEx := by decide
+
+/-- At pEx the maximal lottery is unique: a with certainty. -/
+lemma maxLot_pEx {π : Fin 2 → ℝ} (h : IsMaxLot pEx π) : π 1 = 0 := by
+  obtain ⟨hnn, -, hG⟩ := h
+  have h10 : margZ pEx 1 0 = -2 := by decide
+  have h00 : margZ pEx 0 0 = 0 := by decide
+  have := hG 0
+  rw [Fin.sum_univ_two, h10, h00] at this
+  push_cast at this
+  linarith [hnn 1]
+
+lemma unique_pEx : ∃! π, IsMaxLot pEx π := by
+  refine ⟨![1, 0], ⟨fun x => by fin_cases x <;> simp, by simp [Fin.sum_univ_two], fun y => ?_⟩,
+    fun π hπ => ?_⟩
+  · have h01 : margZ pEx 0 1 = 2 := by decide
+    have h00 : margZ pEx 0 0 = 0 := by decide
+    fin_cases y <;> simp [Fin.sum_univ_two, h01, h00]
+  · have h1 := maxLot_pEx hπ
+    have hs := hπ.2.1
+    rw [Fin.sum_univ_two, h1] at hs
+    funext x
+    fin_cases x <;> simp [h1]
+    linarith
+
+/-- **The maximal lotteries at the profile with clones** are exactly the
+    lotteries on a and a′. -/
+lemma maxLot_pEx'_iff (π : Fin 3 → ℝ) :
+    IsMaxLot pEx' π ↔ (∀ x, 0 ≤ π x) ∧ ∑ x, π x = 1 ∧ π 1 = 0 := by
+  have g : ∀ x y, margZ pEx' x y = ![![0, 2, 0], ![-2, 0, -2], ![0, 2, 0]] x y := by decide
+  simp only [IsMaxLot, g, Fin.sum_univ_three]
+  constructor
+  · rintro ⟨hnn, hs, hG⟩
+    refine ⟨hnn, hs, ?_⟩
+    have := hG 0
+    simp at this
+    linarith [hnn 1]
+  · rintro ⟨hnn, hs, h1⟩
+    refine ⟨hnn, hs, fun y => ?_⟩
+    fin_cases y <;> simp [h1]
+    linarith [hnn 0, hnn 2]
+
+lemma not_unique_pEx' : ¬ ∃! π, IsMaxLot pEx' π := by
+  rintro ⟨π, -, huniq⟩
+  have ha := huniq ![1, 0, 0] ((maxLot_pEx'_iff _).mpr
+    ⟨fun x => by fin_cases x <;> simp, by simp [Fin.sum_univ_three], by simp⟩)
+  have ha' := huniq ![0, 0, 1] ((maxLot_pEx'_iff _).mpr
+    ⟨fun x => by fin_cases x <;> simp, by simp [Fin.sum_univ_three], by simp⟩)
+  have := congr_fun (ha.trans ha'.symm) 0
+  simp at this
+
+/-- **The example.** At pEx the rule elects a with certainty; at pEx′, with a
+    cloned, the maximal lottery is not unique and the random voter gives b a
+    third. So maximal lotteries with this tie-breaker are not independent of
+    clones. -/
+theorem mlRV_pEx : mlRV 2 pEx 1 = 0 ∧ mlRV 3 pEx' 1 = 1 / 3 := by
+  constructor
+  · simp only [mlRV, dite_eq_left unique_pEx]
+    exact maxLot_pEx (Classical.choose_spec unique_pEx.exists)
+  · simp only [mlRV, dite_eq_right not_unique_pEx', topShare]
+    have h1 : (pEx'.filter fun b => b.head? = some (1 : Fin 3)).card = 2 := by decide
+    have h2 : Multiset.card pEx' = 6 := by decide
+    rw [h1, h2]
+    norm_num
+
+theorem mlRV_not_indepClones : ¬ IndepClones mlRV := by
+  intro hic
+  have h := (hic 2 0 pEx' valid_pEx' clone_pEx').1 1 (by decide)
+  rw [unclone_pEx'] at h
+  have e : (Fin.castSucc (1 : Fin 2) : Fin 3) = 1 := rfl
+  rw [e, mlRV_pEx.1, mlRV_pEx.2] at h
+  norm_num at h
 
 end EqualityVA
