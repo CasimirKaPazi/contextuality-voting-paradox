@@ -19,10 +19,18 @@
     electorate, rank at least the number of edges plus one, and without it
     at least the number of edges (`prop7_rank'`).
 
-  Not here: that the directions given by rankings are exactly the
-  directions without a cycle, so that the count is a(G) (every direction
-  without a cycle comes from a ranking, by ordering the candidates along
-  it), and Corollary 8.
+  * `dir_iff_acyclic`: the directions given by rankings are exactly the
+    directions without a cycle (`Acyclic`, no closed walk along the arcs,
+    `Arc`). A ranking points every arc down the ranking (`acyclic_dir`);
+    conversely the reachability order of an acyclic direction extends to a
+    linear order (`extend_partialOrder`), and counting the candidates before
+    each one gives a ranking (`exists_perm_of_linear`,
+    `exists_dir_of_acyclic`).
+  * `prop7_count_acyclic`: a count that certifies G uses at least a(G)
+    different columns, a(G) the number of directions without a cycle.
+
+  Not here: the values of a(G) for a tree, the star and the complete graph.
+  Corollary 8 is in `CondorcetNaming.lean`.
 -/
 
 module
@@ -266,5 +274,124 @@ theorem prop7_count (hρ : Function.Surjective ρ) (hxy : ∀ e, x e ≠ y e) (M
   funext e
   have hp := same_pref ρ hρ (x := x) (y := y) hxy hC hcol e
   simp only [dir, hp]
+
+/-! ### Directions without a cycle -/
+
+/-- The arcs of a direction d of the edges: e goes from x e to y e when d e,
+    and back otherwise. -/
+def Arc (d : E → Bool) (u v : Fin m) : Prop :=
+  ∃ e, (d e = true ∧ x e = u ∧ y e = v) ∨ (d e = false ∧ x e = v ∧ y e = u)
+
+/-- A direction without a cycle. -/
+def Acyclic (d : E → Bool) : Prop := ∀ u, ¬ Relation.TransGen (Arc x y d) u u
+
+omit [Fintype E] in
+/-- The arcs of the direction a ranking gives point down the ranking. -/
+lemma arc_dir (hxy : ∀ e, x e ≠ y e) (σ : Equiv.Perm (Fin m)) {u v : Fin m}
+    (h : Arc x y (dir x y σ) u v) : σ u < σ v := by
+  obtain ⟨e, ⟨hd, rfl, rfl⟩ | ⟨hd, rfl, rfl⟩⟩ := h
+  · simpa [dir] using hd
+  · have hd' : ¬ σ (x e) < σ (y e) := by simpa [dir] using hd
+    have hne : σ (y e) ≠ σ (x e) := σ.injective.ne (hxy e).symm
+    exact lt_of_le_of_ne (not_lt.mp hd') hne
+
+omit [Fintype E] in
+/-- A direction given by a ranking has no cycle. -/
+lemma acyclic_dir (hxy : ∀ e, x e ≠ y e) (σ : Equiv.Perm (Fin m)) :
+    Acyclic x y (dir x y σ) := by
+  intro u hu
+  have : ∀ {a b}, Relation.TransGen (Arc x y (dir x y σ)) a b → σ a < σ b := by
+    intro a b h
+    induction h with
+    | single h => exact arc_dir x y hxy σ h
+    | tail _ h ih => exact ih.trans (arc_dir x y hxy σ h)
+  exact lt_irrefl _ (this hu)
+
+/-- A ranking along a linear order s of the candidates: the position of u is
+    the number of candidates before it. -/
+lemma exists_perm_of_linear (s : Fin m → Fin m → Prop) [IsLinearOrder (Fin m) s] :
+    ∃ σ : Equiv.Perm (Fin m), ∀ u v, s u v → u ≠ v → σ u < σ v := by
+  classical
+  let pos : Fin m → ℕ := fun u => (univ.filter fun w => s w u ∧ w ≠ u).card
+  have hlt : ∀ u v, s u v → u ≠ v → pos u < pos v := by
+    intro u v huv hne
+    apply Finset.card_lt_card
+    refine Finset.ssubset_iff_of_subset (fun w hw => ?_) |>.mpr ⟨u, ?_, ?_⟩
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
+      refine ⟨_root_.trans hw.1 huv, fun hwv => ?_⟩
+      subst hwv
+      exact hne (antisymm huv hw.1)
+    · simp [huv, hne]
+    · simp
+  have hbound : ∀ u, pos u < m := by
+    intro u
+    have h1 : (univ.filter fun w => s w u ∧ w ≠ u) ⊆ univ.erase u :=
+      fun w hw => Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp hw).2.2, Finset.mem_univ _⟩
+    have h2 := Finset.card_le_card h1
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at h2
+    have := u.isLt
+    exact lt_of_le_of_lt h2 (by omega)
+  let f : Fin m → Fin m := fun u => ⟨pos u, hbound u⟩
+  have hinj : Function.Injective f := by
+    intro u v huv
+    by_contra hne
+    have hfv : pos u = pos v := congrArg Fin.val huv
+    rcases total_of s u v with h | h
+    · exact absurd hfv (hlt u v h hne).ne
+    · exact absurd hfv.symm (hlt v u h (Ne.symm hne)).ne
+  refine ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj), fun u v huv hne => ?_⟩
+  show pos u < pos v
+  exact hlt u v huv hne
+
+omit [Fintype E] in
+/-- Every direction without a cycle is given by a ranking: extend the
+    reachability order of its arcs to a linear order, and rank along it.
+    No edge may join a candidate to itself, since that is a cycle. -/
+lemma exists_dir_of_acyclic {d : E → Bool} (hd : Acyclic x y d) :
+    ∃ σ : Equiv.Perm (Fin m), dir x y σ = d := by
+  let R := Relation.ReflTransGen (Arc x y d)
+  have hR : IsPartialOrder (Fin m) R :=
+    { refl := fun _ => Relation.ReflTransGen.refl
+      trans := fun _ _ _ => Relation.ReflTransGen.trans
+      antisymm := fun a b hab hba => by
+        rcases Relation.reflTransGen_iff_eq_or_transGen.mp hab with h | h
+        · exact h.symm
+        rcases Relation.reflTransGen_iff_eq_or_transGen.mp hba with h' | h'
+        · exact h'
+        exact absurd (h.trans h') (hd a) }
+  obtain ⟨s, hs, hRs⟩ := extend_partialOrder R
+  obtain ⟨σ, hσ⟩ := exists_perm_of_linear s
+  refine ⟨σ, funext fun e => ?_⟩
+  have arc_lt : ∀ {u v}, Arc x y d u v → σ u < σ v := fun {u v} h => by
+    refine hσ u v (hRs _ _ (Relation.ReflTransGen.single h)) fun huv => ?_
+    subst huv
+    exact hd u (Relation.TransGen.single h)
+  cases hde : d e
+  · have := arc_lt ⟨e, Or.inr ⟨hde, rfl, rfl⟩⟩
+    simp [dir, not_lt.mpr this.le]
+  · have := arc_lt ⟨e, Or.inl ⟨hde, rfl, rfl⟩⟩
+    simp [dir, this]
+
+omit [Fintype E] in
+/-- **The directions given by rankings are the directions without a cycle.** -/
+theorem dir_iff_acyclic (hxy : ∀ e, x e ≠ y e) (d : E → Bool) :
+    (∃ σ : Equiv.Perm (Fin m), dir x y σ = d) ↔ Acyclic x y d :=
+  ⟨fun ⟨σ, hσ⟩ => hσ ▸ acyclic_dir x y hxy σ, exists_dir_of_acyclic x y⟩
+
+omit [DecidableEq ι] in
+/-- **Proposition 7, the count a(G).** A count that certifies G uses at least
+    as many different columns as there are directions of the edges of G
+    without a cycle. -/
+theorem prop7_count_acyclic [DecidableEq E] [DecidablePred (Acyclic x y)] (hρ : Function.Surjective ρ)
+    (hxy : ∀ e, x e ≠ y e) (M : Matrix ι T ℤ)
+    (hC : Certifies M (fun e t => sgn (ρ t) (x e) (y e))) :
+    (univ.filter (Acyclic x y)).card ≤ (univ.image (fun t => fun i => M i t)).card := by
+  classical
+  have : univ.filter (Acyclic x y) = univ.image (dir x y) := by
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+    exact (dir_iff_acyclic x y hxy d).symm
+  rw [this]
+  exact prop7_count x y ρ hρ hxy M hC
 
 end Ladder

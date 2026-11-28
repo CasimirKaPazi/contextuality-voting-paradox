@@ -27,7 +27,7 @@
     (`balanced`), and Lemma 1 holds for every family of pairs (`lemma1`,
     `same_pref`).
 
-  Not here: Corollary 8. The count 2^(m−1) of Proposition 2 and the rank of
+  Corollary 8 is in `CondorcetNaming.lean`. The count 2^(m−1) of Proposition 2 and the rank of
   Proposition 3 are in `LeaderRank.lean`, the count and the rank of
   Proposition 7 in `Ladder.lean`.
 -/
