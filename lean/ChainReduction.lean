@@ -33,6 +33,13 @@
     hypothesis, which is what the structure theorem and the two searches
     give, every non-dictatorial totally tight form with at least three
     outcomes, all occurring, admits a rational diagonal.
+  * `reduction_tree`, `prop5'_tree`: the same for games of perfect
+    information (`GameTree.lean`). Relabelling leaves and exchanging the
+    players give the normal forms of the merged tree and of the transposed
+    form (`nf_relabel`, `nf_swap`), so normal forms of trees are a class
+    closed under merging; the hypothesis is the chain for trees with at most
+    seven outcomes, which the search over trees gives, and no structure
+    theorem enters.
 
   Fact 2 of the note (no α together with γ), the only step that uses total
   tightness, is not needed: the case it excludes has the single critical
@@ -45,6 +52,7 @@ module
 
 public import Mathlib
 public import Chain
+public import GameTree
 
 @[expose] public section
 
@@ -448,5 +456,71 @@ theorem prop5'
     RationalDiagonal1 g ∨ RationalDiagonal2 g :=
   theorem_of_chain (fun n e => reduction_tt (H A B) n _ (tt_comp hT e))
     (fun n e => reduction_tt (H B A) n _ (tt_comp (tt_transpose hT) e)) three honto hnd1 hnd2
+
+/-! ### Games of perfect information -/
+
+section Trees
+
+/-- Relabel the leaves of a tree. -/
+def relabel {Y Y' : Type} (f : Y → Y') : GameTree.Tree Y → GameTree.Tree Y'
+  | .leaf x => .leaf (f x)
+  | .node b n ch => .node b n fun i => relabel f (ch i)
+
+/-- Exchange the players of a tree. -/
+def swapT {Y : Type} : GameTree.Tree Y → GameTree.Tree Y
+  | .leaf x => .leaf x
+  | .node b n ch => .node (!b) n fun i => swapT (ch i)
+
+lemma play_relabel {Y Y' : Type} (f : Y → Y') (T : GameTree.Tree Y) :
+    ∀ q r s, GameTree.play (relabel f T) q r s = f (GameTree.play T q r s) := by
+  induction T with
+  | leaf x => intro q r s; rfl
+  | node b n ch ih =>
+    intro q r s
+    cases b
+    · exact ih _ _ r s
+    · exact ih _ _ r s
+
+lemma play_swap {Y : Type} (T : GameTree.Tree Y) : ∀ q r s, GameTree.play (swapT T) q r s = GameTree.play T q s r := by
+  induction T with
+  | leaf x => intro q r s; rfl
+  | node b n ch ih =>
+    intro q r s
+    cases b
+    · exact ih _ _ r s
+    · exact ih _ _ r s
+
+lemma nf_relabel {Y Y' : Type} (f : Y → Y') (T : GameTree.Tree Y) :
+    GameTree.nf (relabel f T) = fun r s => f (GameTree.nf T r s) := by
+  funext r s; exact play_relabel f T [] r s
+
+lemma nf_swap {Y : Type} (T : GameTree.Tree Y) : GameTree.nf (swapT T) = transpose (GameTree.nf T) := by
+  funext s r; exact play_swap T [] s r
+
+/-- **The reduction for games of perfect information.** -/
+theorem reduction_tree
+    (base : ∀ n, n ≤ 5 → ∀ T : GameTree.Tree (Fin (n + 2)), ChainHyp (GameTree.nf T)) :
+    ∀ n (T : GameTree.Tree (Fin (n + 2))), ChainHyp (GameTree.nf T) := by
+  intro n T
+  refine reduction (fun _ g => ∃ T, g = GameTree.nf T) (fun m t ht g ⟨T, hT⟩ => ⟨relabel (mergeAt m t ht) T, ?_⟩)
+    (fun n hn g ⟨T, hT⟩ => hT ▸ base n hn T) n _ ⟨T, rfl⟩
+  rw [nf_relabel, hT]
+
+/-- **Proposition 5′ for games of perfect information, from the chain for at
+    most seven outcomes.** The hypothesis is what the exact search over game
+    trees of the note gives; no structure theorem enters. -/
+theorem prop5'_tree
+    (H : ∀ n, n ≤ 5 → ∀ T : GameTree.Tree (Fin (n + 2)), ChainHyp (GameTree.nf T))
+    {X : Type} [Fintype X] [DecidableEq X] (T : GameTree.Tree X)
+    (three : ∃ x y z : X, x ≠ y ∧ x ≠ z ∧ y ≠ z) (honto : ∀ x, ∃ r s, GameTree.nf T r s = x)
+    (hnd1 : ¬ ∀ x, ∃ r, ∀ s, GameTree.nf T r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, GameTree.nf T r s = x) :
+    RationalDiagonal1 (GameTree.nf T) ∨ RationalDiagonal2 (GameTree.nf T) := by
+  refine theorem_of_chain (fun n e => ?_) (fun n e => ?_) three honto hnd1 hnd2
+  · have := reduction_tree H n (relabel e T)
+    rwa [nf_relabel] at this
+  · have := reduction_tree H n (relabel e (swapT T))
+    rwa [nf_relabel, nf_swap] at this
+
+end Trees
 
 end ChainReduction

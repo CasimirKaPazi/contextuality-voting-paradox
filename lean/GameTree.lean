@@ -30,9 +30,10 @@
     against r and y's against r₀; if it is player 2's, the same with rows.
   * `three_outcomes_tree`: the theorem for three outcomes on trees.
 
-  Not here: the reduction to seven outcomes and the search over trees for
-  more outcomes (Proposition 5′ of *Walls and Strategy*); that removing
-  repeated lines changes neither (R) nor the rational diagonal.
+  The reduction to seven outcomes for trees is `ChainReduction.reduction_tree`.
+  Not here: the search over trees for more outcomes (Proposition 5′ of
+  *Walls and Strategy*); that removing repeated lines changes neither (R) nor
+  the rational diagonal.
 -/
 
 module

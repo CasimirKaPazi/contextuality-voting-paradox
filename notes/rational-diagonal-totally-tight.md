@@ -158,7 +158,7 @@ Neither half of the chain suffices, pessimistically, on its own: closures that t
 
 **Theorem (games of perfect information).** The chain conjecture holds for every game of perfect information, with any number of outcomes. So every non-dictatorial game of perfect information with at least three outcomes admits a rational diagonal with strict preferences, with Q the reverse of P or its rotation.
 
-*Proof.* Merging two outcomes relabels leaves, so it keeps a tree a tree, and the reduction applies within games of perfect information. A smallest counterexample would have at most seven outcomes, and the closure excludes these. The theorem follows from the chain as for three outcomes. ∎
+*Proof.* Merging two outcomes relabels leaves, so it keeps a tree a tree, and the reduction applies within games of perfect information. A smallest counterexample would have at most seven outcomes, and the closure excludes these. The theorem follows from the chain as for three outcomes. ∎ *(Checked in Lean, `lean/ChainReduction.lean` (`reduction_tree`, `prop5'_tree`), with the chain for trees with at most seven outcomes, which the closure gives, as the hypothesis.)*
 
 Unlike the totally tight case, this proof uses no structure theorem: the tree itself gives the finite closure. It rests on the four composition rules, the reduction and one exact computer search.
 
