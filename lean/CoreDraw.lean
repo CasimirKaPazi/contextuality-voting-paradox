@@ -75,7 +75,8 @@ at `S` is the average of `i`'s utilities `U i j` for the ideals of the members `
   one Raiffa step, is individually rational at every group, so on a line with losses proportional
   to distance the call game leaves no one below their endowment.
 
-The proposition on concave loss (Section 3b) is in `CoreConcave.lean`. Not formalised here:
+The proposition on concave loss (Section 3b) is in `CoreConcave.lean`, the proposition on cautious
+proposers (Section 3h) in `CoreCautious.lean`. Not formalised here:
 Strassen's characterisation of
 safe agreements as poolings and the outcome as the expected ideal of the eventual dictator
 (Section 3f, part 3), and the computations.
