@@ -44,7 +44,7 @@ Each line names the main results already checked, by thread of the project roadm
 - **Strategic information.** Propositions 1–3, the Smith set, and the steps of Proposition 4 (`LeaderRule.lean`); Propositions 5 and 6, which derive the best replies from the weights of ties, and the counting of Proposition 4 for an abstract sequence of leaders (`StrategicInformation.lean`); Proposition 4 as one statement for the walk with memory, with ties (Proposition 7) and without, and the bridge from positions to utilities (`MemoryWalk.lean`); the frame of the strategic count as a matrix, with the Proposition (counts) and the Lemma (one voter) of the README, Section 2 (`StrategicCount.lean`).
   - *Bounds from Criteria*: Lemma 1 and the first part of Propositions 2 and 7 (`Certification.lean`); the count 2^(m−1) of Proposition 2, Proposition 3 and Corollary 5, with the rank of a count of totals as a hypothesis (`LeaderRank.lean`); Proposition 7, the count a(G) with the directions without a cycle (`Ladder.lean`), and Corollary 8 (`CondorcetNaming.lean`); Proposition 4 (`OppositeVoters.lean`).
   - *The Ballot Polytope*, Propositions 2 and 4 (`BallotPolytope.lean`); *What a Ballot Reveals*, Propositions 3 and 4, the second for preferences with ties (`Revelation.lean`); *Intensities and the Utilitarian Target*, Propositions 1 and 4 (`Intensity.lean`); *The Honest Axis*, Proposition 2 (`Honest.lean`).
-- **Equality of voters and alternatives.** Propositions 1 to 5 with the example of Section 4, with clones as a pair (`EqualityVA.lean`); the Lemma on clones and maximal lotteries, for any set of clones on margin matrices, and for profiles with a pair of clones (`ClonesMaximal.lean`).
+- **Equality of voters and alternatives.** Propositions 1 to 5 with the example of Section 4, with clones as a pair (`EqualityVA.lean`); the Lemma on clones and maximal lotteries, for any set of clones on margin matrices, and for profiles with a pair of clones (`ClonesMaximal.lean`). Propositions 6 to 20 are not formalised (Section 3 below).
 
 ## 1. Foundations to build on
 
@@ -62,6 +62,12 @@ These are definitions and toolkits that several later items need. Doing them fir
    - Open: moving the couplings and kernels of `JointDraws.lean` next to them, if a second use appears.
    - Value: the reduction proposition of *Consistency as an Extension Problem*, Section 3c (conditions J and E), now in place (`ConsistencyScenario.lean`).
    - Effort: small.
+3. **Profiles with equal ranks, clone sets of any size, and strengths in a linear order** (for *Equality of Voters and Alternatives*, Sections 6 to 9).
+   - Today: `EqualityVA.lean` and `ClonesMaximal.lean` take ballots as strict rankings (lists), profiles as multisets, and clones as a pair, the cloned candidate and one new candidate.
+   - Needed: ballots as rankings with equal ranks and as score ballots; profiles with positive weights, so that shares and a small added weight can be stated; margins and totals of such profiles; a set of clones of any size in the wider sense (every outsider above all members, below all, or equal to all), with the merged profile; candidates that no ballot distinguishes; the two conditions 1′ and 2′ of the definition in Section 6, with *settled* and *tie*.
+   - Needed for Section 9: margins and totals with values in any linear order, with the lists compared in lexicographic order as one instance. Ranked pairs and the Schulze method only compare strengths, so their statements can be made for any linear order of strengths, and then the tie-breaker of Section 9 needs no limit.
+   - Value: every item of Propositions 6 to 20 below. The statements for a pair of clones in the two files would follow from the general ones.
+   - Effort: medium. The definitions are elementary; the work is in choosing them so that merging clones and adding a ballot are easy to state.
 
 ## 2. Nearly finished: complete these
 
@@ -108,7 +114,27 @@ These are the results the project's claims stand on, by thread. Details below th
   Not planned here: Proposition 1 of *The Ballot Polytope* (the linear regime) as an analytic statement about beliefs; the notes use it as the definition of the regime. The computed parts (the smooth model, the tables of vertices) are not candidates.
 - **Equality of voters and alternatives** (note *Equality of Voters and Alternatives*). Propositions 1 to 5 are in place, with the example of Section 4 (maximal lotteries with a random voter at ties are not independent of clones) (`EqualityVA.lean`).
   - The Lemma on clones and maximal lotteries is in place, on margin matrices for any set of clones and for profiles of strict rankings with a pair of clones (`ClonesMaximal.lean`).
-  - Large: the propositions on particular rules (6 to 20), which need the existence of maximal lotteries (minimax), Pfaffians, limits, or each rule's own definition.
+  - Not yet formalised: Propositions 6 to 20, all on particular rules. They are proved by hand, with computed checks. The items below are ordered by what they need; all but the first group need the frame of item 3 in Section 1.
+  - *Small, on the present definitions or close to them.*
+    - Proposition 10: with clones in the wider sense, a neutral rule that is independent of clones gives two candidates that every ballot ranks equal probability zero. Uses only neutrality and independence of clones.
+    - The remark on sets of winners in Section 4: if the set of winners is independent of clones as a set, a random voter's favourite among the winners gives a rule that is independent of clones.
+    - The examples, as finite checks: the three-voter tie of Section 6 that no single ballot settles; the seven-voter profile of Section 9 at which locking pairs with equal lists in every order leaves two winners; the cycle with clones at which sharing equally among Schulze winners is not independent of clones; the margins at which Split Cycle has a tie that no vote removes; the score profiles of Section 7 (uniform tie-breaking, adjacent candidates that are not clones, STAR).
+  - *Rules that only compare sums; medium each.* These are the most recent proofs of the note and have been checked by computation on small random profiles only, so they are the first candidates.
+    - Proposition 19, ranked pairs. Condition 1′: with an order of the pairs that does not change when a member of the clone set takes the place of x, a pair not inside the clone set is locked exactly when its image is. Condition 2′: one more ballot, a strict ranking that contains the locked pairs, leaves the same locked pairs in every order.
+    - Proposition 20, the Schulze method. Condition 1′: the strongest paths between outsiders, and between an outsider and a member, are those of the profile without the clones; with the transitivity of "has a stronger path to it than back", which has to be proved as well. Condition 2′: the ballot that makes a chosen winner the single winner (after Schulze 2011).
+    - Proposition 12, score voting with ties broken by random voters in turn, and Proposition 18 (a), that this is the tie-breaker of Section 9.
+    - Proposition 13, BTR-score: the lemma that every group of candidates with equal totals has a king is small; the proposition is medium.
+    - For the complete rules of Propositions 19 and 20 the last ballot is drawn along the tree of clone sets (Appendix A, Step 3). A first version can take as a hypothesis a family of orders in which every clone set is consecutive and which merges to the family of the profile without the clones.
+  - *Maximal lotteries without Pfaffians; medium to large.*
+    - Existence of a maximal lottery for a skew-symmetric matrix of margins (the minimax theorem for a symmetric game, or linear duality as in `Strassen.lean`).
+    - Proposition 6 (a random voter's best maximal lottery) and Proposition 15 (a) (worst last), from the Lemma on clones, which is in place.
+    - Proposition 11 with Appendix A: narrowing by voters in turn and the order along the tree of clone sets. Large; the tree of clone sets is the main new object.
+    - Proposition 17: part (b) is immediate; part (a) is an induction over the ballots that have not come up, and needs the rule of Proposition 16.
+  - *Maximal lotteries with Pfaffians or limits; large.*
+    - Propositions 7 to 9 and Appendix B need Pfaffians of the margins, which were not found in Mathlib when this was written and would have to be built: the expansion along a row, the vanishing for an odd set, and the identity behind Proposition 8 (b).
+    - Proposition 15 (b) and Proposition 16 take a limit of maximal lotteries as added weights go to zero. Over an ordered field with infinitesimals, in place of the limit, the statements need no analysis; the Pfaffians remain.
+    - Proposition 14 with Appendix C (full ties force random ballot): linear algebra on the lotteries at profiles with all margins zero. Large.
+  - Not candidates: the survey of fifteen rules in Section 4 and the counts on random profiles.
 - **The theorems taken as hypotheses.**
   - Gibbard (1978), Corollary 2, used in `Lotteries.lean`.
   - The characterisation of Ehlers, Peters and Storcken, used in `CoreRandomBallot.lean`.
