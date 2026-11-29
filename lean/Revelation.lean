@@ -30,8 +30,7 @@
     the dictator.
 
   Not here: Propositions 1 and 2 (menus as polytopes, revealed comparisons as
-  edges), and Proposition 4 for strict rankings only, which needs the
-  theorem of Gibbard and Satterthwaite for strict preferences.
+  edges). Proposition 4 for strict rankings is in `RevelationStrict.lean`.
 -/
 
 module
