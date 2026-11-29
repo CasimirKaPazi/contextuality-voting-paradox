@@ -16,10 +16,10 @@
     with probability 1, while b, its reverse and b again give 2/3.
   * `prop2`: with at least three alternatives, no family of decision schemes
     is at every size SD-strategy-proof, Pareto-optimal and passes the
-    criterion. Gibbard's (1977) characterisation enters as the hypothesis
-    `GSCorollary.Gibbard1977`, as in `GSCorollary.lean`. Pareto-optimality
-    gives unanimity (`unanimous_of_pareto`), Corollary 2 (`GSCorollary.cor2`)
-    a mixture of dictatorships, anonymity random dictatorship
+    criterion. Pareto-optimality gives unanimity (`unanimous_of_pareto`),
+    Gibbard's random dictatorship theorem
+    (`RandomDictatorship.random_dictatorship`) a mixture of dictatorships,
+    anonymity random dictatorship
     (`GSCorollary.anonymous_uniform`); the same two profiles then give
     probability 1 and 2/3 to the top of b.
 
@@ -34,6 +34,7 @@ module
 
 public import ArrowBase
 public import GSCorollary
+public import RandomDictatorship
 
 @[expose] public section
 
@@ -173,12 +174,12 @@ lemma unanimous_of_pareto {L : (ι → Rk α) → α → ℝ} (hL1 : ∀ π, ∑
 
 end Prop2
 
-/-- **Proposition 2, sizes 1 and 3.** Given Gibbard's (1977) characterisation
-    for three voters, decision schemes for one and for three voters that are
+/-- **Proposition 2, sizes 1 and 3.** Decision schemes for one and for three
+    voters that are
     Pareto-optimal, the second SD-strategy-proof and anonymous, cannot agree on
     the profile b, reverse of b, b and the profile b, for any one ballot b. For
-    one voter neither strategy-proofness nor Gibbard's theorem is needed. -/
-theorem prop2_sizes (hα : 3 ≤ Fintype.card α) (hG : GSCorollary.Gibbard1977 (Fin 3) α)
+    one voter strategy-proofness is not needed. -/
+theorem prop2_sizes (hα : 3 ≤ Fintype.card α)
     (L₁ : (Fin 1 → Rk α) → α → ℝ) (L₃ : (Fin 3 → Rk α) → α → ℝ)
     (hL1₁ : ∀ π, ∑ x, L₁ π x = 1) (hpar₁ : ParetoOptimal L₁)
     (hL0₃ : ∀ π x, 0 ≤ L₃ π x) (hL1₃ : ∀ π, ∑ x, L₃ π x = 1)
@@ -191,9 +192,9 @@ theorem prop2_sizes (hα : 3 ≤ Fintype.card α) (hG : GSCorollary.Gibbard1977 
     unanimous_of_pareto hL1₁ hpar₁ ![b] (GSCorollary.topOf b) fun k => by
       fin_cases k
       exact GSCorollary.topOf_spec b
-  -- three voters: a mixture of dictatorships, by Corollary 2, with equal weights
+  -- three voters: a mixture of dictatorships, by Gibbard's theorem, with equal weights
   have : Nonempty (Fin 3) := ⟨0⟩
-  obtain ⟨lam, -, hs, hL3⟩ := GSCorollary.cor2 hα (hG L₃ hL0₃ hL1₃ hsp₃)
+  obtain ⟨lam, -, hs, hL3⟩ := RandomDictatorship.random_dictatorship hα hL0₃ hL1₃ hsp₃
     (unanimous_of_pareto hL1₃ hpar₃)
   have hanon : GSCorollary.Anonymous (GSCorollary.LD (α := α) lam) := by
     intro s π
@@ -214,17 +215,17 @@ theorem prop2_sizes (hα : 3 ≤ Fintype.card α) (hG : GSCorollary.Gibbard1977 
   rw [e1, e3, hu 0, hu 2] at h
   norm_num at h
 
-/-- **Proposition 2.** With at least three alternatives, and given Gibbard's
-    (1977) characterisation, no family of decision schemes, one for each size
+/-- **Proposition 2.** With at least three alternatives, no family of
+    decision schemes, one for each size
     of electorate, is SD-strategy-proof and Pareto-optimal at every size and
     satisfies the Equality Criterion. -/
-theorem prop2 (hα : 3 ≤ Fintype.card α) (hG : ∀ n, GSCorollary.Gibbard1977 (Fin n) α)
+theorem prop2 (hα : 3 ≤ Fintype.card α)
     (L : (n : ℕ) → (Fin n → Rk α) → α → ℝ)
     (hL0 : ∀ n π x, 0 ≤ L n π x) (hL1 : ∀ n π, ∑ x, L n π x = 1)
     (hsp : ∀ n, GSScenario.SDSPRule (L n)) (hpar : ∀ n, ParetoOptimal (L n))
     (hEC : Criterion L) : False := by
   obtain ⟨b⟩ : Nonempty (Rk α) := ⟨ArrowGeneral.baseRk⟩
-  exact prop2_sizes hα (hG 3) (L 1) (L 3) (hL1 1) (hpar 1) (hL0 3) (hL1 3) (hsp 3) (hpar 3)
+  exact prop2_sizes hα (L 1) (L 3) (hL1 1) (hpar 1) (hL0 3) (hL1 3) (hsp 3) (hpar 3)
     (hEC.1 3) b (hEC.2 b 1 ![b])
 
 end EqualityCriterion

@@ -125,8 +125,8 @@ Both theorems sit at the same place in the hierarchy. The difference is how they
 ## 6. Scope
 
 - **Strict preferences only.** Gibbard (1977) works with strict orderings. Indifferences were not examined.
-- **Corollary 2 cites Gibbard's characterisation** and uses only its "only if" direction. It is not reproved here, and the Lean proof takes it as a hypothesis. The direct checks are the linear programs for small cases in Section 3.
-- **Formalised in Lean:** Proposition 1 for one voter's slice (`lean/JointDraws.lean`, `prop1`) and for whole rules in the scenario (`lean/GSScenario.lean`, `gs_prop1`); Corollary 2 and the anonymous case with Gibbard (1977) as a hypothesis (`lean/GSCorollary.lean`); Proposition 3 (`lean/GSTopTwo.lean`).
+- **Corollary 2 cites Gibbard's characterisation** and uses only its "only if" direction. It is not reproved here. What the corollary needs is Gibbard's random dictatorship theorem (unanimous SD-strategy-proof schemes are mixtures of dictatorships), and that is checked in Lean with Duggan's (1996) proof (`lean/RandomDictatorship.lean`), so Corollary 2 is checked without hypothesis. The direct checks are the linear programs for small cases in Section 3.
+- **Formalised in Lean:** Proposition 1 for one voter's slice (`lean/JointDraws.lean`, `prop1`) and for whole rules in the scenario (`lean/GSScenario.lean`, `gs_prop1`); Corollary 2 and the anonymous case (`lean/GSCorollary.lean`, and without hypothesis, through the random dictatorship theorem, `lean/RandomDictatorship.lean`, `cor2_models`); Proposition 3 (`lean/GSTopTwo.lean`).
 - **Only the probabilistic models.** Possibilistic models and strong contextuality, such as whether the random top two is strongly contextual, were not examined.
 - **Renaming alternatives** was left out of G. With unanimity it changes nothing. Without unanimity it removes the constant rules as symmetric sections. The resulting placement was not worked out.
 - **Arrow without unanimity**, the empty cell of the table, was not examined.
@@ -141,6 +141,7 @@ Both theorems sit at the same place in the hierarchy. The difference is how they
 | `lean/JointDraws.lean`, `lean/Rankings.lean` | Proposition 1, both directions, for one voter's slice |
 | `lean/GSScenario.lean` | The scenario in the frame of `lean/Scenarios.lean`, and Proposition 1 for whole rules (`gs_prop1`) |
 | `lean/GSCorollary.lean` | Corollary 2 and the anonymous case, with Gibbard (1977) as a hypothesis |
+| `lean/RandomDictatorship.lean` | Gibbard's random dictatorship theorem (Duggan's proof), and with it Corollary 2 without hypothesis |
 | `lean/GSTopTwo.lean` | Proposition 3 |
 | `lean/ContextualBridge.lean` | For three alternatives, the criterion of *The Global Form*, Proposition 5, in the terms of the scenario |
 

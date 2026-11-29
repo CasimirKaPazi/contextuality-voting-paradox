@@ -22,8 +22,8 @@ Each line names the main results already checked, by thread of the project roadm
 - **Arrow and Gibbard–Satterthwaite as scenarios.**
   - Theorems 5 and 5′ of *Four Levels* (`ProbabilisticArrow.lean`, `PathPinning.lean`, `ArrowGeneral.lean`, `ArrowBase.lean`).
   - Arrow's scenario as an instance of the frame: every empirical model is non-contextual (Theorem 5′), the global sections are the dictatorships (Arrow's theorem, derived from Theorem 5′), level 3 for the voters' permutations, and division (`ArrowScenario.lean`).
-  - The Gibbard–Satterthwaite scenario, Proposition 1 to Corollary 2. Corollary 2 takes Gibbard's 1977 theorem as a hypothesis (`JointDraws.lean`, `Rankings.lean`, `GSScenario.lean`, `GSTopTwo.lean`, `GSCorollary.lean`).
-  - Propositions 1 and 2 of *The Equality Criterion and Reversal*, the second with Gibbard's 1977 theorem as a hypothesis (`EqualityCriterion.lean`).
+  - The Gibbard–Satterthwaite scenario, Proposition 1 to Corollary 2. Corollary 2 without hypothesis, through Gibbard's random dictatorship theorem (`RandomDictatorship.lean`) (`JointDraws.lean`, `Rankings.lean`, `GSScenario.lean`, `GSTopTwo.lean`, `GSCorollary.lean`).
+  - Propositions 1 and 2 of *The Equality Criterion and Reversal* (`EqualityCriterion.lean`, the second through `RandomDictatorship.lean`).
 - **C (cycles and twists).**
   - Propositions 1–5 and remark (d) of *Cycles and Twists* (`ValueSpaces.lean`, `ProbLine.lean`, `CircleTournaments.lean`, `Nerve.lean`).
   - Propositions 1–3 of *Loops of Relations* (`LoopsOfRelations.lean`).
@@ -110,12 +110,12 @@ These are the results the project's claims stand on, by thread. Details below th
   - The Lemma on clones and maximal lotteries is in place, on margin matrices for any set of clones and for profiles of strict rankings with a pair of clones (`ClonesMaximal.lean`).
   - Large: the propositions on particular rules (6 to 20), which need the existence of maximal lotteries (minimax), Pfaffians, limits, or each rule's own definition.
 - **The theorems taken as hypotheses.**
-  - Gibbard (1977), used in `GSCorollary.lean` and `EqualityCriterion.lean`.
+  - Gibbard (1977), the full characterisation (mixtures of unilateral and duple rules with strategy-proof components), used in `ContextualFraction.lean` and `ContextualBridge.lean` for three alternatives. Its corollary for unanimous rules, the random dictatorship theorem, is proved (`RandomDictatorship.lean`).
   - Gibbard (1978), Corollary 2, used in `Lotteries.lean`.
   - The characterisation of Ehlers, Peters and Storcken, used in `CoreRandomBallot.lean`.
   - For thread D, the chain for at most seven outcomes, which the structure theorem and the searches give (`ChainReduction.lean`).
 
-  Each is large. Removing the first two would make Corollary 2 of the scenario note and Theorem 6 of *Walls and Strategy* unconditional.
+  Each is large. Removing the first would make Proposition 5 of *The Global Form* unconditional (the contextual fraction), the second Theorem 6 of *Walls and Strategy*. For the first, only three alternatives are needed.
 
 ## Not planned
 
