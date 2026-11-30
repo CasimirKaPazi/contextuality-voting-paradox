@@ -101,7 +101,7 @@ In the example above every voter's best maximal lottery is the voter's favourite
 
 Zavist and Tideman order tied pairs by the ballot of one voter; drawing that voter at random keeps the rule anonymous. The computed cases for ranked pairs and Schulze are random profiles of two to six voters on three and four candidates, with the set of possible winners (part 9). *(Cited and computed as marked.)*
 
-*Remark (sets of winners).* Suppose a rule gives every profile a set of winners that is independent of clones as a set: when x is replaced by X, the winners outside X stay the same, and some clone is a winner exactly when x was one. Then breaking ties by a random voter's favourite among the winners gives a complete rule that is independent of clones, because a voter ranks a clone above every other winner exactly when the voter ranked x above them. For ranked pairs with tied pairs in every order the supposition fails at some ties (Zavist and Tideman 1989), which is why their rule orders the tied pairs instead. *(Proved.)*
+*Remark (sets of winners).* Suppose a rule gives every profile a set of winners that is independent of clones as a set: when x is replaced by X, the winners outside X stay the same, and some clone is a winner exactly when x was one. Then breaking ties by a random voter's favourite among the winners gives a complete rule that is independent of clones, because a voter ranks a clone above every other winner exactly when the voter ranked x above them. For ranked pairs with tied pairs in every order the supposition fails at some ties (Zavist and Tideman 1989), which is why their rule orders the tied pairs instead. *(Proved. Checked in Lean, `lean/ClonesWinners.lean` (`remark_winners`, with `fav_unclone`), for strict rankings with a pair of clones.)*
 
 **Further rules on strict rankings.** The same three questions for the common deterministic rules, on random profiles of three and four candidates with a candidate replaced by two or three clones (`scripts/symmetry/equality_rule_survey.py`). A rule that depends only on the margins cannot be changed by a ballot and its reverse.
 
@@ -204,7 +204,7 @@ A rule that gives probability to two candidates that no ballot distinguishes can
 
 1′. **Equal alternatives, except for candidates no ballot distinguishes.** L is independent of clones in the wider sense, for every set of clones X such that no outsider is ranked equal to X on every ballot.
 
-On strict rankings 1′ is condition 1. *(Proposition 10 proved; computed example, part 4.)*
+On strict rankings 1′ is condition 1. *(Proposition 10 proved; computed example, part 4. Checked in Lean, `lean/ClonesWinners.lean` (`prop10`), for ballots that give every candidate a value, scores or the levels of a ranking with equal ranks, with neutrality and independence of clones asked only for a pair of clones.)*
 
 **The tie-breaker.** With equal ranks a ballot orders classes of candidates, and one voter's best maximal lottery need not be unique. Draw voters at random, one after another. Each narrows the current set of maximal lotteries to those that are best for the voter's ballot: the largest total probability for its first class, then the largest for its second, and so on. When every ballot of the profile has been drawn, a random strict order of the candidates decides what is still open, in the same way. The order in which new ballots come up depends only on their shares. On strict rankings the first voter decides everything, and this is the tie-breaker of Proposition 6.
 
