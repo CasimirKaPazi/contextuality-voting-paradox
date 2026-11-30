@@ -27,7 +27,9 @@
 
   As in `RankedPairsRule.lean`, the voters are drawn all, each once, in a
   uniformly random order, and the relation of the two trees is a
-  hypothesis.
+  hypothesis. `schRule_eq_ballots`: this is the rule in the note's form
+  (`schRuleC`), with the ballots drawn until each has come up, since the
+  winners depend only on how the strengths compare (`topW_congr`).
 
   Condition 2′.
   * `sch_settled_step`, `sch_settled`: if a is the single winner on the
@@ -339,5 +341,60 @@ theorem prop20_two_prime [DecidableEq ι] (b : ι → α → ℤ) {a : α} (ha :
   exact hw c
 
 end Settled
+
+/-! ### Ballots drawn until each has come up -/
+
+section Ballots
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+open RankedPairsRule (strengthC)
+open ProfileStrengths (marg SameOrder)
+
+/-- The top winner depends only on how the strengths compare. -/
+lemma topW_congr {S₁ S₂ : Type*} [LinearOrder S₁] [LinearOrder S₂] {d₁ : α → α → S₁}
+    {d₂ : α → α → S₂} (h : SameOrder d₁ d₂) (o : List α) : topW o d₁ = topW o d₂ := by
+  have hw : Winner d₁ = Winner d₂ := funext fun a =>
+    propext (ProfileStrengths.winner_congr h a)
+  unfold topW
+  rw [hw]
+
+/-- **One draw of the Schulze method along ballots**: margins G, the
+    ballots cs in turn, then the order o; the winner highest in o. -/
+noncomputable def schOutC (G : α → α → ℤ) (cs : List (α → ℤ)) (o : List α) : α → ℝ :=
+  topW o (strengthC G cs o)
+
+lemma schOut_eq_newImgs {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → α → ℤ)
+    (s : List ι) (o : List α) :
+    schOut b s o = schOutC (marg b) (DrawnVoters.newImgs b ∅ s) o := by
+  unfold schOut schOutC
+  rw [RankedPairsRule.strengthL_eq, RankedPairsRule.newImgs_map]
+  have h := RankedPairsRule.strengthC_newImgs (marg b) o (s.map b) []
+  simp only [List.nil_append, List.toFinset_nil] at h
+  exact topW_congr h o
+
+/-- **The Schulze method with the voters voting again, in the note's
+    form**: the ballots D, with the numbers of their voters w as weights,
+    are drawn until each has come up, then the last ballot is an order
+    drawn along the tree t. (Stopping at a single winner changes nothing,
+    `schOut_of_single`.) -/
+noncomputable def schRuleC (G : α → α → ℤ) (w : (α → ℤ) → ℝ) (D : Finset (α → ℤ))
+    (t : CloneOrder.Tr α) : α → ℝ :=
+  DrawnVoters.E w D fun cs => CloneOrder.E (CloneOrder.dist t) fun o => schOutC G cs o
+
+/-- **The two forms of the rule agree** (`DrawnVoters.E_lump`): a ballot
+    that comes up again changes no comparison of strengths. -/
+theorem schRule_eq_ballots {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → α → ℤ)
+    (t : CloneOrder.Tr α) :
+    schRule b t = schRuleC (marg b) (fun c => ((univ.filter fun i => b i = c).card : ℝ))
+      (univ.image b) t := by
+  unfold schRule schRuleC
+  simp only [schOut_eq_newImgs b]
+  rw [DrawnVoters.E_lump b (fun _ => (1 : ℝ)) (fun c => ((univ.filter fun i => b i = c).card : ℝ))
+    (fun cs => CloneOrder.E (CloneOrder.dist t) fun o => schOutC (marg b) cs o) univ ∅
+    (fun _ _ => one_pos) (fun c _ => by simp)]
+  simp
+
+end Ballots
 
 end SchulzeRule

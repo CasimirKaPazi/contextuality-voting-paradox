@@ -32,8 +32,13 @@
   with the same voters. The note draws ballots until each has come up;
   the order of first appearances of the ballots is the same
   (`DrawnVoters.E_lump`), and a ballot that comes up again changes no
-  comparison of strengths (`ProfileStrengths.strength_dup_mid`); the
-  equality of the two forms of the rule is not stated here as one theorem.
+  comparison of strengths (`ProfileStrengths.strength_dup_mid`).
+  `rpRule_eq_ballots` states the equality of the two forms: the rule in the
+  note's form (`rpRuleC`) draws the ballots of the profile, each with the
+  number of its voters as weight, until each has come up, along the
+  strengths `strengthC`. A ballot that comes up again changes no comparison
+  (`strengthC_dup`, `strengthC_newImgs`) and no sign of a strength
+  (`zeros_lt_iff`), so the order of the pairs is the same (`ordOf_congr`).
   As in `CloneOrder.lean`, the relation of the two trees is a hypothesis.
 
   `shape` collects the facts about one draw that the Schulze method uses as
@@ -639,5 +644,167 @@ theorem prop19_two_prime [DecidableEq ι] [Nonempty α] (b : ι → α → ℤ) 
   simp [marg, cmp_ballot]
 
 end Settled
+
+/-! ### Ballots drawn until each has come up -/
+
+section Ballots
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+open ProfileStrengths (SameOrder)
+
+/-- A list compares with zeros as with its negation. -/
+lemma zeros_lt_iff : ∀ L : List ℤ, List.replicate L.length 0 < L ↔ L.map Neg.neg < L
+  | [] => by simp
+  | a :: L => by
+    simp only [List.length_cons, List.replicate_succ, List.map_cons, List.cons_lt_cons_iff,
+      zeros_lt_iff L]
+    constructor
+    · rintro (h | ⟨rfl, h⟩)
+      · left; omega
+      · right; simpa using h
+    · rintro (h | ⟨h1, h⟩)
+      · left; omega
+      · right; exact ⟨by omega, h⟩
+
+omit [Fintype α] [DecidableEq α] in
+lemma sameOrder_trans {S₁ S₂ S₃ : Type*} [LT S₁] [LT S₂] [LT S₃] {d₁ : α → α → S₁}
+    {d₂ : α → α → S₂} {d₃ : α → α → S₃} (h₁ : SameOrder d₁ d₂) (h₂ : SameOrder d₂ d₃) :
+    SameOrder d₁ d₃ := fun u v w z => (h₁ u v w z).trans (h₂ u v w z)
+
+/-- **Ranked pairs compares only strengths**, with the pairs above zero:
+    for strengths that compare all pairs alike and change sign with the
+    pair, the orders of the pairs are the same. -/
+lemma ordOf_congr {d₁ d₂ : α → α → List ℤ} (h : SameOrder d₁ d₂)
+    (hs₁ : ∀ u v, d₁ v u = (d₁ u v).map Neg.neg) (hs₂ : ∀ u v, d₂ v u = (d₂ u v).map Neg.neg)
+    {z₁ z₂ : List ℤ} (hz₁ : ∀ u v, z₁ = List.replicate (d₁ u v).length 0)
+    (hz₂ : ∀ u v, z₂ = List.replicate (d₂ u v).length 0) (r : α → ℕ) :
+    ordOf d₁ z₁ r = ordOf d₂ z₂ r := by
+  have hp : ∀ e : α × α, (e.1 ≠ e.2 ∧ z₁ < d₁ e.1 e.2) = (e.1 ≠ e.2 ∧ z₂ < d₂ e.1 e.2) := by
+    intro e
+    refine propext (and_congr_right' ?_)
+    rw [hz₁ e.1 e.2, hz₂ e.1 e.2, zeros_lt_iff, zeros_lt_iff, ← hs₁, ← hs₂]
+    exact h _ _ _ _
+  have hk : ∀ e f, (ztKey d₁ r e ≤ ztKey d₁ r f) = (ztKey d₂ r e ≤ ztKey d₂ r f) := by
+    intro e f
+    rw [← not_lt, ← not_lt, ProfileStrengths.ztKey_congr h]
+  unfold ordOf
+  simp only [hp, hk]
+  congr
+
+/-- The strengths along a list of ballots (levels): the margins G, the
+    comparisons of the ballots in turn, and that of the order o. -/
+def strengthC (G : α → α → ℤ) (cs : List (α → ℤ)) (o : List α) (u v : α) : List ℤ :=
+  G u v :: (cs ++ [lev o]).map fun c => cmp c u v
+
+omit [Fintype α] in
+lemma strengthL_eq {ι : Type*} [Fintype ι] (b : ι → α → ℤ) (s : List ι) (o : List α) :
+    strengthL b s o = strengthC (marg b) (s.map b) o := by
+  funext u v
+  simp [strengthL, strength, strengthC, Function.comp_def]
+
+omit [Fintype α] in
+lemma length_strengthC (G : α → α → ℤ) (cs : List (α → ℤ)) (o : List α) (u v : α) :
+    (strengthC G cs o u v).length = cs.length + 2 := by
+  simp [strengthC]
+
+omit [Fintype α] in
+lemma strengthC_swap {G : α → α → ℤ} (hG : ∀ u v, G u v = -G v u) (cs : List (α → ℤ))
+    (o : List α) (u v : α) : strengthC G cs o v u = (strengthC G cs o u v).map Neg.neg := by
+  simp only [strengthC, List.map_cons, List.map_map, Function.comp_def,
+    ProfileStrengths.cmp_swap _ u v, hG v u]
+
+omit [Fintype α] in
+/-- A ballot that comes up again, after its first appearance, changes no
+    comparison. -/
+lemma strengthC_dup (G : α → α → ℤ) {P : List (α → ℤ)} {c : α → ℤ} (hc : c ∈ P)
+    (Q : List (α → ℤ)) (o : List α) :
+    SameOrder (strengthC G (P ++ c :: Q) o) (strengthC G (P ++ Q) o) := by
+  intro u v w z
+  have e1 : ∀ u v, strengthC G (P ++ c :: Q) o u v = (G u v :: P.map fun c => cmp c u v) ++
+      (cmp c u v :: (Q ++ [lev o]).map fun c => cmp c u v) := by
+    intro u v; simp [strengthC]
+  have e2 : ∀ u v, strengthC G (P ++ Q) o u v = (G u v :: P.map fun c => cmp c u v) ++
+      ((Q ++ [lev o]).map fun c => cmp c u v) := by
+    intro u v; simp [strengthC]
+  rw [e1, e1, e2, e2]
+  by_cases hne : (G u v :: P.map fun c => cmp c u v) = (G w z :: P.map fun c => cmp c w z)
+  · have hci : cmp c u v = cmp c w z := List.map_inj_left.1 (List.cons.inj hne).2 c hc
+    rw [hne, ProfileStrengths.append_lt_append_left, ProfileStrengths.append_lt_append_left,
+      hci, List.cons_lt_cons_iff]
+    simp
+  · rw [ProfileStrengths.lt_append_iff (by simp) hne, ProfileStrengths.lt_append_iff (by simp) hne]
+
+omit [DecidableEq α] in
+lemma newImgs_map {ι : Type*} [DecidableEq ι] (m : ι → α → ℤ) :
+    ∀ (S : Finset (α → ℤ)) (s : List ι),
+      DrawnVoters.newImgs m S s = DrawnVoters.newImgs id S (s.map m)
+  | _, [] => rfl
+  | S, i :: s => by
+    simp only [DrawnVoters.newImgs, List.map_cons, id]
+    split_ifs
+    · exact newImgs_map m S s
+    · rw [newImgs_map m _ s]
+
+/-- **Only the first appearances count.** After the ballots P, the
+    strengths along the ballots cs compare as those along the ballots of cs
+    not yet seen, each at its first appearance (`DrawnVoters.newImgs`). -/
+lemma strengthC_newImgs (G : α → α → ℤ) (o : List α) :
+    ∀ (cs P : List (α → ℤ)), SameOrder (strengthC G (P ++ cs) o)
+      (strengthC G (P ++ DrawnVoters.newImgs id P.toFinset cs) o)
+  | [], P => fun _ _ _ _ => by simp [DrawnVoters.newImgs]
+  | c :: cs, P => by
+    simp only [DrawnVoters.newImgs, id]
+    split_ifs with hc
+    · exact sameOrder_trans (strengthC_dup G (List.mem_toFinset.1 hc) cs o)
+        (strengthC_newImgs G o cs P)
+    · have h := strengthC_newImgs G o cs (P ++ [c])
+      have e : (P ++ [c]).toFinset = insert c P.toFinset := by
+        ext a; simp
+      rw [e] at h
+      simpa using h
+
+/-- **One draw of ranked pairs along ballots**: margins G, the ballots cs
+    in turn, then the order o. -/
+noncomputable def rpOutC (G : α → α → ℤ) (cs : List (α → ℤ)) (o : List α) : α → ℝ :=
+  winVec (lock (ordOf (strengthC G cs o) (List.replicate (cs.length + 2) 0) (pos o)))
+
+/-- One draw along the voters gives what the draw along the new ballots
+    gives. -/
+lemma rpOut_eq_newImgs {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → α → ℤ) (s : List ι)
+    (o : List α) : rpOut b s o = rpOutC (marg b) (DrawnVoters.newImgs b ∅ s) o := by
+  unfold rpOut rpOutC
+  rw [strengthL_eq, newImgs_map]
+  have h := strengthC_newImgs (marg b) o (s.map b) []
+  simp only [List.nil_append, List.toFinset_nil] at h
+  rw [ordOf_congr h (strengthC_swap (marg_swap b) _ o) (strengthC_swap (marg_swap b) _ o)
+    (fun u v => by rw [length_strengthC, List.length_map]; rfl)
+    (fun u v => by rw [length_strengthC])]
+
+/-- **Ranked pairs with the voters voting again, in the note's form**: the
+    ballots D, with the numbers of their voters w as weights, are drawn
+    until each has come up, the order of their first appearances counting,
+    then the last ballot is an order drawn along the tree t. -/
+noncomputable def rpRuleC (G : α → α → ℤ) (w : (α → ℤ) → ℝ) (D : Finset (α → ℤ))
+    (t : CloneOrder.Tr α) : α → ℝ :=
+  DrawnVoters.E w D fun cs => CloneOrder.E (CloneOrder.dist t) fun o => rpOutC G cs o
+
+/-- **The two forms of the rule agree.** Drawing every voter once in a
+    uniformly random order gives the lottery of drawing the ballots of the
+    profile, each with the number of its voters as weight, until each has
+    come up (`DrawnVoters.E_lump`): a ballot that comes up again changes no
+    comparison and no sign of a strength. -/
+theorem rpRule_eq_ballots {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → α → ℤ)
+    (t : CloneOrder.Tr α) :
+    rpRule b t = rpRuleC (marg b) (fun c => ((univ.filter fun i => b i = c).card : ℝ))
+      (univ.image b) t := by
+  unfold rpRule rpRuleC
+  simp only [rpOut_eq_newImgs b]
+  rw [DrawnVoters.E_lump b (fun _ => (1 : ℝ)) (fun c => ((univ.filter fun i => b i = c).card : ℝ))
+    (fun cs => CloneOrder.E (CloneOrder.dist t) fun o => rpOutC (marg b) cs o) univ ∅
+    (fun _ _ => one_pos) (fun c _ => by simp)]
+  simp
+
+end Ballots
 
 end RankedPairsRule
