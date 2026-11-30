@@ -32,6 +32,9 @@
     and Step 2 along one sequence of voters: the set for p′ is S ⊗ E, with
     S the set for p after the same voters. The distribution over the
     sequences is `DrawnVoters.E_clones`.
+  * `narrowL_stable`, `narrowSeq_dup`: narrowing again by a ballot that has
+    already come up changes nothing, so the voters of p′ whose ballot of p
+    has already come up can be dropped (as `DrawnVoters.newImgs` does).
   * `step4`: Step 4. A strict order of p′ with X consecutive is such a
     ballot, and the lotteries it leaves for p′ merge to those that the order
     with x in place of X leaves for p (`merge_image_tensor`).
@@ -116,6 +119,59 @@ lemma narrowL_subset (L : List (Finset β)) (S : Set (β → ℝ)) : narrowL L S
   induction L generalizing S with
   | nil => exact subset_rfl
   | cons C L ih => exact (ih _).trans (N_subset _ _)
+
+/-- **Narrowing again changes nothing.** After narrowing by a ballot, every
+    class total of the ballot is constant on the set and on its subsets, so
+    narrowing a subset by the same ballot again leaves it as it is. -/
+lemma narrowL_stable (r : List (Finset β)) :
+    ∀ {S T : Set (β → ℝ)}, T ⊆ narrowL r S → narrowL r T = T := by
+  induction r with
+  | nil => intro S T _; rfl
+  | cons C r ih =>
+    intro S T hT
+    have hTN : T ⊆ N (tot C) S := hT.trans (narrowL_subset r _)
+    have hN : N (tot C) T = T := by
+      ext q; constructor
+      · exact fun h => h.1
+      · intro hq
+        refine ⟨hq, fun q' hq' => ?_⟩
+        have h1 := (hTN hq').2 q (hTN hq).1
+        have h2 := (hTN hq).2 q' (hTN hq').1
+        linarith
+    show narrowL r (N (tot C) T) = T
+    rw [hN]
+    exact ih hT
+
+/-- Narrowing by voters in turn. -/
+def narrowSeq (rs : List (List (Finset β))) (S : Set (β → ℝ)) : Set (β → ℝ) :=
+  rs.foldl (fun S r => narrowL r S) S
+
+lemma narrowSeq_subset (rs : List (List (Finset β))) (S : Set (β → ℝ)) :
+    narrowSeq rs S ⊆ S := by
+  induction rs generalizing S with
+  | nil => exact subset_rfl
+  | cons r rs ih => exact (ih _).trans (narrowL_subset r S)
+
+lemma narrowSeq_append (rs₁ rs₂ : List (List (Finset β))) (S : Set (β → ℝ)) :
+    narrowSeq (rs₁ ++ rs₂) S = narrowSeq rs₂ (narrowSeq rs₁ S) := List.foldl_append
+
+/-- After a ballot has come up, the set lies inside its narrowing. -/
+lemma narrowSeq_sub_of_mem {r : List (Finset β)} :
+    ∀ {rs : List (List (Finset β))}, r ∈ rs → ∀ S : Set (β → ℝ),
+      ∃ S' : Set (β → ℝ), narrowSeq rs S ⊆ narrowL r S'
+  | r' :: rs, h, S => by
+    rcases List.mem_cons.1 h with rfl | h
+    · exact ⟨S, narrowSeq_subset rs _⟩
+    · exact narrowSeq_sub_of_mem h _
+
+/-- **A ballot that comes up again changes nothing.** -/
+theorem narrowSeq_dup {r : List (Finset β)} {rs₁ : List (List (Finset β))} (hr : r ∈ rs₁)
+    (rs₂ : List (List (Finset β))) (S : Set (β → ℝ)) :
+    narrowSeq (rs₁ ++ r :: rs₂) S = narrowSeq (rs₁ ++ rs₂) S := by
+  rw [narrowSeq_append, narrowSeq_append]
+  obtain ⟨S', hS'⟩ := narrowSeq_sub_of_mem hr S
+  show narrowSeq rs₂ (narrowL r (narrowSeq rs₁ S)) = _
+  rw [narrowL_stable r hS']
 
 end Narrow
 
@@ -461,9 +517,6 @@ theorem step1_form {r' : List (Finset (O ⊕ X))} {r : List (Finset (Option O))}
   · exact narrow_join r hEne hEd S
   · exact step1 A B hcov hS hSne hS0 hE hEne hEd
 
-/-- Narrowing by voters in turn. -/
-def narrowSeq {β : Type*} (rs : List (List (Finset β))) (S : Set (β → ℝ)) : Set (β → ℝ) :=
-  rs.foldl (fun S r => narrowL r S) S
 
 omit [DecidableEq X] in
 /-- **Step 2, along one sequence of voters.** After any sequence of voters
