@@ -65,9 +65,9 @@
     higher and then the lower candidate in the last ballot (`ztKey`), the
     orders match (through `matching_of_keys`).
 
-  Remark on the note's proof. The note says that of two pairs of p′ that are
-  not inside X and have different images, the one that comes first has
-  the image that comes first. With pairs of equal strength ordered by the
+  Remark on the note's proof. An earlier version of the note said that of
+  two pairs of p′ that are not inside X and have different images, the one
+  that comes first has the image that comes first. With pairs of equal strength ordered by the
   last ballot this fails: with clones a above b in the last ballot and
   outsiders z above y below them, (a, y) comes before (b, z), while (x, z)
   comes before (x, y). On random margins with three or four candidates and
@@ -75,7 +75,7 @@
   that a pair is locked exactly when its image is, held in all. The proof
   uses the order only to lift a path against the image of a pair e′ by the
   clone of e′, and for two lifts by the same clone the order is that of the
-  images. `Matching` asks only for this.
+  images. `Matching` asks only for this, and the note now says the same.
 
   Not here: the step from profiles to the strengths of the clones, the last
   ballot drawn along the tree of clone sets, and the rule on profiles.
