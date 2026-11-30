@@ -3,7 +3,8 @@
   Voters and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
   Sections 4 and 8): the existence of maximal lotteries, condition 1′ of
   Proposition 6 (best first) and of Proposition 15 (a) (worst last),
-  Proposition 15 (c), Proposition 7 (a) and (c), and Proposition 9.
+  Proposition 15 (c), Proposition 7 (a) and (c), Proposition 9, and condition
+  2′ of Propositions 6 and 15 for strict rankings.
 
   Setting. Candidates form a finite type α with skew-symmetric margins G,
   and a lottery π is maximal if πᵀG ≥ 0 (`ClonesMaximal.IsMaxL`).
@@ -52,6 +53,13 @@
     rankings in the encoding of `EqualityVA.lean`, an odd number of voters
     gives odd margins (`margZ_parity`), so the maximal lottery is unique
     (`prop7c_profile`).
+  * `settled_of_odd`, `tie_one_ballot`: condition 2′ of Propositions 6 and
+    15 (a) for strict rankings, for every rule that gives the maximal lottery
+    where it is unique (`GivesUnique`, as `rule` does by `rule_unique`): a
+    balanced profile adds nothing to any margin and an even number of
+    voters (`balanced_margZ`), so a profile with an odd number of voters is
+    settled, and every tie becomes settled when any one strict ballot is
+    added.
   * `prop9`: Proposition 9: for integer margins G, a strict ranking r (ranks,
     with margins `Schulze.ballot`) and k ≥ 2, the margins k G + R of k
     copies of a profile with the ballot r have a unique maximal lottery.
@@ -63,10 +71,7 @@
     worst last: with all margins zero, every voter's first candidate gets
     the voter's share, which is random ballot.
 
-  Not here: condition 2′ of Propositions 6 and 15 in full, which needs also
-  that a tie becomes settled when one ballot is added (the profiles where
-  the rule depends only on margins are settled, and Proposition 7 (c)
-  gives that an odd electorate has a unique maximal lottery); Proposition 9
+  Not here: Proposition 9
   for profiles of rankings with equal ranks (here on margins);
   the third rule of Proposition 15 (b), a limit; and the step from profiles
   of strict rankings to clone margins for clone sets of more than two
@@ -838,6 +843,70 @@ theorem prop7c_profile {p : Multiset (List (Fin m))} (hp : ValidP p) (hodd : Odd
   obtain ⟨k, hk⟩ := hodd
   rw [hk]; push_cast
   rw [show (2 : ZMod 2) = 0 from rfl]; ring
+
+lemma margZ_add (p q : Multiset (List (Fin m))) (x y : Fin m) :
+    margZ (p + q) x y = margZ p x y + margZ q x y := by
+  simp [margZ_eq, Multiset.map_add, Multiset.sum_add]
+
+lemma term_reverse {b : List (Fin m)} (hb : ValidB b) (x y : Fin m) :
+    term b.reverse x y = -term b x y := by
+  rw [term_skew hb x y, neg_neg]
+  simp [term, above, List.sublist_reverse_iff]
+
+lemma margZ_pair {b : List (Fin m)} (hb : ValidB b) (x y : Fin m) : margZ (pair b) x y = 0 := by
+  simp [pair, margZ_eq, term_reverse hb]
+
+/-- A balanced profile adds nothing to any margin and an even number of
+    voters. -/
+lemma balanced_margZ {Q : Multiset (List (Fin m))} (hQ : Balanced Q) :
+    (∀ x y, margZ Q x y = 0) ∧ Even Q.card := by
+  obtain ⟨bs, hbs, rfl⟩ := hQ
+  induction bs with
+  | nil => simp [margZ]
+  | cons b bs ih =>
+    obtain ⟨h1, h2⟩ := ih (fun c hc => hbs c (by simp [hc]))
+    refine ⟨fun x y => ?_, ?_⟩
+    · simp only [List.map_cons, List.sum_cons]
+      rw [margZ_add, margZ_pair (hbs b (by simp)), h1, add_zero]
+    · simp only [List.map_cons, List.sum_cons, Multiset.card_add]
+      have : (pair b).card = 2 := by simp [pair]
+      rw [this]
+      exact Even.add even_two h2
+
+/-- The rule gives the maximal lottery wherever it is unique. -/
+def GivesUnique (L : Rule m) : Prop :=
+  ∀ p π, ValidP p → (∀ σ, IsMaxLot p σ ↔ σ = π) → L p = π
+
+/-- **Odd electorates are settled**, for every rule that gives the maximal
+    lottery wherever it is unique. -/
+theorem settled_of_odd (hm : 0 < m) {L : Rule m} (hL : GivesUnique L)
+    {p : Multiset (List (Fin m))} (hp : ValidP p) (hodd : Odd p.card) : Settled L p := by
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have hskew : Skew (fun x y => (margZ p x y : ℝ)) := fun a b => by
+    simp only [margZ_skew hp a b, Int.cast_neg]
+  obtain ⟨π, hπ⟩ := exists_maxL hskew
+  have huniq : ∀ σ, IsMaxLot p σ ↔ σ = π :=
+    fun σ => ⟨fun h => prop7c_profile hp hodd h hπ, fun h => h ▸ hπ⟩
+  intro Q hQ
+  obtain ⟨hm0, hev⟩ := balanced_margZ hQ
+  have hpQ : ValidP (p + Q) := validP_add hp (validP_balanced hQ)
+  have hsame : ∀ σ, IsMaxLot (p + Q) σ ↔ IsMaxLot p σ := by
+    intro σ
+    simp only [IsMaxLot, margZ_add, hm0, add_zero]
+  rw [hL p π hp huniq, hL (p + Q) π hpQ (fun σ => (hsame σ).trans (huniq σ))]
+
+/-- **Condition 2′ of Propositions 6 and 15**, for strict rankings: every
+    tie becomes settled when any one strict ballot is added, since a tie has
+    an even number of voters. -/
+theorem tie_one_ballot (hm : 0 < m) {L : Rule m} (hL : GivesUnique L)
+    {p : Multiset (List (Fin m))} (hp : ValidP p) (htie : ¬ Settled L p) {r : List (Fin m)}
+    (hr : ValidB r) : Settled L (p + {r}) := by
+  have hev : Even p.card := by
+    rcases Nat.even_or_odd p.card with h | h
+    · exact h
+    · exact absurd (settled_of_odd hm hL hp h) htie
+  apply settled_of_odd hm hL (validP_add hp (fun b hb => by simp at hb; exact hb ▸ hr))
+  simpa using hev.add_one
 
 end Prop7cProfile
 
