@@ -31,7 +31,9 @@
   * `prop2`: no family of rules, one for each number of candidates, is
     neutral, a lottery, EC-V and independent of clones. Only two and three
     candidates are used (`prop2_sizes`): {ab, ba} gives a one half, its clone
-    {a a′ b, b a′ a} gives a, a′ and b one third each.
+    {a a′ b, b a′ a} gives a, a′ and b one third each. The count from m − 1
+    to m candidates, 2/m for the cloned group against 1/(m − 1), for every
+    m − 1 ≥ 2 (`prop2_count`).
 
   * `prop4`: for a neutral lottery rule independent of clones, with three or
     more candidates, every profile {b, b̃} is a tie (not `Settled`). If it were
@@ -493,6 +495,22 @@ theorem prop4 (L : ∀ m, Rule m) (hlot : ∀ m, 0 < m → Lottery (L m)) (hn : 
   rw [pair_rev_fixed, Fin.revPerm_apply] at hρ
   rw [hρ, ← hgroup] at hy
   have hpos : (0 : ℝ) < 1 / ((k + 1 + 1 : ℕ) : ℝ) := by positivity
+  linarith
+
+/-- **Proposition 2, from m − 1 to m candidates**, for every m − 1 ≥ 2: at
+    the balanced profile {b, b̃} whose top two are clones, EC-V gives the
+    cloned group 2/m, while independence of clones asks for the 1/(m − 1)
+    of the merged candidate. -/
+theorem prop2_count (L : ∀ m, Rule m) (hlot : ∀ m, 0 < m → Lottery (L m)) (hn : ∀ m, Neutral (L m))
+    (hL : ∀ m, ECV (L m)) (hic : IndepClones L) {k : ℕ} (hk : 1 ≤ k) : False := by
+  have hP := balanced_pair (tgt_valid k)
+  obtain ⟨-, hgroup⟩ := hic (k + 1) 0 (pair (tgt k)) (validP_balanced hP) (clone_tgt k)
+  rw [unclone_pair_tgt, prop1 (hlot _ (by omega)) (hn _) (hL _) hP,
+    prop1 (hlot _ (by omega)) (hn _) (hL _) hP,
+    prop1 (hlot _ (by omega)) (hn _) (hL _) (balanced_pair (finRange_valid _))] at hgroup
+  have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  push_cast at hgroup
+  field_simp at hgroup
   linarith
 
 /-! ### Proposition 5 -/
