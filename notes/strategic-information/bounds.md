@@ -121,7 +121,7 @@ The Ballot Front Finder Lab tests reinforcement at the boundaries between winner
 Three other criteria tested there give no bound on the count, and are placed here for that reason.
 
 - *Participation* (a further ballot never ends the win of a candidate it ranks above the one who gains). Methods that count totals satisfy it. Moulin (1988) showed that a method which always elects the Condorcet winner can satisfy it with three candidates and cannot with four or more. The lab finds this again: the methods that read only the margins pass with three candidates and fail with four. This is a cost of using the third level to name the Condorcet winner, from four candidates on, and not a limit on what a count holds: instant runoff has a count large enough for the third level and fails participation with three candidates for another reason.
-- *Later-no-harm and later-no-help* (a further preference on a ballot neither ends the win of a candidate ranked before it nor brings one about). No method that always elects the Condorcet winner satisfies either (Woodall 1997†). In the lab the methods that pass both are instant runoff, its truncated form and the supplementary vote; every method that reads the margins fails both. Again a cost at the third level, paid by those methods that use it.
+- *Later-no-harm and later-no-help* (a further preference on a ballot neither ends the win of a candidate ranked before it nor brings one about). Where ballots may be truncated, no method that always elects the Condorcet winner satisfies either, and no method satisfies both while electing the Condorcet winner on profiles of full rankings (Woodall 1997, Theorem 2 (b) and (c), for rules that do not answer every profile near a three-way tie with a tie; read in the original). In the lab the methods that pass both are instant runoff, its truncated form and the supplementary vote; every method that reads the margins fails both. Again a cost at the third level, paid by those methods that use it.
 - *Monotonicity* is passed and failed on every level (Dowdall with truncation and three candidates fails it on the first; the margin methods pass it on the third), and implies nothing here.
 
 *(Interpretation of the cited theorems and the lab's table.)*
@@ -142,6 +142,6 @@ Three other criteria tested there give no bound on the count, and are placed her
 - Moulin, H. (1988). Condorcet's principle implies the no show paradox. *Journal of Economic Theory* 45(1), 53–64.
 - Myerson, R. B. (1995). Axiomatic derivation of scoring rules without the ordering assumption. *Social Choice and Welfare* 12, 59–74.
 - Smith, J. H. (1973). Aggregation of preferences with variable electorate. *Econometrica* 41, 1027–1041.
-- Woodall, D. R. (1997). Monotonicity of single-seat preferential election rules. *Discrete Applied Mathematics* 77, 81–98. †
+- Woodall, D. R. (1997). Monotonicity of single-seat preferential election rules. *Discrete Applied Mathematics* 77, 81–98.
 - Young, H. P. (1975). Social choice scoring functions. *SIAM Journal on Applied Mathematics* 28, 824–838.
 - Young, H. P. and Levenglick, A. (1978). A consistent extension of Condorcet's election principle. *SIAM Journal on Applied Mathematics* 35, 285–300.

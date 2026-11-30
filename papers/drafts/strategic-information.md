@@ -209,7 +209,7 @@ Open:
 - Myerson, R. B. (1995). Axiomatic derivation of scoring rules without the ordering assumption. *Social Choice and Welfare* 12, 59-74.
 - Myerson, R. B. and Weber, R. J. (1993). A theory of voting equilibria. *American Political Science Review* 87, 102-114.
 - Núñez, M. and Laslier, J.-F. (2014). Preference intensity representation: strategic overstating in large elections. *Social Choice and Welfare* 42(2), 313-340.
-- Satterthwaite, M. A. (1975). Strategy-proofness and Arrow's conditions. *Journal of Economic Theory* 10, 187-217. †
+- Satterthwaite, M. A. (1975). Strategy-proofness and Arrow's conditions. *Journal of Economic Theory* 10, 187-217.
 - Smith, J. H. (1973). Aggregation of preferences with variable electorate. *Econometrica* 41, 1027-1041.
 - Weber, R. J. (1978). Comparison of voting systems. Cowles Foundation Discussion Paper 498. †
 - Xia, L. and Conitzer, V. (2010). Compilation complexity of common voting rules. *Proceedings of AAAI 2010*, 915-920.

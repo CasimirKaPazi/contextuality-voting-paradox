@@ -54,7 +54,7 @@ In each family a consistency requirement can be stated. Each is a requirement th
 |---|---|---|
 | Manipulability | a voter gains by misreporting | Gibbard 1973, Satterthwaite 1975; Theorem 3 of *Walls and Strategy* |
 | Non-monotonicity | ranking a candidate higher makes them lose (IRV) | Muller–Satterthwaite 1977: strong monotonicity with Pareto on three or more alternatives ⇒ dictator |
-| Later-no-harm / later-no-help | adding a lower preference hurts or helps an earlier one | Woodall's criteria†; mutually incompatible with Condorcet consistency |
+| Later-no-harm / later-no-help | adding a lower preference hurts or helps an earlier one | Woodall's criteria (Woodall 1997, Theorem 2); each incompatible with Condorcet consistency where ballots may be truncated, and the two together also on full rankings |
 | Burial and compromise | strategic ranking of a rival lower, or a favourite lower | from a sincere Condorcet winner, burial requires creating a cycle (Proposition 1 of *Walls and Strategy*); within an existing cycle it can also work through the tie-breaking |
 
 ### 2.5 Order of procedure varies
@@ -161,5 +161,6 @@ The mechanism needs four roles — a first choice that harms the second, a secon
 - Smith, J. H. (1973). Aggregation of preferences with variable electorate. *Econometrica* 41, 1027–1041.
 - Zavist, T. M. and Tideman, T. N. (1989). Complete independence of clones in the ranked pairs rule. *Social Choice and Welfare* 6, 167–173.
 - Tideman, T. N. (1987). Independence of clones as a criterion for voting rules. *Social Choice and Welfare* 4, 185–206.
+- Woodall, D. R. (1997). Monotonicity of single-seat preferential election rules. *Discrete Applied Mathematics* 77, 81–98.
 - Young, H. P. (1975). Social choice scoring functions. *SIAM Journal on Applied Mathematics* 28, 824–838.
 - Young, H. P. and Levenglick, A. (1978). A consistent extension of Condorcet's election principle. *SIAM Journal on Applied Mathematics* 35, 285–300.
