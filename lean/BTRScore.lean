@@ -51,10 +51,20 @@
     that no outsider has, such as the totals followed by the scores on the
     drawn ballots, has the clones consecutive (`sorted_expand`).
 
-  Not here: the probabilities of condition 1′, with the voters drawn at
-  random (for each sequence of drawn voters the keys of the clones are
-  those of x, so `prop13_clones` applies to every sequence); the step from
-  score ballots to `CloneBeats`; that a ballot and its reverse leave the order of the totals and the
+  * `prop13_score`: condition 1′ on score profiles. With x replaced by
+    clones that have its score on every ballot (`ScoreVoting.ext`), the
+    clones beat and are beaten as x is and tie with each other
+    (`cloneBeats_score`); the keys (`keyS`: the total, then the scores on
+    the drawn ballots) of the clones are those of x, and by the exception
+    no outsider's key is, once every ballot has been drawn. So for every
+    sequence of drawn ballots, and however the remaining ties are broken,
+    BTR along the order of p′ elects a clone exactly when it elects x along
+    an order of p sorted by the same keys, and otherwise the same
+    candidate. The ballots of p′ correspond one to one to those of p, so
+    the drawn sequences have the same probabilities.
+
+  Not here: the probabilities written out as a sum over the sequences of
+  drawn ballots; that a ballot and its reverse leave the order of the totals and the
   margins unchanged (they add K to every total and nothing to any margin);
   and the example with seven candidates and the Paley tournament.
 -/
@@ -62,6 +72,7 @@
 module
 
 public import Mathlib
+public import ScoreVoting
 
 @[expose] public section
 
@@ -854,5 +865,84 @@ theorem prop13_clones [Nonempty X] (hc : CloneBeats B B') {K : Type*} [LinearOrd
   exact ⟨l, hnd', hall', hs', btr_expand hc hcl' l⟩
 
 end Clones
+
+/-! ### Condition 1′ on score profiles -/
+
+section Score
+
+open ScoreVoting (Ballot ext tot tot_ext)
+
+variable {O X : Type*}
+
+/-- The margin of u over v in a profile of score ballots. -/
+def margS {α : Type*} (p : Multiset (Ballot α)) (u v : α) : ℤ :=
+  (p.map fun b => Int.sign ((b u : ℤ) - b v)).sum
+
+/-- u beats v: a positive margin. -/
+def BS {α : Type*} (p : Multiset (Ballot α)) (u v : α) : Prop := 0 < margS p u v
+
+instance {α : Type*} (p : Multiset (Ballot α)) : DecidableRel (BS p) := fun u v => by
+  unfold BS; infer_instance
+
+/-- The key of a candidate: its total, then its scores on the drawn ballots
+    in turn, compared in lexicographic order. -/
+def keyS {α : Type*} (p : Multiset (Ballot α)) (σ : List (Ballot α)) (c : α) : List ℕ :=
+  tot p c :: σ.map fun b => b c
+
+lemma margS_ext (p : Multiset (Ballot (Option O))) (u v : O ⊕ X) :
+    margS (p.map ext) u v = margS p (Schulze.proj u) (Schulze.proj v) := by
+  simp only [margS, Multiset.map_map]
+  rfl
+
+/-- With x replaced by clones that have its score on every ballot, the
+    clones beat and are beaten as x is, and tie with each other. -/
+theorem cloneBeats_score (p : Multiset (Ballot (Option O))) :
+    CloneBeats (BS p) (BS (p.map (ext (X := X)))) where
+  out_out u v := by simp only [BS, margS_ext]; rfl
+  out_cl u k := by simp only [BS, margS_ext]; rfl
+  cl_out k u := by simp only [BS, margS_ext]; rfl
+  cl_cl k l := by
+    rw [BS, margS_ext]
+    simp [Schulze.proj, margS]
+
+lemma keyS_ext (p : Multiset (Ballot (Option O))) (σ : List (Ballot (Option O))) (c : O ⊕ X) :
+    keyS (p.map ext) (σ.map ext) c = keyS p σ (Schulze.proj c) := by
+  simp [keyS, tot_ext, Function.comp_def, ScoreVoting.ext]
+
+/-- **Condition 1′ of Proposition 13 on score profiles.** Let p′ arise from
+    p by replacing x with clones that have its score on every ballot, and
+    let no outsider have the score of x on every ballot (the exception).
+    Let the drawn ballots σ include every ballot of p, and let the order of
+    p′ be sorted by the totals and then the scores on the drawn ballots,
+    with any remaining ties broken in any way. Then there is an order of p,
+    sorted by the same keys, along which BTR elects x exactly when BTR along
+    the order of p′ elects a clone, and otherwise the same candidate. -/
+theorem prop13_score [Nonempty X] (p : Multiset (Ballot (Option O)))
+    (σ : List (Ballot (Option O))) (hσ : ∀ b ∈ p, b ∈ σ)
+    (hexc : ∀ u, ∃ b ∈ p, b (some u) ≠ b none) {l' : List (O ⊕ X)} (hnd : l'.Nodup)
+    (hall : ∀ a, a ∈ l')
+    (hs : l'.Pairwise fun a b => keyS (p.map ext) (σ.map ext) a ≤ keyS (p.map ext) (σ.map ext) b) :
+    ∃ l : List (Option O), l.Nodup ∧ (∀ a, a ∈ l) ∧
+      (l.Pairwise fun a b => keyS p σ a ≤ keyS p σ b) ∧
+      (btr (BS (p.map ext)) l').map φ = btr (BS p) l := by
+  have hcl : ∀ k : X, keyS (p.map ext) (σ.map ext) (.inr k) = keyS p σ none := fun k => by
+    rw [keyS_ext]; rfl
+  have hout : ∀ u : O, keyS (p.map ext) (σ.map ext) (.inl u : O ⊕ X) ≠ keyS p σ none := by
+    intro u h
+    rw [keyS_ext] at h
+    obtain ⟨b, hb, hne⟩ := hexc u
+    simp only [keyS, List.cons.injEq] at h
+    exact hne (List.map_inj_left.1 h.2 b (hσ b hb))
+  obtain ⟨l, hnd', hall', hs', hw⟩ :=
+    prop13_clones (cloneBeats_score p) _ hcl hout hnd hall hs
+  refine ⟨l, hnd', hall', hs'.imp fun {a b} h => ?_, hw⟩
+  have e : ∀ a : Option O, Option.elim a (keyS p σ none)
+      (fun u => keyS (p.map ext) (σ.map (ext (X := X))) (.inl u)) = keyS p σ a := by
+    intro a; cases a with
+    | none => rfl
+    | some u => rw [Option.elim_some, keyS_ext]; rfl
+  rwa [e, e] at h
+
+end Score
 
 end BTRScore

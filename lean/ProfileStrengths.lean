@@ -124,7 +124,8 @@ def SameOrder {S₁ S₂ : Type*} [LT S₁] [LT S₂] (d₁ : α → α → S₁
 
 /-- **Voters drawn after every ballot has come up change no comparison.** -/
 lemma strength_dups (b : ι → α → ℤ) (s : List ι) {t : List ι}
-    (ht : ∀ j ∈ t, ∃ i ∈ s, ∀ u v, cmp (b j) u v = cmp (b i) u v) : SameOrder (strength b (s ++ t)) (strength b s) := by
+    (ht : ∀ j ∈ t, ∃ i ∈ s, ∀ u v, cmp (b j) u v = cmp (b i) u v) :
+    SameOrder (strength b (s ++ t)) (strength b s) := by
   induction t using List.reverseRecOn with
   | nil => intro u v w z; simp
   | append_singleton t j ih =>
@@ -159,7 +160,8 @@ lemma reach_eq_level {d : α → α → S₁} {s : S₁} {u v : α} (h : Reach d
   have hstep : Step d s = Step d (d m.1 m.2) := by
     funext x y
     simp only [Step, eq_iff_iff]
-    refine and_congr_right fun _ => ⟨fun h => hmin (x, y) (by simp [T, h]), fun h => hsm.trans h⟩
+    refine and_congr_right fun _ =>
+      ⟨fun h => hmin (x, y) (by simp [T, h]), fun h => hsm.trans h⟩
   exact ⟨m.1, m.2, fun x y => by unfold Reach; rw [hstep]⟩
 
 omit [Fintype α] in
