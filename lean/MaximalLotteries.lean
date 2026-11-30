@@ -73,7 +73,7 @@
 
   Not here: Proposition 9
   for profiles of rankings with equal ranks (here on margins);
-  the third rule of Proposition 15 (b), a limit; and the step from profiles
+  the third rule of Proposition 15 (b), a limit (in `VoteAgain.lean`); and the step from profiles
   of strict rankings to clone margins for clone sets of more than two
   members (for a pair, `ClonesMaximal.lemma_clones_profile`).
 -/
