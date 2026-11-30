@@ -37,9 +37,18 @@
     locking is computed step by step: a pair is left out by an explicit
     path, kept by a set closed under the locked pairs (`no_path`).
 
+  * `splitCycle_tie`, `schulze_GS`, `rankedPairs_GS`, Section 4: with a
+    beating b and b beating c by 10, c beating a and d beating c by 6, a
+    beating d and d beating b by 2, the winners of Split Cycle (`SCWinner`,
+    the undefeated candidates, with x defeating y when y does not reach x
+    with steps at least as strong as the margin) are a and d in k copies of
+    the profile with any one ballot added, for every k ≥ 1: the tie fills a
+    region. At the profile Schulze elects d and ranked pairs a (for the
+    order of the pairs `ordGS`).
+
   Not here: the other examples of Sections 4, 6 and 9 (the six candidates of
-  Section 6, Schulze with clones, Split Cycle), which need the complete
-  rules on profiles.
+  Section 6, Schulze with clones), which need the complete rules on
+  profiles.
 -/
 
 module
@@ -639,5 +648,145 @@ theorem rp7_example :
   decide
 
 end RankedPairs7
+
+/-! ### Section 4: Split Cycle -/
+
+section SplitCycle
+
+open Schulze
+
+/-- x defeats y under Split Cycle: a positive margin, larger than the
+    weakest margin of every cycle through x → y, that is, y does not reach x
+    with steps at least as strong. -/
+def SCDefeats (M : Fin 4 → Fin 4 → ℤ) (x y : Fin 4) : Prop := 0 < M x y ∧ ¬ Reach M (M x y) y x
+
+/-- The winners of Split Cycle: the undefeated candidates. -/
+def SCWinner (M : Fin 4 → Fin 4 → ℤ) (y : Fin 4) : Prop := ∀ x, ¬ SCDefeats M x y
+
+/-- The margins of the example: a beats b and b beats c by 10, c beats a and
+    d beats c by 6, a beats d and d beats b by 2. -/
+def GS : Fin 4 → Fin 4 → ℤ := !![0, 10, -6, 2; -10, 0, 10, -2; 6, -10, 0, -6; -2, 2, 6, 0]
+
+/-- No path if a set containing the start, closed under the steps, leaves
+    out the end. -/
+lemma no_reach {d : Fin 4 → Fin 4 → ℤ} {s : ℤ} (S : Finset (Fin 4))
+    (hS : ∀ u ∈ S, ∀ v, Step d s u v → v ∈ S) {b a : Fin 4} (hb : b ∈ S) (ha : a ∉ S) :
+    ¬ Reach d s b a := by
+  intro h
+  have : ∀ y, Reach d s b y → y ∈ S := by
+    intro y hy
+    induction hy with
+    | single h1 => exact hS _ hb _ h1
+    | tail _ h2 ih => exact hS _ ih _ h2
+  exact ha (this a h)
+
+/-- **The example of Section 4.** In k copies of the profile with any one
+    ballot added (any skew-symmetric margins R between −1 and 1, so also a
+    ballot with equal ranks), for every k ≥ 1, the winners of Split Cycle are
+    exactly a and d: the tie fills a region of profiles. -/
+theorem splitCycle_tie {k : ℤ} (hk : 1 ≤ k) {R : Fin 4 → Fin 4 → ℤ}
+    (hskew : ∀ x y, R x y = -R y x) (hR : ∀ x y, |R x y| ≤ 1) (y : Fin 4) :
+    SCWinner (fun x y => k * GS x y + R x y) y ↔ y = 0 ∨ y = 3 := by
+  have hb : ∀ x y, -1 ≤ R x y ∧ R x y ≤ 1 := fun x y => abs_le.1 (hR x y)
+  have h0 : ∀ x, R x x = 0 := fun x => by have := hskew x x; omega
+  obtain ⟨_, _⟩ := hb 0 1
+  obtain ⟨_, _⟩ := hb 0 2
+  obtain ⟨_, _⟩ := hb 0 3
+  obtain ⟨_, _⟩ := hb 1 0
+  obtain ⟨_, _⟩ := hb 1 2
+  obtain ⟨_, _⟩ := hb 1 3
+  obtain ⟨_, _⟩ := hb 2 0
+  obtain ⟨_, _⟩ := hb 2 1
+  obtain ⟨_, _⟩ := hb 2 3
+  obtain ⟨_, _⟩ := hb 3 0
+  obtain ⟨_, _⟩ := hb 3 1
+  obtain ⟨_, _⟩ := hb 3 2
+  constructor
+  · intro hy
+    -- b is defeated by a, c by b
+    by_contra hne
+    push Not at hne
+    fin_cases y
+    · exact hne.1 rfl
+    · refine hy 0 ⟨by simp [GS]; linarith, no_reach {1, 2} ?_ (by decide) (by decide)⟩
+      intro u hu w ⟨huw, hs⟩
+      fin_cases u <;> fin_cases w <;> simp [GS, h0] at hs hu huw ⊢ <;> linarith
+    · refine hy 1 ⟨by simp [GS]; linarith, no_reach {2} ?_ (by decide) (by decide)⟩
+      intro u hu w ⟨huw, hs⟩
+      fin_cases u <;> fin_cases w <;> simp [GS, h0] at hs hu huw ⊢ <;> linarith
+    · exact hne.2 rfl
+  · rintro (rfl | rfl) x ⟨hpos, hnr⟩
+    · -- only c has a positive margin over a, and a reaches c through b
+      fin_cases x
+      · simp [GS, h0] at hpos
+      · simp [GS] at hpos; linarith
+      · apply hnr
+        refine .head (b := 1) ⟨by decide, ?_⟩ (.single ⟨by decide, ?_⟩) <;>
+          simp [GS] <;> linarith
+      · simp [GS] at hpos; linarith
+    · -- only a has a positive margin over d, and d reaches a through c
+      fin_cases x
+      · apply hnr
+        refine .head (b := 2) ⟨by decide, ?_⟩ (.single ⟨by decide, ?_⟩) <;>
+          simp [GS] <;> linarith
+      · simp [GS] at hpos; linarith
+      · simp [GS] at hpos; linarith
+      · simp [GS, h0] at hpos
+
+/-- At this profile the Schulze method elects d alone: d reaches every
+    other candidate at level 6, and none of them reaches d at that level. -/
+theorem schulze_GS (w : Fin 4) : Winner GS w ↔ w = 3 := by
+  have hS : ∀ u ∈ ({0, 1, 2} : Finset (Fin 4)), ∀ v, Step GS 6 u v →
+      v ∈ ({0, 1, 2} : Finset (Fin 4)) := by
+    intro u hu v ⟨huv, hs⟩
+    fin_cases u <;> fin_cases v <;> simp_all [GS]
+  refine winner_iff_of_beats
+    (fun g hg => ⟨6, ?_, no_reach _ hS (by fin_cases g <;> simp_all) (by decide)⟩) w
+  fin_cases g
+  · exact .head (b := 2) ⟨by decide, by decide⟩ (.single ⟨by decide, by decide⟩)
+  · exact .head (b := 2) ⟨by decide, by decide⟩ (.head (b := 0) ⟨by decide, by decide⟩
+      (.single ⟨by decide, by decide⟩))
+  · exact .single ⟨by decide, by decide⟩
+  · exact absurd rfl hg
+
+/-- The order of the pairs by margin. -/
+def ordGS : List (Fin 4 × Fin 4) := [(0, 1), (1, 2), (2, 0), (3, 2), (0, 3), (3, 1)]
+
+lemma adm_GS : RankedPairs.Admissible GS ordGS :=
+  ⟨by decide, by decide, by decide, by decide⟩
+
+/-- At this profile ranked pairs elects a alone: only (c, a) is left out. -/
+theorem rankedPairs_GS :
+    RankedPairs.lock ordGS = [(0, 1), (1, 2), (3, 2), (0, 3), (3, 1)] ∧
+      ∀ w, RankedPairs.RPWinner (RankedPairs.lock ordGS) w ↔ w = 0 := by
+  have e1 : RankedPairs.step (α := Fin 4) [] (0, 1) = [(0, 1)] := by
+    refine step_in ?_
+    exact no_path {1} (by decide) (by decide) (by decide)
+  have e2 : RankedPairs.step (α := Fin 4) [(0, 1)] (1, 2) = [(0, 1), (1, 2)] := by
+    refine step_in ?_
+    exact no_path {2} (by decide) (by decide) (by decide)
+  have e3 : RankedPairs.step (α := Fin 4) [(0, 1), (1, 2)] (2, 0) = [(0, 1), (1, 2)] := by
+    refine step_out ?_
+    exact .head (b := 1) (by simp [RankedPairs.Rel]) (.single (by simp [RankedPairs.Rel]))
+  have e4 : RankedPairs.step (α := Fin 4) [(0, 1), (1, 2)] (3, 2) =
+      [(0, 1), (1, 2), (3, 2)] := by
+    refine step_in ?_
+    exact no_path {2} (by decide) (by decide) (by decide)
+  have e5 : RankedPairs.step (α := Fin 4) [(0, 1), (1, 2), (3, 2)] (0, 3) =
+      [(0, 1), (1, 2), (3, 2), (0, 3)] := by
+    refine step_in ?_
+    exact no_path {3, 2} (by decide) (by decide) (by decide)
+  have e6 : RankedPairs.step (α := Fin 4) [(0, 1), (1, 2), (3, 2), (0, 3)] (3, 1) =
+      [(0, 1), (1, 2), (3, 2), (0, 3), (3, 1)] := by
+    refine step_in ?_
+    exact no_path {1, 2} (by decide) (by decide) (by decide)
+  have hl : RankedPairs.lock ordGS = [(0, 1), (1, 2), (3, 2), (0, 3), (3, 1)] := by
+    simp only [RankedPairs.lock, ordGS, RankedPairs.lockAux, e1, e2, e3, e4, e5, e6]
+  refine ⟨hl, ?_⟩
+  rw [hl]
+  unfold RankedPairs.RPWinner
+  decide
+
+end SplitCycle
 
 end EqualityExamples
