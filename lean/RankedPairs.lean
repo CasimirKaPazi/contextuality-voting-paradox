@@ -1,7 +1,8 @@
 /-
   Proposition 19 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9), condition 2′:
-  ranked pairs, on integer margins.
+  (`notes/equality-of-voters-and-alternatives.md`, Section 9): ranked pairs,
+  condition 2′ on integer margins and condition 1′ on the orders of the
+  pairs.
 
   Setting. Candidates form a finite type α with skew-symmetric margins
   G : α → α → ℤ. Ranked pairs goes through the ordered pairs of different
@@ -36,9 +37,31 @@
   transitivity, since the path that left out its reverse is locked. The
   winner is the same; the theorem covers both readings.
 
-  Not here: condition 1′ of Proposition 19, the strengths as lists, the
-  last ballot drawn along the tree of clone sets, the example with seven
-  voters, and the rule on profiles.
+  Condition 1′. The candidates of p are `Option O`, with x = `none`, and
+  those of p′ are `O ⊕ X`, with x replaced by a nonempty set of clones X
+  (`Schulze.proj`, `Schulze.lift`). A pair of p′ has an image in p (`img`),
+  with clones replaced by x; pairs with both ends among the clones are
+  inside X (`Inside`). The orders of the pairs of p′ and p match
+  (`Matching`) if the order of p′ contains a pair not inside X exactly when
+  the order of p contains its image, and of two such pairs with different
+  images the one that comes first has the image that comes first; pairs
+  inside X may come anywhere. The note derives this from the lists of the
+  clones and from X being consecutive in the last ballot; here it is the
+  hypothesis, so no margins are needed.
+  * `prop19_clones`: with matching orders, a pair not inside X is locked in
+    p′ exactly when its image is locked in p. The proof is the note's, along
+    the order of p′: a path against a pair of p′ maps to one in p, dropping
+    the steps inside X (`path_img`), and a path of p lifts with one clone in
+    the place of x (`path_lift`).
+  * `prop19_winner_outsider`: an outsider is a winner in p′ exactly when it
+    is a winner in p.
+  * `prop19_winner_member`: a clone wins in p′ only if x wins in p; and if x
+    wins in p, some clone wins in p′, since the locked pairs among the
+    clones have no cycle.
+
+  Not here: the strengths as lists and the step from profiles to matching
+  orders, the last ballot drawn along the tree of clone sets, the example
+  with seven voters, and the rule on profiles.
 -/
 
 module
@@ -347,5 +370,299 @@ theorem prop19_single_winner (hskew : ∀ u v, G u v = -G v u) {ord : List (α �
     exact hw c hc
   · intro hw u hu
     exact absurd (hw u) (not_le.2 (h1 _ hu))
+
+/-! ### Condition 1′: clones -/
+
+section Clones
+
+variable {O X : Type*} [DecidableEq O] [DecidableEq X]
+
+/-- The image of a pair of p′ in p: clones become x. -/
+def img (e : (O ⊕ X) × (O ⊕ X)) : Option O × Option O := (proj e.1, proj e.2)
+
+/-- A pair with both ends among the clones. -/
+def Inside (e : (O ⊕ X) × (O ⊕ X)) : Prop := proj e.1 = none ∧ proj e.2 = none
+
+/-- The pair of p′ with x replaced by the clone k. -/
+def liftP (k : X) (q : Option O × Option O) : (O ⊕ X) × (O ⊕ X) := (lift k q.1, lift k q.2)
+
+omit [DecidableEq O] [DecidableEq X] in
+lemma img_liftP (k : X) (q : Option O × Option O) : img (liftP k q) = q := by
+  simp [img, liftP]
+
+omit [DecidableEq O] [DecidableEq X] in
+lemma not_inside_liftP (k : X) {q : Option O × Option O} (hq : q.1 ≠ q.2) :
+    ¬ Inside (liftP k q) := by
+  rintro ⟨h1, h2⟩
+  simp only [liftP, proj_lift] at h1 h2
+  exact hq (h1.trans h2.symm)
+
+omit [DecidableEq O] [DecidableEq X] in
+/-- A pair not inside the clones has an image with different ends, if its
+    ends differ. -/
+lemma img_ne {e : (O ⊕ X) × (O ⊕ X)} (hne : e.1 ≠ e.2) (hin : ¬ Inside e) :
+    (img e).1 ≠ (img e).2 := by
+  rcases e with ⟨u | k, v | l⟩
+  · simpa [img, proj] using hne
+  · simp [img, proj]
+  · simp [img, proj]
+  · exact absurd ⟨rfl, rfl⟩ hin
+
+/-- A pair of the order is locked exactly when the pairs locked before it do
+    not lead back against it. -/
+lemma mem_lock_iff {α : Type*} [DecidableEq α] {ord pre post : List (α × α)} {e : α × α}
+    (hnd : ord.Nodup) (h : ord = pre ++ e :: post) :
+    e ∈ lock ord ↔ ¬ TransGen (Rel (lockAux [] pre)) e.2 e.1 := by
+  subst h
+  have hfin : lock (pre ++ e :: post) = lockAux (step (lockAux [] pre) e) post := by
+    simp only [lock, lockAux_append]; rfl
+  rw [List.nodup_append] at hnd
+  have hepre : e ∉ pre := fun h => hnd.2.2 e h e (by simp) rfl
+  have hepost : e ∉ post := (List.nodup_cons.1 hnd.2.1).1
+  rw [hfin]
+  constructor
+  · intro he hpath
+    rcases lockAux_subset _ post e he with h | h
+    · simp only [step, hpath, ↓reduceIte] at h
+      rcases lockAux_subset [] pre e h with h | h
+      · simp at h
+      · exact hepre h
+    · exact hepost h
+  · intro hno
+    apply subset_lockAux
+    simp [step, hno]
+
+/-- A pair before e is locked at the end exactly when it is locked by the
+    time e comes. -/
+lemma mem_lock_pre {α : Type*} [DecidableEq α] {ord pre post : List (α × α)} {q : α × α}
+    (hnd : ord.Nodup) (h : ord = pre ++ post) (hq : q ∈ pre) :
+    q ∈ lock ord ↔ q ∈ lockAux [] pre := by
+  subst h
+  rw [lock, lockAux_append]
+  constructor
+  · intro h'
+    rcases lockAux_subset _ post q h' with h | h
+    · exact h
+    · exact absurd h (List.disjoint_of_nodup_append hnd hq)
+  · exact fun h => subset_lockAux _ _ h
+
+/-- In a list without repetition, the members before e are those of smaller
+    index. -/
+lemma mem_pre_iff_idx {α : Type*} [BEq α] [LawfulBEq α] {l pre post : List α} {e q : α}
+    (hnd : l.Nodup) (h : l = pre ++ e :: post) (hq : q ∈ l) :
+    q ∈ pre ↔ l.idxOf q < l.idxOf e := by
+  subst h
+  have hepre : e ∉ pre := fun h' => (List.nodup_append.1 hnd).2.2 e h' e (by simp) rfl
+  rw [List.idxOf_append_of_notMem hepre, List.idxOf_cons_self]
+  constructor
+  · intro h'
+    rw [List.idxOf_append_of_mem h']
+    simpa using List.idxOf_lt_length_of_mem h'
+  · intro h'
+    by_contra hn
+    rw [List.idxOf_append_of_notMem hn] at h'
+    omega
+
+/-- The orders of the pairs of p′ and of p agree: the order of p′ contains a
+    pair not inside the clones exactly when the order of p contains its
+    image, and of two such pairs with different images the one that comes
+    first has the image that comes first. Pairs inside the clones may come
+    anywhere. -/
+structure Matching (ord' : List ((O ⊕ X) × (O ⊕ X))) (ord : List (Option O × Option O)) :
+    Prop where
+  nodup' : ord'.Nodup
+  nodup : ord.Nodup
+  ne' : ∀ e ∈ ord', e.1 ≠ e.2
+  ne : ∀ e ∈ ord, e.1 ≠ e.2
+  mem : ∀ e, ¬ Inside e → e.1 ≠ e.2 → (e ∈ ord' ↔ img e ∈ ord)
+  order : ∀ e₁ ∈ ord', ∀ e₂ ∈ ord', ¬ Inside e₁ → ¬ Inside e₂ → img e₁ ≠ img e₂ →
+    ord'.idxOf e₁ < ord'.idxOf e₂ → ord.idxOf (img e₁) < ord.idxOf (img e₂)
+
+omit [DecidableEq O] [DecidableEq X] in
+/-- A path of locked pairs of p′ maps to a path of p, dropping the steps
+    inside the clones. -/
+lemma path_img {L' : List ((O ⊕ X) × (O ⊕ X))} {L : List (Option O × Option O)}
+    (hL : ∀ q ∈ L', ¬ Inside q → img q ∈ L) {u v : O ⊕ X} (h : TransGen (Rel L') u v) :
+    ReflTransGen (Rel L) (proj u) (proj v) := by
+  have step : ∀ a b, Rel L' a b → ReflTransGen (Rel L) (proj a) (proj b) := by
+    intro a b hab
+    by_cases hin : Inside (a, b)
+    · rw [hin.1, hin.2]
+    · exact ReflTransGen.single (hL _ hab hin)
+  induction h with
+  | single hab => exact step _ _ hab
+  | tail _ hbc ih => exact ih.trans (step _ _ hbc)
+
+omit [DecidableEq O] [DecidableEq X] in
+/-- A path of p lifts to p′, with x as the clone k. -/
+lemma path_lift (k : X) {L : List (Option O × Option O)} {L' : List ((O ⊕ X) × (O ⊕ X))}
+    (hL : ∀ q ∈ L, liftP k q ∈ L') {a b : Option O} (h : TransGen (Rel L) a b) :
+    TransGen (Rel L') (lift k a) (lift k b) := by
+  induction h with
+  | single hab => exact TransGen.single (hL _ hab)
+  | tail _ hbc ih => exact TransGen.tail ih (hL _ hbc)
+
+/-- **Proposition 19, condition 1′.** With orders that match, a pair not
+    inside the clones is locked in p′ exactly when its image is locked in
+    p. -/
+theorem prop19_clones [Nonempty X] {ord' : List ((O ⊕ X) × (O ⊕ X))}
+    {ord : List (Option O × Option O)} (hm : Matching ord' ord) :
+    ∀ e ∈ ord', ¬ Inside e → (e ∈ lock ord' ↔ img e ∈ lock ord) := by
+  -- along the prefixes of the order of p′
+  suffices H : ∀ pre post, ord' = pre ++ post →
+      ∀ e ∈ pre, ¬ Inside e → (e ∈ lock ord' ↔ img e ∈ lock ord) by
+    intro e he hin
+    exact H ord' [] (by simp) e he hin
+  intro pre
+  induction pre using List.reverseRecOn with
+  | nil => intro _ _ e he; simp at he
+  | append_singleton pre e ih =>
+    intro post hsplit q hq hqin
+    have hsplit' : ord' = pre ++ e :: post := by simpa using hsplit
+    rcases List.mem_append.1 hq with hq | hq
+    · exact ih (e :: post) hsplit' q hq hqin
+    simp only [List.mem_singleton] at hq
+    subst hq
+    have ih' := ih (q :: post) hsplit'
+    have heo : q ∈ ord' := by rw [hsplit']; simp
+    have hne := hm.ne' q heo
+    have himg := hm.mem q hqin hne
+    have heo' : img q ∈ ord := himg.1 heo
+    obtain ⟨pr, po, hpo⟩ := List.append_of_mem heo'
+    rw [mem_lock_iff hm.nodup' hsplit', mem_lock_iff hm.nodup hpo]
+    constructor
+    · -- q locked in p′: its image is locked in p
+      intro hno hpath
+      apply hno
+      -- the clone in q, if there is one
+      obtain ⟨k, hk1, hk2⟩ : ∃ k : X, lift k (img q).1 = q.1 ∧ lift k (img q).2 = q.2 := by
+        rcases q with ⟨u | k, v | l⟩
+        · exact ⟨Classical.arbitrary X, rfl, rfl⟩
+        · exact ⟨l, rfl, rfl⟩
+        · exact ⟨k, rfl, rfl⟩
+        · exact absurd ⟨rfl, rfl⟩ hqin
+      have hlift := path_lift k (L' := lockAux [] pre) (fun r hr => ?_) hpath
+      · simpa [hk1, hk2] using hlift
+      -- each pair of the path, locked before img q, lifts to a pair locked before q
+      have hrpr : r ∈ pr := by
+        rcases lockAux_subset [] pr r hr with h | h
+        · simp at h
+        · exact h
+      have hro : r ∈ ord := by rw [hpo]; simp [hrpr]
+      have hrne := hm.ne r hro
+      have hr' : liftP k r ∈ ord' := (hm.mem _ (not_inside_liftP k hrne)
+        (by intro h; apply hrne; have := congrArg proj h; simpa [liftP] using this)).2 (by rw [img_liftP]; exact hro)
+      have hrq : r ≠ img q := by
+        intro h; rw [hpo] at hm; subst h
+        exact (List.nodup_append.1 hm.nodup).2.2 _ hrpr _ (by simp) rfl
+      have hrpre : liftP k r ∈ pre := by
+        rw [mem_pre_iff_idx hm.nodup' hsplit' hr']
+        by_contra hge
+        push Not at hge
+        rcases lt_or_eq_of_le hge with hlt | heq
+        · have := hm.order q heo _ hr' hqin (not_inside_liftP k hrne)
+            (by rw [img_liftP]; exact fun h => hrq h.symm) hlt
+          rw [img_liftP] at this
+          have h1 := (mem_pre_iff_idx hm.nodup hpo hro).1 hrpr
+          omega
+        · have := (List.idxOf_inj hr').1 heq.symm
+          rw [← this, img_liftP] at hrq
+          exact hrq rfl
+      have hlk : liftP k r ∈ lock ord' := by
+        rw [ih' _ hrpre (not_inside_liftP k hrne), img_liftP]
+        exact (mem_lock_pre hm.nodup hpo hrpr).2 hr
+      exact (mem_lock_pre hm.nodup' hsplit' hrpre).1 hlk
+    · -- the image locked in p: q is locked in p′
+      intro hno hpath
+      have hlocked : img q ∈ lock ord := (mem_lock_iff hm.nodup hpo).2 hno
+      have hpath' := path_img (L := lock ord) (fun r hr hrin => by
+        have hrpre : r ∈ pre := by
+          rcases lockAux_subset [] pre r hr with h | h
+          · simp at h
+          · exact h
+        rw [← ih' r hrpre hrin]
+        exact (mem_lock_pre hm.nodup' hsplit' hrpre).2 hr) hpath
+      have hne' := img_ne hne hqin
+      have hcyc : TransGen (Rel (lock ord)) (img q).1 (img q).1 :=
+        TransGen.head' hlocked (by simpa [img] using hpath')
+      exact lock_acyclic ord hm.ne _ hcyc
+
+/-- **The winners.** With orders that match, an outsider has a locked pair
+    against it in p′ exactly when it has one in p. -/
+theorem prop19_winner_outsider [Nonempty X] {ord' : List ((O ⊕ X) × (O ⊕ X))}
+    {ord : List (Option O × Option O)} (hm : Matching ord' ord) (u : O) :
+    RPWinner (lock ord') (.inl u) ↔ RPWinner (lock ord) (some u) := by
+  constructor
+  · intro h a ha
+    have hao : (a, some u) ∈ ord := by
+      rcases lockAux_subset [] ord _ ha with h' | h'
+      · simp at h'
+      · exact h'
+    have hne := hm.ne _ hao
+    set k := Classical.arbitrary X
+    have hin := not_inside_liftP k hne
+    have hne' : (liftP k (a, some u)).1 ≠ (liftP k (a, some u)).2 := by
+      intro e; apply hne; have := congrArg proj e; simpa [liftP] using this
+    have hmem : liftP k (a, some u) ∈ ord' := (hm.mem _ hin hne').2 (by rw [img_liftP]; exact hao)
+    apply h (lift k a)
+    exact (prop19_clones hm _ hmem hin).2 (by rw [img_liftP]; exact ha)
+  · intro h c hc
+    have hco : (c, (.inl u : O ⊕ X)) ∈ ord' := by
+      rcases lockAux_subset [] ord' _ hc with h' | h'
+      · simp at h'
+      · exact h'
+    have hin : ¬ Inside (c, (.inl u : O ⊕ X)) := fun h' => Option.some_ne_none u h'.2
+    exact h (proj c) ((prop19_clones hm _ hco hin).1 hc)
+
+/-- A clone that wins in p′ comes from x winning in p; and if x wins in p,
+    some clone wins in p′. -/
+theorem prop19_winner_member [Nonempty X] [Finite X] {ord' : List ((O ⊕ X) × (O ⊕ X))}
+    {ord : List (Option O × Option O)} (hm : Matching ord' ord) :
+    ((∃ k : X, RPWinner (lock ord') (.inr k)) → RPWinner (lock ord) none) ∧
+      (RPWinner (lock ord) none → ∃ k : X, RPWinner (lock ord') (.inr k)) := by
+  -- a locked pair from an outsider to a clone corresponds to one into x
+  have hout : ∀ (a : Option O) (k : X), a ≠ none →
+      ((lift k a, (.inr k : O ⊕ X)) ∈ lock ord' ↔ (a, none) ∈ lock ord) := by
+    intro a k ha
+    have hne : (a, (none : Option O)).1 ≠ (a, none).2 := ha
+    have hin := not_inside_liftP k hne
+    have hne' : (liftP k (a, none)).1 ≠ (liftP k (a, none)).2 := by
+      intro e; apply ha; have := congrArg proj e; simpa [liftP] using this
+    constructor
+    · intro h
+      have hmem : liftP k (a, none) ∈ ord' := by
+        rcases lockAux_subset [] ord' _ h with h' | h'
+        · simp at h'
+        · exact h'
+      have := (prop19_clones hm _ hmem hin).1 h
+      rwa [img_liftP] at this
+    · intro h
+      have hao : (a, none) ∈ ord := by
+        rcases lockAux_subset [] ord _ h with h' | h'
+        · simp at h'
+        · exact h'
+      have hmem : liftP k (a, none) ∈ ord' := (hm.mem _ hin hne').2 (by rw [img_liftP]; exact hao)
+      exact (prop19_clones hm _ hmem hin).2 (by rw [img_liftP]; exact h)
+  constructor
+  · rintro ⟨k, hk⟩ a ha
+    have hne := hm.ne _ (by
+      rcases lockAux_subset [] ord _ ha with h' | h'
+      · simp at h'
+      · exact h')
+    exact hk _ ((hout a k hne).2 ha)
+  · intro h
+    -- among the clones, the locked pairs have no cycle: take a clone with
+    -- no locked pair from another clone
+    let r : X → X → Prop := fun l k => TransGen (Rel (lock ord')) (.inr l) (.inr k)
+    have : IsTrans X r := ⟨fun a b c h1 h2 => TransGen.trans h1 h2⟩
+    have : Std.Irrefl r := ⟨fun a h => lock_acyclic ord' hm.ne' _ h⟩
+    obtain ⟨k, -, hk⟩ := (Finite.wellFounded_of_trans_of_irrefl r).has_min Set.univ
+      ⟨Classical.arbitrary X, trivial⟩
+    refine ⟨k, fun c hc => ?_⟩
+    rcases c with u | l
+    · exact h (some u) ((hout (some u) k (by simp)).1 hc)
+    · exact hk l trivial (TransGen.single hc)
+
+end Clones
 
 end RankedPairs
