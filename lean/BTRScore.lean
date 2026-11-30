@@ -40,9 +40,21 @@
     largest total makes it the single highest, and BTR elects it in every
     sorted order.
 
-  Not here: condition 1′ of Proposition 13, which needs the order of equal
-  totals drawn by random voters and the tree of clone sets;
-  that a ballot and its reverse leave the order of the totals and the
+  * `btr_expand`, `sorted_expand`, `prop13_clones`: condition 1′, for each
+    order. "Beats" in p′ comes from "beats" in p, with the clones beating
+    and beaten as x is and tied with each other (`CloneBeats`). If the
+    clones are consecutive in the place of x (`expand`), BTR along the
+    order of p′ elects a clone exactly when it elects x along the order of
+    p, and otherwise the same candidate: a champion from below that beats x
+    passes all clones, and otherwise the clones take over from each other
+    (`step_block`). An order sorted by keys in which the clones share a key
+    that no outsider has, such as the totals followed by the scores on the
+    drawn ballots, has the clones consecutive (`sorted_expand`).
+
+  Not here: the probabilities of condition 1′, with the voters drawn at
+  random (for each sequence of drawn voters the keys of the clones are
+  those of x, so `prop13_clones` applies to every sequence); the step from
+  score ballots to `CloneBeats`; that a ballot and its reverse leave the order of the totals and the
   margins unchanged (they add K to every total and nothing to any margin);
   and the example with seven candidates and the Paley tournament.
 -/
@@ -220,7 +232,8 @@ end Group
 section Prop13
 
 /-- In a sorted list, the members with the smaller key come first. -/
-lemma split_sorted {f : α → ℤ} {P : α → Prop} [DecidablePred P] {l : List α}
+lemma split_sorted {β : Type*} [LinearOrder β] {f : α → β} {P : α → Prop} [DecidablePred P]
+    {l : List α}
     (hs : l.Pairwise fun a b => f a ≤ f b) (hP : ∀ x ∈ l, ∀ y ∈ l, P x → ¬ P y → f x < f y) :
     l = l.filter (fun a => P a) ++ l.filter (fun a => ¬ P a) := by
   induction l with
@@ -233,9 +246,7 @@ lemma split_sorted {f : α → ℤ} {P : α → Prop} [DecidablePred P] {l : Lis
         decide_false, Bool.false_eq_true, List.cons_append]
       exact congrArg (x :: ·) ih
     · have hnone : ∀ y ∈ l, ¬ P y := fun y hy hPy => by
-        have := hP y (by simp [hy]) x (by simp) hPy hx
-        have := hs'.1 y hy
-        omega
+        exact absurd (hs'.1 y hy) (not_le.2 (hP y (by simp [hy]) x (by simp) hPy hx))
       have h1 : l.filter (fun a => P a) = [] := List.filter_eq_nil_iff.2 (by simpa using hnone)
       have h2 : l.filter (fun a => ¬ P a) = l := List.filter_eq_self.2 (by simpa using hnone)
       simp only [List.filter_cons, hx, decide_false, Bool.false_eq_true, ↓reduceIte, h1,
@@ -579,5 +590,269 @@ theorem prop13_approval {p : Multiset (α → ℕ)} (hp : ∀ b ∈ p, ∀ c, b 
     omega
 
 end Approval
+
+/-! ### Condition 1′: clones pass as x did -/
+
+section Clones
+
+variable {O X : Type*}
+
+/-- A candidate of p′ read as one of p: an outsider as itself, a clone as
+    x (`none`). -/
+def φ : O ⊕ X → Option O
+  | .inl u => some u
+  | .inr _ => none
+
+/-- "Beats" in p′ from "beats" in p: the clones beat and are beaten as x is,
+    and tie with each other. -/
+structure CloneBeats (B : Option O → Option O → Prop) (B' : O ⊕ X → O ⊕ X → Prop) : Prop where
+  out_out : ∀ u v, B' (.inl u) (.inl v) ↔ B (some u) (some v)
+  out_cl : ∀ u k, B' (.inl u) (.inr k) ↔ B (some u) none
+  cl_out : ∀ k u, B' (.inr k) (.inl u) ↔ B none (some u)
+  cl_cl : ∀ k l, ¬ B' (.inr k) (.inr l)
+
+/-- The block of a candidate of p in an order of p′: an outsider alone, x
+    replaced by the clones in the order cl. -/
+def block (cl : List X) : Option O → List (O ⊕ X)
+  | none => cl.map .inr
+  | some u => [.inl u]
+
+/-- An order of p with x replaced by the clones, consecutive, in the order
+    cl. -/
+def expand (cl : List X) (l : List (Option O)) : List (O ⊕ X) := l.flatMap (block cl)
+
+variable {B : Option O → Option O → Prop} [DecidableRel B]
+  {B' : O ⊕ X → O ⊕ X → Prop} [DecidableRel B']
+
+omit [DecidableRel B] in
+/-- From a clone, a run of clones ends with a clone. -/
+lemma clone_run (hc : CloneBeats B B') (cl : List X) (k : X) :
+    ∃ k', btrFrom B' (.inr k) (cl.map .inr) = .inr k' := by
+  induction cl generalizing k with
+  | nil => exact ⟨k, rfl⟩
+  | cons j t ih =>
+    obtain ⟨k', hk'⟩ := ih j
+    refine ⟨k', ?_⟩
+    simp only [btrFrom, List.map_cons, List.foldl_cons, hc.cl_cl k j, ↓reduceIte] at hk' ⊢
+    exact hk'
+
+/-- One block of p′ acts as the candidate of p it stands for. -/
+lemma step_block (hc : CloneBeats B B') {cl : List X} (hcl : cl ≠ []) (c : O ⊕ X)
+    (a : Option O) :
+    φ (btrFrom B' c (block cl a)) = if B (φ c) a then φ c else a := by
+  cases a with
+  | some u =>
+    cases c with
+    | inl v =>
+      by_cases h : B (some v) (some u) <;> simp [block, btrFrom, hc.out_out, φ, h]
+    | inr k =>
+      by_cases h : B none (some u) <;> simp [block, btrFrom, hc.cl_out, φ, h]
+  | none =>
+    obtain ⟨j, t, rfl⟩ := List.exists_cons_of_ne_nil hcl
+    cases c with
+    | inl v =>
+      by_cases hB : B (some v) none
+      · rw [btrFrom_of_all B' _ _ fun y hy => by
+          obtain ⟨k, -, rfl⟩ := List.mem_map.1 hy
+          exact (hc.out_cl v k).2 hB]
+        simp [φ, hB]
+      · have : btrFrom B' (.inl v) (block (j :: t) none) = btrFrom B' (.inr j) (t.map .inr) := by
+          simp [block, btrFrom, (hc.out_cl v j), hB]
+        obtain ⟨k', hk'⟩ := clone_run hc t j
+        rw [this, hk']
+        simp [φ, hB]
+    | inr k =>
+      have : btrFrom B' (.inr k) (block (j :: t) none) =
+          btrFrom B' (.inr k) ((j :: t).map .inr) := rfl
+      obtain ⟨k', hk'⟩ := clone_run hc (j :: t) k
+      rw [this, hk']
+      exact (ite_self none).symm
+
+/-- Along an order with the clones consecutive, the champion of p′ stands
+    for the champion of p. -/
+lemma btrFrom_expand (hc : CloneBeats B B') {cl : List X} (hcl : cl ≠ []) (c : O ⊕ X)
+    (l : List (Option O)) :
+    φ (btrFrom B' c (expand cl l)) = btrFrom B (φ c) l := by
+  induction l generalizing c with
+  | nil => rfl
+  | cons a l ih =>
+    have he : expand cl (a :: l) = block cl a ++ expand cl l := List.flatMap_cons
+    rw [he, btrFrom_append, ih, step_block hc hcl]
+    rfl
+
+/-- **Condition 1′ of Proposition 13, for one order.** In an order of p′ in
+    which the clones are consecutive in the place of x, BTR elects a clone
+    exactly when it elects x in the order of p, and otherwise the same
+    candidate. -/
+theorem btr_expand (hc : CloneBeats B B') {cl : List X} (hcl : cl ≠ []) (l : List (Option O)) :
+    (btr B' (expand cl l)).map φ = btr B l := by
+  cases l with
+  | nil => rfl
+  | cons a l =>
+    have he : expand cl (a :: l) = block cl a ++ expand cl l := List.flatMap_cons
+    rw [he]
+    cases a with
+    | some u =>
+      simp only [block, List.singleton_append, btr, Option.map_some]
+      rw [btrFrom_expand hc hcl]
+      rfl
+    | none =>
+      obtain ⟨j, t, rfl⟩ := List.exists_cons_of_ne_nil hcl
+      simp only [block, List.map_cons, List.cons_append, btr, Option.map_some]
+      rw [btrFrom_append, btrFrom_expand hc hcl]
+      obtain ⟨k', hk'⟩ := clone_run hc t j
+      rw [hk']
+      rfl
+
+omit [DecidableRel B] [DecidableRel B'] in
+lemma eq_map_inl {A : List (O ⊕ X)} (h : ∀ a ∈ A, ∃ u, a = .inl u) :
+    A = (A.filterMap Sum.getLeft?).map .inl := by
+  induction A with
+  | nil => rfl
+  | cons a A ih =>
+    obtain ⟨u, rfl⟩ := h a (by simp)
+    simp only [List.filterMap_cons, Sum.getLeft?_inl, List.map_cons]
+    exact congrArg _ (ih fun b hb => h b (by simp [hb]))
+
+omit [DecidableRel B] [DecidableRel B'] in
+lemma eq_map_inr {A : List (O ⊕ X)} (h : ∀ a ∈ A, ∃ k, a = .inr k) :
+    A = (A.filterMap Sum.getRight?).map .inr := by
+  induction A with
+  | nil => rfl
+  | cons a A ih =>
+    obtain ⟨k, rfl⟩ := h a (by simp)
+    simp only [List.filterMap_cons, Sum.getRight?_inr, List.map_cons]
+    exact congrArg _ (ih fun b hb => h b (by simp [hb]))
+
+omit [DecidableRel B] [DecidableRel B'] in
+lemma expand_map_some (cl : List X) (L : List O) :
+    expand cl (L.map some) = L.map .inl := by
+  induction L with
+  | nil => rfl
+  | cons u L ih =>
+    simp only [List.map_cons, expand, List.flatMap_cons, block, List.singleton_append] at ih ⊢
+    exact congrArg _ ih
+
+omit [DecidableRel B] [DecidableRel B'] in
+/-- **The clones are consecutive.** An order of p′ sorted by keys in which
+    the clones share one key that no outsider has is an order of p, sorted
+    by the same keys with x in the place of the clones, with x replaced by
+    the clones in some order. -/
+theorem sorted_expand [Nonempty X] {K : Type*} [LinearOrder K] (κ : O ⊕ X → K) {c : K}
+    (hcl : ∀ k, κ (.inr k) = c) (hout : ∀ u, κ (.inl u) ≠ c) {l' : List (O ⊕ X)}
+    (hnd : l'.Nodup) (hall : ∀ a, a ∈ l') (hs : l'.Pairwise fun a b => κ a ≤ κ b) :
+    ∃ l cl, l' = expand cl l ∧ cl ≠ [] ∧ l.Nodup ∧ (∀ a, a ∈ l) ∧
+      l.Pairwise fun a b => Option.elim a c (fun u => κ (.inl u)) ≤
+        Option.elim b c (fun u => κ (.inl u)) := by
+  classical
+  set A := l'.filter fun a => κ a < c
+  set R := l'.filter fun a => ¬ κ a < c
+  have h1 : l' = A ++ R := split_sorted (P := fun a => κ a < c) hs fun x _ y _ hx hy =>
+    lt_of_lt_of_le hx (not_lt.1 hy)
+  have hR : R.Pairwise fun a b => κ a ≤ κ b := hs.filter _
+  set C := R.filter fun a => κ a = c
+  set D := R.filter fun a => ¬ κ a = c
+  have h2 : R = C ++ D := split_sorted (P := fun a => κ a = c) hR fun x hx y hy hxc hyc => by
+    have : ¬ κ y < c := by simpa using (List.mem_filter.1 hy).2
+    exact lt_of_le_of_ne (hxc ▸ not_lt.1 this) (Ne.symm (hxc ▸ hyc))
+  have hA : ∀ a ∈ A, κ a < c := fun a ha => by simpa using (List.mem_filter.1 ha).2
+  have hC : ∀ a ∈ C, κ a = c := fun a ha => by simpa using (List.mem_filter.1 ha).2
+  have hD : ∀ a ∈ D, c < κ a := fun a ha => by
+    have h1 := (List.mem_filter.1 ha).2
+    have h2 := (List.mem_filter.1 (List.mem_filter.1 ha).1).2
+    simp only [decide_eq_true_eq] at h1 h2
+    exact lt_of_le_of_ne (not_lt.1 h2) (Ne.symm h1)
+  have hAl : ∀ a ∈ A, ∃ u, a = .inl u := fun a ha => by
+    cases a with
+    | inl u => exact ⟨u, rfl⟩
+    | inr k => exact absurd (hA _ ha) (by rw [hcl]; exact lt_irrefl c)
+  have hDl : ∀ a ∈ D, ∃ u, a = .inl u := fun a ha => by
+    cases a with
+    | inl u => exact ⟨u, rfl⟩
+    | inr k => exact absurd (hD _ ha) (by rw [hcl]; exact lt_irrefl c)
+  have hCr : ∀ a ∈ C, ∃ k, a = .inr k := fun a ha => by
+    cases a with
+    | inl u => exact absurd (hC _ ha) (hout u)
+    | inr k => exact ⟨k, rfl⟩
+  set A₀ := A.filterMap Sum.getLeft?
+  set D₀ := D.filterMap Sum.getLeft?
+  set cl := C.filterMap Sum.getRight?
+  have eA : A = A₀.map .inl := eq_map_inl hAl
+  have eD : D = D₀.map .inl := eq_map_inl hDl
+  have eC : C = cl.map .inr := eq_map_inr hCr
+  have hl' : l' = A₀.map .inl ++ cl.map .inr ++ D₀.map .inl := by
+    rw [h1, h2, ← eA, ← eC, ← eD, List.append_assoc]
+  refine ⟨A₀.map some ++ none :: D₀.map some, cl, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hl']
+    simp only [expand, List.flatMap_append, List.flatMap_cons, block]
+    rw [← expand, ← expand, expand_map_some, expand_map_some, List.append_assoc]
+  · intro h
+    obtain ⟨k⟩ := ‹Nonempty X›
+    have hk := hall (.inr k)
+    rw [hl', h] at hk
+    simp at hk
+  · rw [List.nodup_middle, List.nodup_cons]
+    refine ⟨by simp, ?_⟩
+    rw [← List.map_append]
+    refine List.Nodup.map (fun _ _ h => Option.some_injective _ h) ?_
+    have : List.Sublist ((A₀ ++ D₀).map (Sum.inl : O → O ⊕ X)) l' := by
+      rw [hl', List.map_append]
+      exact (List.sublist_append_left _ _).append (List.Sublist.refl _)
+    exact (this.nodup hnd).of_map _
+  · intro a
+    cases a with
+    | none => simp
+    | some u =>
+      have hu := hall (.inl u)
+      rw [hl'] at hu
+      simp only [List.mem_append, List.mem_map, reduceCtorEq, and_false, exists_false,
+        or_false, Sum.inl.injEq, exists_eq_right] at hu
+      simp only [List.mem_append, List.mem_map, Option.some.injEq, exists_eq_right,
+        List.mem_cons, reduceCtorEq, false_or]
+      exact hu
+  · have hA₀ : ∀ u ∈ A₀, κ (.inl u) < c := fun u hu => hA _ (eA ▸ List.mem_map_of_mem hu)
+    have hD₀ : ∀ u ∈ D₀, c < κ (.inl u) := fun u hu => hD _ (eD ▸ List.mem_map_of_mem hu)
+    have pA : A₀.Pairwise fun u v => κ (.inl u) ≤ κ (.inl v) := by
+      have : A.Pairwise fun a b => κ a ≤ κ b := by
+        have := hs; rw [h1] at this; exact (List.pairwise_append.1 this).1
+      rw [eA] at this
+      exact (List.pairwise_map (R := fun a b : O ⊕ X => κ a ≤ κ b)).1 this
+    have pD : D₀.Pairwise fun u v => κ (.inl u) ≤ κ (.inl v) := by
+      have : D.Pairwise fun a b => κ a ≤ κ b := by
+        have := hR; rw [h2] at this; exact (List.pairwise_append.1 this).2.1
+      rw [eD] at this
+      exact (List.pairwise_map (R := fun a b : O ⊕ X => κ a ≤ κ b)).1 this
+    rw [List.pairwise_append, List.pairwise_cons]
+    refine ⟨List.pairwise_map.2 pA, ⟨?_, List.pairwise_map.2 pD⟩, ?_⟩
+    · intro b hb
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hb
+      exact (hD₀ u hu).le
+    · intro a ha b hb
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ha
+      rcases List.mem_cons.1 hb with rfl | hb
+      · exact (hA₀ u hu).le
+      · obtain ⟨v, hv, rfl⟩ := List.mem_map.1 hb
+        exact ((hA₀ u hu).trans (hD₀ v hv)).le
+
+/-- **Condition 1′ of Proposition 13.** Let the order of p′ be sorted by
+    keys in which the clones share one key that no outsider has: the totals
+    and the scores on the ballots drawn, on which clones agree with each
+    other and with x, while by the exception of condition 1′ no outsider
+    agrees with them on every ballot. Then the clones are consecutive in an
+    order of p sorted by the same keys, and BTR along the order of p′ elects
+    a clone exactly when it elects x along that order of p, and otherwise
+    the same candidate. -/
+theorem prop13_clones [Nonempty X] (hc : CloneBeats B B') {K : Type*} [LinearOrder K]
+    (κ : O ⊕ X → K) {c : K} (hcl : ∀ k, κ (.inr k) = c) (hout : ∀ u, κ (.inl u) ≠ c)
+    {l' : List (O ⊕ X)} (hnd : l'.Nodup) (hall : ∀ a, a ∈ l')
+    (hs : l'.Pairwise fun a b => κ a ≤ κ b) :
+    ∃ l : List (Option O), l.Nodup ∧ (∀ a, a ∈ l) ∧
+      (l.Pairwise fun a b => Option.elim a c (fun u => κ (.inl u)) ≤
+        Option.elim b c (fun u => κ (.inl u))) ∧
+      (btr B' l').map φ = btr B l := by
+  obtain ⟨l, cl, rfl, hcl', hnd', hall', hs'⟩ := sorted_expand κ hcl hout hnd hall hs
+  exact ⟨l, hnd', hall', hs', btr_expand hc hcl' l⟩
+
+end Clones
 
 end BTRScore
