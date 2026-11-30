@@ -37,9 +37,14 @@
     (`single_after_ballot`), so the profile with it is settled
     (`prop12_tie`). One ballot suffices, k = 1.
 
+  * `prop18a`: Proposition 18 (a): with the drawn ballots counted again at
+    weights below any vote, every total becomes a list (the total, then the
+    score on each drawn ballot), and the candidates with the
+    lexicographically largest lists (`lexTop`) are the winners narrowed by
+    each drawn ballot in turn, as in the tie-breaker above (`lexTop_eq`).
+
   Not here: neutrality and the dependence on shares only, which are clear
-  from the definition, and Proposition 18 (a), that this tie-breaker is the
-  one of the voters voting again.
+  from the definition.
 -/
 
 module
@@ -442,5 +447,51 @@ theorem prop12_tie [Nonempty α] {K : ℕ} (hK : 0 < K) (p : Multiset (Ballot α
     settled_of_single (single_after_ballot hK hw)⟩
 
 end Ties
+
+/-! ### Proposition 18 (a): the voters vote again -/
+
+section VoteAgain
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- A candidate's list of sums: its score on each ballot of the list, in
+    turn. -/
+def keyL (bs : List (Ballot α)) (c : α) : List ℕ := bs.map fun b => b c
+
+/-- The members of T whose lists are lexicographically largest. -/
+def lexTop (bs : List (Ballot α)) (T : Finset α) : Finset α :=
+  T.filter fun c => ∀ d ∈ T, ¬ keyL bs c < keyL bs d
+
+/-- The largest lists are found by narrowing with each ballot in turn. -/
+theorem lexTop_eq (bs : List (Ballot α)) (T : Finset α) :
+    lexTop bs T = bs.foldl (fun T b => narrow b T) T := by
+  induction bs generalizing T with
+  | nil => ext c; simp [lexTop, keyL]
+  | cons b bs ih =>
+    rw [List.foldl_cons, ← ih]
+    ext c
+    simp only [lexTop, narrow, keyL, mem_filter, List.map_cons, List.cons_lt_cons_iff, not_or,
+      not_and]
+    constructor
+    · rintro ⟨hc, h⟩
+      have hmax : ∀ d ∈ T, b d ≤ b c := fun d hd => not_lt.1 (h d hd).1
+      refine ⟨⟨hc, hmax⟩, fun d ⟨hd, hdmax⟩ => (h d hd).2 (le_antisymm (hdmax c hc) (hmax d hd))⟩
+    · rintro ⟨⟨hc, hmax⟩, h⟩
+      refine ⟨hc, fun d hd => ⟨not_lt.2 (hmax d hd), fun heq => h d ⟨hd, fun e he => ?_⟩⟩⟩
+      rw [← heq]; exact hmax e he
+
+/-- **Proposition 18 (a).** Counting the drawn ballots once more at weights
+    below any vote, the candidates with the lexicographically largest list
+    (the total, then the score on each drawn ballot in turn) are those that
+    the tie-breaker of Section 7 keeps: the winners, narrowed by each drawn
+    ballot in turn. -/
+theorem prop18a (p : Multiset (Ballot α)) (bs : List (Ballot α)) :
+    lexTop (tot p :: bs) univ = bs.foldl (fun T b => narrow b T) (winners p) := by
+  rw [lexTop_eq, List.foldl_cons]
+  congr 1
+  ext c
+  simp [narrow, winners]
+
+end VoteAgain
 
 end ScoreVoting

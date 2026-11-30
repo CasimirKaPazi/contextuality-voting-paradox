@@ -122,7 +122,7 @@ These are the results the project's claims stand on, by thread. Details below th
   - *Rules that only compare sums; medium each.* These are the most recent proofs of the note and have been checked by computation on small random profiles only, so they are the first candidates.
     - Proposition 19, ranked pairs: in place (`RankedPairs.lean`), 2′ on integer margins and 1′ for orders of the pairs of p′ and p that match. Open: that the orders match, from the lists of the clones and from the clone set being consecutive in the last ballot.
     - Proposition 20, the Schulze method: in place on margin matrices (`Schulze.lean`), 1′ for strengths in any linear order and 2′ for integer margins. Open: the step from profiles to margins (that clones in the lists have the lists of x up to entries of a ballot that occurs twice), the stages, and the last ballot.
-    - Proposition 12, score voting with ties broken by random voters in turn: in place (`ScoreVoting.lean`). Open: Proposition 18 (a), that this is the tie-breaker of Section 9.
+    - Proposition 12, score voting with ties broken by random voters in turn: in place (`ScoreVoting.lean`), and so is Proposition 18 (a), that this is the tie-breaker of Section 9.
     - Proposition 13, BTR-score: the lemma that every group of candidates with equal totals has a king is small; the proposition is medium.
     - For the complete rules of Propositions 19 and 20 the last ballot is drawn along the tree of clone sets (Appendix A, Step 3). A first version can take as a hypothesis a family of orders in which every clone set is consecutive and which merges to the family of the profile without the clones.
   - *Maximal lotteries without Pfaffians; medium to large.*
