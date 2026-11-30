@@ -27,9 +27,19 @@
     three to two; with x replaced by two clones, both clones have larger
     totals than a, which is then not in the runoff.
 
+  * `rp7_example`, Section 9: seven voters, two a > b > c > d, two
+    c > d > a > b, and d > b > c > a, d > b > a > c, b > d > c > a. Every
+    voter ranks a against b as c against d (`same_lists`), so the two pairs
+    keep equal lists; in the order by margins (and with (c, a), (d, b)
+    behind, as after a voter a > b > c > d) locking (a, b) first elects d
+    alone and locking (c, d) first elects b alone (`lock_AB`, `lock_CD`),
+    with both orders admissible for the margins (`adm_AB`, `adm_CD`). The
+    locking is computed step by step: a pair is left out by an explicit
+    path, kept by a set closed under the locked pairs (`no_path`).
+
   Not here: the other examples of Sections 4, 6 and 9 (the six candidates of
-  Section 6, ranked pairs with seven voters, Schulze with clones, Split
-  Cycle), which need the complete rules on profiles.
+  Section 6, Schulze with clones, Split Cycle), which need the complete
+  rules on profiles.
 -/
 
 module
@@ -38,6 +48,7 @@ public import Mathlib
 public import Schulze
 public import MaximalLotteries
 public import ScoreVoting
+public import RankedPairs
 
 @[expose] public section
 
@@ -510,5 +521,123 @@ theorem star_not_clones :
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 end Sec7
+
+/-! ### Section 9: ranked pairs with seven voters -/
+
+section RankedPairs7
+
+open RankedPairs
+
+/-- The seven ballots, as ranks of a, b, c, d (0 to 3): two a > b > c > d,
+    two c > d > a > b, and d > b > c > a, d > b > a > c, b > d > c > a. -/
+def rp7 : List (Fin 4 → ℕ) :=
+  [![0, 1, 2, 3], ![0, 1, 2, 3], ![2, 3, 0, 1], ![2, 3, 0, 1], ![3, 1, 2, 0], ![2, 1, 3, 0],
+    ![3, 0, 2, 1]]
+
+/-- The margins of the seven voters. -/
+def G7 (x y : Fin 4) : ℤ := (rp7.map fun r => Schulze.ballot r x y).sum
+
+/-- The margins: b over c and d over a by 3; a over b, c over d, c over a
+    and d over b by 1. -/
+lemma G7_values : G7 1 2 = 3 ∧ G7 3 0 = 3 ∧ G7 0 1 = 1 ∧ G7 2 3 = 1 ∧ G7 2 0 = 1 ∧
+    G7 3 1 = 1 := by decide
+
+/-- Every voter who ranks a above b ranks c above d, and conversely: the two
+    pairs have the same list at every stage. -/
+lemma same_lists : ∀ r ∈ rp7, Schulze.ballot r 0 1 = Schulze.ballot r 2 3 := by decide
+
+/-- The two orders: by margin, with (a, b) before (c, d) or after it, and
+    then (c, a) and (d, b), which a voter a > b > c > d drawn first puts
+    behind. -/
+def ordAB : List (Fin 4 × Fin 4) := [(1, 2), (3, 0), (0, 1), (2, 3), (2, 0), (3, 1)]
+def ordCD : List (Fin 4 × Fin 4) := [(1, 2), (3, 0), (2, 3), (0, 1), (2, 0), (3, 1)]
+
+lemma adm_AB : Admissible G7 ordAB := ⟨by decide, by decide, by decide, by decide⟩
+lemma adm_CD : Admissible G7 ordCD := ⟨by decide, by decide, by decide, by decide⟩
+
+lemma step_out {Lk : List (Fin 4 × Fin 4)} {p : Fin 4 × Fin 4}
+    (h : Relation.TransGen (Rel Lk) p.2 p.1) : step Lk p = Lk := by
+  simp [step, h]
+
+lemma step_in {Lk : List (Fin 4 × Fin 4)} {p : Fin 4 × Fin 4}
+    (h : ¬ Relation.TransGen (Rel Lk) p.2 p.1) : step Lk p = Lk ++ [p] := by
+  simp [step, h]
+
+/-- No path from b to a if a set containing b and closed under the pairs
+    leaves out a. -/
+lemma no_path {Lk : List (Fin 4 × Fin 4)} (S : Finset (Fin 4))
+    (hS : ∀ u ∈ S, ∀ v, (u, v) ∈ Lk → v ∈ S) {b a : Fin 4} (hb : b ∈ S) (ha : a ∉ S) :
+    ¬ Relation.TransGen (Rel Lk) b a := by
+  intro h
+  have : ∀ y, Relation.TransGen (Rel Lk) b y → y ∈ S := by
+    intro y hy
+    induction hy with
+    | single h1 => exact hS _ hb _ h1
+    | tail _ h2 ih => exact hS _ ih _ h2
+  exact ha (this a h)
+
+/-- With (a, b) locked first, (c, d) and (c, a) are left out, and d wins. -/
+lemma lock_AB : lock ordAB = [(1, 2), (3, 0), (0, 1), (3, 1)] := by
+  have e1 : step (α := Fin 4) [] (1, 2) = [(1, 2)] := by
+    refine step_in ?_
+    exact no_path {2} (by decide) (by decide) (by decide)
+  have e2 : step (α := Fin 4) [(1, 2)] (3, 0) = [(1, 2), (3, 0)] := by
+    refine step_in ?_
+    exact no_path {0} (by decide) (by decide) (by decide)
+  have e3 : step (α := Fin 4) [(1, 2), (3, 0)] (0, 1) = [(1, 2), (3, 0), (0, 1)] := by
+    refine step_in ?_
+    exact no_path {1, 2} (by decide) (by decide) (by decide)
+  have e4 : step (α := Fin 4) [(1, 2), (3, 0), (0, 1)] (2, 3) = [(1, 2), (3, 0), (0, 1)] := by
+    refine step_out ?_
+    exact .head (b := 0) (by simp [RankedPairs.Rel])
+      (.head (b := 1) (by simp [RankedPairs.Rel])
+      (.single (by simp [RankedPairs.Rel])))
+  have e5 : step (α := Fin 4) [(1, 2), (3, 0), (0, 1)] (2, 0) = [(1, 2), (3, 0), (0, 1)] := by
+    refine step_out ?_
+    exact .head (b := 1) (by simp [RankedPairs.Rel])
+      (.single (by simp [RankedPairs.Rel]))
+  have e6 : step (α := Fin 4) [(1, 2), (3, 0), (0, 1)] (3, 1) =
+      [(1, 2), (3, 0), (0, 1), (3, 1)] := by
+    refine step_in ?_
+    exact no_path {1, 2} (by decide) (by decide) (by decide)
+  simp only [lock, ordAB, lockAux, e1, e2, e3, e4, e5, e6]
+
+/-- With (c, d) locked first, (a, b) and (d, b) are left out, and b wins. -/
+lemma lock_CD : lock ordCD = [(1, 2), (3, 0), (2, 3), (2, 0)] := by
+  have e1 : step (α := Fin 4) [] (1, 2) = [(1, 2)] := by
+    refine step_in ?_
+    exact no_path {2} (by decide) (by decide) (by decide)
+  have e2 : step (α := Fin 4) [(1, 2)] (3, 0) = [(1, 2), (3, 0)] := by
+    refine step_in ?_
+    exact no_path {0} (by decide) (by decide) (by decide)
+  have e3 : step (α := Fin 4) [(1, 2), (3, 0)] (2, 3) = [(1, 2), (3, 0), (2, 3)] := by
+    refine step_in ?_
+    exact no_path {3, 0} (by decide) (by decide) (by decide)
+  have e4 : step (α := Fin 4) [(1, 2), (3, 0), (2, 3)] (0, 1) = [(1, 2), (3, 0), (2, 3)] := by
+    refine step_out ?_
+    exact .head (b := 2) (by simp [RankedPairs.Rel])
+      (.head (b := 3) (by simp [RankedPairs.Rel])
+      (.single (by simp [RankedPairs.Rel])))
+  have e5 : step (α := Fin 4) [(1, 2), (3, 0), (2, 3)] (2, 0) =
+      [(1, 2), (3, 0), (2, 3), (2, 0)] := by
+    refine step_in ?_
+    exact no_path {0} (by decide) (by decide) (by decide)
+  have e6 : step (α := Fin 4) [(1, 2), (3, 0), (2, 3), (2, 0)] (3, 1) =
+      [(1, 2), (3, 0), (2, 3), (2, 0)] := by
+    refine step_out ?_
+    exact .head (b := 2) (by simp [RankedPairs.Rel])
+      (.single (by simp [RankedPairs.Rel]))
+  simp only [lock, ordCD, lockAux, e1, e2, e3, e4, e5, e6]
+
+/-- **The example of Section 9.** The pairs (a, b) and (c, d) have the same
+    list, and both orders are admissible for the margins; locking (a, b)
+    first elects d alone, locking (c, d) first elects b alone. -/
+theorem rp7_example :
+    (∀ w, RPWinner (lock ordAB) w ↔ w = 3) ∧ (∀ w, RPWinner (lock ordCD) w ↔ w = 1) := by
+  rw [lock_AB, lock_CD]
+  unfold RPWinner
+  decide
+
+end RankedPairs7
 
 end EqualityExamples

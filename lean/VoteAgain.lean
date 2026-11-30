@@ -201,7 +201,8 @@ lemma tendsto_quot (p q : ℝ[X]) {B : ℝ}
   · -- the quotient would be unbounded
     exfalso
     have hpow : Tendsto (fun ε : ℝ => ε ^ (b - a)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      have := ((continuous_pow (b - a)).tendsto (0 : ℝ)).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+      have := ((continuous_pow (b - a)).tendsto (0 : ℝ)).mono_left
+        (nhdsWithin_le_nhds (s := Set.Ioi 0))
       rwa [zero_pow (by omega)] at this
     -- ε^(b-a) times the quotient is p₁/q₁, and tends to 0
     have h0 : Tendsto (fun ε => ε ^ (b - a) * ((X ^ a * p₁).eval ε / (X ^ b * q₁).eval ε))
