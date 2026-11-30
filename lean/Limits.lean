@@ -28,8 +28,14 @@
   probability of a distribution is at least 2 to the minus its entropy
   (`max_ge`), and 2^(−x) is convex (Jensen).
 
-  Not here: the first inequality of Proposition 2, which is Fano's
-  inequality (cited in the note), and the readings for voters and counts.
+  Proposition 2, the first inequality (`prop2_fano`), Fano's inequality:
+  H(A | B) ≤ h(δ) + δ log₂(k − 1), with h the binary entropy (`hn`, in
+  nats) and k the number of values of A. For one value of B, the values
+  other than the best guess carry the error e, and spread uniformly they
+  would have the most entropy (`fano_one`, Jensen for x ↦ −x log x); then
+  h is concave (`concaveOn_hn`) and the errors average to δ.
+
+  Not here: the readings for voters and counts.
 -/
 
 module
@@ -239,5 +245,147 @@ theorem prop2_upper (hπ : Prob π) : delta π A B ≤ 1 - (2 : ℝ) ^ (-condEnt
     _ ≤ ∑ b, univ.sup' univ_nonempty (fun a => P π A B a b) :=
         sum_le_sum_of_subset_of_nonneg (subset_univ T) fun b _ _ =>
           (P_nonneg hπ _ b).trans (le_sup' (fun a => P π A B a b) (mem_univ (Classical.arbitrary α)))
+
+/-! ### Fano's inequality: the first inequality of Proposition 2 -/
+
+open Real in
+/-- The binary entropy, in nats. -/
+noncomputable def hn (x : ℝ) : ℝ := negMulLog x + negMulLog (1 - x)
+
+open Real in
+lemma concaveOn_hn : ConcaveOn ℝ (Set.Icc 0 1) hn := by
+  have h1 : ConcaveOn ℝ (Set.Icc (0 : ℝ) 1) negMulLog :=
+    concaveOn_negMulLog.subset (fun x hx => hx.1) (convex_Icc 0 1)
+  have h2 : ConcaveOn ℝ (Set.Icc (0 : ℝ) 1) (fun x => negMulLog (1 - x)) := by
+    refine ⟨convex_Icc 0 1, fun x hx y hy a b ha hb hab => ?_⟩
+    have := concaveOn_negMulLog.2 (show 1 - x ∈ Set.Ici (0 : ℝ) from by simp [hx.2])
+      (show 1 - y ∈ Set.Ici (0 : ℝ) from by simp [hy.2]) ha hb hab
+    simp only [smul_eq_mul] at this ⊢
+    convert this using 2
+    rw [show 1 - (a * x + b * y) = a * (1 - x) + b * (1 - y) by linear_combination -hab]
+  exact h1.add h2
+
+open Real in
+/-- **Fano for one distribution.** If the most likely value has probability
+    1 − e, the entropy is at most h(e) + e log(k − 1), in nats. -/
+lemma fano_one (q : α → ℝ) (hq : ∀ a, 0 ≤ q a) (hq1 : ∑ a, q a = 1) (a₀ : α) :
+    ∑ a, negMulLog (q a) ≤
+      hn (1 - q a₀) + (1 - q a₀) * log (Fintype.card α - 1) := by
+  set e := 1 - q a₀
+  have hrest : ∑ a ∈ univ.erase a₀, q a = e := by
+    rw [← add_sum_erase _ _ (mem_univ a₀)] at hq1; simp only [e]; linarith
+  rw [← add_sum_erase _ _ (mem_univ a₀)]
+  have hqa : q a₀ = 1 - e := by simp [e]
+  set n := (univ.erase a₀).card with hn_def
+  have hncard : (n : ℝ) = Fintype.card α - 1 := by
+    rw [hn_def, card_erase_of_mem (mem_univ _), card_univ, Nat.cast_sub Fintype.card_pos]
+    simp
+  rcases Nat.eq_zero_or_pos n with h0 | hpos
+  · -- one value only: e = 0
+    have hE : univ.erase a₀ = ∅ := card_eq_zero.1 h0
+    rw [hE, sum_empty] at hrest ⊢
+    rw [hqa, ← hrest]
+    simp [hn]
+  · -- spread the rest uniformly (Jensen)
+    have hnpos : (0 : ℝ) < n := by exact_mod_cast hpos
+    have hJ := concaveOn_negMulLog.le_map_sum (t := univ.erase a₀) (w := fun _ => 1 / (n : ℝ))
+      (p := q) (fun _ _ => div_nonneg zero_le_one hnpos.le)
+      (by rw [sum_const, ← hn_def, nsmul_eq_mul, mul_one_div_cancel hnpos.ne'])
+      (fun a _ => hq a)
+    simp only [smul_eq_mul] at hJ
+    rw [← mul_sum, ← mul_sum, hrest] at hJ
+    have hspread : ∑ a ∈ univ.erase a₀, negMulLog (q a) ≤ negMulLog e + e * log n := by
+      have h' : ∑ a ∈ univ.erase a₀, negMulLog (q a) ≤ n * negMulLog (1 / n * e) := by
+        have := mul_le_mul_of_nonneg_left hJ hnpos.le
+        rwa [← mul_assoc, mul_one_div_cancel hnpos.ne', one_mul] at this
+      rw [negMulLog_mul] at h'
+      have : (n : ℝ) * (e * negMulLog (1 / n) + 1 / n * negMulLog e) = negMulLog e + e * log n := by
+        simp only [negMulLog, one_div, log_inv]
+        field_simp
+        ring
+      linarith
+    rw [hqa, ← hncard]
+    unfold hn
+    linarith
+
+/-- **Proposition 2, the first inequality (Fano).**
+    H(A | B) ≤ h(δ) + δ log₂(k − 1), with k the number of values of A. -/
+theorem prop2_fano (hπ : Prob π) :
+    condEnt π A B ≤ hn (delta π A B) / Real.log 2 + delta π A B * Real.logb 2 (Fintype.card α - 1) := by
+  set T := univ.filter fun b => 0 < PB π A B b
+  have hPB0 : ∀ b, b ∉ T → ∀ a, P π A B a b = 0 := by
+    intro b hb a
+    have hle : PB π A B b ≤ 0 := not_lt.1 fun h => hb (mem_filter.2 ⟨mem_univ b, h⟩)
+    exact (sum_eq_zero_iff_of_nonneg (fun a _ => P_nonneg hπ (A := A) (B := B) a b)).1
+      (le_antisymm hle (sum_nonneg fun a _ => P_nonneg hπ a b)) a (mem_univ a)
+  set M : β → ℝ := fun b => univ.sup' univ_nonempty (fun a => P π A B a b)
+  -- the error at b, given B = b
+  let e : β → ℝ := fun b => 1 - M b / PB π A B b
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  -- the conditional entropy, in nats, as a weighted sum over T
+  have hcond : condEnt π A B * Real.log 2 =
+      ∑ b ∈ T, PB π A B b * ∑ a, Real.negMulLog (P π A B a b / PB π A B b) := by
+    unfold condEnt
+    rw [← sum_subset (subset_univ T) (fun b _ hb => by simp [hPB0 b hb]), sum_mul]
+    refine sum_congr rfl fun b hb => ?_
+    have hS := (mem_filter.1 hb).2
+    rw [sum_mul, mul_sum]
+    refine sum_congr rfl fun a _ => ?_
+    simp only [Real.negMulLog, Real.logb]
+    field_simp
+  have hbound : ∀ b ∈ T, ∑ a, Real.negMulLog (P π A B a b / PB π A B b) ≤
+      hn (e b) + e b * Real.log (Fintype.card α - 1) := by
+    intro b hb
+    have hS := (mem_filter.1 hb).2
+    have := fano_one (fun a => P π A B a b / PB π A B b)
+      (fun a => div_nonneg (P_nonneg hπ a b) hS.le)
+      (by rw [← sum_div]; exact div_self hS.ne') (guess π A B b)
+    simpa [e, M, guess_max] using this
+  have hw : ∑ b ∈ T, PB π A B b = 1 := by
+    rw [sum_subset (subset_univ T) (fun b _ hb => by simp [PB, hPB0 b hb])]
+    exact sum_P hπ
+  have he01 : ∀ b ∈ T, e b ∈ Set.Icc (0 : ℝ) 1 := by
+    intro b hb
+    have hS := (mem_filter.1 hb).2
+    have hMS : M b ≤ PB π A B b := sup'_le _ _ fun a _ =>
+      single_le_sum (fun a _ => P_nonneg hπ a b) (mem_univ a)
+    have hM0 : 0 ≤ M b := (P_nonneg hπ _ b).trans (le_sup' (fun a => P π A B a b)
+      (mem_univ (Classical.arbitrary α)))
+    constructor
+    · simp only [e]; rw [sub_nonneg, div_le_one hS]; exact hMS
+    · simp only [e]; have := div_nonneg hM0 hS.le; linarith
+  have hdelta : ∑ b ∈ T, PB π A B b * e b = delta π A B := by
+    have : ∀ b ∈ T, PB π A B b * e b = PB π A B b - M b := by
+      intro b hb
+      have hS := (mem_filter.1 hb).2
+      simp only [e]; field_simp
+    rw [sum_congr rfl this, sum_sub_distrib, hw, delta]
+    congr 1
+    rw [sum_subset (subset_univ T)]
+    intro b _ hb
+    simp only [M]
+    apply le_antisymm
+    · exact sup'_le _ _ fun a _ => by rw [hPB0 b hb a]
+    · exact (le_sup' (fun a => P π A B a b) (mem_univ (Classical.arbitrary α))).trans' (by
+        rw [hPB0 b hb])
+  have hJ := concaveOn_hn.le_map_sum (t := T) (w := fun b => PB π A B b) (p := e)
+    (fun b hb => (mem_filter.1 hb).2.le) hw he01
+  simp only [smul_eq_mul] at hJ
+  rw [hdelta] at hJ
+  have hsum : condEnt π A B * Real.log 2 ≤ hn (delta π A B) + delta π A B * Real.log (Fintype.card α - 1) := by
+    rw [hcond]
+    calc ∑ b ∈ T, PB π A B b * ∑ a, Real.negMulLog (P π A B a b / PB π A B b)
+        ≤ ∑ b ∈ T, PB π A B b * (hn (e b) + e b * Real.log (Fintype.card α - 1)) :=
+          sum_le_sum fun b hb => mul_le_mul_of_nonneg_left (hbound b hb)
+            (mem_filter.1 hb).2.le
+      _ = ∑ b ∈ T, PB π A B b * hn (e b) +
+            (∑ b ∈ T, PB π A B b * e b) * Real.log (Fintype.card α - 1) := by
+          rw [sum_mul, ← sum_add_distrib]; exact sum_congr rfl fun b _ => by ring
+      _ ≤ hn (delta π A B) + delta π A B * Real.log (Fintype.card α - 1) := by
+          rw [hdelta]; linarith
+  calc condEnt π A B
+      ≤ (hn (delta π A B) + delta π A B * Real.log (Fintype.card α - 1)) / Real.log 2 :=
+        (le_div_iff₀ hl2).2 hsum
+    _ = _ := by rw [add_div, mul_div_assoc, Real.logb]
 
 end Limits

@@ -35,7 +35,7 @@ The pair notes report conditional entropies such as H(β_plur | β_appr). Propos
 
   H(A | B) ≤ h(δ) + δ log₂(k − 1)  and  δ ≤ 1 − 2^(−H(A | B)).
 
-*Proof.* The first is Fano's inequality (cited †). For the second, the largest probability of a distribution is at least 2 to the minus its entropy, since the entropy is an average of −log₂ p(a) and each of these is at least −log₂ max p. Apply this to the distribution of A given B = b and average over b. The function 2^(−x) is convex, so the average of 2^(−H(A | B = b)) is at least 2^(−H(A | B)). ∎ *(Proved here from standard facts; the second inequality checked in Lean, `lean/Limits.lean` (`prop2_upper`). Fano's inequality is cited and not formalised.)*
+*Proof.* The first is Fano's inequality (cited †). For the second, the largest probability of a distribution is at least 2 to the minus its entropy, since the entropy is an average of −log₂ p(a) and each of these is at least −log₂ max p. Apply this to the distribution of A given B = b and average over b. The function 2^(−x) is convex, so the average of 2^(−H(A | B = b)) is at least 2^(−H(A | B)). ∎ *(Proved here from standard facts; both inequalities checked in Lean, `lean/Limits.lean` (`prop2_fano`, `prop2_upper`); the proof of Fano's inequality there is the standard one, per value of B by concavity of −x log x and then over B by concavity of h.)*
 
 So a conditional entropy of zero is exactly an error of zero, which is the Lemma of the README, and a small entropy is a small error. Two readings of figures from the pair notes, for three ballots:
 
