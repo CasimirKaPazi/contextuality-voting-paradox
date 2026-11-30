@@ -180,8 +180,9 @@ theorem clones_rule {F : Set (Option O → ℝ)} {E : Set (X → ℝ)} (hF : IsC
     (I' : Finset ι') (π' : ι' → ℝ) (ρ' : ι' → List (Finset (O ⊕ X)))
     (I : Finset ι) (π : ι → ℝ) (ρ : ι → List (Finset (Option O))) (n : ι' → ι)
     (hn : ∀ i' ∈ I', n i' ∈ I) (hπ : ∀ i ∈ I, π i = ∑ i' ∈ I'.filter (fun i' => n i' = i), π' i')
-    (hρ : ∀ i' ∈ I', ∃ (A B : List (Finset (Option O))) (Ks : List (Finset X)), (∀ k, ∃ K ∈ Ks, k ∈ K) ∧
-      ρ' i' = A.map pre ++ Ks.map img ++ B.map pre ∧ ρ (n i') = A ++ [{none}] ++ B)
+    (hρ : ∀ i' ∈ I', ∃ (A B : List (Finset (Option O))) (Ks : List (Finset X)),
+      (∀ k, ∃ K ∈ Ks, k ∈ K) ∧ ρ' i' = A.map pre ++ Ks.map img ++ B.map pre ∧
+        ρ (n i') = A ++ [{none}] ++ B)
     (hstrict : ∀ i ∈ I, ∀ c, {c} ∈ ρ i) :
     merge (rule w D bal' (tensor F E) I' π' ρ') =
       rule (fun c => ∑ b ∈ D.filter (fun b => m b = c), w b) (D.image m) bal F I π ρ := by
