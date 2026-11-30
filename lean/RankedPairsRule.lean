@@ -36,8 +36,10 @@
   equality of the two forms of the rule is not stated here as one theorem.
   As in `CloneOrder.lean`, the relation of the two trees is a hypothesis.
 
-  Not here: condition 2′ (`RankedPairs.prop19_one_ballot`) on this rule,
-  and the Schulze method (Proposition 20) with its stop at a single winner.
+  `shape` collects the facts about one draw that the Schulze method uses as
+  well (`SchulzeRule.lean`).
+
+  Not here: condition 2′ (`RankedPairs.prop19_one_ballot`) on this rule.
 -/
 
 module
@@ -353,17 +355,23 @@ lemma corr_shape {L : List (Option O)} (hnd : L.Nodup) (hall : ∀ c, c ∈ L)
   simp only [List.mem_map, Sum.inr.injEq, exists_eq_right] at this
   rw [this]
 
-/-- **One draw, condition 1′.** With the same voters drawn, and the order
+omit [Fintype O] in
+/-- **One draw, the strengths.** With the same voters drawn, and the order
     of p′ the order of p with the clones in a run in the place of x, the
-    winner of p′ merges to the winner of p. -/
-theorem rp_step [Nonempty X] {b : ι → O ⊕ X → ℤ} (hb : ProfileStrengths.IsClones b) (k₀ : X)
+    order of p′ has every candidate once, keeps the order of p with any
+    clone in the place of x, and the strengths with the last ballot are as
+    in `Schulze.CloneStrengths`. -/
+theorem shape {b : ι → O ⊕ X → ℤ} (hb : ProfileStrengths.IsClones b) (k₀ : X)
     (s : List ι) (A B : List O) (K : List X) (hK : K.Perm (Finset.univ : Finset X).toList)
     (hnd : (A.map some ++ none :: B.map some).Nodup)
     (hall : ∀ c, c ∈ A.map some ++ none :: B.map some) :
-    ClonesMaximal.merge (rpOut b s (A.map .inl ++ K.map .inr ++ B.map .inl)) =
-      rpOut (ProfileStrengths.merge b k₀) s (A.map some ++ none :: B.map some) := by
-  set o := A.map some ++ none :: B.map some
-  set o' := A.map (Sum.inl : O → O ⊕ X) ++ K.map .inr ++ B.map .inl
+    let o := A.map some ++ none :: B.map some
+    let o' := A.map (Sum.inl : O → O ⊕ X) ++ K.map .inr ++ B.map .inl
+    o'.Nodup ∧ (∀ c, c ∈ o') ∧
+      (∀ k a c, pos o' (lift k a) < pos o' (lift k c) ↔ pos o a < pos o c) ∧
+      Schulze.CloneStrengths (strengthL (ProfileStrengths.merge b k₀) s o)
+        (strengthL b s o') := by
+  intro o o'
   have hKnd : K.Nodup := hK.nodup_iff.2 (Finset.nodup_toList _)
   have hKall : ∀ k, k ∈ K := fun k => hK.mem_iff.2 (by simp)
   -- o′ has every candidate once
@@ -371,7 +379,7 @@ theorem rp_step [Nonempty X] {b : ι → O ⊕ X → ℤ} (hb : ProfileStrengths
     intro c
     rcases c with u | k
     · have := hall (some u)
-      simp only [o, List.mem_append, List.mem_map, List.mem_cons] at this
+      simp only [List.mem_append, List.mem_map, List.mem_cons] at this
       simp only [o', List.mem_append, List.mem_map]
       rcases this with ⟨a, ha, h⟩ | h | ⟨a, ha, h⟩
       · left; left; exact ⟨a, ha, by simp at h; rw [h]⟩
@@ -437,6 +445,20 @@ theorem rp_step [Nonempty X] {b : ι → O ⊕ X → ℤ} (hb : ProfileStrengths
         simp only [strengthL]
         rw [hc.cl_out k u]
         exact congrArg (fun z => _ ++ [z]) (hcmp k none (some u)) }
+  exact ⟨hnd', hall', hlift, hd⟩
+
+/-- **One draw, condition 1′.** With the same voters drawn, and the order
+    of p′ the order of p with the clones in a run in the place of x, the
+    winner of p′ merges to the winner of p. -/
+theorem rp_step [Nonempty X] {b : ι → O ⊕ X → ℤ} (hb : ProfileStrengths.IsClones b) (k₀ : X)
+    (s : List ι) (A B : List O) (K : List X) (hK : K.Perm (Finset.univ : Finset X).toList)
+    (hnd : (A.map some ++ none :: B.map some).Nodup)
+    (hall : ∀ c, c ∈ A.map some ++ none :: B.map some) :
+    ClonesMaximal.merge (rpOut b s (A.map .inl ++ K.map .inr ++ B.map .inl)) =
+      rpOut (ProfileStrengths.merge b k₀) s (A.map some ++ none :: B.map some) := by
+  set o := A.map some ++ none :: B.map some
+  set o' := A.map (Sum.inl : O → O ⊕ X) ++ K.map .inr ++ B.map .inl
+  obtain ⟨-, hall', hlift, hd⟩ := shape hb k₀ s A B K hK hnd hall
   have hr : ∀ k a c, pos o' (lift k a) ≤ pos o' (lift k c) ↔ pos o a ≤ pos o c := by
     intro k a c
     simp only [← not_lt]
