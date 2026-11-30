@@ -33,8 +33,15 @@
     ordered. By induction over the groups from the bottom, each group
     passes on its king or the champion from below.
 
+  * `prop13_approval`: condition 2′ for K = 1. With approval ballots the
+    margin is the difference of the totals (`margA_eq`), so no candidate
+    beats one higher in the order and the last candidate wins
+    (`btrFrom_last`); one more ballot approving only a candidate with the
+    largest total makes it the single highest, and BTR elects it in every
+    sorted order.
+
   Not here: condition 1′ of Proposition 13, which needs the order of equal
-  totals drawn by random voters and the tree of clone sets; the case K = 1;
+  totals drawn by random voters and the tree of clone sets;
   that a ballot and its reverse leave the order of the totals and the
   margins unchanged (they add K to every total and nothing to any margin);
   and the example with seven candidates and the Paley tournament.
@@ -466,5 +473,111 @@ theorem prop13_order_free (hK : 2 ≤ K) {l₁ l₂ : List α} (h₁ : Admissibl
   rw [hfirst l₁ hn₁ hm₁ hs₁, hfirst l₂ hn₂ hm₂ hs₂, IH.1]
 
 end Prop13
+
+/-! ### Proposition 13 for approval ballots (K = 1) -/
+
+section Approval
+
+/-- The total of a candidate. -/
+def totA (p : Multiset (α → ℕ)) (c : α) : ℤ := (p.map fun b => (b c : ℤ)).sum
+
+/-- The margin of u over v: the voters who score u higher, minus those who
+    score v higher. -/
+def margA (p : Multiset (α → ℕ)) (u v : α) : ℤ :=
+  (p.map fun b => Int.sign ((b u : ℤ) - b v)).sum
+
+/-- With approval ballots the margin is the difference of the totals. -/
+lemma margA_eq {p : Multiset (α → ℕ)} (hp : ∀ b ∈ p, ∀ c, b c ≤ 1) (u v : α) :
+    margA p u v = totA p u - totA p v := by
+  induction p using Multiset.induction_on with
+  | empty => simp [margA, totA]
+  | cons b p ih =>
+    have hb := hp b (Multiset.mem_cons_self b p)
+    have ih := ih (fun c hc => hp c (Multiset.mem_cons_of_mem hc))
+    simp only [margA, totA, Multiset.map_cons, Multiset.sum_cons] at ih ⊢
+    rw [ih]
+    have hu := hb u; have hv := hb v
+    have : Int.sign ((b u : ℤ) - b v) = (b u : ℤ) - b v := by
+      interval_cases (b u) <;> interval_cases (b v) <;> rfl
+    rw [this]; ring
+
+/-- If no candidate beats one higher in the order, the last candidate wins. -/
+lemma btrFrom_last (B : α → α → Prop) [DecidableRel B] {f : α → ℤ}
+    (hB : ∀ c d, f c ≤ f d → ¬ B c d) :
+    ∀ (l : List α) (c : α), (∀ d ∈ l, f c ≤ f d) → l.Pairwise (fun a b => f a ≤ f b) →
+      (hl : l ≠ []) → btrFrom B c l = l.getLast hl := by
+  intro l
+  induction l with
+  | nil => intro c _ _ h; exact absurd rfl h
+  | cons d l ih =>
+    intro c hc hs _
+    have hstep : btrFrom B c (d :: l) = btrFrom B d l := by
+      simp [btrFrom, hB c d (hc d (by simp))]
+    rw [hstep]
+    by_cases hne : l = []
+    · subst hne; rfl
+    · rw [ih d (List.pairwise_cons.1 hs).1 (List.pairwise_cons.1 hs).2 hne, List.getLast_cons hne]
+
+variable [DecidableEq α]
+
+/-- The ballot that approves w alone. -/
+def approveOnly (w : α) : α → ℕ := fun c => if c = w then 1 else 0
+
+/-- **Proposition 13 for K = 1.** With approval ballots, add one ballot for a
+    candidate w with the largest total. Then BTR elects w in every order
+    sorted by the totals, so the outcome does not depend on how equal totals
+    are ordered: k = 1 suffices. -/
+theorem prop13_approval {p : Multiset (α → ℕ)} (hp : ∀ b ∈ p, ∀ c, b c ≤ 1) {w : α}
+    (hw : ∀ c, totA p c ≤ totA p w) {l : List α} (hall : ∀ a, a ∈ l)
+    (hs : l.Pairwise fun a b => totA (p + {approveOnly w}) a ≤ totA (p + {approveOnly w}) b) :
+    btr (fun c d => 0 < margA (p + {approveOnly w}) c d) l = some w := by
+  set q := p + {approveOnly w}
+  have hq : ∀ b ∈ q, ∀ c, b c ≤ 1 := by
+    intro b hb c
+    rcases Multiset.mem_add.1 hb with hb | hb
+    · exact hp b hb c
+    · simp only [Multiset.mem_singleton] at hb
+      rw [hb]; unfold approveOnly; split_ifs <;> simp
+  have htq : ∀ c, totA q c = totA p c + if c = w then 1 else 0 := by
+    intro c; simp [q, totA, approveOnly]
+  have hB : ∀ c d, totA q c ≤ totA q d → ¬ 0 < margA q c d := by
+    intro c d h; rw [margA_eq hq]; omega
+  -- the last candidate of the order is w, the only one with the largest total
+  cases l with
+  | nil => exact absurd (hall w) (by simp)
+  | cons x l =>
+    show some (btrFrom _ x l) = some w
+    congr 1
+    by_cases hne : l = []
+    · subst hne; have := hall w; simp at this; exact this.symm
+    rw [btrFrom_last _ hB l x (List.pairwise_cons.1 hs).1 (List.pairwise_cons.1 hs).2 hne]
+    -- every candidate is at most the last
+    have hlast : ∀ a, totA q a ≤ totA q (l.getLast hne) := by
+      intro a
+      have hla : l.getLast hne ∈ x :: l := by simp [List.getLast_mem]
+      rcases List.mem_cons.1 (hall a) with rfl | ha
+      · exact (List.pairwise_cons.1 hs).1 _ (List.getLast_mem hne)
+      · -- a is in l, before or at the last
+        have hl' := (List.pairwise_cons.1 hs).2
+        obtain ⟨pre, post, hpp⟩ := List.append_of_mem ha
+        by_cases hpost : post = []
+        · subst hpost
+          have : l.getLast hne = a := by simp [hpp]
+          rw [this]
+        · have hmem : l.getLast hne ∈ post := by
+            have : l.getLast hne = post.getLast hpost := by
+              simp only [hpp, List.getLast_append_of_ne_nil _ (List.cons_ne_nil a post)]
+              rw [List.getLast_cons hpost]
+            rw [this]; exact List.getLast_mem hpost
+          rw [hpp] at hl'
+          exact List.rel_of_pairwise_cons (List.pairwise_append.1 hl').2.1 hmem
+    by_contra hne'
+    have h1 := hlast w
+    rw [htq, htq] at h1
+    simp only [↓reduceIte, hne'] at h1
+    have h2 := hw (l.getLast hne)
+    omega
+
+end Approval
 
 end BTRScore
