@@ -43,10 +43,13 @@
     single x is a node of the tree of p exactly when the set with X in
     place of x is a node of the tree of p′. With `inside_or_aligned`,
     every node of p′ lies inside X, contains it or is disjoint from it.
+  * `union_of_children`: Step 3 (c), first part. A nonempty clone set
+    that is not a node is a union of several, but not all, children of the
+    smallest node that contains it.
 
   Not here: the three kinds of children (Chein, Habib and Maurer 1981),
   which the theorem cited in the note gives, the rest of Step 3 (b) on the
-  kinds and (c), and the order drawn along the tree.
+  kinds and of (c), and the order drawn along the tree.
 -/
 
 module
@@ -246,6 +249,54 @@ theorem overlap_aligned {b : ι → α → ℤ} {X Y Z : Set α} (hX : IsCloneSe
     rcases h hyY with h' | h'
     · exact hyZ h'
     · exact Set.disjoint_left.1 hdis h' hyY
+
+/-- **Step 3 (c), X not a node.** A nonempty clone set X that is not a node
+    is a union of several, but not all, children of a node: the smallest
+    node A containing it. Every child of A lies inside X or is disjoint from
+    it, X is covered by the children inside it, two of them differ, and
+    some child is disjoint from X. -/
+theorem union_of_children [Finite α] {b : ι → α → ℤ} {X : Set α} (hX : IsCloneSet b X)
+    (hXne : X.Nonempty) (hns : ¬ IsStrong b X) :
+    ∃ A, IsStrong b A ∧ X ⊂ A ∧ (∀ C, IsChild b A C → C ⊆ X ∨ Disjoint C X) ∧
+      (∀ a ∈ X, ∃ C, IsChild b A C ∧ a ∈ C ∧ C ⊆ X) ∧
+      (∃ C₁ C₂, IsChild b A C₁ ∧ IsChild b A C₂ ∧ C₁ ≠ C₂ ∧ C₁ ⊆ X ∧ C₂ ⊆ X) ∧
+      ∃ C, IsChild b A C ∧ Disjoint C X := by
+  set S := {A : Set α | IsStrong b A ∧ X ⊆ A}
+  obtain ⟨A, hA, hmin⟩ := (Set.toFinite S).exists_minimal ⟨Set.univ, isStrong_univ b,
+    Set.subset_univ X⟩
+  have hXA : X ⊂ A := LE.le.ssubset_of_ne hA.2 fun e => hns (e ▸ hA.1)
+  have hal : ∀ C, IsChild b A C → C ⊆ X ∨ Disjoint C X := by
+    intro C hC
+    rcases inside_or_aligned hC.1 hX with h | h | h
+    · exact Or.inl h
+    · exact absurd (hmin ⟨hC.1, h⟩ hC.2.1.subset) (not_subset_of_ssubset hC.2.1)
+    · exact Or.inr h.symm
+  have hsing : ∀ a ∈ A, {a} ⊂ A := by
+    intro a ha
+    refine LE.le.ssubset_of_ne (Set.singleton_subset_iff.2 ha) fun e => ?_
+    obtain ⟨c, hc⟩ := hXne
+    obtain ⟨d, hdA, hdX⟩ := Set.exists_of_ssubset hXA
+    have h1 : c = a := by rw [← Set.mem_singleton_iff, e]; exact hXA.subset hc
+    have h2 : d = a := by rw [← Set.mem_singleton_iff, e]; exact hdA
+    exact hdX (h2 ▸ h1 ▸ hc)
+  have hcov : ∀ a ∈ X, ∃ C, IsChild b A C ∧ a ∈ C ∧ C ⊆ X := by
+    intro a ha
+    obtain ⟨C, hC, haC⟩ := exists_child (b := b) (hsing a (hXA.subset ha))
+    rcases hal C hC with h | h
+    · exact ⟨C, hC, haC, h⟩
+    · exact absurd ha (Set.disjoint_left.1 h haC)
+  refine ⟨A, hA.1, hXA, hal, hcov, ?_, ?_⟩
+  · obtain ⟨a, ha⟩ := hXne
+    obtain ⟨C₁, hC₁, haC₁, hC₁X⟩ := hcov a ha
+    have : ¬ X ⊆ C₁ := fun h => hns (Set.Subset.antisymm h hC₁X ▸ hC₁.1)
+    obtain ⟨a', ha'X, ha'C⟩ := Set.not_subset.1 this
+    obtain ⟨C₂, hC₂, ha'C₂, hC₂X⟩ := hcov a' ha'X
+    exact ⟨C₁, C₂, hC₁, hC₂, fun e => ha'C (e ▸ ha'C₂), hC₁X, hC₂X⟩
+  · obtain ⟨d, hdA, hdX⟩ := Set.exists_of_ssubset hXA
+    obtain ⟨C, hC, hdC⟩ := exists_child (b := b) (hsing d hdA)
+    rcases hal C hC with h | h
+    · exact absurd (h hdC) hdX
+    · exact ⟨C, hC, h⟩
 
 end Strong
 
