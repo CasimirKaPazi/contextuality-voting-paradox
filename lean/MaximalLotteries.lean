@@ -3,7 +3,7 @@
   Voters and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
   Sections 4 and 8): the existence of maximal lotteries, condition 1′ of
   Proposition 6 (best first) and of Proposition 15 (a) (worst last),
-  Proposition 15 (c), and Proposition 7 (a).
+  Proposition 15 (c), and Proposition 7 (a) and (c).
 
   Setting. Candidates form a finite type α with skew-symmetric margins G,
   and a lottery π is maximal if πᵀG ≥ 0 (`ClonesMaximal.IsMaxL`).
@@ -39,12 +39,29 @@
     the essential candidates (`Essential`), and restricted to them it lies
     in the kernel of their margins; on the way, πᵀG vanishes wherever
     another maximal lottery gives probability (`vanish_of_max`).
+  * `unique_of_det`: if the margins among every even set of candidates have
+    nonzero determinant, there is at most one maximal lottery. This is the
+    contrapositive of Proposition 7 (b), with determinants in place of
+    Pfaffians: on the candidates either lottery uses, with an even number
+    of them the lottery would be zero, and with an odd number two lotteries
+    that agree at one of their candidates agree everywhere (`ker_zero`).
+  * `prop7c`: Proposition 7 (c): if all margins are odd, the maximal lottery
+    is unique. An even skew-symmetric integer matrix with odd entries off
+    the diagonal is J − I modulo 2, whose determinant is 1 by the matrix
+    determinant lemma (`det_ne_zero_of_odd`). For profiles of strict
+    rankings in the encoding of `EqualityVA.lean`, an odd number of voters
+    gives odd margins (`margZ_parity`), so the maximal lottery is unique
+    (`prop7c_profile`).
   * `best_full_tie`, `rule_full_tie`: Proposition 15 (c) for best first and
     worst last: with all margins zero, every voter's first candidate gets
     the voter's share, which is random ballot.
 
-  Not here: condition 2′ of Propositions 6 and 15, which rests on Proposition
-  7 (c), that ties of maximal lotteries need an even electorate (Pfaffians);
+  Not here: condition 2′ of Propositions 6 and 15 in full, which needs also
+  that a tie becomes settled when one ballot is added (the profiles where
+  the rule depends only on margins are settled, and Proposition 7 (c)
+  gives that an odd electorate has a unique maximal lottery); Proposition 9,
+  for which the determinants of the margins of a single strict ranking
+  among an even set (they are 1) would be needed;
   the third rule of Proposition 15 (b), a limit; and the step from profiles
   of strict rankings to clone margins for clone sets of more than two
   members (for a pair, `ClonesMaximal.lemma_clones_profile`).
@@ -609,5 +626,212 @@ theorem prop7a {G : α → α → ℝ} (hG : Skew G) {π : α → ℝ} (hπ : Is
   · rw [hout x h, zero_mul]
 
 end Prop7
+
+/-! ### Proposition 7 (c), by determinants -/
+
+section Prop7c
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- The margins among the candidates of S. -/
+def sub (G : α → α → ℝ) (S : Finset α) : Matrix S S ℝ := Matrix.of fun i j => G i j
+
+/-- If the margins among S are invertible, a vector on S that no candidate
+    of S gains against is zero. -/
+lemma ker_zero {G : α → α → ℝ} {S : Finset α} (hdet : (sub G S).det ≠ 0) {z : α → ℝ}
+    (hout : ∀ x, x ∉ S → z x = 0) (hk : ∀ y ∈ S, ∑ x, z x * G x y = 0) : ∀ x, z x = 0 := by
+  have hv : Matrix.vecMul (fun i : S => z i) (sub G S) = 0 := by
+    funext j
+    simp only [Matrix.vecMul, dotProduct, sub, Matrix.of_apply, Pi.zero_apply]
+    rw [← hk j j.2, Finset.sum_coe_sort S (fun x => z x * G x j)]
+    rw [← sum_subset (subset_univ S) (fun x _ hx => by rw [hout x hx, zero_mul])]
+  have h0 := Matrix.eq_zero_of_vecMul_eq_zero hdet hv
+  intro x
+  by_cases hx : x ∈ S
+  · exact congrFun h0 ⟨x, hx⟩
+  · exact hout x hx
+
+/-- **Uniqueness from determinants.** If the margins among every even set of
+    candidates are invertible, there is at most one maximal lottery. This is
+    the contrapositive of Proposition 7 (b), with determinants in place of
+    Pfaffians (the Pfaffian is zero exactly when the determinant is). -/
+theorem unique_of_det {G : α → α → ℝ} (hG : Skew G)
+    (hdet : ∀ S : Finset α, Even S.card → (sub G S).det ≠ 0) {p q : α → ℝ} (hp : IsMaxL G p)
+    (hq : IsMaxL G q) : p = q := by
+  have hvp : ∀ y, (0 < p y ∨ 0 < q y) → ∑ x, p x * G x y = 0 := by
+    rintro y (h | h)
+    · exact zero_of_pos hG hp h
+    · exact vanish_of_max hG hp hq h
+  have hvq : ∀ y, (0 < p y ∨ 0 < q y) → ∑ x, q x * G x y = 0 := by
+    rintro y (h | h)
+    · exact vanish_of_max hG hq hp h
+    · exact zero_of_pos hG hq h
+  set T := univ.filter fun y => 0 < p y ∨ 0 < q y
+  have hpT : ∀ x, x ∉ T → p x = 0 := fun x hx =>
+    le_antisymm (not_lt.1 fun h => hx (by simp [T, h])) (hp.1 x)
+  have hqT : ∀ x, x ∉ T → q x = 0 := fun x hx =>
+    le_antisymm (not_lt.1 fun h => hx (by simp [T, h])) (hq.1 x)
+  have hmemT : ∀ y ∈ T, 0 < p y ∨ 0 < q y := fun y hy => (mem_filter.1 hy).2
+  -- a candidate that p gives probability
+  obtain ⟨e, he⟩ : ∃ e, 0 < p e := by
+    by_contra h
+    push Not at h
+    have : ∑ x, p x = 0 := sum_eq_zero fun x _ => le_antisymm (h x) (hp.1 x)
+    linarith [hp.2.1]
+  have heT : e ∈ T := by simp [T, he]
+  rcases Nat.even_or_odd T.card with hT | hT
+  · -- T even: p would vanish
+    have := ker_zero (hdet T hT) hpT (fun y hy => hvp y (hmemT y hy)) e
+    linarith
+  · -- T odd: remove e
+    set S := T.erase e
+    have hS : Even S.card := by
+      rw [card_erase_of_mem heT]
+      obtain ⟨k, hk⟩ := hT
+      exact ⟨k, by omega⟩
+    let z : α → ℝ := fun x => q e * p x - p e * q x
+    have hz := ker_zero (hdet S hS) (z := z)
+      (by
+        intro x hx
+        by_cases hxe : x = e
+        · subst hxe; simp [z]; ring
+        · have hxT : x ∉ T := fun h => hx (mem_erase.2 ⟨hxe, h⟩)
+          simp [z, hpT x hxT, hqT x hxT])
+      (by
+        intro y hy
+        have hyT := mem_of_mem_erase hy
+        simp only [z, sub_mul, sum_sub_distrib, mul_assoc, ← mul_sum]
+        rw [hvp y (hmemT y hyT), hvq y (hmemT y hyT)]
+        ring)
+    have hrel : ∀ x, q e * p x = p e * q x := fun x => by
+      have := hz x; simp only [z] at this; linarith
+    have hqe : q e = p e := by
+      have h1 : ∑ x, q e * p x = ∑ x, p e * q x := sum_congr rfl fun x _ => hrel x
+      rw [← mul_sum, ← mul_sum, hp.2.1, hq.2.1] at h1
+      linarith
+    funext x
+    have := hrel x
+    rw [hqe] at this
+    exact mul_left_cancel₀ he.ne' this
+
+omit [Fintype α] in
+/-- An even skew-symmetric integer matrix with odd entries off the diagonal
+    has odd determinant, hence not zero: modulo 2 it is J − I, whose
+    determinant is 1 + the size by the matrix determinant lemma. -/
+lemma det_ne_zero_of_odd {G : α → α → ℤ} (hodd : ∀ x y, x ≠ y → Odd (G x y))
+    (hdiag : ∀ x, G x x = 0) {S : Finset α} (hS : Even S.card) :
+    (sub (fun x y => (G x y : ℝ)) S).det ≠ 0 := by
+  let A : Matrix S S ℤ := Matrix.of fun i j => G i j
+  have hR : sub (fun x y => (G x y : ℝ)) S = (Int.castRingHom ℝ).mapMatrix A := by
+    ext i j; simp [sub, A]
+  rw [hR, ← RingHom.map_det]
+  have hZ : (Int.castRingHom (ZMod 2)).mapMatrix A =
+      1 + Matrix.replicateCol Unit (fun _ : S => (1 : ZMod 2)) *
+        Matrix.replicateRow Unit (fun _ : S => (1 : ZMod 2)) := by
+    ext i j
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, A, Matrix.of_apply, eq_intCast,
+      Matrix.add_apply, Matrix.one_apply, Matrix.mul_apply, Matrix.replicateCol_apply,
+      Matrix.replicateRow_apply, mul_one, Finset.univ_unique, Finset.sum_singleton]
+    by_cases hij : i = j
+    · subst hij; simp only [↓reduceIte, hdiag]; rfl
+    · have : (i : α) ≠ j := fun h => hij (Subtype.ext h)
+      simp [hij, ZMod.intCast_eq_one_iff_odd.2 (hodd _ _ this)]
+  have hdet : ((A.det : ℤ) : ZMod 2) = 1 := by
+    have := (Int.castRingHom (ZMod 2)).map_det A
+    rw [hZ, Matrix.det_one_add_replicateCol_mul_replicateRow] at this
+    simp only [eq_intCast] at this
+    rw [this]
+    simp only [dotProduct, mul_one, sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
+    obtain ⟨k, hk⟩ := hS
+    rw [hk]
+    push_cast
+    rw [← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul, add_zero]
+  intro h
+  simp only [eq_intCast, Int.cast_eq_zero] at h
+  rw [h] at hdet
+  simp at hdet
+
+/-- **Proposition 7 (c)** (Laffond, Laslier and Le Breton 1997). If all
+    margins are odd, the maximal lottery is unique. -/
+theorem prop7c {G : α → α → ℤ} (hskew : ∀ x y, G x y = -G y x)
+    (hodd : ∀ x y, x ≠ y → Odd (G x y)) {p q : α → ℝ}
+    (hp : IsMaxL (fun x y => (G x y : ℝ)) p) (hq : IsMaxL (fun x y => (G x y : ℝ)) q) :
+    p = q := by
+  have hdiag : ∀ x, G x x = 0 := fun x => by have := hskew x x; omega
+  exact unique_of_det (fun a b => by simp [hskew a b]) (fun S hS => det_ne_zero_of_odd hodd hdiag hS)
+    hp hq
+
+end Prop7c
+
+/-! ### Proposition 7 (c) for profiles of strict rankings -/
+
+section Prop7cProfile
+
+open EqualityVA
+
+variable {m : ℕ}
+
+lemma mem_of_valid {b : List (Fin m)} (hb : ValidB b) (x : Fin m) : x ∈ b := by
+  have : b.toFinset = univ := Finset.eq_univ_of_card _ (by
+    rw [List.toFinset_card_of_nodup hb.1, hb.2, Fintype.card_fin])
+  have hx : x ∈ b.toFinset := this ▸ mem_univ x
+  simpa using hx
+
+/-- One voter's contribution to the margin of x over y. -/
+def term (b : List (Fin m)) (x y : Fin m) : ℤ :=
+  if above b x y then 1 else if above b y x then -1 else 0
+
+lemma term_skew {b : List (Fin m)} (hb : ValidB b) (x y : Fin m) : term b x y = -term b y x := by
+  unfold term above
+  by_cases hxy : x = y
+  · subst hxy
+    have : ¬ List.Sublist [x, x] b := fun h => (List.nodup_iff_sublist.1 hb.1) x h
+    simp [this]
+  rcases pair_total (mem_of_valid hb x) (mem_of_valid hb y) hxy with h | h
+  · have h' : ¬ List.Sublist [y, x] b := fun h' => hxy (pair_antisymm hb.1 h h')
+    simp [h, h']
+  · have h' : ¬ List.Sublist [x, y] b := fun h' => hxy (pair_antisymm hb.1 h' h)
+    simp [h, h']
+
+lemma term_odd {b : List (Fin m)} (hb : ValidB b) {x y : Fin m} (hxy : x ≠ y) :
+    (term b x y : ZMod 2) = 1 := by
+  unfold term above
+  rcases pair_total (mem_of_valid hb x) (mem_of_valid hb y) hxy with h | h
+  · simp [h]
+  · have h' : ¬ List.Sublist [x, y] b := fun h' => hxy (pair_antisymm hb.1 h' h)
+    simp only [h', decide_false, Bool.false_eq_true, ↓reduceIte, h, decide_true]
+    decide
+
+lemma margZ_eq (p : Multiset (List (Fin m))) (x y : Fin m) :
+    margZ p x y = (p.map fun b => term b x y).sum := rfl
+
+lemma margZ_skew {p : Multiset (List (Fin m))} (hp : ValidP p) (x y : Fin m) :
+    margZ p x y = -margZ p y x := by
+  rw [margZ_eq, margZ_eq, ← Multiset.sum_map_neg]
+  exact congrArg Multiset.sum (Multiset.map_congr rfl fun b hb => term_skew (hp b hb) x y)
+
+lemma margZ_parity {p : Multiset (List (Fin m))} (hp : ValidP p) {x y : Fin m} (hxy : x ≠ y) :
+    (margZ p x y : ZMod 2) = p.card := by
+  induction p using Multiset.induction_on with
+  | empty => simp [margZ]
+  | cons b p ih =>
+    have hb := hp b (Multiset.mem_cons_self b p)
+    have ih := ih (fun c hc => hp c (Multiset.mem_cons_of_mem hc))
+    rw [margZ_eq] at ih ⊢
+    simp only [Multiset.map_cons, Multiset.sum_cons, Int.cast_add, ih, term_odd hb hxy,
+      Multiset.card_cons, Nat.cast_add, Nat.cast_one]
+    ring
+
+/-- **Proposition 7 (c) for profiles.** With an odd number of voters, all
+    holding strict rankings, the maximal lottery is unique. -/
+theorem prop7c_profile {p : Multiset (List (Fin m))} (hp : ValidP p) (hodd : Odd p.card)
+    {π σ : Fin m → ℝ} (hπ : IsMaxLot p π) (hσ : IsMaxLot p σ) : π = σ := by
+  refine prop7c (G := margZ p) (margZ_skew hp) (fun x y hxy => ?_) hπ hσ
+  rw [← ZMod.intCast_eq_one_iff_odd, margZ_parity hp hxy]
+  obtain ⟨k, hk⟩ := hodd
+  rw [hk]; push_cast
+  rw [show (2 : ZMod 2) = 0 from rfl]; ring
+
+end Prop7cProfile
 
 end MaximalLotteries
