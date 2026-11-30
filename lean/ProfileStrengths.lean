@@ -14,7 +14,10 @@
     length that differ are decided before the new entry, and lists that are
     equal stay equal, since the new entry repeats an old one. This is the
     note's "entries of a ballot that occurs twice, which change no
-    comparison".
+    comparison". `strength_dup_mid`: the same for a repeated ballot
+    anywhere after its first appearance, so the order of the merged ballots
+    without repetitions (`DrawnVoters.newImgs`) gives the same comparisons
+    as the merged sequence with them.
   * `beats_congr`, `winner_congr`: the Schulze method depends only on how
     strengths compare: a level can be taken among the strengths
     (`reach_eq_level`). `order_congr`: so does the order of Zavist and
@@ -121,6 +124,35 @@ lemma strength_dup (b : ι → α → ℤ) {s : List ι} {i j : ι} (hi : i ∈ 
 /-- Two strength functions that compare all pairs alike. -/
 def SameOrder {S₁ S₂ : Type*} [LT S₁] [LT S₂] (d₁ : α → α → S₁) (d₂ : α → α → S₂) : Prop :=
   ∀ u v w z, d₁ u v < d₁ w z ↔ d₂ u v < d₂ w z
+
+lemma append_lt_append_left (A B B' : List ℤ) : A ++ B < A ++ B' ↔ B < B' := by
+  induction A with
+  | nil => rfl
+  | cons a A ih => simp [ih]
+
+/-- **A ballot that occurs twice, anywhere later.** A voter with the
+    comparisons of a voter drawn before, inserted at any later place, changes
+    no comparison between strengths. -/
+lemma strength_dup_mid (b : ι → α → ℤ) {s₁ s₂ : List ι} {i j : ι} (hi : i ∈ s₁)
+    (hj : ∀ u v, cmp (b j) u v = cmp (b i) u v) :
+    SameOrder (strength b (s₁ ++ j :: s₂)) (strength b (s₁ ++ s₂)) := by
+  intro u v w z
+  have e1 : ∀ u v, strength b (s₁ ++ j :: s₂) u v =
+      strength b s₁ u v ++ (cmp (b j) u v :: s₂.map fun i => cmp (b i) u v) := by
+    intro u v; simp [strength]
+  have e2 : ∀ u v, strength b (s₁ ++ s₂) u v =
+      strength b s₁ u v ++ s₂.map fun i => cmp (b i) u v := by
+    intro u v; simp [strength]
+  rw [e1, e1, e2, e2]
+  by_cases hne : strength b s₁ u v = strength b s₁ w z
+  · have hci : cmp (b i) u v = cmp (b i) w z := by
+      have := congrArg (fun l => l.tail) hne
+      simp only [strength, List.tail_cons] at this
+      exact List.map_inj_left.1 this i hi
+    rw [hne, append_lt_append_left, append_lt_append_left, hj, hj, hci,
+      List.cons_lt_cons_iff]
+    simp
+  · rw [lt_append_iff (by simp [strength]) hne, lt_append_iff (by simp [strength]) hne]
 
 /-- **Voters drawn after every ballot has come up change no comparison.** -/
 lemma strength_dups (b : ι → α → ℤ) (s : List ι) {t : List ι}
