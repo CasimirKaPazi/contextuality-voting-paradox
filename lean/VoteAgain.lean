@@ -46,6 +46,12 @@
   * `again_full_tie`, `rule_full_tie`: Proposition 15 (c) for the third
     rule: at a full tie the voter's first candidate gets everything, and the
     rule is random ballot.
+  * `prop17a`, `prop17b`: Proposition 17 for strict rankings, on profiles
+    in which every voter has a positive weight (`marg`, `ruleW`): (a) the
+    lottery is the weighted average over the voters of the limit of the
+    lottery when that voter's weight is raised by ε (`bump`); (b) a rule
+    that gives the maximal lottery wherever it is unique and satisfies this
+    equation is this rule.
   * `exists_limit_several`: the first statement of Proposition 16 for fixed
     exponents: with ballots R i added at the weights ε ^ e i and last a
     strict ranking (or any ballot invertible among every even set) at the
@@ -57,7 +63,9 @@
   Not here: that the limit of Proposition 16 does not depend on the
   exponents once they grow fast enough (the note's "infinitely faster"), the
   order along the tree of clone sets, and with it condition 1′ of
-  Proposition 16; Proposition 17; and the step from profiles to clone
+  Proposition 16; Proposition 17 for rankings with equal ranks, and its
+  last sentence (best first and worst last fail the equation at the tie
+  between two cycles); and the step from profiles to clone
   margins for clone sets of more than two members.
 -/
 
@@ -825,5 +833,127 @@ theorem rule_clones [Nonempty X] {ι : Type*} [Fintype ι] {G : Option O → Opt
   rw [again_clones hG hG' hH hc (hr v) (hr' v) (hcr v)]
 
 end Clones
+
+/-! ### Proposition 17 for strict rankings -/
+
+section Prop17
+
+open ClonesMaximal MaximalLotteries
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The margins of a profile in which the voter v has the weight w v. -/
+def marg (w : ι → ℝ) (r : ι → α → ℕ) (x y : α) : ℝ := ∑ v, w v * ballotR (r v) x y
+
+omit [Fintype α] [DecidableEq α] [DecidableEq ι] in
+lemma skew_marg (w : ι → ℝ) (r : ι → α → ℕ) : Skew (marg w r) := by
+  intro x y
+  simp only [marg, skew_ballotR _ x y, mul_neg, sum_neg_distrib]
+
+/-- The weight of the voter v raised by ε. -/
+def bump (w : ι → ℝ) (v : ι) (ε : ℝ) : ι → ℝ := w + Pi.single v ε
+
+omit [Fintype α] [DecidableEq α] in
+lemma marg_bump (w : ι → ℝ) (r : ι → α → ℕ) (v : ι) (ε : ℝ) :
+    marg (bump w v ε) r = M (marg w r) (ballotR (r v)) ε := by
+  funext x y
+  simp only [marg, bump, M, Pi.add_apply, add_mul, sum_add_distrib, Pi.single_apply, ite_mul,
+    zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+
+/-- **The voter votes again, on a weighted profile**: every voter's limit,
+    averaged with the voters' weights. -/
+noncomputable def ruleW (w : ι → ℝ) (r : ι → α → ℕ) : α → ℝ :=
+  fun a => ∑ v, w v * again (marg w r) (ballotR (r v)) a / ∑ v, w v
+
+omit [DecidableEq α] [DecidableEq ι] in
+/-- An average of maximal lotteries with positive weights is maximal. -/
+lemma isMaxL_wavg {G : α → α → ℝ} {w : ι → ℝ} (hw : ∀ v, 0 < w v) [Nonempty ι]
+    {f : ι → α → ℝ} (hf : ∀ v, IsMaxL G (f v)) :
+    IsMaxL G fun a => ∑ v, w v * f v a / ∑ v, w v := by
+  have hc : 0 < ∑ v, w v := sum_pos (fun v _ => hw v) univ_nonempty
+  refine ⟨fun a => ?_, ?_, fun b => ?_⟩
+  · exact sum_nonneg fun v _ => div_nonneg (mul_nonneg (hw v).le ((hf v).1 a)) hc.le
+  · have : ∑ a, ∑ v, w v * f v a = ∑ v, w v := by
+      rw [sum_comm]
+      exact sum_congr rfl fun v _ => by rw [← mul_sum, (hf v).2.1, mul_one]
+    simp only [← sum_div, this]
+    exact div_self hc.ne'
+  · have : ∑ a, ∑ v, w v * f v a * G a b = ∑ v, w v * ∑ a, f v a * G a b := by
+      rw [sum_comm]
+      exact sum_congr rfl fun v _ => by rw [mul_sum]; exact sum_congr rfl fun a _ => by ring
+    simp only [div_mul_eq_mul_div, sum_mul, ← sum_div, this]
+    exact div_nonneg (sum_nonneg fun v _ => mul_nonneg (hw v).le ((hf v).2.2 b)) hc.le
+
+omit [DecidableEq ι] in
+/-- The rule on a weighted profile of strict rankings gives a maximal
+    lottery. -/
+theorem ruleW_max [Nonempty α] [Nonempty ι] {w : ι → ℝ} (hw : ∀ v, 0 < w v) {r : ι → α → ℕ}
+    (hr : ∀ v, Function.Injective (r v)) : IsMaxL (marg w r) (ruleW w r) :=
+  isMaxL_wavg hw fun v => (again_spec (skew_marg w r) (skew_ballotR _) (evenInv_ballotR (hr v))).1
+
+/-- With the weight of v raised a little, the maximal lottery is unique and is
+    the chosen maximal lottery of G + εR. -/
+lemma eventually_unique_bump [Nonempty α] (w : ι → ℝ) {r : ι → α → ℕ}
+    (hr : ∀ v, Function.Injective (r v)) (v : ι) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ σ, IsMaxL (marg (bump w v ε) r) σ ↔
+      σ = path (marg w r) (ballotR (r v)) ε := by
+  have hev := eventually_evenInv (evenInvP_lin (G := marg w r) (evenInv_ballotR (hr v)))
+  filter_upwards [hev] with ε h
+  rw [Mp_lin] at h
+  intro σ
+  rw [marg_bump]
+  have hp := path_spec (skew_marg w r) (skew_ballotR (r v)) ε
+  exact ⟨fun hσ => unique_of_det (skew_M (skew_marg w r) (skew_ballotR _) ε) h hσ hp,
+    fun h' => h' ▸ hp⟩
+
+omit [Fintype ι] in
+lemma pos_bump {w : ι → ℝ} (hw : ∀ v, 0 < w v) (v : ι) {ε : ℝ} (hε : 0 < ε) (u : ι) :
+    0 < bump w v ε u := by
+  simp only [bump, Pi.add_apply, Pi.single_apply]
+  split_ifs
+  · linarith [hw u]
+  · simpa using hw u
+
+/-- **Proposition 17 (a)** for strict rankings. The lottery at a profile is
+    the average, with the voters' weights, of what the rule gives when that
+    voter's weight is raised a little and brought back: as ε tends to zero
+    from above, the lottery with the weight of v raised by ε tends to the
+    limit of v, and the lottery at w is their weighted average. -/
+theorem prop17a [Nonempty α] [Nonempty ι] {w : ι → ℝ} (hw : ∀ v, 0 < w v) {r : ι → α → ℕ}
+    (hr : ∀ v, Function.Injective (r v)) :
+    (∀ v, Tendsto (fun ε => ruleW (bump w v ε) r) (𝓝[>] 0)
+      (𝓝 (again (marg w r) (ballotR (r v))))) ∧
+    ruleW w r = fun a => ∑ v, w v / (∑ u, w u) * again (marg w r) (ballotR (r v)) a := by
+  refine ⟨fun v => ?_, funext fun a => sum_congr rfl fun v _ => by ring⟩
+  refine (again_spec (skew_marg w r) (skew_ballotR _) (evenInv_ballotR (hr v))).2 tendsto_id ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  rw [id, ← marg_bump]
+  exact ruleW_max (pos_bump hw v hε) hr
+
+/-- **Proposition 17 (b)** for strict rankings. A rule that gives the maximal
+    lottery wherever it is unique and satisfies the equation of (a) is the
+    rule of the voter who votes again, at every weighted profile of strict
+    rankings. -/
+theorem prop17b [Nonempty α] {r : ι → α → ℕ} (hr : ∀ v, Function.Injective (r v))
+    (L' : (ι → ℝ) → α → ℝ)
+    (hU : ∀ w : ι → ℝ, (∀ v, 0 < w v) → ∀ π, (∀ σ, IsMaxL (marg w r) σ ↔ σ = π) → L' w = π)
+    (hE : ∀ w : ι → ℝ, (∀ v, 0 < w v) → ∃ l : ι → α → ℝ,
+      (∀ v, Tendsto (fun ε => L' (bump w v ε)) (𝓝[>] 0) (𝓝 (l v))) ∧
+        L' w = fun a => ∑ v, w v / (∑ u, w u) * l v a)
+    {w : ι → ℝ} (hw : ∀ v, 0 < w v) : L' w = ruleW w r := by
+  obtain ⟨l, hl, hL⟩ := hE w hw
+  have hlv : ∀ v, l v = again (marg w r) (ballotR (r v)) := by
+    intro v
+    have hT := (again_spec (skew_marg w r) (skew_ballotR _) (evenInv_ballotR (hr v))).2
+      tendsto_id (Eventually.of_forall fun ε => path_spec (skew_marg w r) (skew_ballotR (r v)) ε)
+    refine tendsto_nhds_unique (hl v) (hT.congr' ?_)
+    filter_upwards [eventually_unique_bump w hr v, self_mem_nhdsWithin] with ε h (hε : 0 < ε)
+    exact (hU _ (pos_bump hw v hε) _ h).symm
+  rw [hL]
+  funext a
+  simp only [ruleW, hlv]
+  exact sum_congr rfl fun v _ => by ring
+
+end Prop17
 
 end VoteAgain
