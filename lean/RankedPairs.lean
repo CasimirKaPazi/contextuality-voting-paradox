@@ -43,11 +43,9 @@
   with clones replaced by x; pairs with both ends among the clones are
   inside X (`Inside`). The orders of the pairs of p′ and p match
   (`Matching`) if the order of p′ contains a pair not inside X exactly when
-  the order of p contains its image, and of two such pairs with different
-  images the one that comes first has the image that comes first; pairs
-  inside X may come anywhere. The note derives this from the lists of the
-  clones and from X being consecutive in the last ballot; here it is the
-  hypothesis, so no margins are needed.
+  the order of p contains its image, and of two pairs of p, their lifts by
+  the same clone come in the order of the pairs; pairs inside X may come
+  anywhere.
   * `prop19_clones`: with matching orders, a pair not inside X is locked in
     p′ exactly when its image is locked in p. The proof is the note's, along
     the order of p′: a path against a pair of p′ maps to one in p, dropping
@@ -59,9 +57,28 @@
     wins in p, some clone wins in p′, since the locked pairs among the
     clones have no cycle.
 
-  Not here: the strengths as lists and the step from profiles to matching
-  orders, the last ballot drawn along the tree of clone sets, the example
-  with seven voters, and the rule on profiles.
+  * `matching_zt`: the orders of Zavist and Tideman match. With the clones
+    having the strengths of x against every outsider (strengths in any
+    linear order, so also lists), the last ballot of p′ ranking each clone
+    among the outsiders as that of p ranks x, and both orders containing
+    the pairs above a threshold sorted strictly by strength, then by the
+    higher and then the lower candidate in the last ballot (`ztKey`), the
+    orders match (through `matching_of_keys`).
+
+  Remark on the note's proof. The note says that of two pairs of p′ that are
+  not inside X and have different images, the one that comes first has
+  the image that comes first. With pairs of equal strength ordered by the
+  last ballot this fails: with clones a above b in the last ballot and
+  outsiders z above y below them, (a, y) comes before (b, z), while (x, z)
+  comes before (x, y). On random margins with three or four candidates and
+  two clones it failed in about one case in five, while the conclusion,
+  that a pair is locked exactly when its image is, held in all. The proof
+  uses the order only to lift a path against the image of a pair e′ by the
+  clone of e′, and for two lifts by the same clone the order is that of the
+  images. `Matching` asks only for this.
+
+  Not here: the step from profiles to the strengths of the clones, the last
+  ballot drawn along the tree of clone sets, and the rule on profiles.
 -/
 
 module
@@ -465,9 +482,8 @@ lemma mem_pre_iff_idx {α : Type*} [BEq α] [LawfulBEq α] {l pre post : List α
 
 /-- The orders of the pairs of p′ and of p agree: the order of p′ contains a
     pair not inside the clones exactly when the order of p contains its
-    image, and of two such pairs with different images the one that comes
-    first has the image that comes first. Pairs inside the clones may come
-    anywhere. -/
+    image, and of two pairs of p, their lifts by the same clone come in the
+    order of the pairs. Pairs inside the clones may come anywhere. -/
 structure Matching (ord' : List ((O ⊕ X) × (O ⊕ X))) (ord : List (Option O × Option O)) :
     Prop where
   nodup' : ord'.Nodup
@@ -475,8 +491,8 @@ structure Matching (ord' : List ((O ⊕ X) × (O ⊕ X))) (ord : List (Option O 
   ne' : ∀ e ∈ ord', e.1 ≠ e.2
   ne : ∀ e ∈ ord, e.1 ≠ e.2
   mem : ∀ e, ¬ Inside e → e.1 ≠ e.2 → (e ∈ ord' ↔ img e ∈ ord)
-  order : ∀ e₁ ∈ ord', ∀ e₂ ∈ ord', ¬ Inside e₁ → ¬ Inside e₂ → img e₁ ≠ img e₂ →
-    ord'.idxOf e₁ < ord'.idxOf e₂ → ord.idxOf (img e₁) < ord.idxOf (img e₂)
+  order : ∀ (k : X) (s r : Option O × Option O), s ∈ ord → r ∈ ord → s ≠ r →
+    ord'.idxOf (liftP k s) < ord'.idxOf (liftP k r) → ord.idxOf s < ord.idxOf r
 
 omit [DecidableEq O] [DecidableEq X] in
 /-- A path of locked pairs of p′ maps to a path of p, dropping the steps
@@ -560,9 +576,8 @@ theorem prop19_clones [Nonempty X] {ord' : List ((O ⊕ X) × (O ⊕ X))}
         by_contra hge
         push Not at hge
         rcases lt_or_eq_of_le hge with hlt | heq
-        · have := hm.order q heo _ hr' hqin (not_inside_liftP k hrne)
-            (by rw [img_liftP]; exact fun h => hrq h.symm) hlt
-          rw [img_liftP] at this
+        · have hqk : liftP k (img q) = q := Prod.ext hk1 hk2
+          have := hm.order k (img q) r heo' hro (fun h => hrq h.symm) (by rw [hqk]; exact hlt)
           have h1 := (mem_pre_iff_idx hm.nodup hpo hro).1 hrpr
           omega
         · have := (List.idxOf_inj hr').1 heq.symm
@@ -662,6 +677,157 @@ theorem prop19_winner_member [Nonempty X] [Finite X] {ord' : List ((O ⊕ X) × 
     rcases c with u | l
     · exact h (some u) ((hout (some u) k (by simp)).1 hc)
     · exact hk l trivial (TransGen.single hc)
+
+/-! ### The orders of Zavist and Tideman match -/
+
+omit [DecidableEq O] [DecidableEq X] in
+/-- In a list sorted strictly by a key, the order of two members is the
+    order of their keys. -/
+lemma idxOf_lt_iff {α K : Type*} [BEq α] [LawfulBEq α] [LinearOrder K] {κ : α → K} :
+    ∀ {l : List α}, l.Pairwise (fun a b => κ a < κ b) → ∀ {a b : α}, a ∈ l → b ∈ l →
+      (l.idxOf a < l.idxOf b ↔ κ a < κ b)
+  | [], _, _, _, ha, _ => by simp at ha
+  | c :: t, h, a, b, ha, hb => by
+    rw [List.pairwise_cons] at h
+    by_cases hac : a = c <;> by_cases hbc : b = c
+    · subst hac hbc; simp
+    · subst hac
+      have hbt : b ∈ t := (List.mem_cons.1 hb).resolve_left hbc
+      simp only [List.idxOf_cons_self, List.idxOf_cons_ne _ (Ne.symm hbc)]
+      exact ⟨fun _ => h.1 b hbt, fun _ => Nat.succ_pos _⟩
+    · subst hbc
+      have hat : a ∈ t := (List.mem_cons.1 ha).resolve_left hac
+      simp only [List.idxOf_cons_self, List.idxOf_cons_ne _ (Ne.symm hac)]
+      exact ⟨fun h' => absurd h' (Nat.not_lt_zero _), fun h' => absurd (h.1 a hat)
+        (not_lt.2 h'.le)⟩
+    · have hat : a ∈ t := (List.mem_cons.1 ha).resolve_left hac
+      have hbt : b ∈ t := (List.mem_cons.1 hb).resolve_left hbc
+      simp only [List.idxOf_cons_ne _ (Ne.symm hac), List.idxOf_cons_ne _ (Ne.symm hbc),
+        Nat.succ_lt_succ_iff]
+      exact idxOf_lt_iff h.2 hat hbt
+
+omit [DecidableEq O] [DecidableEq X] in
+lemma liftP_ne {k : X} {s : Option O × Option O} (hs : s.1 ≠ s.2) :
+    (liftP k s).1 ≠ (liftP k s).2 := by
+  intro e; apply hs; have := congrArg proj e; simpa [liftP] using this
+
+/-- **Orders sorted by keys match.** Let the orders of p′ and p contain the
+    pairs with different ends that satisfy P′ and P, with P′ at a pair not
+    inside the clones, with different ends, as P at its image, and let them be sorted strictly by
+    keys κ′ and κ that compare two lifts by the same clone as their images.
+    Then the orders match. -/
+theorem matching_of_keys {K : Type*} [LinearOrder K] {ord' : List ((O ⊕ X) × (O ⊕ X))}
+    {ord : List (Option O × Option O)} (κ' : (O ⊕ X) × (O ⊕ X) → K)
+    (κ : Option O × Option O → K) (P' : (O ⊕ X) × (O ⊕ X) → Prop)
+    (P : Option O × Option O → Prop) (hmem' : ∀ e, e ∈ ord' ↔ e.1 ≠ e.2 ∧ P' e)
+    (hmem : ∀ e, e ∈ ord ↔ e.1 ≠ e.2 ∧ P e)
+    (hP : ∀ e, ¬ Inside e → e.1 ≠ e.2 → (P' e ↔ P (img e)))
+    (hs' : ord'.Pairwise fun e f => κ' e < κ' f) (hs : ord.Pairwise fun e f => κ e < κ f)
+    (hκ : ∀ k s r, s.1 ≠ s.2 → r.1 ≠ r.2 → (κ' (liftP k s) < κ' (liftP k r) ↔ κ s < κ r)) :
+    Matching ord' ord where
+  nodup' := List.Pairwise.imp (fun h he => by subst he; exact lt_irrefl _ h) hs'
+  nodup := List.Pairwise.imp (fun h he => by subst he; exact lt_irrefl _ h) hs
+  ne' e he := ((hmem' e).1 he).1
+  ne e he := ((hmem e).1 he).1
+  mem e hin hne := by
+    rw [hmem', hmem, hP e hin hne]
+    exact ⟨fun h => ⟨img_ne hne hin, h.2⟩, fun h => ⟨hne, h.2⟩⟩
+  order k s r hs1 hr1 _ hlt := by
+    have hsn := ((hmem s).1 hs1).1
+    have hrn := ((hmem r).1 hr1).1
+    have hmemL : ∀ q, q ∈ ord → liftP k q ∈ ord' := fun q hq => by
+      have hqn := ((hmem q).1 hq).1
+      rw [hmem', hP _ (not_inside_liftP k hqn) (liftP_ne hqn), img_liftP]
+      exact ⟨liftP_ne hqn, ((hmem q).1 hq).2⟩
+    rw [idxOf_lt_iff hs hs1 hr1, ← hκ k s r hsn hrn]
+    exact (idxOf_lt_iff hs' (hmemL s hs1) (hmemL r hr1)).1 hlt
+
+section ZT
+
+variable {S : Type*} [LinearOrder S]
+
+/-- The key of Zavist and Tideman: the larger strength first, then the pair
+    whose higher candidate is higher in the last ballot, then the pair whose
+    lower candidate is higher. -/
+def ztKey {α : Type*} (d : α → α → S) (r : α → ℕ) (e : α × α) : Sᵒᵈ ×ₗ ℕ ×ₗ ℕ :=
+  toLex (OrderDual.toDual (d e.1 e.2), toLex (min (r e.1) (r e.2), max (r e.1) (r e.2)))
+
+omit [DecidableEq O] [DecidableEq X] in
+lemma min_le_min_iff {α : Type*} {f h : α → ℕ} (hfh : ∀ a b, f a ≤ f b ↔ h a ≤ h b)
+    (x y z w : α) : min (f x) (f y) ≤ min (f z) (f w) ↔ min (h x) (h y) ≤ min (h z) (h w) := by
+  rcases le_total (f x) (f y) with h1 | h1 <;> rcases le_total (f z) (f w) with h2 | h2 <;>
+  · have h1' := (hfh _ _).1 h1
+    have h2' := (hfh _ _).1 h2
+    simp only [min_eq_left, min_eq_right, h1, h2, h1', h2']
+    exact hfh _ _
+
+omit [DecidableEq O] [DecidableEq X] in
+lemma max_le_max_iff {α : Type*} {f h : α → ℕ} (hfh : ∀ a b, f a ≤ f b ↔ h a ≤ h b)
+    (x y z w : α) : max (f x) (f y) ≤ max (f z) (f w) ↔ max (h x) (h y) ≤ max (h z) (h w) := by
+  rcases le_total (f x) (f y) with h1 | h1 <;> rcases le_total (f z) (f w) with h2 | h2 <;>
+  · have h1' := (hfh _ _).1 h1
+    have h2' := (hfh _ _).1 h2
+    simp only [max_eq_left, max_eq_right, h1, h2, h1', h2']
+    exact hfh _ _
+
+omit [DecidableEq O] [DecidableEq X] in
+/-- Two lifts by the same clone compare under the key of Zavist and Tideman
+    as their images do, when the clones have the strengths of x and the last
+    ballot of p′ has the clones in the place of x. -/
+lemma ztKey_lift {d : Option O → Option O → S} {d' : O ⊕ X → O ⊕ X → S}
+    (hd : CloneStrengths d d') {r : Option O → ℕ} {r' : O ⊕ X → ℕ}
+    (hr : ∀ k a b, r' (lift k a) ≤ r' (lift k b) ↔ r a ≤ r b) (k : X)
+    (s q : Option O × Option O) (hs : s.1 ≠ s.2) (hq : q.1 ≠ q.2) :
+    ztKey d' r' (liftP k s) < ztKey d' r' (liftP k q) ↔ ztKey d r s < ztKey d r q := by
+  have e1 : d' (lift k s.1) (lift k s.2) = d s.1 s.2 := by
+    rw [hd.step (by simpa using hs)]; simp
+  have e2 : d' (lift k q.1) (lift k q.2) = d q.1 q.2 := by
+    rw [hd.step (by simpa using hq)]; simp
+  have hf : ∀ a b, (fun c => r' (lift k c)) a ≤ (fun c => r' (lift k c)) b ↔ r a ≤ r b := hr k
+  have m1 := min_le_min_iff hf s.1 s.2 q.1 q.2
+  have m2 := min_le_min_iff hf q.1 q.2 s.1 s.2
+  have x1 := max_le_max_iff hf s.1 s.2 q.1 q.2
+  have x2 := max_le_max_iff hf q.1 q.2 s.1 s.2
+  simp only [ztKey, liftP, e1, e2, Prod.Lex.toLex_lt_toLex] at m1 m2 x1 x2 ⊢
+  have inner : (min (r' (lift k s.1)) (r' (lift k s.2)) < min (r' (lift k q.1)) (r' (lift k q.2)) ∨
+      min (r' (lift k s.1)) (r' (lift k s.2)) = min (r' (lift k q.1)) (r' (lift k q.2)) ∧
+        max (r' (lift k s.1)) (r' (lift k s.2)) < max (r' (lift k q.1)) (r' (lift k q.2))) ↔
+      (min (r s.1) (r s.2) < min (r q.1) (r q.2) ∨
+        min (r s.1) (r s.2) = min (r q.1) (r q.2) ∧ max (r s.1) (r s.2) < max (r q.1) (r q.2)) := by
+    generalize min (r' (lift k s.1)) (r' (lift k s.2)) = a1 at *
+    generalize min (r' (lift k q.1)) (r' (lift k q.2)) = b1 at *
+    generalize max (r' (lift k s.1)) (r' (lift k s.2)) = a2 at *
+    generalize max (r' (lift k q.1)) (r' (lift k q.2)) = b2 at *
+    generalize min (r s.1) (r s.2) = c1 at *
+    generalize min (r q.1) (r q.2) = d1 at *
+    generalize max (r s.1) (r s.2) = c2 at *
+    generalize max (r q.1) (r q.2) = d2 at *
+    omega
+  rw [inner]
+
+/-- **Proposition 19, the orders of the pairs match.** Let the clones have
+    the strengths of x against every outsider (strengths in any linear
+    order, such as lists in lexicographic order), and let the last ballot of
+    p′ rank each clone among the outsiders as the last ballot of p ranks x.
+    Let both orders contain the pairs with different ends whose strength
+    exceeds a threshold z, sorted strictly by the key of Zavist and
+    Tideman. Then the orders match, and with them `prop19_clones`,
+    `prop19_winner_outsider` and `prop19_winner_member` apply. -/
+theorem matching_zt {d : Option O → Option O → S} {d' : O ⊕ X → O ⊕ X → S}
+    (hd : CloneStrengths d d') {r : Option O → ℕ} {r' : O ⊕ X → ℕ}
+    (hr : ∀ k a b, r' (lift k a) ≤ r' (lift k b) ↔ r a ≤ r b) (z : S)
+    {ord' : List ((O ⊕ X) × (O ⊕ X))} {ord : List (Option O × Option O)}
+    (hmem' : ∀ e, e ∈ ord' ↔ e.1 ≠ e.2 ∧ z < d' e.1 e.2)
+    (hmem : ∀ e, e ∈ ord ↔ e.1 ≠ e.2 ∧ z < d e.1 e.2)
+    (hs' : ord'.Pairwise fun e f => ztKey d' r' e < ztKey d' r' f)
+    (hs : ord.Pairwise fun e f => ztKey d r e < ztKey d r f) : Matching ord' ord :=
+  matching_of_keys (ztKey d' r') (ztKey d r) (fun e => z < d' e.1 e.2) (fun e => z < d e.1 e.2)
+    hmem' hmem (fun e hin hne => by
+      have := img_ne hne hin
+      simp only [img] at this ⊢
+      rw [hd.step this]) hs' hs (fun k s q hs hq => ztKey_lift hd hr k s q hs hq)
+
+end ZT
 
 end Clones
 
