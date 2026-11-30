@@ -44,7 +44,7 @@
   largest total.
 
   Not here: the tree of clone sets and the order drawn along it (Step 3
-  (c)), and with it the assembly of Proposition 11.
+  (c)); the assembly of condition 1′ is in `NarrowingRule.lean`.
 -/
 
 module
