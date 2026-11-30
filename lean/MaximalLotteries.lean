@@ -3,7 +3,7 @@
   Voters and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
   Sections 4 and 8): the existence of maximal lotteries, condition 1′ of
   Proposition 6 (best first) and of Proposition 15 (a) (worst last),
-  Proposition 15 (c), and Proposition 7 (a) and (c).
+  Proposition 15 (c), Proposition 7 (a) and (c), and Proposition 9.
 
   Setting. Candidates form a finite type α with skew-symmetric margins G,
   and a lottery π is maximal if πᵀG ≥ 0 (`ClonesMaximal.IsMaxL`).
@@ -52,6 +52,13 @@
     rankings in the encoding of `EqualityVA.lean`, an odd number of voters
     gives odd margins (`margZ_parity`), so the maximal lottery is unique
     (`prop7c_profile`).
+  * `prop9`: Proposition 9: for integer margins G, a strict ranking r (ranks,
+    with margins `Schulze.ballot`) and k ≥ 2, the margins k G + R of k
+    copies of a profile with the ballot r have a unique maximal lottery.
+    Modulo k they are the margins R of r, and among an even set these have
+    determinant 1 (`det_ballot`): ordered by r they are the matrix T with 1
+    above the diagonal and −1 below, and removing the first two candidates
+    keeps its determinant, by the Schur complement (`det_T_add_two`).
   * `best_full_tie`, `rule_full_tie`: Proposition 15 (c) for best first and
     worst last: with all margins zero, every voter's first candidate gets
     the voter's share, which is random ballot.
@@ -59,9 +66,8 @@
   Not here: condition 2′ of Propositions 6 and 15 in full, which needs also
   that a tie becomes settled when one ballot is added (the profiles where
   the rule depends only on margins are settled, and Proposition 7 (c)
-  gives that an odd electorate has a unique maximal lottery); Proposition 9,
-  for which the determinants of the margins of a single strict ranking
-  among an even set (they are 1) would be needed;
+  gives that an odd electorate has a unique maximal lottery); Proposition 9
+  for profiles of rankings with equal ranks (here on margins);
   the third rule of Proposition 15 (b), a limit; and the step from profiles
   of strict rankings to clone margins for clone sets of more than two
   members (for a pair, `ClonesMaximal.lemma_clones_profile`).
@@ -71,6 +77,7 @@ module
 
 public import Mathlib
 public import ClonesMaximal
+public import Schulze
 
 @[expose] public section
 
@@ -833,5 +840,122 @@ theorem prop7c_profile {p : Multiset (List (Fin m))} (hp : ValidP p) (hodd : Odd
   rw [show (2 : ZMod 2) = 0 from rfl]; ring
 
 end Prop7cProfile
+
+/-! ### Proposition 9, by determinants -/
+
+section Prop9
+
+open Matrix
+
+/-- The margins of the ranking 0, 1, …, n − 1 among its candidates. -/
+def T (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
+  Matrix.of fun i j => if i < j then 1 else if j < i then -1 else 0
+
+/-- The margins of the first two. -/
+def A2 : Matrix (Fin 2) (Fin 2) ℤ := !![0, 1; -1, 0]
+
+instance : Invertible A2 where
+  invOf := !![0, -1; 1, 0]
+  invOf_mul_self := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [A2, Matrix.mul_apply, Fin.sum_univ_two]
+  mul_invOf_self := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [A2, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- Removing the first two candidates of a ranking leaves the determinant of
+    the margins unchanged: the Schur complement is the matrix of the rest. -/
+lemma det_T_add_two (n : ℕ) : (T (n + 2)).det = (T n).det := by
+  let e : Fin 2 ⊕ Fin n ≃ Fin (n + 2) := finSumFinEquiv.trans (finCongr (Nat.add_comm 2 n))
+  have h : reindex e.symm e.symm (T (n + 2)) =
+      fromBlocks A2 (Matrix.of fun _ _ => 1) (Matrix.of fun _ _ => -1) (T n) := by
+    have hl : ∀ a, (e (.inl a) : ℕ) = a := fun a => by simp [e]
+    have hv : ∀ a, (e (.inr a) : ℕ) = 2 + a := fun a => by simp [e]; omega
+    ext (i | i) (j | j) <;>
+      simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, fromBlocks_apply₁₁,
+        fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, of_apply, T,
+        Fin.lt_def, hl, hv]
+    · fin_cases i <;> fin_cases j <;> simp [A2]
+    · have := i.isLt
+      simp [show (i : ℕ) < 2 + j by omega]
+    · have := j.isLt
+      simp [show ¬ (2 + (i : ℕ) < j) by omega, show (j : ℕ) < 2 + i by omega]
+    · simp only [add_lt_add_iff_left]
+  rw [← det_reindex_self e.symm, h, det_fromBlocks₁₁]
+  have hA : A2.det = 1 := by simp [det_fin_two, A2]
+  have hS : (Matrix.of fun _ _ => (-1 : ℤ) : Matrix (Fin n) (Fin 2) ℤ) * ⅟A2 *
+      (Matrix.of fun _ _ => (1 : ℤ) : Matrix (Fin 2) (Fin n) ℤ) = 0 := by
+    have hinv : ⅟A2 = !![0, -1; 1, 0] := rfl
+    ext i j
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hinv]
+  rw [hA, hS, sub_zero, one_mul]
+
+lemma det_T_even (k : ℕ) : (T (2 * k)).det = 1 := by
+  induction k with
+  | zero => simp [T]
+  | succ k ih => rw [show 2 * (k + 1) = 2 * k + 2 by ring, det_T_add_two, ih]
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+omit [Fintype α] in
+/-- **The margins of one strict ranking among an even set of candidates have
+    determinant 1** (the square of its Pfaffian, which is 1). -/
+lemma det_ballot {r : α → ℕ} (hr : Function.Injective r) {S : Finset α} (hS : Even S.card) :
+    (Matrix.of fun i j : S => Schulze.ballot r i j).det = 1 := by
+  set n := S.card
+  have hcard : (S.image r).card = n := card_image_of_injective _ hr
+  let o : Fin n ≃o S.image r := (S.image r).orderIsoOfFin hcard
+  let ψ : S ≃ S.image r := Equiv.ofBijective (fun x => ⟨r x, mem_image_of_mem r x.2⟩) ⟨
+    fun x y h => Subtype.ext (hr (congrArg Subtype.val h)),
+    fun ⟨v, hv⟩ => by
+      obtain ⟨x, hx, rfl⟩ := mem_image.1 hv
+      exact ⟨⟨x, hx⟩, rfl⟩⟩
+  let e : Fin n ≃ S := o.toEquiv.trans ψ.symm
+  have hre : ∀ i, r (e i) = (o i : ℕ) := by
+    intro i
+    have : ψ (e i) = o i := by simp [e]
+    exact congrArg Subtype.val this
+  have h : reindex e.symm e.symm (Matrix.of fun i j : S => Schulze.ballot r i j) = T n := by
+    ext i j
+    simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, of_apply, Schulze.ballot, T,
+      hre]
+    have hlt : ∀ a b : Fin n, (o a : ℕ) < o b ↔ a < b := fun a b =>
+      Subtype.coe_lt_coe.trans o.lt_iff_lt
+    simp only [hlt]
+  rw [← det_reindex_self e.symm, h]
+  obtain ⟨k, hk⟩ := hS
+  rw [show n = 2 * k by omega]
+  exact det_T_even k
+
+/-- **Proposition 9.** For integer margins G, a strict ranking r and k ≥ 2,
+    the margins of k copies of the profile together with the ballot r,
+    k G + R, have a unique maximal lottery: modulo k they are the margins
+    R of r, whose determinant among every even set of candidates is 1. -/
+theorem prop9 {G : α → α → ℤ} (hskew : ∀ x y, G x y = -G y x) {r : α → ℕ}
+    (hr : Function.Injective r) {k : ℕ} (hk : 2 ≤ k) {p q : α → ℝ}
+    (hp : IsMaxL (fun x y => ((k * G x y + Schulze.ballot r x y : ℤ) : ℝ)) p)
+    (hq : IsMaxL (fun x y => ((k * G x y + Schulze.ballot r x y : ℤ) : ℝ)) q) : p = q := by
+  have hb : ∀ x y, Schulze.ballot r x y = -Schulze.ballot r y x := by
+    intro x y; unfold Schulze.ballot; split_ifs <;> omega
+  refine unique_of_det (fun a b => by simp only [hskew a b, hb a b]; push_cast; ring)
+    (fun S hS => ?_) hp hq
+  let A : Matrix S S ℤ := Matrix.of fun i j => k * G i j + Schulze.ballot r i j
+  have hR : sub (fun x y => ((k * G x y + Schulze.ballot r x y : ℤ) : ℝ)) S =
+      (Int.castRingHom ℝ).mapMatrix A := by
+    ext i j; simp [sub, A]
+  rw [hR, ← RingHom.map_det]
+  have : Fact (1 < k) := ⟨by omega⟩
+  have hZ : (Int.castRingHom (ZMod k)).mapMatrix A =
+      (Int.castRingHom (ZMod k)).mapMatrix (Matrix.of fun i j : S => Schulze.ballot r i j) := by
+    ext i j
+    simp [A]
+  have hdet : ((A.det : ℤ) : ZMod k) = 1 := by
+    have h1 := (Int.castRingHom (ZMod k)).map_det A
+    rw [hZ, ← RingHom.map_det, det_ballot hr hS] at h1
+    simpa using h1
+  intro h
+  simp only [eq_intCast, Int.cast_eq_zero] at h
+  rw [h] at hdet
+  simp at hdet
+
+end Prop9
 
 end MaximalLotteries
