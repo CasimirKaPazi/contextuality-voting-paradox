@@ -28,6 +28,10 @@
     and otherwise the class narrows both. Since the classes cover X, some
     class has a positive share in every division, so the merge ends up
     narrowed by x (`narrow_run_cover`).
+  * `step1_form`, `step2_seq`: both forms of a ballot together (`Form`),
+    and Step 2 along one sequence of voters: the set for p′ is S ⊗ E, with
+    S the set for p after the same voters. The distribution over the
+    sequences is `DrawnVoters.E_clones`.
   * `step4`: Step 4. A strict order of p′ with X consecutive is such a
     ballot, and the lotteries it leaves for p′ merge to those that the order
     with x in place of X leaves for p (`merge_image_tensor`).
@@ -436,6 +440,56 @@ theorem maxSet_tensor [Nonempty X] {G : Option O → Option O → ℝ}
       have : merge q none ≠ 0 := by rw [← hs]; exact hpos.ne'
       field_simp
     rw [this]; exact he
+
+/-- A ballot r′ of p′, the ballot r of p with x in place of the clones, and
+    the classes rX of r′ restricted to X: either X lies in one class of r′,
+    or X fills consecutive classes of r′ that contain no outsider. -/
+def Form (r' : List (Finset (O ⊕ X))) (r : List (Finset (Option O))) (rX : List (Finset X)) :
+    Prop :=
+  (r' = r.map pre ∧ rX = []) ∨
+    ∃ A B Ks, (∀ k, ∃ K ∈ Ks, k ∈ K) ∧ r' = A.map pre ++ Ks.map img ++ B.map pre ∧
+      r = A ++ [{none}] ++ B ∧ rX = Ks
+
+omit [DecidableEq X] in
+/-- **Step 1**, for both forms of a ballot. -/
+theorem step1_form {r' : List (Finset (O ⊕ X))} {r : List (Finset (Option O))}
+    {rX : List (Finset X)} (hf : Form r' r rX) {S : Set (Option O → ℝ)} {E : Set (X → ℝ)}
+    (hS : IsCompact S) (hSne : S.Nonempty) (hS0 : ∀ s ∈ S, 0 ≤ s none) (hE : IsCompact E)
+    (hEne : E.Nonempty) (hEd : Div E) :
+    narrowL r' (tensor S E) = tensor (narrowL r S) (narrowL rX E) := by
+  rcases hf with ⟨rfl, rfl⟩ | ⟨A, B, Ks, hcov, rfl, rfl, rfl⟩
+  · exact narrow_join r hEne hEd S
+  · exact step1 A B hcov hS hSne hS0 hE hEne hEd
+
+/-- Narrowing by voters in turn. -/
+def narrowSeq {β : Type*} (rs : List (List (Finset β))) (S : Set (β → ℝ)) : Set (β → ℝ) :=
+  rs.foldl (fun S r => narrowL r S) S
+
+omit [DecidableEq X] in
+/-- **Step 2, along one sequence of voters.** After any sequence of voters
+    the set for p′ is S ⊗ E, with S the set for p after the same voters with
+    x in place of the clones, and E the divisions narrowed by their ballots
+    restricted to X. -/
+theorem step2_seq (ws : List (List (Finset (O ⊕ X)) × List (Finset (Option O)) × List (Finset X)))
+    (hws : ∀ w ∈ ws, Form w.1 w.2.1 w.2.2) :
+    ∀ {S : Set (Option O → ℝ)} {E : Set (X → ℝ)}, IsCompact S → S.Nonempty →
+      (∀ s ∈ S, 0 ≤ s none) → IsCompact E → E.Nonempty → Div E →
+      narrowSeq (ws.map (·.1)) (tensor S E) =
+        tensor (narrowSeq (ws.map (·.2.1)) S) (narrowSeq (ws.map (·.2.2)) E) := by
+  induction ws with
+  | nil => intro S E _ _ _ _ _ _; rfl
+  | cons w ws ih =>
+    intro S E hS hSne hS0 hE hEne hEd
+    have h1 := step1_form (hws w (by simp)) hS hSne hS0 hE hEne hEd
+    have hS' := narrowL_compact w.2.1 hS hSne
+    have hE' := narrowL_compact w.2.2 hE hEne
+    show narrowSeq (ws.map (·.1)) (narrowL w.1 (tensor S E)) =
+      tensor (narrowSeq (ws.map (·.2.1)) (narrowL w.2.1 S))
+        (narrowSeq (ws.map (·.2.2)) (narrowL w.2.2 E))
+    rw [h1]
+    exact ih (fun w' hw' => hws w' (by simp [hw'])) hS'.1 hS'.2
+      (fun s hs => hS0 s (narrowL_subset _ S hs)) hE'.1 hE'.2
+      (fun e he => hEd e (narrowL_subset _ E he))
 
 end Clones
 
