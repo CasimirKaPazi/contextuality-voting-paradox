@@ -39,7 +39,22 @@
   `shape` collects the facts about one draw that the Schulze method uses as
   well (`SchulzeRule.lean`).
 
-  Not here: condition 2′ (`RankedPairs.prop19_one_ballot`) on this rule.
+  Condition 2′.
+  * `admissible_ordOf`: the order of the pairs of the rule is admissible for
+    the margins (`RankedPairs.Admissible`), since the margin heads the
+    lists.
+  * `rp_settled_step`, `rp_settled`: if the margins are those of G with a
+    strict ballot r added, where r contains the pairs locked along some
+    admissible order of G, the first candidate of r wins at every draw of
+    voters and every last ballot (`RankedPairs.prop19_single_winner`), so
+    the lottery is all on it, whatever the tree.
+  * `prop19_two_prime`: for every profile there is such an r, and the
+    profile with r, and with any profile of zero margins added (reversal
+    pairs, or nothing), elects the first candidate of r with probability
+    one. So the profile with r is settled, with k = 1. A profile of zero
+    margins is more general than a set of reversal pairs; the tree is any
+    tree with every candidate once, as it may change with the ballots that
+    occur.
 -/
 
 module
@@ -506,5 +521,123 @@ theorem prop19_rule [Nonempty X] [DecidableEq ι] {b : ι → O ⊕ X → ℤ}
   exact rp_step hb k₀ s A B K hK (hp.nodup_iff.2 hnd) fun c => hp.mem_iff.2 (hall c)
 
 end Clones
+
+/-! ### Condition 2′ -/
+
+section Settled
+
+variable {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι]
+
+open RankedPairs (Admissible)
+
+omit [Fintype α] [DecidableEq α] in
+/-- A strict ranking f (smaller is better) as levels: its comparisons are
+    the margins `Schulze.ballot f`. -/
+lemma cmp_ballot (f : α → ℕ) (u v : α) :
+    ProfileStrengths.cmp (fun a => -(f a : ℤ)) u v = Schulze.ballot f u v := by
+  unfold ProfileStrengths.cmp Schulze.ballot
+  simp only
+  split_ifs with h h'
+  · exact Int.sign_eq_one_of_pos (by omega)
+  · exact Int.sign_eq_neg_one_of_neg (by omega)
+  · have : f u = f v := by omega
+    simp [this]
+
+omit [Fintype α] [DecidableEq α] in
+/-- The margins of two profiles together add up. -/
+lemma marg_sum {κ : Type*} [Fintype κ] (b : ι → α → ℤ) (q : κ → α → ℤ) (u v : α) :
+    marg (Sum.elim b q) u v = marg b u v + marg q u v := by
+  simp [marg, Fintype.sum_sum_type]
+
+omit [Fintype α] [DecidableEq α] in
+lemma marg_swap (b : ι → α → ℤ) (u v : α) : marg b u v = -marg b v u := by
+  simp [marg, ProfileStrengths.cmp_swap _ u v, Finset.sum_neg_distrib]
+
+omit [Fintype α] in
+lemma strengthL_cons (b : ι → α → ℤ) (s : List ι) (o : List α) (u v : α) :
+    strengthL b s o u v =
+      marg b u v :: (s.map (fun i => cmp (b i) u v) ++ [cmp (lev o) u v]) := rfl
+
+/-- The order of the pairs of the rule is admissible for the margins: it
+    goes through every pair with a positive margin and puts no pair before
+    one with a larger margin, since the margin heads the lists. -/
+lemma admissible_ordOf (b : ι → α → ℤ) (s : List ι) {o : List α} (hall : ∀ c, c ∈ o) :
+    Admissible (marg b) (ordOf (strengthL b s o) (zeroL s) (pos o)) where
+  nodup := (List.mergeSort_perm _ _).nodup_iff.2 (Finset.nodup_toList _)
+  ne p hp := ((mem_ordOf _ _ _ p).1 hp).1
+  pos u v huv h := by
+    rw [mem_ordOf]
+    refine ⟨huv, ?_⟩
+    rw [strengthL_cons, zeroL, List.replicate_succ]
+    exact List.cons_lt_cons_iff.2 (Or.inl h)
+  sorted := (pairwise_ordOfL b s hall).imp fun {e f} h => by
+    by_contra hlt
+    rw [not_le] at hlt
+    have h1 : strengthL b s o e.1 e.2 < strengthL b s o f.1 f.2 := by
+      rw [strengthL_cons, strengthL_cons]
+      exact List.cons_lt_cons_iff.2 (Or.inl hlt)
+    have h2 : ztKey (strengthL b s o) (pos o) f < ztKey (strengthL b s o) (pos o) e :=
+      Prod.Lex.toLex_lt_toLex.2 (Or.inl (OrderDual.toDual_lt_toDual.2 h1))
+    exact lt_asymm h h2
+
+/-- **One draw, condition 2′.** Let r (the injective f) contain the pairs
+    locked along an admissible order of the margins G, and let the profile
+    b have the margins of G with r added. Then at every draw of voters and
+    every last ballot, the first candidate of r wins
+    (`RankedPairs.prop19_single_winner`). -/
+theorem rp_settled_step {G : α → α → ℤ} (hskew : ∀ u v, G u v = -G v u)
+    {ord : List (α × α)} (hord : Admissible G ord) {f : α → ℕ} (hf : Function.Injective f)
+    (hr : ∀ q ∈ lock ord, f q.1 < f q.2) (b : ι → α → ℤ)
+    (hb : ∀ u v, marg b u v = G u v + Schulze.ballot f u v) (s : List ι) {o : List α}
+    (hall : ∀ c, c ∈ o) {w : α} (hw : ∀ v, f w ≤ f v) : rpOut b s o = Pi.single w 1 := by
+  have : Nonempty α := ⟨w⟩
+  have hm : marg b = G + Schulze.ballot f := funext fun u => funext fun v => hb u v
+  have hadm := admissible_ordOf b s hall
+  rw [hm] at hadm
+  have hW := (RankedPairs.prop19_single_winner hskew hord hf hr hadm w).2 hw
+  obtain ⟨w', hw', he⟩ := rpOut_eq b s hall
+  rw [he, winner_unique (fun u v huv => tot_ordOf b s hall huv) hw' hW]
+
+/-- **The rule, condition 2′.** Under the same hypotheses, the lottery of
+    ranked pairs with the voters voting again is all on the first candidate
+    of r, for every tree with every candidate once. -/
+theorem rp_settled [DecidableEq ι] {G : α → α → ℤ} (hskew : ∀ u v, G u v = -G v u)
+    {ord : List (α × α)} (hord : Admissible G ord) {f : α → ℕ} (hf : Function.Injective f)
+    (hr : ∀ q ∈ lock ord, f q.1 < f q.2) (b : ι → α → ℤ)
+    (hb : ∀ u v, marg b u v = G u v + Schulze.ballot f u v) (t : CloneOrder.Tr α)
+    (hall : ∀ c, c ∈ CloneOrder.leaves t) {w : α} (hw : ∀ v, f w ≤ f v) :
+    rpRule b t = Pi.single w 1 := by
+  have key : ∀ s, CloneOrder.E (CloneOrder.dist t) (fun o => rpOut b s o) = Pi.single w 1 := by
+    intro s
+    rw [CloneOrder.E_congr (h := fun _ => Pi.single w 1) fun p hp =>
+      rp_settled_step hskew hord hf hr b hb s
+        (fun c => ((CloneOrder.supp_dist t p hp).mem_iff).2 (hall c)) hw,
+      CloneOrder.E_const, CloneOrder.mass_dist, one_smul]
+  unfold rpRule
+  simp only [key]
+  exact DrawnVoters.E_const _ _ _ fun _ _ => one_pos
+
+/-- **Proposition 19, condition 2′, on profiles.** For every profile b there
+    is a strict ballot r such that b with r, and with any profile q of zero
+    margins (reversal pairs, or nothing) added, elects the first candidate
+    of r with probability one, whatever the tree. So b with r is settled,
+    with k = 1. -/
+theorem prop19_two_prime [DecidableEq ι] [Nonempty α] (b : ι → α → ℤ) :
+    ∃ (f : α → ℕ) (w : α), Function.Injective f ∧ (∀ v, f w ≤ f v) ∧
+      ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (q : κ → α → ℤ), (∀ u v, marg q u v = 0) →
+        ∀ t : CloneOrder.Tr α, (∀ c, c ∈ CloneOrder.leaves t) →
+          rpRule (Sum.elim (Sum.elim b fun (_ : Unit) a => -(f a : ℤ)) q) t =
+            Pi.single w 1 := by
+  set ord := ordOf (strengthL b [] univ.toList) (zeroL ([] : List ι)) (pos univ.toList)
+  have hord : Admissible (marg b) ord := admissible_ordOf b [] fun c => by simp
+  obtain ⟨f, hf, hr⟩ := RankedPairs.exists_ranking ord hord.ne
+  obtain ⟨w, -, hw⟩ := Finset.exists_min_image univ f univ_nonempty
+  refine ⟨f, w, hf, fun v => hw v (mem_univ v), fun κ _ _ q hq t hall => ?_⟩
+  refine rp_settled (marg_swap b) hord hf hr _ (fun u v => ?_) t hall
+    fun v => hw v (mem_univ v)
+  rw [marg_sum, marg_sum, hq, add_zero]
+  simp [marg, cmp_ballot]
+
+end Settled
 
 end RankedPairsRule

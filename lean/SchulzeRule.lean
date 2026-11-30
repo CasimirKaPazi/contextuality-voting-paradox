@@ -29,7 +29,16 @@
   uniformly random order, and the relation of the two trees is a
   hypothesis.
 
-  Not here: condition 2′ (`Schulze.prop20_one_ballot`) on this rule.
+  Condition 2′.
+  * `sch_settled_step`, `sch_settled`: if a is the single winner on the
+    margins, it is the single winner before any voter is drawn, and so it
+    is elected at every draw and every last ballot (`schOut_of_single`).
+  * `prop20_two_prime`: for every profile and each of its winners a there
+    is a strict ballot r with a first such that the profile with r, and
+    with any profile of zero margins added (reversal pairs, or nothing),
+    elects a with probability one, whatever the tree
+    (`Schulze.prop20_single_winner`). So the profile with r is settled,
+    with k = 1.
 -/
 
 module
@@ -271,5 +280,64 @@ theorem prop20_rule [Nonempty X] [DecidableEq ι] {b : ι → O ⊕ X → ℤ}
   exact sch_step hb k₀ s A B K hK (hp.nodup_iff.2 hnd) fun c => hp.mem_iff.2 (hall c)
 
 end Clones
+
+/-! ### Condition 2′ -/
+
+section Settled
+
+variable {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι]
+
+open ProfileStrengths (marg)
+open CloneOrder (Tr leaves)
+
+/-- **One draw, condition 2′.** If a is the single winner for the margins
+    of the profile b, it is elected at every draw of voters and every last
+    ballot: it is the single winner at the stage before any voter is drawn
+    (`schOut_of_single`). -/
+theorem sch_settled_step {a : α} (b : ι → α → ℤ) (ha : ∀ c, Winner (marg b) c ↔ c = a)
+    (s : List ι) {o : List α} (hall : ∀ c, c ∈ o) : schOut b s o = Pi.single a 1 := by
+  refine schOut_of_single b s hall 0 fun c => ?_
+  rw [← ha c]
+  refine ProfileStrengths.winner_congr (fun u v w z => ?_) c
+  simp [strength, List.cons_lt_cons_iff]
+
+/-- **The rule, condition 2′.** Then the lottery of the Schulze method with
+    the voters voting again is all on a, for every tree with every
+    candidate once. -/
+theorem sch_settled [DecidableEq ι] {a : α} (b : ι → α → ℤ)
+    (ha : ∀ c, Winner (marg b) c ↔ c = a) (t : Tr α) (hall : ∀ c, c ∈ leaves t) :
+    schRule b t = Pi.single a 1 := by
+  have key : ∀ s, CloneOrder.E (CloneOrder.dist t) (fun o => schOut b s o) =
+      Pi.single a 1 := by
+    intro s
+    rw [CloneOrder.E_congr (h := fun _ => Pi.single a 1) fun p hp =>
+      sch_settled_step b ha s fun c => ((CloneOrder.supp_dist t p hp).mem_iff).2 (hall c),
+      CloneOrder.E_const, CloneOrder.mass_dist, one_smul]
+  unfold schRule
+  simp only [key]
+  exact DrawnVoters.E_const _ _ _ fun _ _ => one_pos
+
+/-- **Proposition 20, condition 2′, on profiles.** For every profile b and
+    each of its winners a there is a strict ballot r with a first such that
+    b with r, and with any profile q of zero margins (reversal pairs, or
+    nothing) added, elects a with probability one, whatever the tree
+    (`Schulze.prop20_single_winner`). So b with r is settled, with k = 1. -/
+theorem prop20_two_prime [DecidableEq ι] (b : ι → α → ℤ) {a : α} (ha : Winner (marg b) a) :
+    ∃ f : α → ℕ, Function.Injective f ∧ (∀ v, v ≠ a → f a < f v) ∧
+      ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (q : κ → α → ℤ), (∀ u v, marg q u v = 0) →
+        ∀ t : Tr α, (∀ c, c ∈ leaves t) →
+          schRule (Sum.elim (Sum.elim b fun (_ : Unit) c => -(f c : ℤ)) q) t =
+            Pi.single a 1 := by
+  obtain ⟨f, hf, hfa, hw⟩ := Schulze.prop20_single_winner ha
+  refine ⟨f, hf, hfa, fun κ _ _ q hq t hall => sch_settled _ (fun c => ?_) t hall⟩
+  have hm : marg (Sum.elim (Sum.elim b fun (_ : Unit) c => -(f c : ℤ)) q) =
+      marg b + Schulze.ballot f := by
+    funext u v
+    rw [RankedPairsRule.marg_sum, RankedPairsRule.marg_sum, hq, add_zero]
+    simp [marg, RankedPairsRule.cmp_ballot]
+  rw [hm]
+  exact hw c
+
+end Settled
 
 end SchulzeRule
