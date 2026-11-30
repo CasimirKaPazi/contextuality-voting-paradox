@@ -2,8 +2,8 @@
   Maximal lotteries with ties broken by a random voter, from *Equality of
   Voters and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
   Sections 4 and 8): the existence of maximal lotteries, condition 1′ of
-  Proposition 6 (best first) and of Proposition 15 (a) (worst last), and
-  Proposition 15 (c).
+  Proposition 6 (best first) and of Proposition 15 (a) (worst last),
+  Proposition 15 (c), and Proposition 7 (a).
 
   Setting. Candidates form a finite type α with skew-symmetric margins G,
   and a lottery π is maximal if πᵀG ≥ 0 (`ClonesMaximal.IsMaxL`).
@@ -35,6 +35,10 @@
     division of the best lottery of p′ or a maximal division of the clones.
   * `rule_clones`: condition 1′ of Propositions 6 and 15 (a): the lottery of
     p′ merges to that of p.
+  * `prop7a`: Proposition 7 (a): a maximal lottery gives probability only to
+    the essential candidates (`Essential`), and restricted to them it lies
+    in the kernel of their margins; on the way, πᵀG vanishes wherever
+    another maximal lottery gives probability (`vanish_of_max`).
   * `best_full_tie`, `rule_full_tie`: Proposition 15 (c) for best first and
     worst last: with all margins zero, every voter's first candidate gets
     the voter's share, which is random ballot.
@@ -558,5 +562,52 @@ theorem rule_clones [Nonempty X] {ι : Type*} [Fintype ι] (up : Bool)
   rw [lexBest_unique h (best_spec up hG (hr v))]
 
 end RuleClones
+
+/-! ### Proposition 7 (a) -/
+
+section Prop7
+
+variable {α : Type*} [Fintype α]
+
+/-- Two maximal lotteries: πᵀG vanishes wherever the other gives
+    probability. -/
+lemma vanish_of_max {G : α → α → ℝ} (hG : Skew G) {π ρ : α → ℝ} (hπ : IsMaxL G π)
+    (hρ : IsMaxL G ρ) {y : α} (hy : 0 < ρ y) : ∑ x, π x * G x y = 0 := by
+  -- πᵀGρ ≥ 0 and ρᵀGπ ≥ 0 are negatives of each other
+  have h1 : 0 ≤ ∑ y, ρ y * ∑ x, π x * G x y :=
+    sum_nonneg fun y _ => mul_nonneg (hρ.1 y) (hπ.2.2 y)
+  have h2 : 0 ≤ ∑ y, π y * ∑ x, ρ x * G x y :=
+    sum_nonneg fun y _ => mul_nonneg (hπ.1 y) (hρ.2.2 y)
+  have hneg : ∑ y, ρ y * ∑ x, π x * G x y = -∑ y, π y * ∑ x, ρ x * G x y := by
+    simp only [mul_sum, ← sum_neg_distrib]
+    rw [sum_comm]
+    exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => by rw [hG]; ring
+  have hzero : ∑ y, ρ y * ∑ x, π x * G x y = 0 := by linarith
+  have := (sum_eq_zero_iff_of_nonneg fun y _ => mul_nonneg (hρ.1 y) (hπ.2.2 y)).1 hzero y
+    (mem_univ y)
+  rcases mul_eq_zero.1 this with h | h
+  · linarith
+  · exact h
+
+/-- The essential candidates: those some maximal lottery gives probability. -/
+def Essential (G : α → α → ℝ) (y : α) : Prop := ∃ ρ, IsMaxL G ρ ∧ 0 < ρ y
+
+open Classical in
+/-- **Proposition 7 (a).** Every maximal lottery gives probability only to
+    essential candidates, and restricted to them it lies in the kernel of
+    their margins. -/
+theorem prop7a {G : α → α → ℝ} (hG : Skew G) {π : α → ℝ} (hπ : IsMaxL G π) :
+    (∀ x, ¬ Essential G x → π x = 0) ∧
+      ∀ y, Essential G y → ∑ x ∈ univ.filter (Essential G), π x * G x y = 0 := by
+  have hout : ∀ x, ¬ Essential G x → π x = 0 := fun x hx =>
+    le_antisymm (not_lt.1 fun h => hx ⟨π, hπ, h⟩) (hπ.1 x)
+  refine ⟨hout, fun y ⟨ρ, hρ, hy⟩ => ?_⟩
+  rw [← vanish_of_max hG hπ hρ hy, sum_filter]
+  refine sum_congr rfl fun x _ => ?_
+  split_ifs with h
+  · rfl
+  · rw [hout x h, zero_mul]
+
+end Prop7
 
 end MaximalLotteries
