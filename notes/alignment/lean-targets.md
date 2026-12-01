@@ -183,38 +183,64 @@ except where noted. Each item says how precise the source is.
     fixed procedure to finite depth. Whether (c) falls under it depends on
     whether "as we wish that extrapolated" is read as a fixed procedure.
   - Part (a) is outside social choice. The project has nothing to say about it.
-- **Target.** Parliamentarian CEV's baseline is CORE's fallback. Cederborg's
-  objection is therefore a question about CORE: state it as a claim about
-  bargaining from a random-dictator disagreement point when some preferences
-  refer to others' losses, and decide which of CORE's floors survive. On a line
-  with losses increasing in distance such preferences are excluded by the
-  domain; the question is what happens beyond it.
+- **How CORE differs.** Parliamentarian CEV's baseline is also CORE's fallback, but the
+  objection is to a fixed mechanism that stands above the participants with a binding outcome:
+  whoever can exploit it wields its power. CORE is formulated as a voluntary agreement, open
+  to revision by the group at any time, and a group that uses it to dominate the rest loses
+  the others' consent to be bound. The objection therefore does not transfer as it stands.
+- **What remains.** The checked guarantees (the floors of *CORE and the Formal Results*) are
+  statements about the procedure while it runs. That participants can leave is the condition
+  that answers the objection, and it lies outside the formal results. It is also the
+  condition that fails in the setting the objection was made for, a sovereign system from
+  which no one can withdraw. A possible target: state which floors hold when some
+  preferences refer to others' losses, and which rest on the freedom to leave.
 
-### 3.2 Maximal lottery-lotteries: an open existence problem (T5, thread B)
+### 3.2 Maximal lottery-lotteries: refuted, and what is left (T5, thread B)
 
 - **Source.** Garrabrant's voting theory sequence (2022):
   [Maximal Lottery-Lotteries](https://www.lesswrong.com/posts/vwrNprXfEzeQ2cy3d/maximal-lottery-lotteries),
   [Open Problem in Voting Theory](https://www.lesswrong.com/posts/CAKZsP2v7SqqEExz9/open-problem-in-voting-theory).
-  Precision: exact definitions, no proof.
-- **Statement.** Voters have utilities in [0,1] on candidates. A
-  lottery-lottery is a distribution over lotteries. A dominates B if, drawing a
-  lottery from each and a voter at random, the voter is at least as likely to
-  prefer the first in expected utility as the second. A maximal lottery-lottery
-  dominates every other. **Open: does one always exist?**
-- **Status.** Open since 2022. The author first claimed and then withdrew that
-  the rule is consistent. A 2024 post titled "(Geometrically) Maximal
-  Lottery-Lotteries Exist" is, according to Garrabrant's comment on it, a
-  redefinition that amounts to the Nash bargaining solution, not a proof.
-- **Connection.** `MaximalLotteries.lean` proves existence of maximal lotteries
-  from Sion's minimax theorem. Here the comparison is still a symmetric
-  zero-sum game, but on distributions over a continuum and with a payoff that
-  jumps where a voter is indifferent, so the minimax theorem does not apply as
-  it stands (interpretation; not checked against the sequence's own
-  discussion). In the terms of *Where the Symmetry Goes* this asks whether the
-  symmetry can be placed one level higher, in a lottery over lotteries.
-- **Target.** Three candidates and two or three voter types: search for a
-  maximal lottery-lottery or a certificate that none exists, then check it in
-  Lean. Either outcome settles a published open problem.
+- **Statement.** Voters have utilities in [0,1] on candidates. A lottery-lottery is a
+  distribution over lotteries. A dominates B if, drawing a lottery from each and a voter at
+  random, the voter is at least as likely to prefer the first in expected utility as the
+  second. A maximal lottery-lottery dominates every other. The conjecture was that one
+  always exists.
+- **Status: refuted.** A [comment by harfe](https://www.lesswrong.com/posts/CAKZsP2v7SqqEExz9/open-problem-in-voting-theory?commentId=6oHmSpLDMNG3ntqy8)
+  (November 2026) gives an electorate without one, with a
+  [Lean proof](https://github.com/harfe/ai-safety-math-lean4/tree/master/AISafetyMath/Solutions)
+  against a statement written by hand beforehand. Three candidates x, y, z; four voters
+  with utilities (1, 0, 0), (1, 0, 1), (0, 1, ½), (0, 0, 1) and weights 10, 10, 10, 1.
+- **The certificate.** Five test lotteries, three of them moved an infinitesimal step in a
+  given direction, with weights such that the weighted margin against them is at most −2
+  (of 31 · 500) at every lottery. Then every lottery-lottery loses to one of the tests
+  once the step is small enough. The arithmetic was checked here independently, in exact
+  fractions on one point of every face of the arrangement of the tests' indifference lines
+  and on all multiples of 1/240. The Lean proof was not built here.
+- **What the example uses.** Three of the four voters are indifferent between two
+  candidates, so the electorate is not in general position. A plain finite certificate
+  cannot exist, since a mixture of tests ties with itself; the infinitesimal steps are
+  what make it work. The failure is one of attainment at ties: a voter indifferent
+  between a lottery and a test counts for neither, and an opponent can break such ties one
+  way while the lottery-lottery cannot answer in kind at the boundary of the simplex.
+- **Connection.** In the terms of *Where the Symmetry Goes*, the symmetry cannot be placed
+  in a lottery over lotteries with ties left uncounted. It has to go into a rule for the
+  ties. For discontinuous games in general, solutions exist once ties may be broken by a
+  rule chosen with the solution (Simon and Zame 1990†). This is the situation of
+  *Equality of Voters and Alternatives*, where maximal lotteries need a tie-breaker.
+  The game itself is a known one: with voters as battlefields it is a Colonel Blotto game on
+  a polytope (noted in the source), and for voters who each care about one candidate it is
+  the divide-the-dollar game of electoral competition (Laslier and Picard 2002†).
+- **Open after the refutation.**
+  1. General position: does an electorate without indifferences between candidates always
+     have a maximal lottery-lottery? Garrabrant's numerical evidence was for this case.
+  2. The value: do lottery-lotteries exist that come arbitrarily close to maximal? A first
+     computation on the counterexample (lotteries on a grid of 1/n against tests on finer
+     grids) gives a shortfall of 0.0029, 0.0017, 0.0013 and 0.0011 of the electorate for
+     n = 4, 8, 16, 32. It shrinks, but slowly enough that the limit may not be zero.
+     Inconclusive.
+  3. Which rule for ties restores existence, and whether the limit of smoothed comparisons
+     (a voter's preference counted by a steep continuous curve instead of a jump) selects
+     one.
 
 ### 3.3 Bargaining from a random-dictator point (thread G)
 
