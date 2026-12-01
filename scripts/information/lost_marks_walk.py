@@ -1,4 +1,4 @@
-"""The walks of *Plurality and Approval* when ballot mistakes only lose marks (Section 9).
+"""The walk of *Plurality and Approval* when ballot mistakes only lose marks (Section 8).
 
 Voters respond to the previous tally as poll. The front-runners are decided as under the leader rule;
 a candidate x ranked third or lower is approved when it is preferred to the lottery over the candidates
@@ -8,8 +8,7 @@ marks (see ballot_mistakes.py). This is compared with the leader rule, on random
 the plurality count. Reported, no claim:
 - the walk of Section 5 (poll = previous tally): how often a new leader does not beat the old one by
   majority, how often the walk reaches the Condorcet winner, settles elsewhere, cycles, and ends in
-  the Smith set;
-- the walk with memory of Section 6: how often it ends in the Smith set.
+  the Smith set.
 Run: python3 lost_marks_walk.py   (needs numpy; a few seconds)
 """
 import itertools
@@ -76,34 +75,12 @@ def plain_walk(U, N, rule):
     return [k[0] for k in loop], len(loop) == 1, changes, bad
 
 
-def memory_walk(U, N, rule):
-    m = U.shape[1]
-    s = np.bincount(np.argmax(U, axis=1), minlength=m).astype(float)
-    order = sorted(range(m), key=lambda x: (-s[x], x))
-    L, R, led = order[0], order[1], {order[0]}
-    for r in range(4 * m):
-        poll = s.copy()
-        poll[L], poll[R] = s.max() + 2, s.max() + 1      # the published leader and runner-up first
-        B, _ = ballots(U, poll, rule)
-        tal = B.sum(axis=0)
-        E = [x for x in range(m) if x not in led or x == L]
-        new = sorted(E, key=lambda x: (-tal[x], x))[0]
-        led.add(new)
-        L = new
-        rest = [x for x in range(m) if x != L and x not in led]
-        if not rest:
-            break
-        R = sorted(rest, key=lambda x: (-tal[x], x))[0]
-        s = tal.astype(float)
-    return L
-
-
 def main(trials=400):
     for model in ("impartial", "spatial"):
         for m in (3, 4, 5):
             line = []
             for rule in ("leader", "lost"):
-                cw_n = cw_hit = wrong = cyc = sm = ch = bad = mem = 0
+                cw_n = cw_hit = wrong = cyc = sm = ch = bad = 0
                 for t in range(trials):
                     U = profile(101, m, model)
                     N = pairwise(U)
@@ -117,10 +94,9 @@ def main(trials=400):
                         cw_n += 1
                         cw_hit += fixed and loop[0] == cw[0]
                         wrong += fixed and loop[0] != cw[0]
-                    mem += memory_walk(U, N, rule) in S
                 line.append(f"{rule}: changes not beating the old leader {bad}/{ch}, Condorcet winner "
                             f"reached {cw_hit}/{cw_n}, settled elsewhere {wrong}, cycles {cyc}, "
-                            f"ends in the Smith set {sm}; with memory in the Smith set {mem}/{trials}")
+                            f"ends in the Smith set {sm}")
             print(f"{model} m={m}\n  " + "\n  ".join(line))
 
 

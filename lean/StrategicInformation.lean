@@ -5,11 +5,11 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# Strategic information: virtual opponents, a finite corner, and the walk with memory
+# Strategic information: virtual opponents and a finite corner
 
 Statements from the working note *Plurality and Approval* (`notes/strategic-information/approval-plurality.md`),
 Sections 6 and 7. `LeaderRule.lean` takes the best replies as definitions; this file derives
-them from the valuation of ballots by ties, and adds the counting of Proposition 4.
+them from the valuation of ballots by ties.
 
 Candidates form a finite type `A`, a voter's utilities are `u : A → ℝ`, and the weights of the
 ties are `p : A → A → ℝ`, symmetric and non-negative, shared by all voters as part of the poll.
@@ -36,14 +36,6 @@ A ballot adds `s x` to the tally of `x`; its value is `val p u s`, the sum over 
   rule (`prop6_approval`), and the preferred front-runner is the unique best plurality vote when
   every other candidate's ties weigh at most `δ` times the tie of the front-runners
   (`prop6_plurality`).
-* **Proposition 4, the counting** (`walk_settles`, `settled_in`). A sequence of leaders `L : ℕ → A`
-  in which every change brings a candidate that has not led before, and in which a leader kept for
-  two rounds is kept for good, is constant from round `2 (|A| − 1)` on. If the leader stays in a
-  set `S` once it is in it, and a leader changes within two rounds as long as no member of `S` has
-  led, then the final leader is in `S`. The steps of `LeaderRule.lean` give these hypotheses for
-  the walk with memory, with `S` the Smith set; the walk itself, with its tallies, is not built
-  here.
-
 Not formalised here: the bound for voters taken one by one when the corner condition fails for
 some of them, and the computations.
 -/
@@ -337,108 +329,5 @@ theorem prop6_plurality (p : A → A → ℝ) (u : A → ℝ) (hp0 : ∀ x y, 0 
       rw [hsym a2 a1]
       exact hrest x hx1 hx2
     exact front_runner_max p u hp0 hsym hD hg hδ hgap h21 hp21 hw2 hw1' hrest' h
-
-/-! ### Proposition 4: the counting -/
-
-section Counting
-
-variable {B : Type*}
-
-
-/-- The candidates that have led up to round `t`. -/
-def led [DecidableEq B] (L : ℕ → B) (t : ℕ) : Finset B := (Finset.range (t + 1)).image L
-
-/-- The leader is constant from round `t` on. -/
-def ConstFrom (L : ℕ → B) (t : ℕ) : Prop := ∀ k, t ≤ k → L k = L t
-
-theorem mem_led [DecidableEq B] (L : ℕ → B) {s t : ℕ} (h : s ≤ t) : L s ∈ led L t := by
-  unfold led
-  exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr (by omega), rfl⟩
-
-theorem led_mono [DecidableEq B] (L : ℕ → B) {s t : ℕ} (h : s ≤ t) : led L s ⊆ led L t := by
-  intro a ha
-  unfold led at ha ⊢
-  obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp ha
-  have hr' := Finset.mem_range.mp hr
-  exact Finset.mem_image.mpr ⟨r, Finset.mem_range.mpr (by omega), rfl⟩
-
-theorem led_card_succ [DecidableEq B] (L : ℕ → B)
-    (hnew : ∀ t, L (t + 1) ≠ L t → L (t + 1) ∉ led L t)
-    {t : ℕ} (h : L (t + 1) ≠ L t) : (led L t).card < (led L (t + 1)).card := by
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_of_subset (led_mono L (by omega : t ≤ t + 1))]
-  exact ⟨L (t + 1), mem_led L le_rfl, hnew t h⟩
-
-theorem change_within_two (L : ℕ → B)
-    (hstay : ∀ t, L (t + 1) = L t → L (t + 1 + 1) = L t → ConstFrom L t) {t : ℕ}
-    (h : ¬ ConstFrom L t) : L (t + 1) ≠ L t ∨ L (t + 1 + 1) ≠ L (t + 1) := by
-  by_contra hc
-  push Not at hc
-  exact h (hstay t hc.1 (hc.2.trans hc.1))
-
-theorem led_grows [DecidableEq B] (L : ℕ → B)
-    (hnew : ∀ t, L (t + 1) ≠ L t → L (t + 1) ∉ led L t)
-    (hstay : ∀ t, L (t + 1) = L t → L (t + 1 + 1) = L t → ConstFrom L t) :
-    ∀ j : ℕ, ¬ ConstFrom L (2 * j) → j + 1 ≤ (led L (2 * j)).card
-  | 0 => fun _ => by
-      have h0 : 0 < (led L 0).card := Finset.card_pos.mpr ⟨L 0, mem_led L le_rfl⟩
-      rw [Nat.mul_zero]
-      omega
-  | j + 1 => fun h => by
-      have h' : ¬ ConstFrom L (2 * j) := by
-        intro hc
-        apply h
-        intro k hk
-        rw [hc k (by omega), hc (2 * (j + 1)) (by omega)]
-      have ih := led_grows L hnew hstay j h'
-      rcases change_within_two L hstay h' with hc | hc
-      · have ha := led_card_succ L hnew hc
-        have hb := Finset.card_le_card (led_mono L (show 2 * j + 1 ≤ 2 * (j + 1) by omega))
-        omega
-      · have ha := led_card_succ L hnew hc
-        have hb := Finset.card_le_card (led_mono L (show 2 * j ≤ 2 * j + 1 by omega))
-        have e : 2 * j + 1 + 1 = 2 * (j + 1) := by omega
-        rw [e] at ha
-        omega
-
-/-- Proposition 4, part 4: the walk settles by round `2 (|A| − 1)`. -/
-theorem walk_settles [Fintype B] [DecidableEq B] (L : ℕ → B)
-    (hnew : ∀ t, L (t + 1) ≠ L t → L (t + 1) ∉ led L t)
-    (hstay : ∀ t, L (t + 1) = L t → L (t + 1 + 1) = L t → ConstFrom L t) :
-    ConstFrom L (2 * (Fintype.card B - 1)) := by
-  by_contra h
-  have hm : 0 < Fintype.card B := Fintype.card_pos_iff.mpr ⟨L 0⟩
-  have hg := led_grows L hnew hstay _ h
-  rcases change_within_two L hstay h with hc | hc
-  · have ha := led_card_succ L hnew hc
-    have hb := Finset.card_le_univ (led L (2 * (Fintype.card B - 1) + 1))
-    omega
-  · have ha := led_card_succ L hnew hc
-    have hb := Finset.card_le_univ (led L (2 * (Fintype.card B - 1) + 1 + 1))
-    have hc' := Finset.card_le_card
-      (led_mono L (by omega : 2 * (Fintype.card B - 1) ≤ 2 * (Fintype.card B - 1) + 1))
-    omega
-
-/-- Proposition 4, part 5: if the leader stays in `S` once in it, and changes within two rounds
-    as long as no member of `S` has led, the final leader is in `S`. -/
-theorem settled_in (L : ℕ → B) (S : B → Prop) (hstayS : ∀ t, S (L t) → S (L (t + 1)))
-    (hout : ∀ t, (∀ s, s ≤ t → ¬ S (L s)) → L (t + 1) ≠ L t ∨ L (t + 1 + 1) ≠ L (t + 1))
-    {T : ℕ} (hT : ConstFrom L T) : S (L T) := by
-  by_contra hS
-  have hall : ∀ s, s ≤ T → ¬ S (L s) := by
-    intro s hs hSs
-    apply hS
-    have hk : ∀ k, S (L (s + k)) := by
-      intro k
-      induction k with
-      | zero => simpa using hSs
-      | succ k ih => exact hstayS _ ih
-    have := hk (T - s)
-    rwa [show s + (T - s) = T by omega] at this
-  rcases hout T hall with h | h
-  · exact h (hT (T + 1) (by omega))
-  · exact h ((hT (T + 1 + 1) (by omega)).trans (hT (T + 1) (by omega)).symm)
-
-end Counting
 
 end StrategicInformation
