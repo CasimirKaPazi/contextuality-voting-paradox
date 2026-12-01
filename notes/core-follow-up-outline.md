@@ -1,6 +1,6 @@
 # Outline of a Follow-up to the CORE Paper
 
-*Working note for thread G of the roadmap. The CORE paper (`papers/CORE_13.md`) stays a standalone introduction to the method. The working note* CORE and the Formal Results *(`notes/core-connection.md`) collects what has been found since, section by section, as it was found. This note proposes how that material would be arranged as a paper, records which parts are settled and which are not, and lists what is still missing before drafting. It is a plan, not a draft: no claim is made here that is not in the working note.*
+*Working note for thread G of the roadmap. The CORE paper (`papers/CORE.md`) stays a standalone introduction to the method. The working note* CORE and the Formal Results *(`notes/core-connection.md`) collects what has been found since, section by section, as it was found. This note proposes how that material would be arranged as a paper, records which parts are settled and which are not, and lists what is still missing before drafting. It is a plan, not a draft: no claim is made here that is not in the working note.*
 
 ## 1. What the follow-up would say
 
