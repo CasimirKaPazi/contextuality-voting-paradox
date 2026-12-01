@@ -63,7 +63,7 @@ A change of the ballot that adds ballots without adding vertices therefore chang
 
 A change that adds vertices can matter:
 
-- **Whole first preferences.** If each of the candidates ranked equal at the top gets a whole first preference, the ballots with equal tops are new vertices (9 against 6 for three candidates, 40 against 24 for four; an earlier version of this note gave 10 and 41, counting the ballot that ranks all candidates equal, which changes no order and has the count of no ballot).
+- **Whole first preferences.** If each of the candidates ranked equal at the top gets a whole first preference, the ballots with equal tops are new vertices (9 against 6 for three candidates, 40 against 24 for four; the ballot that ranks all candidates equal is not among them, since it changes no order).
 - **Truncated Borda.** If unranked candidates get no points and the ranked ones get m − 1, m − 2 and so on, a ballot that names one candidate is a new vertex: it sets that candidate further apart from the rest than any full ranking can.
 - **Approval after plurality**, with 2^m − 2 vertices in place of m, and **score in place of Borda**, where the vertices are different sets.
 
@@ -124,8 +124,7 @@ Two cautions for reading the lab's table against this note. Borda in the lab all
 
 1. Which vertices are used. Proposition 2 bounds the strategic ballots by the vertices; the gradients that arise from polls and utilities may reach only some of them, as in the corner of approval, where only the ballots of the leader rule occur. A description of the reachable vertices per method would give the strategic ballot space exactly.
 2. Small electorates. Outside the linear regime interior ballots can be best (the windows of score voting). How fast does the share of such voters fall with the size of the electorate, for score and for rankings with equal ranks?
-3. Does adding vertices ever lower a method in the order? Away from the corner the plurality ballot keeps information about intensities that the approval ballot lacks (*Plurality and Approval*, Section 11), although approval's vertices include plurality's.
-4. Whole first preferences in BTR-plurality and instant runoff: a pair of its own, strict against whole equal tops, with self-confirming polls and the worst case.
+3. Does adding vertices ever lower a method in the order? Away from the corner the plurality ballot keeps information about intensities that the approval ballot lacks (*Plurality and Approval*, Section 10), although approval's vertices include plurality's.
 
 ## References
 

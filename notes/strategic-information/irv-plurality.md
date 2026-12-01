@@ -72,7 +72,7 @@ With three candidates the count of instant runoff is the whole histogram of rank
 1. The smooth model of Section 6 with exact fixed points instead of resting polls, more profiles and starting polls, and a binomial model of mistakes as in Laslier: what do the exceptions to Proposition 3 look like, and how does their frequency depend on the precision?
 2. More than three candidates: the events multiply with the order of eliminations. Is there a corner in which the strategic IRV count still contains the final count of the two front-runners?
 3. Approval against instant runoff: both elect the Condorcet winner at every self-confirming poll in their corners, and their strategic counts carry different information (the leader's row for approval, the final pair and the shifts of first preferences for instant runoff). Are they comparable in Blackwell's order?
-4. The order of the README, Section 3, is strict; Section 7 shows a pair that it leaves unordered by a small margin. The question of a tolerance is in the README, Section 7, question 1.
+4. The order of the README, Section 3, is strict; Section 7 shows a pair that it leaves unordered by a small margin. *Limits from Statistics and Coding*, Section 1, gives the order a tolerance.
 
 ## References
 

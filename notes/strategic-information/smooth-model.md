@@ -1,6 +1,6 @@
 # The Smooth Model across Methods
 
-*Working note, part of [Strategic Information](README.md), first draft. The corners in which the pair notes prove their statements are separate assumptions for each method; only a smooth model of beliefs is one rationale for all of them, and the worst case of the order is defined there ([The Common Rationale](rationale.md), Section 1; README, Section 3). This note runs five methods in one such model on the same profiles, for three candidates: plurality, approval, Borda, instant runoff and BTR-plurality. Everything here is computed (`scripts/information/smooth_methods.py`; the kinds of ballots at rest in `additive_smooth.py`); conventions as in the README.*
+*Working note, part of [Strategic Information](README.md). The corners in which the pair notes prove their statements are separate assumptions for each method; only a smooth model of beliefs is one rationale for all of them, and the worst case of the order is defined there ([The Common Rationale](rationale.md), Section 1; README, Section 3). This note runs five methods in one such model on the same profiles, for three candidates: plurality, approval, Borda, instant runoff and BTR-plurality. Everything here is computed (`scripts/information/smooth_methods.py`; the kinds of ballots at rest in `additive_smooth.py`); conventions as in the README.*
 
 ## 1. The model
 
@@ -67,13 +67,37 @@ Under one rationale, with three candidates:
 
 This is the picture the notes set out to make precise (README, Section 1): one method below the frontier, without any trade-off, and four at it, where the choice between them is a choice of target. That the corners gave sharper orders among the four (approval and instant runoff exactly on the Condorcet winner, Borda with no resting place) was a property of the corners. *(Interpretation; three candidates, forty profiles per setting.)*
 
-## 6. Open questions
+## 6. The count at the resting polls
+
+The Ballot Front Finder Lab runs this model for any of its methods (`tools/strategic_information.py`). On the same electorates it gives the worst cases of Section 2 for s = 85 within one profile, and it adds Minimax. At each resting poll it computes the quantities of *Bounds from Criteria*: the rank of the strategic count, the pairs of candidates the count certifies, and the number e of Proposition 4 there. *(This section: computed in the lab, 30 November and 1 December 2026, three candidates, 40 electorates per culture, s = 85, unless marked otherwise. The figures show directions; their second decimal carries nothing.)*
+
+**Exact certification is rare, and a graded form orders the methods.** Under impartial culture the mean number of certified pairs, of three, is 0 for approval and Borda, 0.35 for Minimax, 0.75 for instant runoff and about 1 for plurality and BTR-plurality, and the leader's row is certified at 6 per cent of the resting polls at most. Yet all but plurality elect the Condorcet winner at about nine resting polls in ten. To certify a comparison, all voters who cast the same ballot must agree on it up to a linear reading, and a few who do not are enough to undo it. The levels of the ladder say what a count can hold; at a resting poll the question is how well it holds it. One measure is the share of voters who are in the minority on a pair among those who cast the same ballot, which is zero exactly when the pair is revealed:
+
+| | pairs with the winner | the other pair |
+|---|---|---|
+| Plurality | 0.17 | 0.33 |
+| Approval | 0.08 | 0.18 |
+| BTR-plurality | 0.09 | 0.17 |
+| Borda | 0.07 | 0.10 |
+| Minimax | 0.04 | 0.11 |
+| Instant runoff | 0.02 | 0.04 |
+
+Plurality reads one of the winner's two pairs and almost nothing of the pair without the winner. Approval reads the winner's pairs better than the other pair, as in its corner, where it holds the winner's row and nothing else. Instant runoff reads all three pairs. The culture matters more than the method: in the spatial model all figures are halved or better, Minimax, instant runoff and BTR-plurality certify every pair exactly at 61 to 89 per cent of their resting polls, and approval and Borda still never certify the leader's row. (`scripts/information/resting_count.py` gives the same shares within 0.02 for four of the methods, on six profiles of its own.)
+
+**No count holds more than its rule reads.** A linear rule fitted to the count at resting polls, to name the Condorcet winner, has an error nowhere below that of the method's own rule (impartial culture: plurality 31 per cent for both, approval 12, Borda 9, instant runoff 10 against 7). Where the method's rule is not linear in the count the fitted rule does worse, and told the method's winner it equals the method's rule and never improves on it.
+
+**Opposite voters.** For approval and Borda the best reply of the opposite voter is the complementary ballot whenever values are linear in the count (*The Ballot Polytope*, Proposition 4), so e is 0. With values from 6000 sampled profiles this fails for about a tenth of the pairs of opposite voters, and e, being a rank, then comes out near 2 (also in `resting_count.py`). The lab therefore values ballots without sampling profiles: a ballot's value is a sum over the boundaries between winners, each weighted by the density of the belief on it, so that no tie is missed however improbable. With these values e is 0 at every resting poll for plurality, approval, Borda and Minimax, and stays at 4.6 of 5 for instant runoff and 1.3 of 2.3 for BTR-plurality, where half of the pairs or more do not cancel. The part of the count that goes to what neither target depends on belongs to these two methods, as *Bounds from Criteria*, Section 4, says of methods whose ballot polytope is not symmetric. It is not what makes an outcome depend on the starting poll: the resting polls of one electorate elect more than one candidate at every electorate for plurality, at 13 of 40 for BTR-plurality, and at none for the others. *(Six electorates for the values without sampling; the weighting of the boundaries is the lab's construction, there being no standard one.)*
+
+**Sharp beliefs do not lead to the corner.** With the same values, at its resting polls approval's replies agree with the leader rule for 71 to 75 per cent of the voters at s = 85 and for 83 to 96 per cent at s = 20000, and approval certifies the pair of front-runners and not the leader's row. The third candidate's tie with the leader and the tie with the runner-up have nearly the same weight there, so a voter weighs both. The corner of *Plurality and Approval* is an assumption on the order of ties, (T), and this model of beliefs does not produce it as beliefs sharpen. This agrees with *The Common Rationale*, Section 3, where a model of mistakes gives (T) for the front-runners only. The lab attributes the equal weights to resting polls having two nearly tied front-runners. Whether that is the reason, or whether the two ties share their most likely point whenever the runner-up is nearer to the leader than to the third candidate, was not examined. *(The two explanations are conjecture.)*
+
+**The prior.** Beliefs add one half per ballot to s times the poll. That is mild for three to eight ballots and outweighs the poll for a score ballot with 216. The lab uses a fixed total weight of 3 spread over the vertices of the ballot polytope, which is the same for six rankings and does not grow with the format. This is a choice; there is no standard one.
+
+## 7. Open questions
 
 1. More profiles and more starting polls, to turn the counts of Section 2 into frequencies with a known error; and exact fixed points in place of resting polls.
 2. Four and more candidates. The supplementary vote and BTR-IRV differ from instant runoff and BTR-plurality only there, and the dark horses of Borda's corner need a fourth candidate.
-3. The dependence on the precision: as s grows, do approval's resting polls approach the corner's, with the Condorcet winner at every one?
-4. Stage 2 for all five at their resting polls, in ranks and in bits, to set beside these worst cases.
-5. The same table in the Ballot Front Finder Lab, where strategies are learned instead of computed from a model of beliefs.
+3. The corners. As s grows approval's resting polls do not approach the corner's (Section 6). Which polls with a clear leader can be at rest, and under which beliefs (T) holds?
+4. The graded reading of Section 6 and its relation to the tolerance of *Limits from Statistics and Coding*: is there a number per comparison that bounds the error of every rule reading the count?
 
 ## References
 

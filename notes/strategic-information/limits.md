@@ -75,7 +75,7 @@ In a coding problem the noise does not depend on the code. Here the garbling bet
 
 ## 6. Open questions
 
-1. Compute V_T and H(W | C) for the pairs of the README in the smooth model, and see whether the order up to ε gives the same ranking of methods as the frequencies in *The Smooth Model across Methods*.
+1. Compute V_T and H(W | C) in the smooth model. A first step exists: a linear rule fitted to the strategic count at resting polls names the Condorcet winner no more often than the method's own rule, for six methods with three candidates (*The Smooth Model across Methods*, Section 6). The entropy itself has no standard estimator for a count of many shares and was not computed.
 2. Pass from one voter to the count. Proposition 1 gives a share of misassigned voters. How that share bounds the loss for a target read from the count of a large electorate is open; misassigned ballots partly cancel in a count.
 3. A strategic counterpart of the quantitative theorems: a lower bound on the frequency of unacceptable winners at self-confirming polls for every method whose count has a given rank, in place of the examples and computations of the pair notes.
 4. Whether the quantitative Arrow theorem can be stated as a bound on a contextual fraction, which would tie it to *Four Levels of Obstruction*.

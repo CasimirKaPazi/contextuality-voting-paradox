@@ -29,7 +29,7 @@ In bits under impartial culture (exact over all rankings; *computed*):
 | 5 | 3.58 | 3.64 | 1.79 | 1.85 |
 | 6 | 5.58 | 4.47 | 3.27 | 2.15 |
 
-H(Borda) = 1 + log₂ (m − 2)!, one bit for the front-runners and the sincere order of the middle; H(score) is the formula of *Plurality and Approval*, Section 11. From six candidates on, the strategic Borda ballot carries more bits than the strategic score ballot, although each carries a part the other lacks. This is a statement about the ballots: the Borda count adds the ballots up into m − 2 numbers, one fewer than score's, whatever a single ballot carries. Away from the corner (weights P₀ + λR as in *Plurality and Approval*, Section 11) the zero for three candidates becomes 0.03 bits at λ = 0.01 and 0.74 bits at λ = 1, and for more candidates both conditional entropies stay large (*computed*). This is the trade-off that Giles and Postl describe for small electorates with private information: approval expresses intensity but does not convey the full ordinal ranking (cited). Here it appears among strategic ballots: score keeps one threshold per candidate, Borda one order.
+H(Borda) = 1 + log₂ (m − 2)!, one bit for the front-runners and the sincere order of the middle; H(score) is the formula of *Plurality and Approval*, Section 10. From six candidates on, the strategic Borda ballot carries more bits than the strategic score ballot, although each carries a part the other lacks. This is a statement about the ballots: the Borda count adds the ballots up into m − 2 numbers, one fewer than score's, whatever a single ballot carries. Away from the corner (weights P₀ + λR as in *Plurality and Approval*, Section 10) the zero for three candidates becomes 0.03 bits at λ = 0.01 and 0.74 bits at λ = 1, and for more candidates both conditional entropies stay large (*computed*). This is the trade-off that Giles and Postl describe for small electorates with private information: approval expresses intensity but does not convey the full ordinal ranking (cited). Here it appears among strategic ballots: score keeps one threshold per candidate, Borda one order.
 
 ## 4. Polls
 
@@ -56,8 +56,7 @@ For comparison, Myerson (2002) compares scoring rules for three candidates, amon
 ## 6. Open questions
 
 1. Without (E): in Laslier's model the ties of the middle candidates with the leader differ with their tallies, so the middle of the Borda ballot is no longer sincere. How does that change Proposition 2 for four or more candidates and the dark horses of Section 4?
-2. The smooth model, as for instant runoff: do Borda's polls settle anywhere away from the corner, and where?
-3. A Borda walk with memory, as for approval (*Plurality and Approval*, Section 6): does it keep the Condorcet winner for four or more candidates?
+2. In the smooth model Borda's polls do come to rest, for three candidates (*The Smooth Model across Methods*). Whether they do with four or more, where the corner has the dark horses of Section 4, is open.
 
 ## References
 

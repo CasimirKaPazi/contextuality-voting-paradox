@@ -64,9 +64,8 @@ So the theorem excludes a revealing ballot that is the same at every belief. It 
 ## 6. Open questions
 
 1. The beliefs at which a method reveals a given set of comparisons, as a region in the space of beliefs, and which of them are self-confirming. For Borda the region for all comparisons is the single symmetric point in the linear regime, and Borda has no self-confirming poll in its corner; is the symmetric belief ever self-confirming?
-2. A measure of how far a menu polytope is from revealing a comparison, to make Proposition 2 quantitative in the smooth model: for instance the share of voters, under a culture, whose marking of i and j is decided by a third candidate.
-3. The menus of instant runoff and BTR-plurality with three candidates at their resting polls: which comparisons are revealed, and whether BTR-plurality, which reads all margins, reveals more of them than instant runoff.
-4. Random rules. Under random ballot the menu polytope is a simplex with one vertex for each candidate at every belief, and the favourite is always revealed; what the ladder looks like for rules that give lotteries, such as maximal lotteries, is not examined here.
+2. A measure of how far a menu polytope is from revealing a comparison. The share of voters who are in the minority on a pair among those with the same ballot is one, computed at resting polls in *The Smooth Model across Methods*, Section 6. Its relation to Proposition 2 is not worked out.
+3. Random rules. Under random ballot the menu polytope is a simplex with one vertex for each candidate at every belief, and the favourite is always revealed; what the ladder looks like for rules that give lotteries, such as maximal lotteries, is not examined here.
 
 ## References
 
