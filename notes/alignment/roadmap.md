@@ -31,14 +31,14 @@ Three parts of the wider picture are not questions of social choice, and the wor
 - **Undefinability for mechanisms.** Every game form with at least three outcomes is dictatorial or has a participant at some preference for whom no program always computes a best reply (*Walls and Strategy*, Theorem 3, from Gibbard 1973 and a diagonal lemma, checked in Lean). With lotteries as outcomes, a non-dictatorial procedure either keeps this barrier or is straightforward and inefficient ex ante (Theorem 6, from Gibbard 1978). Any fixed definition of a shared goal as a rule over reports is therefore either a dictatorship or open to exploitation by someone.
 - **Four levels of obstruction** (*Four Levels of Obstruction*; *Contextuality and Symmetry*, Section 3a): no locally consistent model; local models without a global one (contextuality); global solutions none of which is symmetric; a symmetric global solution. Agreement-type conflicts, such as Young–Levenglick read for joint draws, fail at the first level for every rule, fair or not. Symmetry-breaking conflicts, such as Arrow and Gibbard–Satterthwaite, have coherent solutions that each privilege someone, and drop to the second level when the participants can no longer be named (*Contextuality and Symmetry*, Section 2b). The level depends on scale: the electorate scenario for three alternatives passes through all four as the electorate grows (*Consistency as an Extension Problem*, Section 3d).
 - **Where the symmetry goes.** An unavoidable symmetry ends up in the output, in the rule or in a lottery, at a single profile by the isotropy lemma and along loops as a degree (*Where the Symmetry Goes*; *The Global Form*; *Equivariant Obstructions*).
-- **The fair fallback.** Uniform random ballot is singled out by strategy-proofness with unanimity (Gibbard 1977) and by full independence with unanimity and anonymity (*Four Levels*, Theorems 5 and 5′); electorate conditions alone do not single it out (*CORE and the Formal Results*, Section 2).
+- **The fair fallback.** Uniform random ballot is singled out by strategy-proofness with unanimity (Gibbard 1977; checked in Lean for unanimous rules, `lean/RandomDictatorship.lean`) and by full independence with unanimity and anonymity (*Four Levels*, Theorems 5 and 5′); electorate conditions alone do not single it out (*CORE and the Formal Results*, Section 2).
 - **Proportionality.** Mixtures of dictatorships have additive power, and full compatibility forces additivity; the coin rule shows that pairwise independence alone allows subadditive power, through signalling (*Contextuality and Symmetry*, Section 2a). Proportional lotteries compose associatively across any grouping, which no deterministic majority hierarchy does (*A Ladder of Lost Properties*).
-- **CORE's guarantees.** The draw is a martingale, which yields the fair-call results; against individually rational groups a participant's guarantee is a linear program between the paper's floor and the endowment, equal to the endowment on a line with losses proportional to distance; under strictly concave loss on a line no group has anything to agree on (*CORE and the Formal Results*, Sections 3 to 3b; checked in Lean in part). CORE's place relative to Gibbard: the fallback is the straightforward part, deliberation carries the barrier, and the theorems bound every formalisation of deliberation as a finite game form, not open deliberation itself (ibid., Section 4).
+- **CORE's guarantees.** The draw is a martingale, which yields the fair-call results; against individually rational groups a participant's guarantee is a linear program between the paper's floor and the endowment, equal to the endowment on a line with losses proportional to distance; under strictly concave loss on a line no group has anything to agree on (*CORE and the Formal Results*, Sections 3 to 3b; the statements on the line checked in Lean, `lean/CoreDraw.lean` and `lean/CoreConcave.lean`). CORE's place relative to Gibbard: the fallback is the straightforward part, deliberation carries the barrier, and the theorems bound every formalisation of deliberation as a finite game form, not open deliberation itself (ibid., Section 4).
 - **Measures.** For strategy-proof lotteries with three alternatives, negative degrees measure contextuality exactly: the contextual fraction is twice their sum (*The Global Form*, Proposition 5).
 
 ## 4. Threads
 
-The threads are theory building and formalisation that can be done here. Each names its question, what exists, and a first step.
+The threads are theory building and formalisation that can be done here. Each names its question, what exists, and a first step. Results and open problems from outside the repository that bear on them are collected in *Outside work and possible Lean targets* (`lean-targets.md`); the threads below point to its sections.
 
 ### T1. Undefinability as one statement
 
@@ -46,7 +46,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* Both theorems, checked in Lean or with one assumption from Gibbard.
 
-*Status.* Written up in *What Cannot Be Defined from Inside* (`undefinability.md`): the statement, the distinction between inside and outside, two senses of exploitation, a corollary that revising the rule by another fixed procedure does not escape, the conditions under which the barrier against rational others can vanish, and the limits. The corollary is checked in Lean for any finite depth of composition (`lean/Composition.lean`). Open there: a precedent for the reading in Tarski's sense, and whether the rational-opponent barrier survives composition.
+*Status.* Written up in *What Cannot Be Defined from Inside* (`undefinability.md`): the statement, the distinction between inside and outside, two senses of exploitation, a corollary that revising the rule by another fixed procedure does not escape, the conditions under which the barrier against rational others can vanish, and the limits. The corollary is checked in Lean for any finite depth of composition (`lean/Composition.lean`). Open there: a precedent for the reading in Tarski's sense, and whether the rational-opponent barrier survives composition. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
 
 ### T2. A classification of conflicts
 
@@ -55,6 +55,7 @@ The threads are theory building and formalisation that can be done here. Each na
 *Exists.* The four levels, their exits (*Four Levels*, Section 6), the division from level 3 to level 2, the electorate thresholds.
 
 *First steps.*
+- *Outside:* aggregation under disagreeing beliefs (Mongin's impossibility) as a candidate for the table (`lean-targets.md`, Sections 2.2 and 3.6).
 - A table of known incompatibilities placed by level and exit, extending the placements in *Where the Symmetry Goes*, Section 6, and *Four Levels*, Section 3a.
 - Is every contextual (level-2) scenario in social choice the division of a symmetry-breaking one by its symmetry, or are there level-2 obstructions of another origin? *Answered for loops of contexts* in *Covers and Division*: every empirical model of a finite loop is the division of a non-contextual model on a finite cover, which is at level 3 for its deck group (the vertex form is a theorem of Kharoof, Okay and Ipek; the cover reading is new as far as found). Open beyond loops: divisions by actions that are not free (Arrow's scenario, where Theorems 5 and 5′ give the converse by another argument), complexes of contexts without covers, and the electorate scenario at eight voters as the test case.
 - *Resolution.* Merging participants into composite participants changes the level. The strata of *Equivariant Obstructions*, where two voters become one composite voter, are a first formal instance. State how levels behave under merging and under dividing by a symmetry.
@@ -87,7 +88,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* The comparison from strategy, aggregation, electorates and the Equality Criterion (*CORE and the Formal Results*, Section 2 and question 4; *The Equality Criterion and Reversal*).
 
-*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases.
+*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases. *Outside:* the open existence problem for maximal lottery-lotteries, and an objection to the random-dictator baseline when some preferences refer to others' losses (`lean-targets.md`, Sections 3.2 and 3.1).
 
 ### T6. Agents that model each other
 
@@ -95,7 +96,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* Thread D of the main roadmap: the rational diagonal on forms that are not tight and on totally tight forms; its failure on some tight forms with a common veto.
 
-*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3).
+*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3). *Outside:* cooperation between programs that read each other, by Löb's theorem or Payor's lemma, as the fixed-point face of the diagonal (`lean-targets.md`, Sections 2.1 and 3.4).
 
 ### T7. Measuring misalignment
 

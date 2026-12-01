@@ -27,7 +27,7 @@ adds no results.
 | Arrow, Gibbard–Satterthwaite | [arrow-impossibility-lean](https://github.com/Arthur742Ramos/arrow-impossibility-lean), [gibbard-satterthwaite-lean](https://github.com/Arthur742Ramos/gibbard-satterthwaite-lean), [SocialChoiceLean](https://github.com/DominikPeters/SocialChoiceLean) | Parallel to `Arrow.lean`, `Gibbard73.lean`. Not cited here. |
 | Economics library | [EconCSLib](https://arxiv.org/abs/2606.16144): games, mechanisms, social choice; also hosts open problems as formal statements | Possible home for results of general use (1.1). Not cited here. |
 | Approval-based committees | [ABCVotingLean](https://github.com/DominikPeters/ABCVotingLean) | See 2.3. Not cited here. |
-| Nash existence | [Scarf, Brouwer and Nash in Lean](https://arxiv.org/abs/2607.05987) | Brouwer and Kakutani are the "fixed point" side of *The Fixed-Point Switch*. |
+| Nash existence | [Scarf, Brouwer and Nash in Lean](https://arxiv.org/abs/2607.05987) | Brouwer and Kakutani are the "fixed point" side of *The Switch Between Fixed Point and No Fixed Point*. |
 | Provability logic | [Mechanizing Gödel's incompleteness theorems and provability logic](https://arxiv.org/abs/2609.13780) | Base for 2.1. |
 | SAT with Lean checking | [Holliday et al.](https://arxiv.org/abs/2208.06907) (encoding verified in Lean); [SocialChoiceAtlas](https://github.com/SHayashida/Sen-Lean4) (LRAT certificates checked by the kernel); [voting method synthesis](https://arxiv.org/abs/2608.08897) | See 2.4. |
 
@@ -58,10 +58,11 @@ Whether any of these already exists elsewhere was not searched.
 - **Connection (interpretation).** *Walls and Strategy*, Lemma 2, is the
   diagonal: no strategist is right against every opponent that can run it.
   Löbian cooperation is the other face of the same construction, in the sense of
-  *The Fixed-Point Switch*: mutual simulation closes into a fixed point instead
+  *The Switch Between Fixed Point and No Fixed Point*: mutual simulation closes into a fixed point instead
   of a contradiction. A Lean file with both, on shared definitions, would show
   exactly which hypothesis makes the difference (the class of opponents; the
   payoff structure; proof search in place of simulation).
+- **Cheapest start.** Payor's lemma (3.4).
 - **Open and precise.** [One exploratory repository](https://github.com/Mihonarium/modal-udt-cooperation)
   argues, without proof, that with several cooperative outcomes the equilibrium
   selected depends on the proof-length budget. That is a statement about game
@@ -142,7 +143,151 @@ Whether any of these already exists elsewhere was not searched.
   incomplete preferences correspond to one of the exits of *Four Levels* is
   unexamined.
 
-## 3. Further from the project
+## 3. Work outside journals: MIRI, LessWrong, Alignment Forum
+
+Much of the relevant alignment theory exists only as forum posts and technical
+reports. It is unrefereed, some of it contains retractions by its own authors,
+and precision varies from full proofs to prose. None of it is cited here
+except where noted. Each item says how precise the source is.
+
+### 3.1 Whether CEV can be defined (T1, T3)
+
+- **Source.** Coherent extrapolated volition (Yudkowsky 2004; current
+  statement on the [LessWrong wiki page](https://www.lesswrong.com/w/coherent-extrapolated-volition-alignment-target)).
+  Precision: prose only. No formal definition exists, by the author's own
+  account, and none is standard.
+- **What the proposal contains.** Three separable parts: (a) extrapolate each
+  person's volition; (b) act only where the extrapolations cohere; (c) let the
+  extrapolation procedure itself be chosen by the extrapolated volition. The
+  wiki page allows that every construal may fail to cohere, in which case
+  another notion of helping would be needed.
+- **Known objections, by part.**
+  - (a) [Carlsmith, "On the limits of idealized values"](https://www.lesswrong.com/posts/FSmPtu7foXwNYpWiB/on-the-limits-of-idealized-values):
+    idealization procedures are circular and indeterminate, with no privileged
+    one. Armstrong and Mindermann ([NeurIPS 2018](https://arxiv.org/abs/1712.05812),
+    a theorem): behaviour does not determine a unique split into preferences
+    and planning, even with a simplicity prior.
+  - (b) The most recent published version, Parliamentarian CEV, has delegates
+    negotiate from a baseline in which each has a random chance of becoming
+    dictator. [Cederborg](https://www.lesswrong.com/posts/LRuaCRpTc2zMhDDbb/a-problem-with-the-most-recently-published-version-of-cev)
+    observes that this baseline gives outsized influence to anyone who
+    intrinsically values harming others.
+- **What this project can say (interpretation).**
+  - Part (b), once specified as a negotiation among delegates, is a game form
+    with lotteries as outcomes. Theorems 3 and 6 of *Walls and Strategy* then
+    apply to it as they stand. This is the sense in which the alignment roadmap
+    doubts that a shared goal can be defined, stated for the best-known
+    proposal.
+  - Part (c) is a rule that selects its own revision. The corollary of *What
+    Cannot Be Defined from Inside* (`Composition.lean`) covers revision by any
+    fixed procedure to finite depth. Whether (c) falls under it depends on
+    whether "as we wish that extrapolated" is read as a fixed procedure.
+  - Part (a) is outside social choice. The project has nothing to say about it.
+- **Target.** Parliamentarian CEV's baseline is CORE's fallback. Cederborg's
+  objection is therefore a question about CORE: state it as a claim about
+  bargaining from a random-dictator disagreement point when some preferences
+  refer to others' losses, and decide which of CORE's floors survive. On a line
+  with losses increasing in distance such preferences are excluded by the
+  domain; the question is what happens beyond it.
+
+### 3.2 Maximal lottery-lotteries: an open existence problem (T5, thread B)
+
+- **Source.** Garrabrant's voting theory sequence (2022):
+  [Maximal Lottery-Lotteries](https://www.lesswrong.com/posts/vwrNprXfEzeQ2cy3d/maximal-lottery-lotteries),
+  [Open Problem in Voting Theory](https://www.lesswrong.com/posts/CAKZsP2v7SqqEExz9/open-problem-in-voting-theory).
+  Precision: exact definitions, no proof.
+- **Statement.** Voters have utilities in [0,1] on candidates. A
+  lottery-lottery is a distribution over lotteries. A dominates B if, drawing a
+  lottery from each and a voter at random, the voter is at least as likely to
+  prefer the first in expected utility as the second. A maximal lottery-lottery
+  dominates every other. **Open: does one always exist?**
+- **Status.** Open since 2022. The author first claimed and then withdrew that
+  the rule is consistent. A 2024 post titled "(Geometrically) Maximal
+  Lottery-Lotteries Exist" is, according to Garrabrant's comment on it, a
+  redefinition that amounts to the Nash bargaining solution, not a proof.
+- **Connection.** `MaximalLotteries.lean` proves existence of maximal lotteries
+  from Sion's minimax theorem. Here the comparison is still a symmetric
+  zero-sum game, but on distributions over a continuum and with a payoff that
+  jumps where a voter is indifferent, so the minimax theorem does not apply as
+  it stands (interpretation; not checked against the sequence's own
+  discussion). In the terms of *Where the Symmetry Goes* this asks whether the
+  symmetry can be placed one level higher, in a lottery over lotteries.
+- **Target.** Three candidates and two or three voter types: search for a
+  maximal lottery-lottery or a certificate that none exists, then check it in
+  Lean. Either outcome settles a published open problem.
+
+### 3.3 Bargaining from a random-dictator point (thread G)
+
+- **Sources.** Garrabrant, [Geometric Rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg):
+  Nash bargaining as maximizing the geometric expectation of utility over
+  uncertainty about which participant one is; the author states that this
+  rejects the von Neumann–Morgenstern axioms. Diffractor,
+  [Unifying Bargaining](https://www.lesswrong.com/posts/vJ7ggyjuP4u2yHNcP/threat-resistant-bargaining-megapost-introducing-the-rose):
+  the ROSE value, a bargaining solution meant to resist threats, required to be
+  at least as good for everyone as the random-dictator point. Precision:
+  Garrabrant's is conceptual with exact examples; Diffractor's has a formula
+  for two players, with uniqueness failing and the n-player case open by the
+  author's account.
+- **Connection.** CORE's call game is solved in Lean with every equilibrium one
+  Raiffa step (`CallGame.lean`). These sources propose other solutions from the
+  same disagreement point. The threat-resistance condition is aimed at exactly
+  the weakness of 3.1.
+- **Targets.** (1) Compare the call game's values with the Nash bargaining
+  solution from the random-dictator point, on a line and in the examples of
+  *CORE and the Formal Results*. (2) State the two-player ROSE value and its
+  claimed properties in Lean; they are unverified.
+
+### 3.4 Payor's lemma (T6, thread D)
+
+- **Source.** Critch, [Modal Fixpoint Cooperation without Löb's Theorem](https://www.lesswrong.com/posts/2WpPRrqrFQa6n2x3W/modal-fixpoint-cooperation-without-loeb-s-theorem);
+  [a Kripke-frame proof](https://www.lesswrong.com/posts/LaCP6WyNzX8kiZn3w/payorian-cooperation-is-easy-with-kripke-frames);
+  [a probabilistic version](https://www.lesswrong.com/posts/wmJT2j3rdT8ngFkPN/self-referential-probabilistic-logic-admits-the-payor-s).
+  Precision: full proofs.
+- **Statement.** If ⊢ □(□x → x) → x then ⊢ x. It uses only necessitation and
+  distribution, so it holds in every normal modal logic, and it yields
+  cooperation in a group of any size without constructing an auxiliary
+  fixed-point sentence.
+- **Status.** Lean [not found].
+- **Use.** This is the cheapest entry into 2.1: the lemma is a few lines, and
+  the group version speaks about n participants agreeing, which is the
+  project's setting, where Löbian cooperation is usually stated for two.
+
+### 3.5 One agent as a parliament (thread B, T4)
+
+- **Source.** Bostrom's parliamentary model of moral uncertainty; Newberry and
+  Ord, [FHI Technical Report 2021-2](https://fhi.web.ox.ac.uk/files/parliamentary-approach-moral-uncertainty.pdf),
+  which recommends proportional chances voting and notes that the approach
+  inherits intransitivity across decisions. Precision: semi-formal.
+- **Connection (interpretation).** Moral theories are the participants, credences
+  their weights, and proportional chances voting is the random ballot. The
+  roadmap's recursion for voters who are themselves composed applies with a
+  single person as the electorate. Theorem 6 would then say that the delegates'
+  negotiation carries the strategic barrier and the fallback does not.
+- **Target.** State proportional chances voting with negotiation as a game form
+  with lotteries and check that the hypotheses of Theorem 6 hold.
+
+### 3.6 Aggregation with different priors (adds to 2.2)
+
+- **Source.** Critch and Russell, [Servant of Many Masters](https://arxiv.org/abs/1711.00363);
+  Desai, Critch and Russell (NeurIPS 2018). Precision: theorems.
+- **Statement.** For principals with different priors, a Pareto optimal policy
+  is not a fixed weighted sum of utilities. The weight of each principal
+  shifts over time in proportion to how well that principal's beliefs
+  predicted the observations.
+- **Connection.** This is a constructive companion to Mongin's impossibility,
+  and it places the obstruction in time, as T3 asks: the aggregate has a
+  definite state at every moment and no fixed weights.
+
+### 3.7 Precise but far, or near but not yet precise
+
+- Precise, Lean [not found], far from the project: logical induction; Cartesian
+  frames†; finite factored sets† (all Garrabrant et al.).
+- Near the project, not yet precise: the [commitment races problem](https://www.lesswrong.com/posts/brXr7PJ2W4Na2EW2q/the-commitment-races-problem),
+  whose author calls its definition fuzzy; updateless decision theory and its
+  open problems. These concern agents that bind themselves before others do,
+  which is T3 and T6, but there is no agreed statement to formalize.
+
+## 4. Further from the project
 
 Listed for completeness; none is recommended here.
 
@@ -150,11 +295,10 @@ Listed for completeness; none is recommended here.
 |---|---|---|
 | Coherence arguments | Savage, Bolker–Jeffrey†, Dutch book, money pumps, with assumptions explicit. [Thornley](https://www.elliott-thornley.com/src/writing/there-are-no-coherence-theorems/) disputes what they show. | [vNM found](https://arxiv.org/abs/2506.07066); rest [not found] |
 | Natural latents | [Wentworth and Lorell](https://arxiv.org/abs/2509.03780); the approximate case lacks explicit error bounds | [not found] |
-| Logical induction | Garrabrant et al. 2016: criterion and existence | [not found] |
 | Compact proofs about networks | [Gross et al.](https://arxiv.org/abs/2406.11779) | computer-assisted, not Lean† |
 | Singular learning theory | Watanabe's free-energy asymptotics | [not found] |
 
-## 4. Literature not cited here that may bear on the notes
+## 5. Literature not cited here that may bear on the notes
 
 - [Localizing preference aggregation conflicts with sheaves](https://arxiv.org/abs/2512.02416):
   an incompatibility index on a comparison graph, compared with the Hodge
@@ -165,9 +309,9 @@ Listed for completeness; none is recommended here.
 - [Survey of Lawvere's fixed-point theorem](https://arxiv.org/abs/2503.13536),
   with a section on what a formalization of it establishes.
 
-## 5. Scope
+## 6. Scope
 
-- Sections 2 and 3 rest on abstracts and search summaries, not on reading the
+- Sections 2 to 4 rest on abstracts, search summaries and single posts, not on reading the
   papers. Each connection marked (interpretation) should be checked against the
   source before it is used.
 - Left out: complexity-theoretic results on debate and oversight; heuristic

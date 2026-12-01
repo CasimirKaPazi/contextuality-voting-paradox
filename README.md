@@ -20,21 +20,21 @@ Any help is appreciated.
 
 ### Lean
 
-The easiest way to help is in formalizing the existing work in Lean. This for this you don't need to understand what is going on, just a few tokens to burn. Setting up Lean is easy, and AI can help you with that too. If the Lean proof does not work or gives any other new information, then this is also valuable. Just give notice before you start working on something and stay in the lean directory with the changes to reduce conflicts.
+The easiest way to help is in formalizing the existing work in Lean. For this you don't need to understand what is going on, just a few tokens to burn. Setting up Lean is easy, and AI can help you with that too. If the Lean proof does not work or gives any other new information, then this is also valuable. Just give notice before you start working on something and stay in the lean directory with the changes to reduce conflicts.
 
 The [`lean/README.md`](lean/README.md) and [`lean/roadmap.md`](lean/roadmap.md) should be read first. Make sure to stay on track, as it is easy to simulate progress by generating irrelevant proof in Lean.
 
-Apart from the main roadmap it is also helpful to work at general problems related to alignment as in social choice, decision and game theory. For a list see [`notes/alignment/lean-targets.md`](notes/alignment/lean-targets.md). Also look at the *open problems* at [EconCSLib](https://github.com/gametheoryinlean/EconCSLib).
+Apart from the main roadmap it is also helpful to work on general problems related to alignment in social choice, decision theory and game theory. For a list see [`notes/alignment/lean-targets.md`](notes/alignment/lean-targets.md). Also look at the *open problems* at [EconCSLib](https://github.com/gametheoryinlean/EconCSLib).
 
 ### Research
 
-Some of the problems on the lean-targets list involve actual research or touch on it. AI can help here too, but it is recommended to have some idea of the the topic and field.
+Some of the problems on the lean-targets list involve actual research or touch on it. AI can help here too, but it is recommended to have some idea of the topic and the field.
 
 Original research is appreciated as long as it stays on track and is easy to verify.
 
 ### Feedback
 
-For those readers have some expertise in any of the topics touched here, the most valuable contribution would be review and opinions.
+For readers who have some expertise in any of the topics touched here, the most valuable contribution would be review and opinions.
 
 ## Contents
 
