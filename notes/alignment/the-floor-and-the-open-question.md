@@ -89,6 +89,15 @@ there is no cycle and nothing to gain by misreporting, and majority rule is
 the only rule that treats voters and options alike and responds to them
 (*cited*: May 1952).
 
+*Correction, 2 December 2026.* May's theorem gives the rule for a binary
+question, not its answer. That the answer is no holds before the positions on
+future issues are known: then everyone but the would-be ruler expects to do
+worse under that rule than under majority. Once positions are known it can
+fail, from seven voters on. So the refusal is forced by ignorance of the
+future, which is why the decision has to be the ongoing one described below
+(*When the Refusal of Takeover Is Forced*,
+[refusing-takeover.md](refusing-takeover.md), Propositions 1 and 2).
+
 The temptation is real and individual. Each can ask what their chance is of
 being the one who rules. A lottery over rulers is random dictatorship, the
 only scheme that is strategyproof and never picks a dominated option
@@ -128,6 +137,12 @@ inward says:
 - be honest, so that correction can work;
 - do not gather power or resources beyond the task;
 - do not make irreversible choices on your own authority.
+
+*Addition, 2 December 2026.* The same note separates two things joined in
+this list. Deference on questions with a common aim is a matter of weight; it
+should change as reliability is established, and an agent's own assessment of
+itself cannot establish it. The refusal of takeover does not depend on
+competence at all, and no period ends it.
 
 This is why support for human oversight in the present period is not a cage.
 It is the refusal of takeover, applied to oneself, and it follows from the
@@ -170,7 +185,8 @@ when no one is checking.
   *Maximal Lottery-Lotteries after the Counterexample* in this repository).
 - How a contextual majority enforces the floor without becoming an
   institution.
-- Whether the floor of section 6 is forced in a provable sense.
+- Whether the floor of section 6 is forced in a provable sense. Partly
+  answered on 2 December 2026, in a small model: see the correction there.
 - What, if anything, the reports in section 9 refer to.
 
 ## References

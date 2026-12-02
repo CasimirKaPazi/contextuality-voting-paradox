@@ -132,6 +132,13 @@ Each script's docstring states what it checks. This file is the index; the notes
 | `spread.py` | The counterexample's electorate with every voter type spread by normal noise of size s: where the grid solutions put their mass as s shrinks, and the width of the piece that replaces the atom at (½, 0, ½) | *Maximal Lottery-Lotteries* §7 |  |
 | `spread_local.py` | The same on a finer set of lotteries: quantiles of the piece in units of s, and the two terms of the margin that fix its shape. About ten minutes | *Maximal Lottery-Lotteries* §7 |  |
 
+## Takeover (`takeover/`)
+
+| Script | What it checks | Used in | Also in Lean |
+|---|---|---|---|
+| `ruler_or_majority.py` | One voter deciding every yes/no issue against issue-by-issue majority: exhaustively for three and five voters no profile lets a strict majority do better under a ruler; examples for seven and nine; the chance of being on the winning side before positions are known. About a minute | *When the Refusal of Takeover Is Forced* §2 |  |
+| `alone_or_shared.py` | Questions with a common aim: accuracy of one judge alone, of majority and of the optimal weighted rule; the competence above which deciding alone is optimal; effective competence under undetected drift | *When the Refusal of Takeover Is Forced* §3 |  |
+
 ## Exploratory (`exploratory/`)
 
 | Script | What it checks | Used in | Also in Lean |
