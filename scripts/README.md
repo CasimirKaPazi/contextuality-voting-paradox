@@ -138,6 +138,7 @@ Each script's docstring states what it checks. This file is the index; the notes
 |---|---|---|---|
 | `ruler_or_majority.py` | One voter deciding every yes/no issue against issue-by-issue majority: exhaustively for three and five voters no profile lets a strict majority do better under a ruler; examples for seven and nine; the chance of being on the winning side before positions are known. About a minute | *When the Refusal of Takeover Is Forced* §2 |  |
 | `alone_or_shared.py` | Questions with a common aim: accuracy of one judge alone, of majority and of the optimal weighted rule; the competence above which deciding alone is optimal; effective competence under undetected drift | *When the Refusal of Takeover Is Forced* §3 |  |
+| `passed_weight.py` | Weight that is passed on: with a common probability of serving, the seat distribution under delegation equals PageRank; a group that names or passes only within itself ends with exactly the chance that the walk enters it, whatever it does inside; with chains of distinct people, as the CORE paper requires, the seat distribution is flatter than PageRank | *When the Refusal of Takeover Is Forced* §6 |  |
 
 ## Exploratory (`exploratory/`)
 

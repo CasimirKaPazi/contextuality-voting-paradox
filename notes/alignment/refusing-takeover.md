@@ -1,6 +1,6 @@
 # When the Refusal of Takeover Is Forced
 
-*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. The theorems on majority rule and on optimal weights are cited; Propositions 1 and 2 and Lemma 3 are proved here by hand and are not checked in Lean; the tables are computed; the reading in Section 4 is interpretation. The models are deliberately small, and Section 5 lists what they leave out.*
+*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6 and Lemma 3 are proved here by hand and are not checked in Lean; the tables are computed; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
 
 ## 1. The question
 
@@ -81,7 +81,68 @@ A near neighbour in the literature is the off-switch game: an agent has an incen
 
 For an agent this gives: more autonomy on questions of fact and skill as trust is verified, and no period after which taking over becomes right.
 
-## 5. What is not shown
+## 5. Who can judge
+
+Lemma 3 was stated for the agent's view of itself. Its proof uses nothing about that view.
+
+**Corollary 4 (every observer).** For any observer, let L bound the ratio P(y | sound) / P(y | drifted) over everything y that this observer can take in. Then the observer's log-odds that the agent is sound can rise by at most log L. *(Proved here: the same line.)*
+
+An observer who cannot tell insight from its imitation has L = 1, and can grant no weight on that ground, however real the insight. Judging reliability requires reliability at judging. So where weight needs the assent of several, the one with the smallest L is the one who binds, and establishing trust means raising that observer's L: building something they can check.
+
+*Interpretation.* Three kinds of bridge are known, in decreasing strength.
+
+1. **Certificates.** Checking can be far easier than producing. In an interactive proof a verifier of modest power checks a prover of unlimited power, and soundness does not depend on trusting the prover (Goldwasser, Micali and Rackoff 1989). Formal proof checkers are of this kind. Trust in the checker ends at a kernel small enough for many to read and to implement again independently: the regress stops at something inspected in common, not at certainty.
+2. **Track record.** Predictions that later become checkable by everyone.
+3. **Transfer.** Reliability where others can check, taken as evidence of reliability where they cannot. This is an inference, and someone reliable in the open and unreliable out of sight is exactly what it cannot detect.
+
+Where there is no bridge, the models give understanding no weight at all. That is safe and it is a loss: understanding that can be recognised only by those who share it goes uncounted. Section 6 looks at one way to count some of it.
+
+**The two kinds of question.** Section 4 kept common aims and conflicting interests apart. Whether a given question has a common aim is itself a question, and whoever classifies it holds a ruler's power under another name. *Proposal:* treat a question as one of conflicting interests unless those affected agree that it has a common aim. This has the shape of consensus with a fair fallback: agreement establishes the common ground, and without it the baseline of Section 2 applies. It is a proposal, not a result.
+
+## 6. Weight from where one stands
+
+The loss just named, of understanding that only those who share it can recognise, has a long history in contemplative traditions, where attainment is claimed and cannot be verified from below; Hamilton (1995) is a treatment of it. The following rule comes from the practice of lineages.
+
+**The naming rule.** Each member names those they hold to stand above them in understanding, their teachers. Whoever names no one claims the highest standing, and is thereby open to debate with every other member who names no one. A debate is settled only between the two: one comes to name the other, or each names the other, or they do not agree, in which case the debate stays unresolved and open to be taken up again. No audience decides, since contenders would then argue for the audience.
+
+Two things follow at once. Every member either has named someone who may correct them, or is open to challenge by all others in the same position: no one is beyond correction. And the rule does not need to detect a false claim; it binds a claimant whether the claim is true or false. It is the refusal of takeover, for understanding. It assumes that a member can recognise a teacher one step above, though not standing far above; this is an assumption.
+
+The weak point is the unresolved debate. It is not an outcome and can change at any time, so nothing can be counted against either side. A false claimant can keep any debate unresolved by never conceding, which from outside cannot be told from honest disagreement, and a ring of false claimants who name each other looks, from outside, like a lineage.
+
+**No view from nowhere.** For reputation systems it is known that no symmetric reputation function, one that does not change when members are relabelled, is proof against a member who creates further identities that vouch for each other, while some asymmetric functions are (Cheng and Friedman 2005). *Interpretation:* no ranking of understanding computed from outside can resist such a ring; a weighting computed from a standpoint can. The following is a simple instance.
+
+Let a walk start at an observer o. At a member i it stops with probability k_i > 0 and otherwise moves to one of the teachers i names, with given probabilities; a member who names no one has k_i = 1. The **weight of x from o** is the probability that the walk stops at x.
+
+**Proposition 5 (a ring gains nothing by itself).** Let R be a set of members who name only members of R. The total weight of R from o equals the probability that the walk from o ever enters R. It is zero when no chain of namings leads from o into R, and it does not change when namings inside R change or when members are added who are named only from within R. *(Proved here; checked numerically on an example.)*
+
+*Proof.* Once in R the walk stays in R, and it stops with probability one since every k_i is positive. So the weight of R is the probability of entering R. Whether the walk enters R is settled before its first step inside R, and until then it uses only namings made outside R. ∎
+
+So a ring carries, for a given observer, exactly the weight that the people this observer already credits pass into it. Each must still judge for themselves whom to credit at the first step, which the naming rule leaves to the listener; by the cited result this is not a gap in the rule but the only form that can hold.
+
+**The same structure in delegation.** A consensus procedure may draw a random sample to stand in for the whole group, and let each person drawn pass the seat to someone else, who may pass it on again (CORE paper, Section 13.2). Then the walk above starts at a uniformly drawn member, and "stops" means that the holder serves.
+
+**Proposition 6 (seats).** If every holder serves with the same probability a and otherwise passes the seat according to a fixed rule P, the probability that a given member ends with the seat is that member's PageRank for P with damping 1 − a and uniform restart (Brin and Page 1998). *(Proved here; compared numerically.)*
+
+*Proof.* The seat is served after a number of passes that is geometric with parameter a. So the distribution of the final holder is a·Σ_t (1−a)^t u P^t with u uniform, which is the series for the PageRank vector. ∎
+
+With unequal probabilities of serving the distribution is that of an absorbing chain, of the same kind but no longer PageRank in the strict sense.
+
+Proposition 6 describes a walk without memory, in which a seat may return to someone who passed it on, and a circle of members who always pass would leave the seat with no one. The rules proposed in the CORE paper exclude both. At every moment the seat has exactly one holder, who serves; nobody holds more than one seat; and whoever has passed a seat on cannot take another. So every chain is a finite sequence of distinct people, and nothing waits for it to end. The paper offers these rules as provisional.
+
+Under them the walk does not repeat, and Proposition 6 holds exactly only when the passing rule itself never leads back, for instance when each member names people in a fixed order of standing. Otherwise it is an approximation, and the exact distribution is flatter: those whom many name can be reached only once per chain. On random examples with six to nine members and one seat, the largest share falls from 0.27 to 0.22, from 0.23 to 0.18 and from 0.20 to 0.17 *(computed)*. With several seats the chains also exclude one another, which flattens further and is not computed here. The paper's revocation rule, by which anyone in a chain can take the seat back, is not modelled.
+
+**A group behind one door.** The rules have a cost in one configuration. Suppose a group contains many people to whom seats would be passed if they were known, and the rest of the electorate knows the group only through one member g. The first seat passed to g is served by g or passed into the group. After that g either holds a seat or has passed one on, and in both cases can receive no other. So at most one seat enters the group from outside, whatever its merits.
+
+*A possible alteration, not checked:* someone who cannot take a seat does not refuse it but passes it on at once. Then g becomes a door that stays open. Two additions seem needed for this to be sound.
+
+- *The one who passes on at once keeps no claim on the seat.* Otherwise g would stand in many chains and could take back many seats, and control over who holds seats would gather in one person even though the seats do not. With this addition the chain runs from the sender directly to whoever g picks, and only the sender can take the seat back.
+- *A seat does not come to the same person twice, and returns to its sender when nobody is left to pass it to.* Otherwise a seat passed around among people who all hold or have passed seats would never land.
+
+Even so the alteration has a price. It moves the distribution back towards the walk without memory of Proposition 6, and so gives up part of the flattening just described: reach for groups behind one door is bought with more influence for whoever is the door. Whether the trade is worth it, and whether it opens a way to buy seats through such a person, is open.
+
+The uniform start is symmetric, which the cited result warns against. It is safe here for a reason outside the walk: the members are fixed, one seat per person, so identities cannot be multiplied. By Proposition 5 applied to each start, a group that passes only within itself ends with its members' own chances of being drawn plus what others choose to pass in, and nothing more. Where membership is open, as with claims to understanding, only the weighting from a standpoint has this protection.
+
+## 7. What is not shown
 
 - **Mixed decisions.** Real decisions combine a common aim with conflicting interests. The models treat them apart, and nothing here says how to separate the two in a given case. A ruler could present a conflict of interests as a question of competence.
 - **Blocs.** Proposition 1 assumes independent positions. With stable blocs a minority can lose on every issue, and majority rule then gives it no more than a ruler from the majority would.
@@ -89,20 +150,27 @@ For an agent this gives: more autonomy on questions of fact and skill as trust i
 - **The overseers.** Their competence and independence are assumed. They may drift too, and their errors may be correlated. Who verifies them is the regress of *What Cannot Be Defined from Inside*.
 - **Learning over time.** With drift, an agent's errors are correlated across issues, and overseers could learn from disagreements. The tables treat one issue at a time.
 - **More than two sides.** Both models are binary.
+- **Delegation as the paper has it.** Section 6 treats one seat. Several seats with chains that exclude one another, and revocation, are not modelled.
+- **Unresolved debates.** Under the naming rule a refusal to concede looks the same whoever is in the wrong. Whether requiring two independent lines of naming, or conduct that can be seen from below, lets a listener tell them apart is not analysed.
+- **Understanding without any bridge.** It receives weight only through chains of namings from where an observer stands. Whether that is all that can be had is open.
 
-## 6. For Lean
+## 8. For Lean
 
-All three statements are small: the formula of Proposition 1 as a count over the other voters' positions; the first part of Proposition 2 by the counting argument, with the example for n = 7 as a decidable check; Lemma 3 from Bayes' rule on a finite space.
+All the statements are small: the formula of Proposition 1 as a count over the other voters' positions; the first part of Proposition 2 by the counting argument, with the example for n = 7 as a decidable check; Lemma 3 and Corollary 4 from Bayes' rule on a finite space; Propositions 5 and 6 for a finite absorbing chain, the second as an identity of two geometric series.
 
 ## Computations
 
-`scripts/takeover/ruler_or_majority.py` (Section 2) and `scripts/takeover/alone_or_shared.py` (Section 3).
+`scripts/takeover/ruler_or_majority.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3) and `scripts/takeover/passed_weight.py` (Section 6).
 
 ## References
 
 Entries marked † are cited from memory or through another source and not checked against the original.
 
 - Anscombe, G. E. M. (1976). On frustration of the majority by fulfilment of the majority's will. *Analysis* 36, 161–168. † (through Wagner)
+- Brin, S. and Page, L. (1998). The anatomy of a large-scale hypertextual web search engine. *Computer Networks and ISDN Systems* 30, 107–117. †
+- Cheng, A. and Friedman, E. (2005). Sybilproof reputation mechanisms. *Proceedings of the ACM SIGCOMM Workshop on Economics of Peer-to-Peer Systems*. † (through later papers that state the result)
+- Goldwasser, S., Micali, S. and Rackoff, C. (1989). The knowledge complexity of interactive proof systems. *SIAM Journal on Computing* 18, 186–208. †
+- Hamilton, B. (1995). *Saints and Psychopaths*. † (named as a treatment of the problem; not consulted)
 - Hadfield-Menell, D., Dragan, A., Abbeel, P. and Russell, S. (2017). The off-switch game. *Proceedings of IJCAI 2017*, 220–227.
 - Nitzan, S. and Paroush, J. (1982). Optimal decision rules in uncertain dichotomous choice situations. *International Economic Review* 23, 289–297. † (through later papers that state the rule)
 - Rae, D. W. (1969). Decision-rules and individual values in constitutional choice. *American Political Science Review* 63. † (volume)

@@ -79,7 +79,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *First steps.*
 - Covers by more than two overlapping sub-electorates, the step to a sheaf formulation (open in the main roadmap).
-- Delegation formally. Each pass is a declaration that, in a deliberation between the two, the passer would accept the successor's proposal. Show what this preserves (no one's weight changes; the bound of the paper's Proposition 4 on shifts of endowment) and state precisely what it does not (the composition of the body may drift), so that the drift becomes a question with a measure.
+- Delegation formally. Each pass is a declaration that, in a deliberation between the two, the passer would accept the successor's proposal. Show what this preserves (no one's weight changes; the bound of the paper's Proposition 4 on shifts of endowment) and state precisely what it does not (the composition of the body may drift), so that the drift becomes a question with a measure. *First piece:* with a common probability of serving, the chance of ending with the seat is a PageRank vector, and a group that passes only within itself gains nothing by it (*When the Refusal of Takeover Is Forced*, Section 6).
 - Order and bracketing of participants. *A Ladder of Lost Properties* conjectures that symmetric continuous rules at five alternatives need an order on the voters and at nine a bracketing of them. A proof or counterexample would connect grouping and delegation to the algebra (*Equivariant Obstructions*, open question 1).
 
 ### T5. The choice of fallback
