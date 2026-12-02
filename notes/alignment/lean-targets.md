@@ -230,17 +230,14 @@ except where noted. Each item says how precise the source is.
   The game itself is a known one: with voters as battlefields it is a Colonel Blotto game on
   a polytope (noted in the source), and for voters who each care about one candidate it is
   the divide-the-dollar game of electoral competition (Laslier and Picard 2002†).
-- **Open after the refutation.**
-  1. General position: does an electorate without indifferences between candidates always
-     have a maximal lottery-lottery? Garrabrant's numerical evidence was for this case.
-  2. The value: do lottery-lotteries exist that come arbitrarily close to maximal? A first
-     computation on the counterexample (lotteries on a grid of 1/n against tests on finer
-     grids) gives a shortfall of 0.0029, 0.0017, 0.0013 and 0.0011 of the electorate for
-     n = 4, 8, 16, 32. It shrinks, but slowly enough that the limit may not be zero.
-     Inconclusive.
-  3. Which rule for ties restores existence, and whether the limit of smoothed comparisons
-     (a voter's preference counted by a steep continuous curve instead of a jump) selects
-     one.
+- **After the refutation.** The working note *Maximal Lottery-Lotteries after the
+  Counterexample* (`notes/maximal-lottery-lotteries.md`) connects the problem to
+  electoral competition, where existence for diffuse electorates (no positive mass of
+  voters indifferent between two given lotteries) is a theorem of Kramer (1978), and
+  gives a short proof of it. For finite electorates without indifferences between candidates it proves
+  that the limit of grid solutions can be beaten only by a pure candidate, and that it is
+  maximal if it has no atoms away from the candidates; whether that always holds is open.
+  Lean targets: its Lemma 1, Proposition 2 and Theorem 8.
 
 ### 3.3 Bargaining from a random-dictator point (thread G)
 

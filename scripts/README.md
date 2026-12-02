@@ -119,6 +119,19 @@ Each script's docstring states what it checks. This file is the index; the notes
 | `resting_count.py` | At resting polls of the smooth model for plurality, approval, Borda and instant runoff: how well each pair of candidates is read from the ballots (share of voters misread, remainder of the best linear reading), and how often opposite voters cast complementary ballots, with the rank e, for 6000 and 60000 samples. For *The Smooth Model across Methods*, Section 6. |
 | `honest_methods.py` | The honest measure for three candidates: plurality, approval, score (0..2, 0..5, continuous), round ballots, Borda, instant runoff and BTR-plurality with honest ballots, on the profiles of `smooth_methods.py` and on 4000 more; how often the winner is the Condorcet winner and the utilitarian winner (raw and range-normalised), and its mean utility. A few seconds | *The Honest Axis* §5 |  |
 
+## Lottery-lotteries (`lottery_lotteries/`)
+
+| Script | What it checks | Used in | Also in Lean |
+|---|---|---|---|
+| `check_counterexample.py` | The published certificate that an electorate of four voter types has no maximal lottery-lottery: its weighted margin is at most −2 at one point of every face of the arrangement of the tests' indifference lines, and on all multiples of 1/240; exact fractions. About a minute | *Maximal Lottery-Lotteries* §1 |  |
+| `certificates.py` | Search for such certificates by a linear programme over tests with infinitesimal steps; run alone, it finds one for the electorate of the counterexample | *Maximal Lottery-Lotteries* §2, §7 |  |
+| `electorates.py` | The certificate search on random electorates in general position; none found | *Maximal Lottery-Lotteries* §7 |  |
+| `finite_support.py` | Search for a maximal lottery-lottery on finitely many points, checked on every face; most electorates in general position have a single unbeaten lottery | *Maximal Lottery-Lotteries* §7 |  |
+| `grid_solutions.py` | Lottery-lotteries on a grid against lotteries on a finer grid: least margin and largest atoms | *Maximal Lottery-Lotteries* §7 |  |
+| `atoms.py` | The least possible largest atom away from the candidates among grid solutions, and where single unbeaten lotteries lie. About ten minutes | *Maximal Lottery-Lotteries* §4, §7 |  |
+| `spread.py` | The counterexample's electorate with every voter type spread by normal noise of size s: where the grid solutions put their mass as s shrinks, and the width of the piece that replaces the atom at (½, 0, ½) | *Maximal Lottery-Lotteries* §7 |  |
+| `spread_local.py` | The same on a finer set of lotteries: quantiles of the piece in units of s, and the two terms of the margin that fix its shape. About ten minutes | *Maximal Lottery-Lotteries* §7 |  |
+
 ## Exploratory (`exploratory/`)
 
 | Script | What it checks | Used in | Also in Lean |
