@@ -21,7 +21,7 @@
   * `cor3` (Corollary 3): in general position no lottery other than a pure
     candidate beats the limit, for any number of candidates.
   * `grid_fills`: the lotteries with multiples of 1/(n+1) fill the simplex.
-  * `exists_limit`: there are solutions on these grids, living on them, and a
+  * `exists_limit`: for any antisymmetric margin there are solutions on these grids, living on them, and a
     subsequence that converges weakly. By `MaximalLotteries.exists_maxL` and
     the compactness of the probability measures on a compact space (Mathlib).
   * `cor3_exists`: hence in general position there is a lottery-lottery that
@@ -32,7 +32,8 @@
   between two candidates to which B gives positive probability is enough
   (`exists_dir`): in general position no voter is constant along it.
 
-  Not here: Proposition 5, Corollary 6, Theorem 7 and Theorem 8.
+  Proposition 5, Corollary 6 and Theorem 7 are in `LotterySupport.lean`,
+  Theorem 8 is in `LotteryDiffuse.lean`.
 -/
 
 module
@@ -406,16 +407,17 @@ lemma grid_finite (n : ℕ) : (grid C n).Finite := by
     omega
   exact ⟨fun x => ⟨k x, hk' x⟩, funext fun x => (hk x).symm⟩
 
-/-- On a finite nonempty set of lotteries there is a lottery-lottery that no
-    lottery of the set beats. -/
-lemma exists_on_finite (w : I → ℝ) (u : I → C → ℝ) {S : Set (Lot C)} (hS : S.Finite)
-    (hne : S.Nonempty) : ∃ μ : ProbabilityMeasure (Lot C), (μ : Measure (Lot C)) Sᶜ = 0 ∧
-      ∀ B ∈ S, 0 ≤ ∫ A, margin w u A B ∂(μ : Measure (Lot C)) := by
+omit [Fintype C] [Fintype I] in
+/-- On a finite nonempty set there is a probability measure that no element of
+    the set beats, for any antisymmetric margin. -/
+lemma exists_on_finite {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+    (g : X → X → ℝ) (hg : ∀ A B, g A B = - g B A) {S : Set X} (hS : S.Finite)
+    (hne : S.Nonempty) : ∃ μ : ProbabilityMeasure X, (μ : Measure X) Sᶜ = 0 ∧
+      ∀ B ∈ S, 0 ≤ ∫ A, g A B ∂(μ : Measure X) := by
   have := hS.fintype
   have := hne.to_subtype
-  obtain ⟨π, h0, h1, h2⟩ := exists_maxL (α := S) (G := fun A B => margin w u A B)
-    fun _ _ => margin_anti w u _ _
-  let ν : Measure (Lot C) := ∑ A : S, ENNReal.ofReal (π A) • Measure.dirac (A : Lot C)
+  obtain ⟨π, h0, h1, h2⟩ := exists_maxL (α := S) (G := fun A B => g A B) fun _ _ => hg _ _
+  let ν : Measure X := ∑ A : S, ENNReal.ofReal (π A) • Measure.dirac (A : X)
   have hν : IsProbabilityMeasure ν := ⟨by
     simp only [ν, sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_sum_of_nonneg fun A _ => h0 A, h1, ENNReal.ofReal_one]⟩
@@ -424,14 +426,13 @@ lemma exists_on_finite (w : I → ℝ) (u : I → C → ℝ) {S : Set (Lot C)} (
     simp only [ν, sum_apply, smul_apply, smul_eq_mul]
     refine Finset.sum_eq_zero fun A _ => ?_
     rw [Measure.dirac_apply' _ hS.measurableSet.compl, Set.indicator_of_notMem (by simp), mul_zero]
-  · show 0 ≤ ∫ A, margin w u A B ∂ν
-    have e : ∫ A, margin w u A B ∂ν = ∑ A : S, π A * margin w u A B := by
+  · show 0 ≤ ∫ A, g A B ∂ν
+    have e : ∫ A, g A B ∂ν = ∑ A : S, π A * g A B := by
       simp only [ν]
       rw [integral_finsetSum_measure fun A _ => ?_]
       · refine sum_congr rfl fun A _ => ?_
         rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (h0 A), smul_eq_mul]
-      · exact (Integrable.of_bound (measurable_margin w u _).aestronglyMeasurable (∑ i, |w i|)
-          (Eventually.of_forall fun A => abs_margin w u _ _)).smul_measure ENNReal.ofReal_ne_top
+      · exact (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
     rw [e]
     exact h2 ⟨B, hB⟩
 
@@ -441,13 +442,15 @@ lemma Fills.sub {G : ℕ → Set (Lot C)} (hG : Fills G) {φ : ℕ → ℕ} (hφ
   obtain ⟨b, hb, hl⟩ := hG B
   exact ⟨b ∘ φ, fun n => hb _, hl.comp hφ.tendsto_atTop⟩
 
-/-- **The limit exists.** Some sequence of solutions on the grids has a
-    subsequence that converges weakly. -/
-theorem exists_limit [DecidableEq C] [Nonempty C] (w : I → ℝ) (u : I → C → ℝ) :
+omit [Fintype I] in
+/-- **The limit exists.** For any antisymmetric margin there are solutions on
+    the grids of which a subsequence converges weakly. -/
+theorem exists_limit [DecidableEq C] [Nonempty C] (g : Lot C → Lot C → ℝ)
+    (hg : ∀ A B, g A B = - g B A) :
     ∃ (φ : ℕ → ℕ) (μn : ℕ → ProbabilityMeasure (Lot C)) (μ : ProbabilityMeasure (Lot C)),
       StrictMono φ ∧ Tendsto μn atTop (𝓝 μ) ∧
       (∀ n, (μn n : Measure (Lot C)) (grid C (φ n))ᶜ = 0) ∧
-      ∀ n, ∀ B ∈ grid C (φ n), 0 ≤ ∫ A, margin w u A B ∂(μn n : Measure (Lot C)) := by
+      ∀ n, ∀ B ∈ grid C (φ n), 0 ≤ ∫ A, g A B ∂(μn n : Measure (Lot C)) := by
   have hne : ∀ n, (grid C n).Nonempty := fun n => by
     obtain ⟨o⟩ := ‹Nonempty C›
     obtain ⟨b, hb, -⟩ := grid_fills (C := C) ⟨Pi.single o 1, fun x => by
@@ -455,7 +458,7 @@ theorem exists_limit [DecidableEq C] [Nonempty C] (w : I → ℝ) (u : I → C �
       · subst h; simp
       · simp [Pi.single_eq_of_ne h], by simp⟩
     exact ⟨b n, hb n⟩
-  choose ν h1 h2 using fun n => exists_on_finite w u (grid_finite (C := C) n) (hne n)
+  choose ν h1 h2 using fun n => exists_on_finite g hg (grid_finite (C := C) n) (hne n)
   have : CompactSpace (Lot C) := isCompact_iff_compactSpace.mp isCompact_simplex
   obtain ⟨μ, φ, hφ, hl⟩ := CompactSpace.tendsto_subseq ν
   exact ⟨φ, ν ∘ φ, μ, hφ, hl, fun n => h1 _, fun n => h2 _⟩
@@ -466,7 +469,8 @@ theorem cor3_exists [DecidableEq C] [Nonempty C] (w : I → ℝ) (hw : ∀ i, 0 
     (u : I → C → ℝ) (hu : ∀ i, Function.Injective (u i)) :
     ∃ μ : ProbabilityMeasure (Lot C), ∀ B : Lot C, (∀ x, (B : C → ℝ) ≠ Pi.single x 1) →
       0 ≤ ∫ A, margin w u A B ∂(μ : Measure (Lot C)) := by
-  obtain ⟨φ, μn, μ, hφ, hl, -, hn⟩ := exists_limit (C := C) w u
+  obtain ⟨φ, μn, μ, hφ, hl, -, hn⟩ := exists_limit (C := C) (fun A B => margin w u A B)
+    fun _ _ => margin_anti w u _ _
   exact ⟨μ, fun B hB => cor3 w hw u hu (grid_fills.sub hφ) hl hn B hB⟩
 
 end LotteryLimits
