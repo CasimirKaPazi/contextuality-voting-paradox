@@ -47,8 +47,8 @@
     order of the pairs `ordGS`).
 
   The tie between two cycles of Section 8 and the Schulze method with clones
-  of Section 9 are in `TieExamples.lean`. Not here: the six candidates of
-  Section 6, which need the complete rule on profiles.
+  of Section 9 are in `TieExamples.lean`, and the six candidates of Section 6 in
+  `SixCandidates.lean`.
 -/
 
 module
