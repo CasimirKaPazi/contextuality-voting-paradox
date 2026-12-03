@@ -6,7 +6,7 @@
   Setting as in `CoreDraw.lean`, Section 3f: outcomes are finitely many points
   `pos x` of a real vector space, and every reached group agrees on a safe
   lottery or calls (`hsafe`). Strassen's theorem for finitely supported
-  lotteries (`StrassenFin`, a hypothesis, as Gibbard's theorems are elsewhere):
+  lotteries (`StrassenFin`, a hypothesis here, proved in `Strassen.lean`):
   if every concave utility weakly prefers L to M, there is a joint law π of a
   pair (A, B) with A distributed as L, B as M and E[B | A] = A.
 

@@ -38,7 +38,8 @@
   the ranking and citizens' sovereignty; here SD-strategy-proofness, which is
   the same, and unanimity, which Duggan derives from sovereignty (his Lemma 3).
   Not here: Gibbard's full characterisation (mixtures of unilateral and duple
-  rules), which `ContextualFraction.lean` still takes as a hypothesis.
+  rules), which `ContextualFraction.lean` takes as a hypothesis and
+  `Gibbard1977.lean` proves for three alternatives.
 -/
 
 module

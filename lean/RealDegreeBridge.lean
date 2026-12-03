@@ -23,8 +23,8 @@
     empirical model, and its degrees are the real point (1/n, …, 1/n) on the
     line Σ deg_i = 1.
 
-  Not formalised: that the real degree is the expected winding of every
-  compatible joint draw along the loop.
+  That the real degree is the expected winding of every compatible joint
+  draw along the loop is in `RealDegreeWinding.lean`.
 -/
 
 module

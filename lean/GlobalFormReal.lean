@@ -20,12 +20,11 @@
     with weights λ the real degrees are the weights, do not depend on the
     context and sum to 1; random dictatorship gives every voter 1/n.
 
-  Not formalised here: that the formula is the expected winding of every
-  compatible joint draw along the loop, and the second part of Proposition 2
-  as stated in the note, which identifies fully compatible unanimous rules
-  with mixtures of dictatorships through Theorems 5 and 5′
-  (`ArrowBase.theorem5'`). That needs rankings of three candidates, as in
-  `ArrowGeneral.lean`, matched with the six positions of the hexagon.
+  Elsewhere: that the formula is the expected winding of every compatible
+  joint draw along the loop (`RealDegreeWinding.lean`), and the second part
+  of Proposition 2 as stated in the note, which identifies fully compatible
+  unanimous rules with mixtures of dictatorships through Theorems 5 and 5′
+  (`RealDegreeBridge.lean`, via `ArrowBase.theorem5'`).
 -/
 
 module

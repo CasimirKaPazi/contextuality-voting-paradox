@@ -77,8 +77,9 @@
   clone of e′, and for two lifts by the same clone the order is that of the
   images. `Matching` asks only for this, and the note now says the same.
 
-  Not here: the step from profiles to the strengths of the clones, the last
-  ballot drawn along the tree of clone sets, and the rule on profiles.
+  Elsewhere: the step from profiles to the strengths of the clones
+  (`ProfileStrengths.lean`), the last ballot drawn along the tree of clone
+  sets (`CloneOrder.lean`), and the rule on profiles (`RankedPairsRule.lean`).
 -/
 
 module

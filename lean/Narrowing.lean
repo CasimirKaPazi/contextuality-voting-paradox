@@ -43,8 +43,8 @@
   (`MaximalLotteries.isCompact_maxSet`), so that every narrowing has a
   largest total.
 
-  Not here: the tree of clone sets and the order drawn along it (Step 3
-  (c)); the assembly of condition 1′ is in `NarrowingRule.lean`.
+  Elsewhere: the tree of clone sets and the order drawn along it (Step 3
+  (c), `CloneOrder.lean`, `CloneTree.lean`); the assembly of condition 1′ is in `NarrowingRule.lean`.
 -/
 
 module

@@ -42,9 +42,10 @@
   different ballots as p, so it may draw on after every ballot of p has
   come up; by `winner_dups` and `order_dups` this changes nothing for p.
 
-  Not here: the probabilities over the drawn voters, the last ballot drawn
-  along the tree of clone sets, and the rule that stops when one winner is
-  left.
+  Elsewhere: the probabilities over the drawn voters (`DrawnVoters.lean`),
+  the last ballot drawn along the tree of clone sets (`CloneOrder.lean`), and
+  the rules that stop when one winner is left (`RankedPairsRule.lean`,
+  `SchulzeRule.lean`).
 -/
 
 module

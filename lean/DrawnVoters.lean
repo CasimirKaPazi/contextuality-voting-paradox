@@ -27,9 +27,9 @@
     is in `ProfileStrengths.lean` (with `strength_dup_mid` for merged
     ballots that come up again) and `BTRScore.lean` (`prop13_score`).
 
-  Not here: the outcome along each order for maximal lotteries with equal
-  ranks (Appendix A, Step 1), and the last ballot drawn along the tree of
-  clone sets.
+  Elsewhere: the outcome along each order for maximal lotteries with equal
+  ranks (Appendix A, Step 1, `Narrowing.lean`), and the last ballot drawn
+  along the tree of clone sets (`CloneOrder.lean`).
 -/
 
 module

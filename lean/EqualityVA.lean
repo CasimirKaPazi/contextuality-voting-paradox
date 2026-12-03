@@ -64,7 +64,8 @@
     the lotteries on a and a′ (`maxLot_pEx'_iff`), and the random voter gives
     b one third (`mlRV_pEx`).
 
-  Not here: Propositions 6 to 20.
+  Not here: Propositions 6 to 20, which are in the later files on
+  *Equality of Voters and Alternatives* listed in `README.md`.
 -/
 
 module

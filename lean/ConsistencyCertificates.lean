@@ -27,10 +27,11 @@
     three rows around the doubled Condorcet profile.
 
   The single facts (Condorcet winners, sizes, sums of profiles) are checked by
-  `decide`. Not here: the other side of the thresholds, that rules exist for
-  fewer voters (seven for deterministic rules, eight for lotteries), and that
-  the weakly compatible families at eight voters extend to empirical models.
-  These rest on solutions found by linear and integer programming.
+  `decide`. The other side of the thresholds, that rules exist for fewer
+  voters (seven for deterministic rules, eight for lotteries), is in
+  `ConsistencyExistence.lean` and `ConsistencyLotteries.lean`, and the
+  empirical models at eight voters for the joins in `ConsistencyModels.lean`,
+  all from tables found by linear and integer programming.
 -/
 
 module

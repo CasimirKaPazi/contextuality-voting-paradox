@@ -36,8 +36,9 @@
 
   The equalities and inequalities are linear consequences of the SD-SP and
   lottery conditions, instantiated at all pairs of rankings and closed by
-  `linarith`. Not here: Proposition 5 (any number of voters), which rests on
-  Gibbard's 1977 theorem.
+  `linarith`. Proposition 5 (any number of voters), which rests on Gibbard's
+  1977 theorem, is in `ContextualFraction.lean`, with that theorem proved in
+  `Gibbard1977.lean`.
 -/
 
 module
