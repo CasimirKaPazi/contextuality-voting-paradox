@@ -117,6 +117,7 @@ These are the results the project's claims stand on, by thread. Details below th
   - *Borda and Score*, Propositions 1 to 4: in place (`BordaScore.lean`), Propositions 2 to 4 with the corner ballots as definitions. Not planned: the counts and entropies of Section 3, which are computed.
   - *Instant Runoff and Plurality*, Propositions 1 to 3: in place (`IRVPlurality.lean`), in the corner F before E. Not planned: the computed sections (smooth model, bits).
   - *Instant Runoff and BTR-Plurality*, Propositions 1 and 2: in place (`BTRPlurality.lean`), in the corner. Not planned: the computed sections.
+  - *Score and Approval*, Section 1: the step for any weights is in place (`BordaScore.lean`, `score_le`, `score_eq`). Not planned: the computed cases and Smith's window example of Section 2, checked exactly by script.
 
   Not planned here: Proposition 1 of *The Ballot Polytope* (the linear regime) as an analytic statement about beliefs; the notes use it as the definition of the regime. The computed parts (the smooth model, the tables of vertices) are not candidates.
 - **Equality of voters and alternatives** (note *Equality of Voters and Alternatives*). Propositions 1 to 5 are in place, with the example of Section 4 (maximal lotteries with a random voter at ties are not independent of clones) (`EqualityVA.lean`).
