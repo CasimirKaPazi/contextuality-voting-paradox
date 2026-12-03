@@ -20,14 +20,14 @@
     side of the wall: its shape, that p^E is maximal at the wall and continuous
     there, and that it is the unique maximal lottery near the wall on that side.
 
-  A difference in the proof of (d). Near the wall the signs of all even Pfaffians
+  The proof of (d). Near the wall the signs of all even Pfaffians
   but that of S are fixed. So the sets for which the conditions of (b) hold depend
   only on the side, and there is one on each (`exists_side_set`); both sides occur,
   since the Pfaffian of S is linear in each margin with a coefficient that is not
   zero (`pfS_bump`). Each of the two sets involves S, since otherwise its
   conditions would hold at the wall, where the lottery is not unique. The
   endpoints of the segment are then identified by the condition that each of
-  them satisfies with equality. The note goes from the endpoints to the sides.
+  them satisfies with equality.
 -/
 
 module
