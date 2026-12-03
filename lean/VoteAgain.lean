@@ -60,12 +60,11 @@
     determinant among an even S has that of the last ballot as the
     coefficient of ε^(d|S|) (`coeff_det_top`).
 
-  Not here: that the limit of Proposition 16 does not depend on the
-  exponents once they grow fast enough (the note's "infinitely faster"), the
-  order along the tree of clone sets, and with it condition 1′ of
-  Proposition 16; Proposition 17 for rankings with equal ranks, and its
-  last sentence (best first and worst last fail the equation at the tie
-  between two cycles); and the step from profiles to clone
+  The rest of Proposition 16 (independence of the exponents, the order along
+  the tree of clone sets, condition 1′) and Proposition 17 for rankings with
+  equal ranks are in `ManyWeights.lean` and `VoteAgainRanks.lean`. Not here:
+  the last sentence of Proposition 17 (best first and worst last fail the
+  equation at the tie between two cycles); and the step from profiles to clone
   margins for clone sets of more than two members.
 -/
 
