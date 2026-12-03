@@ -1,6 +1,6 @@
 # Maximal Lottery-Lotteries after the Counterexample
 
-*Working note. Garrabrant's conjecture that a maximal lottery-lottery always exists has been refuted by an electorate in which three of four voters are indifferent between two candidates. This note asks what is left. It proves three things about the limit of the solutions on finer and finer grids. For an electorate without indifferences between candidates, the limit can be beaten only by a pure candidate, and with three candidates it is maximal if it has no atoms away from the candidates. For a diffuse electorate, one in which the voters indifferent between two given lotteries always have measure zero, the limit is maximal, so a maximal lottery-lottery exists; this turns out to be a theorem of Kramer (1978) from the theory of electoral competition, to which the note connects the problem. Existence for finite electorates in general position is not settled, here or there. Statements are marked as cited, proved here, computed, or interpretation; the counterexample and Lemmas 1 and 4 are checked in Lean (`lean/LotteryLotteries.lean`); the other proofs have not been checked by others or in Lean.*
+*Working note. Garrabrant's conjecture that a maximal lottery-lottery always exists has been refuted by an electorate in which three of four voters are indifferent between two candidates. This note asks what is left. It proves three things about the limit of the solutions on finer and finer grids. For an electorate without indifferences between candidates, the limit can be beaten only by a pure candidate, and with three candidates it is maximal if it has no atoms away from the candidates. For a diffuse electorate, one in which the voters indifferent between two given lotteries always have measure zero, the limit is maximal, so a maximal lottery-lottery exists; this turns out to be a theorem of Kramer (1978) from the theory of electoral competition, to which the note connects the problem. Existence for finite electorates in general position is not settled, here or there. Statements are marked as cited, proved here, computed, or interpretation; the counterexample, Lemmas 1 and 4, Proposition 2 and Corollary 3 are checked in Lean (`lean/LotteryLotteries.lean`, `lean/LotteryLimits.lean`); the other proofs have not been checked by others or in Lean.*
 
 ## 1. The problem
 
@@ -50,11 +50,11 @@ The first set on the right is closed and the second open, so by weak convergence
 
   0 ≤ g(μ, B) − Σ_i w_i · μ(H_i(B)) · sign(u_i(d)).
 
-The same with −d in place of d gives the other sign. ∎ *(Proved here.)*
+The same with −d in place of d gives the other sign. ∎ *(Proved here; checked in Lean, `lean/LotteryLimits.lean` (`prop2`), with a continuous bound on the sign in place of the open and closed sets; the existence of the limit is `exists_limit`.)*
 
 **Corollary 3.** In general position, g(μ, B) ≥ 0 for every lottery B that is not a pure candidate, for any number of candidates.
 
-*Proof.* B lies in the relative interior of a face of the simplex of dimension at least one. Directions in that face can be followed both ways. A voter's utility is constant along a direction of the face only on a proper subspace of directions, since in general position no voter is constant on an edge; finitely many proper subspaces do not cover the face, so a direction d as in Proposition 2 exists. ∎ *(Proved here.)*
+*Proof.* B gives positive probability to at least two candidates x and y. The direction from y to x can be followed both ways at B, and in general position no voter's utility is constant along it, so it is a direction d as in Proposition 2. ∎ *(Proved here; checked in Lean, `lean/LotteryLimits.lean` (`cor3`, `cor3_exists`).)*
 
 So in general position the limit of the grid solutions can fail to be maximal only by losing to one of the candidates themselves.
 
@@ -158,7 +158,7 @@ All for three candidates; scripts in `scripts/lottery_lotteries/`. Floating poin
 3. The limit of the maximal lottery-lotteries of diffuse electorates that approach a finite one: do the masses converge, and are they the same for every way of spreading? In the counterexample the local equations at the three places (Section 7, item 7, and its counterparts at (½, ½, 0) and at z) form a closed system; solving it would give the masses and the rule for ties without a grid. The tail of the piece towards z is not explained.
 4. What the literature on electoral competition says about the solutions for diffuse electorates (support, uniqueness), and whether the counterexample answers the question left open by Duggan and Jackson (Section 6).
 5. Exact confirmation of the unbeaten candidates of Section 7, item 3.
-6. Lean: the statements of Sections 3 to 5 other than Lemma 4 are listed in `lean/roadmap.md`, Section 3.
+6. Lean: Proposition 5 to Theorem 8 are listed in `lean/roadmap.md`, Section 3.
 
 ## References
 
