@@ -36,8 +36,13 @@ A ballot adds `s x` to the tally of `x`; its value is `val p u s`, the sum over 
   rule (`prop6_approval`), and the preferred front-runner is the unique best plurality vote when
   every other candidate's ties weigh at most `δ` times the tie of the front-runners
   (`prop6_plurality`).
-Not formalised here: the bound for voters taken one by one when the corner condition fails for
-some of them, and the computations.
+* **Voter by voter** (the remark after Proposition 6). With the weights shared and bounds `g i`,
+  `D i` for each voter, the best approval tally of every candidate differs from the leader-rule
+  tally by at most the number of voters with `g i ≤ 2 δ D i` (`tally_near`), and a strict
+  inequality between leader-rule tallies with a margin above twice that number survives
+  (`margin_survives`). The same for plurality is not stated, since the note uses the approval
+  tallies.
+Not formalised here: the computations.
 -/
 
 namespace StrategicInformation
@@ -329,5 +334,73 @@ theorem prop6_plurality (p : A → A → ℝ) (u : A → ℝ) (hp0 : ∀ x y, 0 
       rw [hsym a2 a1]
       exact hrest x hx1 hx2
     exact front_runner_max p u hp0 hsym hD hg hδ hgap h21 hp21 hw2 hw1' hrest' h
+
+/-! ### Voter by voter: the bound when the corner condition fails for some voters -/
+
+/-- The leader-rule approval ballot of a voter with utilities `u`, as a ballot with entries 0 and 1. -/
+noncomputable def leaderBallot (u : A → ℝ) (a1 a2 x : A) : ℝ :=
+  if x = a1 then (if u a2 < u a1 then 1 else 0) else (if u a1 < u x then 1 else 0)
+
+section VoterByVoter
+
+variable {V : Type*}
+
+omit [DecidableEq A] in
+theorem approveR_mem (p : A → A → ℝ) (u : A → ℝ) (x : A) :
+    approveR p u x = 0 ∨ approveR p u x = 1 := by
+  unfold approveR; split_ifs <;> simp
+
+omit [Fintype A] in
+theorem leaderBallot_mem (u : A → ℝ) (a1 a2 x : A) :
+    leaderBallot u a1 a2 x = 0 ∨ leaderBallot u a1 a2 x = 1 := by
+  unfold leaderBallot; split_ifs <;> simp
+
+/-- The remark after Proposition 6, first half. The weights are shared; each voter `i` has
+    their own bounds `g i` and `D i`. The best approval tally of every candidate differs from the
+    leader-rule tally by at most the number of voters with `g i ≤ 2 δ D i`. -/
+theorem tally_near (p : A → A → ℝ) (hp0 : ∀ x y, 0 ≤ p x y) (u : V → A → ℝ) (g D : V → ℝ)
+    {δ : ℝ} (hD : ∀ i x y, |u i x - u i y| ≤ D i)
+    (hg : ∀ i x y, x ≠ y → g i ≤ |u i x - u i y|) (hδ : 0 ≤ δ)
+    {a1 a2 : A} (h12 : a1 ≠ a2) (hp12 : 0 < p a1 a2)
+    (hw1 : ∑ y ∈ Finset.univ.erase a2, p a1 y ≤ δ * p a1 a2)
+    (hpa : ∀ x, x ≠ a1 → 0 < p x a1)
+    (hw : ∀ x, x ≠ a1 → ∑ y ∈ Finset.univ.erase a1, p x y ≤ δ * p x a1)
+    (s : Finset V) (x : A) :
+    |∑ i ∈ s, approveR p (u i) x - ∑ i ∈ s, leaderBallot (u i) a1 a2 x|
+      ≤ ((s.filter (fun i => g i ≤ 2 * δ * D i)).card : ℝ) := by
+  classical
+  rw [← Finset.sum_sub_distrib, Finset.card_filter, Nat.cast_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  by_cases hb : g i ≤ 2 * δ * D i
+  · simp only [hb, ↓reduceIte]
+    push_cast
+    rcases approveR_mem p (u i) x with h | h <;>
+      rcases leaderBallot_mem (u i) a1 a2 x with h' | h' <;> rw [h, h'] <;> norm_num
+  · simp only [hb, ↓reduceIte]
+    have hgap : 2 * δ * D i < g i := lt_of_not_ge hb
+    have := prop6_approval p (u i) hp0 (hD i) (hg i) hδ hgap h12 hp12 hw1 hpa hw x
+    rw [this]
+    unfold leaderBallot
+    simp
+
+/-- The remark after Proposition 6, second half: a strict inequality between leader-rule
+    tallies with a margin above twice the number of such voters survives in the best tallies. -/
+theorem margin_survives (p : A → A → ℝ) (hp0 : ∀ x y, 0 ≤ p x y) (u : V → A → ℝ)
+    (g D : V → ℝ) {δ : ℝ} (hD : ∀ i x y, |u i x - u i y| ≤ D i)
+    (hg : ∀ i x y, x ≠ y → g i ≤ |u i x - u i y|) (hδ : 0 ≤ δ)
+    {a1 a2 : A} (h12 : a1 ≠ a2) (hp12 : 0 < p a1 a2)
+    (hw1 : ∑ y ∈ Finset.univ.erase a2, p a1 y ≤ δ * p a1 a2)
+    (hpa : ∀ x, x ≠ a1 → 0 < p x a1)
+    (hw : ∀ x, x ≠ a1 → ∑ y ∈ Finset.univ.erase a1, p x y ≤ δ * p x a1)
+    (s : Finset V) {x y : A}
+    (hm : ∑ i ∈ s, leaderBallot (u i) a1 a2 y
+        + 2 * ((s.filter (fun i => g i ≤ 2 * δ * D i)).card : ℝ)
+        < ∑ i ∈ s, leaderBallot (u i) a1 a2 x) :
+    ∑ i ∈ s, approveR p (u i) y < ∑ i ∈ s, approveR p (u i) x := by
+  have hx := abs_le.mp (tally_near p hp0 u g D hD hg hδ h12 hp12 hw1 hpa hw s x)
+  have hy := abs_le.mp (tally_near p hp0 u g D hD hg hδ h12 hp12 hw1 hpa hw s y)
+  linarith [hx.1, hy.2]
+
+end VoterByVoter
 
 end StrategicInformation
