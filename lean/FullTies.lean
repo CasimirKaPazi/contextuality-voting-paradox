@@ -22,12 +22,10 @@
   * `three_parts` (Step 3), `two_parts` (Step 4).
   * `prop14a`, `prop14b`, `prop14c` (Step 5, the three statements).
 
-  A difference in Step 2. The note shows that the change Δ under cloning is a
-  combination of the comparisons and averages it over renamings. Here two pairs
-  of rankings with the same margins have the same sum of Δ (`four`). Exchanging y
-  with a neighbour changes one margin only (`sg_swap`), so it changes Δ by the
-  same amount at every position, and the progression follows from three such
-  exchanges.
+  In Step 2, two pairs of rankings with the same margins have the same sum of the
+  change Δ under cloning (`four`). Exchanging y with a neighbour changes one margin
+  only (`sg_swap`), so it changes Δ by the same amount at every position, and the
+  progression follows from three such exchanges.
 -/
 
 module

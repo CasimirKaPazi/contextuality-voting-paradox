@@ -41,8 +41,8 @@ visible to the people most able to help with formalization, which the README
 names as the bottleneck. Conversely, the theorems the Lean roadmap takes as
 hypotheses (Gibbard 1978 Corollary 2; Ehlers, Peters and Storcken), the theorem of
 Chein, Habib and Maurer for arbitrary families (proved here only for the clone sets of
-rankings, `CloneTree.lean`) and Pfaffians could be posted there as open formalization
-targets.
+rankings, `CloneTree.lean`) and the determinant as the square of the Pfaffian (Pfaffians
+are built in `Pfaffian.lean`) could be posted there as open formalization targets.
 Whether any of these already exists elsewhere was not searched.
 
 ## 2. Targets that connect to the threads

@@ -29,8 +29,8 @@
     the third rule of Proposition 15.
   * `prop16_clones` (Proposition 16, condition 1′), with the exception as in
     `CloneTree.Distinguished`.
-  * `prop17a`, `prop17b` (Proposition 17). The proof of (a) differs from the
-    note's. By `lm_first` the limit at the profile with r raised is the limit with
+  * `prop17a`, `prop17b` (Proposition 17). In the proof of (a),
+    by `lm_first` the limit at the profile with r raised is the limit with
     r added first, by `lm_dup` the voter r may then be left out of the draw, and
     the order of the other voters is as if r had not been there (`E_erase`). No
     induction over the ballots that have come up is needed.
