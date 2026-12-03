@@ -69,6 +69,17 @@ lottery that no other lottery beats by majority. Known in this direction,
 *cited*: a simple adaptive process without any central authority converges to
 it (Brandl and Brandt 2024). Not known: that strategic voting itself does.
 
+*Addition, 3 December 2026.* There is now a model in which it does, in
+computation, under a strong assumption. Approval voters who answer remembered
+polls by one idealised rule of strategic voting, the leader rule, produce
+winners whose long-run frequencies approach the maximal lottery on every
+profile tried. The rule is not what exact best replies give, and for voters
+who depart from it even slightly the result is lost: the play often comes to
+rest on a single candidate. So the conjecture stands only for that idealised
+behaviour, and is open or false beyond it
+(*Strategy and the Maximal Lottery*,
+[strategy-and-maximal-lotteries.md](strategy-and-maximal-lotteries.md)).
+
 ## 5. Majority cannot be delegated upward
 
 *Cited and elementary.* A majority of majorities is not a majority. With k
@@ -179,7 +190,9 @@ when no one is checking.
 
 ## Open
 
-- Whether strategic voting converges to maximal lotteries.
+- Whether strategic voting converges to maximal lotteries. Observed on
+  3 December 2026 for one idealised behaviour and lost beyond it: see the
+  addition in section 4.
 - Whether the refinement to lotteries over lotteries exists for finite
   electorates; a counterexample to the general statement is known (see
   *Maximal Lottery-Lotteries after the Counterexample* in this repository).

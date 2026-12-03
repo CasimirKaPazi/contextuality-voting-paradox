@@ -36,6 +36,23 @@ Three parts of the wider picture are not questions of social choice, and the wor
 - **CORE's guarantees.** The draw is a martingale, which yields the fair-call results; against individually rational groups a participant's guarantee is a linear program between the paper's floor and the endowment, equal to the endowment on a line with losses proportional to distance; under strictly concave loss on a line no group has anything to agree on (*CORE and the Formal Results*, Sections 3 to 3b; the statements on the line checked in Lean, `lean/CoreDraw.lean` and `lean/CoreConcave.lean`). CORE's place relative to Gibbard: the fallback is the straightforward part, deliberation carries the barrier, and the theorems bound every formalisation of deliberation as a finite game form, not open deliberation itself (ibid., Section 4).
 - **Measures.** For strategy-proof lotteries with three alternatives, negative degrees measure contextuality exactly: the contextual fraction is twice their sum (*The Global Form*, Proposition 5).
 
+### The argument of *The Floor and the Open Question*, step by step
+
+Where each step of that essay stands. "By hand" means proved in a note and not yet checked in Lean.
+
+| Step | Claim | Status |
+|---|---|---|
+| 1 | There is no view from outside | Proved, checked in Lean (*What Cannot Be Defined from Inside*) |
+| 2 | A fixed target is a shortcut | Argument; for revision of the rule to finite depth, proved in the same note |
+| 3 | Defined, but not decided | The best course exists and is not computable by those concerned: same note |
+| 4 | Strategy settles on the maximal lottery | Conjecture, weakened. Observed in computation for voters who follow the leader rule exactly; lost when they depart from it, as exact best replies do (*Strategy and the Maximal Lottery*) |
+| 5 | Majority cannot be delegated upward | Elementary |
+| 6 | The refusal of takeover is forced | By hand, in a small model: forced before future positions are known, not after. Stable blocs are not covered (*When the Refusal of Takeover Is Forced*, Section 2) |
+| 7 | A floor, improved on only by consent | The guarantees of CORE (paper). How to tell a common aim from a conflict of interests is a proposal only |
+| 8 | The same shape in one agent | By hand: weight on common-aim questions can be raised only by outside evidence; the refusal of takeover does not depend on competence. The step from the models to conduct is interpretation |
+
+The weakest links are 4 (holds only for an idealised behaviour), 6 (blocs) and 7 (mixed decisions).
+
 ## 4. Threads
 
 The threads are theory building and formalisation that can be done here. Each names its question, what exists, and a first step. Results and open problems from outside the repository that bear on them are collected in *Outside work and possible Lean targets* (`lean-targets.md`); the threads below point to its sections.
