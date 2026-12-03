@@ -21,7 +21,7 @@ Let a method count totals, and let K be its ballot polytope, in the space of sco
 - for plurality and cumulative voting, N_K(u) marks the voter's favourite;
 - if K is a ball (score vectors with a fixed sum of squared deviations from their mean), N_K(u) is the utility vector with mean zero and variance one.
 
-*Proof.* The value of a ballot s is Σ_x s(x) c(x), which is largest at the point of K furthest in the direction c. With all ties equally likely, c(x) is proportional to u_x minus the mean of u. The four cases are the furthest points of a cube, a permutohedron, a simplex and a ball. ∎ *(Proved, linear regime. For approval the first case is the known best ballot of a voter without information about the race.)*
+*Proof.* The value of a ballot s is Σ_x s(x) c(x), which is largest at the point of K furthest in the direction c. With all ties equally likely, c(x) is proportional to u_x minus the mean of u. The four cases are the furthest points of a cube, a permutohedron, a simplex and a ball. ∎ *(Proved, linear regime. For approval the first case is the known best ballot of a voter without information about the race. Checked in Lean, `lean/Intensity.lean` (`prop2_score`, `prop2_cumulative`) and `lean/Honest.lean` (`prop4_approval`, `prop4_borda`, `prop4_plurality`, `prop4_round`).)*
 
 So the methods that count totals are all sums of utilities, and differ in how each voter's utilities are reduced before they are added: to a set, to a ranking, to a single name, or, with a round set of ballots, only to a common mean and spread. Away from the symmetric belief the same holds with the coefficients c in place of the utilities: the voter reveals N_K of what the ballot is worth to them in each candidate's races.
 
@@ -29,9 +29,9 @@ So the methods that count totals are all sums of utilities, and differ in how ea
 
 What a voter reveals by casting N_K(c) is the set of all directions c for which that ballot is the furthest point of K.
 
-**Proposition 3.** If K is a polytope with V vertices, the ballot reveals one of V sets of directions, at most log₂ V bits. A ballot reveals the direction of c itself, which at the symmetric belief is the whole utility vector up to Proposition 1, exactly when no two directions have the same furthest point: when the boundary of K has no corners (and no flat pieces, so that the furthest point is always one point). No method with finitely many ballots does this, and adding ballots between the vertices of K, such as intermediate scores, changes nothing (*The Ballot Polytope*, Proposition 3).
+**Proposition 3.** If K is a polytope with V vertices, the ballot reveals one of V sets of directions, at most log₂ V bits. A ballot reveals the direction of c itself, which at the symmetric belief is the whole utility vector up to Proposition 1, exactly when no two directions have the same furthest point: when the boundary of K has no corners (and no flat pieces, so that the furthest point is always one point). With three or more candidates no method with finitely many ballots does this (with two, the mean-zero vectors have only two directions), and adding ballots between the vertices of K, such as intermediate scores, changes nothing (*The Ballot Polytope*, Proposition 3).
 
-*Proof.* The directions with a given furthest point form its normal cone; at a vertex of a polytope the cone has an inside, and at a point where the boundary is smooth it is a single direction. ∎ *(Proved.)*
+*Proof.* The directions with a given furthest point form its normal cone; at a vertex of a polytope the cone has an inside, and at a point where the boundary is smooth it is a single direction. ∎ *(Proved. Checked in Lean for polytopes, for the ball and for finitely many ballots, `lean/Intensity.lean` (`prop3_vertices`, `prop3_round`, `prop3_finite`); the general statement about corners is not.)*
 
 Two consequences.
 
