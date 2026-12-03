@@ -37,8 +37,8 @@
     (`exists_upper`: rank the candidates by a key that puts U first), and by
     `Certification.same_pref` types with the same column have the same set.
 
-  Not here: that a count of totals has rank at most m − 1 (a matter of the
-  convention, taken as the hypothesis of `prop3_rowspace` and `cor5`).
+  That a count of totals has rank at most m − 1, the hypothesis of
+  `prop3_rowspace` and `cor5`, is proved in `CountTotals.lean`.
 -/
 
 module
