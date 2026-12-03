@@ -46,9 +46,9 @@
     region. At the profile Schulze elects d and ranked pairs a (for the
     order of the pairs `ordGS`).
 
-  Not here: the other examples of Sections 4, 6 and 9 (the six candidates of
-  Section 6, Schulze with clones), which need the complete rules on
-  profiles.
+  The tie between two cycles of Section 8 and the Schulze method with clones
+  of Section 9 are in `TieExamples.lean`. Not here: the six candidates of
+  Section 6, which need the complete rule on profiles.
 -/
 
 module

@@ -62,9 +62,9 @@
 
   The rest of Proposition 16 (independence of the exponents, the order along
   the tree of clone sets, condition 1′) and Proposition 17 for rankings with
-  equal ranks are in `ManyWeights.lean` and `VoteAgainRanks.lean`. Not here:
-  the last sentence of Proposition 17 (best first and worst last fail the
-  equation at the tie between two cycles); and the step from profiles to clone
+  equal ranks are in `ManyWeights.lean` and `VoteAgainRanks.lean`, and the last
+  sentence of Proposition 17 (best first and worst last fail the equation at
+  the tie between two cycles) in `TieExamples.lean`. Not here: the step from profiles to clone
   margins for clone sets of more than two members.
 -/
 

@@ -35,8 +35,8 @@
     the order of the other voters is as if r had not been there (`E_erase`). No
     induction over the ballots that have come up is needed.
 
-  Not here: that best first and worst last fail the equation of Proposition 17 at
-  the tie between two cycles.
+  That best first and worst last fail the equation of Proposition 17 at the tie
+  between two cycles is in `TieExamples.lean`.
 -/
 
 module
