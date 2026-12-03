@@ -6,12 +6,11 @@ What is still to be formalised, roughly in order of size, then a short account o
 
 ### Small: on the present definitions
 
-- **Strategic information.**
-- **Equality of Voters and Alternatives**, Proposition 18 (b): every rule that only compares sums, completed by the voters voting again, satisfies the equation of Proposition 17. Only (a) is in place (`ScoreVoting.lean`, `prop18a`).
+None at present.
 
 ### Medium
 
-- **One statement of conditions 1′ and 2′ for all rules** (*Equality of Voters and Alternatives*, Section 6). Every rule of Propositions 6 to 20 is in place, each file with its own encoding of ballots, clones and profiles (`ScoreVoting.lean`, `ProfileStrengths.lean`, `VoteAgain.lean`, `ClonesMaximal.lean`, `Schulze.lean`, `RankedPairs.lean`); the probabilities over the drawn voters are shared (`DrawnVoters.lean`). What is missing is the definition itself, with *settled* and *tie*, stated once, and each proposition restated against it. Worth doing only if a further rule is added, or for the paper.
+- **One statement of conditions 1′ and 2′ for all rules** (*Equality of Voters and Alternatives*, Section 6). Every rule of Propositions 6 to 20 is in place, each file with its own encoding of ballots, clones and profiles (`ScoreVoting.lean`, `ProfileStrengths.lean`, `VoteAgain.lean`, `ClonesMaximal.lean`, `Schulze.lean`, `RankedPairs.lean`); the probabilities over the drawn voters are shared (`DrawnVoters.lean`). What is missing is the definition itself, with *settled* and *tie*, stated once, and each proposition restated against it. Worth doing only if a further rule is added, or for the paper. Proposition 18 (b) belongs here too: every rule that only compares sums, completed by the voters voting again, satisfies the equation of Proposition 17. It needs that class of rules defined once (finitely many comparisons of sums, extended to lists in lexicographic order); only (a) is in place (`ScoreVoting.lean`, `prop18a`).
 - **Equivariant Obstructions, Proposition 14**: every local unanimous rule of two voters is a dictatorship, for every m ≥ 4, by the induction of the note, with the case of four alternatives as a hypothesis. Elementary but long (steps 1 to 7 with three cases); Lemma 11 is in place (`Permutohedron.lean`).
 - **Equivariant Obstructions, Theorem 16** (four alternatives, any number of voters), from Theorem 10 as a hypothesis and Lemma 15 (in place, `lemma15`). Needs the connectedness of the permutohedron (any two rankings joined by steps), not yet in Lean.
 - **Feng's theorem for the permutohedron** (`FengAuto`, assumed in `lemma15`): the automorphisms are the renamings and their composites with reversal. Could be proved directly for this graph.
