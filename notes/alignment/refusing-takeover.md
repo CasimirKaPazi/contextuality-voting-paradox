@@ -128,6 +128,25 @@ Where there is no bridge, the models give understanding no weight at all. That i
 
 **The two kinds of question.** Section 4 kept common aims and conflicting interests apart. Whether a given question has a common aim is itself a question, and whoever classifies it holds a ruler's power under another name. *Proposal:* treat a question as one of conflicting interests unless those affected agree that it has a common aim. This has the shape of consensus with a fair fallback: agreement establishes the common ground, and without it the baseline of Section 2 applies. It is a proposal, not a result.
 
+**With everything known.** Leave aside all uncertainty about competence and about others' interests. Then the proposal is exact, and it is already a theorem of this repository. In a consensus procedure with random exclusion, what each participant holds is her *endowment*, the value of the random ballot, plus the surpluses that groups capture over their own calls, each weighted by the chance that the group is reached (*CORE and the Formal Results*, Section 3a; checked in Lean). The endowment is what conflict alone gives: nobody's consent is needed for it and nobody's refusal can lower it. A surplus exists only where every member of a group finds the agreement at least as good as the call. So consent itself separates the two kinds of question, group by group, and no one has to classify. In the one-shot variant nobody ends below the endowment; in the sequential variant every shortfall comes from groups that formed without the participant concerned *(cited from the same section)*.
+
+How much consent adds was computed in the model used for strategy, with a few candidates as the only options. Each participant values a candidate at a common value, with weight λ, plus a value of her own; λ is the common share of interests. Welfare is 0 for a random candidate and 1 for the best. For 31 participants and one round of consent *(computed, 150 electorates per row, three candidates)*:
+
+| common share | random ballot | consent | maximal lottery | random ballot cannot be improved | below their share under the maximal lottery |
+|---|---|---|---|---|---|
+| 0 | 0.16 | 0.16 | 0.70 | 1.00 | 0.43 |
+| 0.25 | 0.29 | 0.29 | 0.91 | 1.00 | 0.37 |
+| 0.5 | 0.67 | 0.68 | 0.98 | 0.93 | 0.25 |
+| 0.75 | 0.89 | 0.89 | 1.00 | 0.97 | 0.13 |
+
+For 7 participants and four candidates the sequential variant, in which smaller groups also agree, gains more: at common share 0 the random ballot has welfare 0.35, one round of consent 0.46, the sequential variant 0.50 and the maximal lottery 0.86, with a third of the participants below their random-ballot value in the sequential variant and as many under the maximal lottery.
+
+Three things follow *(interpretation)*.
+
+- *The two floors measure different things.* The proportional share is a guarantee to each participant and is low in total. The majoritarian level is high in total and leaves a quarter to almost half of the participants below their share. Neither improves on the other for everyone.
+- *With few unrelated options consent adds little.* Among 31 participants someone almost always loses from any change, so the random ballot stands. Agreement needs options between the favourites, and attitudes that prefer a sure middle to a gamble; where those exist it adds much more (*CORE and the Formal Results*, Sections 3b to 3e).
+- *A larger common share closes the gap by itself.* As interests align, favourites coincide and the random ballot approaches the best candidate without any agreement.
+
 ## 6. Weight from where one stands
 
 The loss just named, of understanding that only those who share it can recognise, has a long history in contemplative traditions, where attainment is claimed and cannot be verified from below; Hamilton (1995) is a treatment of it. The following rule comes from the practice of lineages.
@@ -173,7 +192,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 
 ## 7. What is not shown
 
-- **Mixed decisions.** Real decisions combine a common aim with conflicting interests. The models treat them apart, and nothing here says how to separate the two in a given case. A ruler could present a conflict of interests as a question of competence.
+- **Mixed decisions under uncertainty.** With everything known, consent separates a common aim from a conflict of interests (Section 5). Once participants are unsure of each other's interests or competence, a ruler could present a conflict as a question of competence, and nothing here says how that is detected.
 - **Blocs beyond two.** Section 2 treats two blocs with fixed sizes and one degree of tightness. Several blocs, and blocs whose sizes drift in a definite way, are not treated; uncertainty about which bloc is the larger is treated only as a single chance.
 - **Unequal stakes.** Every issue counts the same, and nothing is irreversible. Both matter for the argument in the essay and are absent here.
 - **The overseers.** Their competence and independence are assumed. They may drift too, and their errors may be correlated. Who verifies them is the regress of *What Cannot Be Defined from Inside*.
@@ -189,7 +208,7 @@ All the statements are small: the formula of Proposition 1 as a count over the o
 
 ## Computations
 
-`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3) and `scripts/takeover/passed_weight.py` (Section 6).
+`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3), `scripts/core/candidates_consent.py` (Section 5) and `scripts/takeover/passed_weight.py` (Section 6).
 
 ## References
 
