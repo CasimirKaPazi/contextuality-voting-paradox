@@ -39,9 +39,23 @@
     note's argument through conjugacy classes. The two rotations for three
     alternatives are not checked.
 
+  * The permutohedron is connected: two rankings that differ have two
+    alternatives in adjacent positions of the first that the second orders
+    the other way (`exists_adjacent`), and swapping them is a step towards
+    the second (`step_towards`), so any two rankings are joined by steps
+    (`connected`). Distance 0 means equal rankings (`eq_of_dist_zero`).
+  * Theorem 16, from Theorem 10 and Lemma 15. The hypothesis taken from
+    Theorem 10 and the first step of its proof (for four alternatives,
+    resting on a computation): the slices of one voter i are automorphisms
+    (`slice`, `IsAuto`). Then a step of another voter changes the slice by an
+    automorphism that moves every ranking by at most one step, so not at all
+    (`slice_step`, by Lemma 15), every slice is the same, and with unanimity
+    a local rule is the dictatorship of i, for any number of voters
+    (`thm16`). Stated for any n ≥ 4; the hypothesis is known only for four.
+
   Not here: the case of four alternatives itself (the absence of a local
-  multiplication with unit, computed), Theorem 10, Proposition 14 and
-  Theorem 16, and Feng's theorem.
+  multiplication with unit, computed), Theorem 10, Proposition 14, and
+  Feng's theorem.
 -/
 
 module
@@ -499,5 +513,242 @@ theorem lemma15 (hF : FengAuto n) (h4 : 4 ≤ n) (φ : Rk n → Rk n) (hφ : IsA
       (by simp [h12])
     have := hd r
     omega
+
+/-! ### Connectedness -/
+
+theorem dist_symm (r s : Rk n) : dist r s = dist s r := by
+  unfold dist disagree
+  refine card_bij (fun p _ => (p.2, p.1)) (fun p hp => ?_) (fun a _ b _ h => ?_) (fun p hp => ⟨(p.2, p.1), ?_, rfl⟩)
+  · rw [Finset.mem_filter] at hp ⊢; exact ⟨mem_univ _, hp.2.2, hp.2.1⟩
+  · simp only [Prod.mk.injEq] at h; exact Prod.ext h.2 h.1
+  · rw [Finset.mem_filter] at hp ⊢; exact ⟨mem_univ _, hp.2.2, hp.2.1⟩
+
+/-- If every two alternatives in adjacent positions of `r` are ordered alike by `s`, then
+    `r = s`; otherwise some adjacent pair of `r` is ordered differently by `s`. -/
+theorem exists_adjacent {r s : Rk n} (hrs : r ≠ s) :
+    ∃ x y, (r y : ℕ) = r x + 1 ∧ s y < s x := by
+  by_contra hc
+  push Not at hc
+  apply hrs
+  have hstep : ∀ x y, (r y : ℕ) = r x + 1 → s x < s y := fun x y h =>
+    lt_of_le_of_ne (hc x y h) (fun e => by
+      have := s.injective e; subst this; omega)
+  let f : Fin n → Fin n := fun a => s (r.symm a)
+  have hk : ∀ k : ℕ, ∀ a b : Fin n, (b : ℕ) = a + k + 1 → f a < f b := by
+    intro k
+    induction k with
+    | zero =>
+      intro a b h
+      exact hstep _ _ (by simpa [f] using h)
+    | succ k ih =>
+      intro a b h
+      have hb : (a : ℕ) + k + 1 < n := by omega
+      exact (ih a ⟨a + k + 1, hb⟩ rfl).trans (hstep _ _ (by simp; omega))
+  have hf : StrictMono f := fun a b hab => hk (b - a - 1) a b (by
+    rw [Fin.lt_def] at hab; omega)
+  have hid := hf.eq_id
+  ext x
+  have := congrFun hid (r x)
+  simp [f] at this
+  rw [this]
+
+theorem eq_of_dist_zero {r s : Rk n} (h : dist r s = 0) : r = s := by
+  by_contra hrs
+  obtain ⟨x, y, hxy, hs⟩ := exists_adjacent hrs
+  unfold dist disagree at h
+  rw [card_eq_zero, filter_eq_empty_iff] at h
+  exact h (mem_univ (x, y)) ⟨by simp only; rw [Fin.lt_def]; omega, hs⟩
+
+/-- Swapping two alternatives in adjacent positions of `r` that `s` orders the other way is a
+    step towards `s`. -/
+theorem step_towards {r s : Rk n} {x y : Fin n} (hxy : (r y : ℕ) = r x + 1) (hs : s y < s x) :
+    dist r (Equiv.swap (r x) (r y) * r) = 1 ∧
+      dist (Equiv.swap (r x) (r y) * r) s + 1 = dist r s := by
+  set r' := Equiv.swap (r x) (r y) * r with hr'
+  have hne : x ≠ y := fun h => by subst h; omega
+  have hx' : r' x = r y := by simp [r']
+  have hy' : r' y = r x := by simp [r']
+  have ho : ∀ u, u ≠ x → u ≠ y → r' u = r u := fun u hux huy => by
+    simp only [r', Equiv.Perm.mul_apply]
+    exact Equiv.swap_apply_of_ne_of_ne (fun h => hux (r.injective h)) (fun h => huy (r.injective h))
+  have hvx : ∀ u, u ≠ x → r u ≠ r x := fun u h e => h (r.injective e)
+  have hvy : ∀ u, u ≠ y → r u ≠ r y := fun u h e => h (r.injective e)
+  -- for pairs other than {x, y}, r and r' agree
+  have hagree : ∀ u v, ¬ (u = x ∧ v = y) → ¬ (u = y ∧ v = x) → (r' u < r' v ↔ r u < r v) := by
+    intro u v h1 h2
+    rw [Fin.lt_def, Fin.lt_def]
+    by_cases hux : u = x
+    · subst hux
+      have hvy' : v ≠ y := fun h => h1 ⟨rfl, h⟩
+      by_cases hvu : v = u
+      · subst hvu; simp
+      rw [hx', ho v hvu hvy']
+      have := Fin.val_ne_of_ne (hvx v hvu); have := Fin.val_ne_of_ne (hvy v hvy'); omega
+    by_cases huy : u = y
+    · subst huy
+      have hvx' : v ≠ x := fun h => h2 ⟨rfl, h⟩
+      by_cases hvy2 : v = u
+      · subst hvy2; simp
+      rw [hy', ho v hvx' hvy2]
+      have := Fin.val_ne_of_ne (hvx v hvx'); have := Fin.val_ne_of_ne (hvy v hvy2); omega
+    rw [ho u hux huy]
+    by_cases hvx2 : v = x
+    · subst hvx2; rw [hx']
+      have := Fin.val_ne_of_ne (hvx u hux); have := Fin.val_ne_of_ne (hvy u huy); omega
+    by_cases hvy2 : v = y
+    · subst hvy2; rw [hy']
+      have := Fin.val_ne_of_ne (hvx u hux); have := Fin.val_ne_of_ne (hvy u huy); omega
+    rw [ho v hvx2 hvy2]
+  constructor
+  · unfold dist disagree
+    rw [card_eq_one]
+    refine ⟨(x, y), ?_⟩
+    ext ⟨u, v⟩
+    simp only [Finset.mem_filter, mem_univ, true_and, mem_singleton, Prod.mk.injEq]
+    constructor
+    · rintro ⟨h1, h2⟩
+      by_contra hc
+      by_cases hyx : u = y ∧ v = x
+      · obtain ⟨rfl, rfl⟩ := hyx
+        rw [Fin.lt_def] at h1; omega
+      · exact absurd ((hagree v u (fun h => hyx ⟨h.2, h.1⟩) (fun h => hc ⟨h.2, h.1⟩)).mp h2)
+          (not_lt.mpr h1.le)
+    · rintro ⟨rfl, rfl⟩
+      refine ⟨by rw [Fin.lt_def]; omega, ?_⟩
+      rw [hx', hy', Fin.lt_def]; omega
+  · unfold dist disagree
+    have : (univ.filter fun p : Fin n × Fin n => r p.1 < r p.2 ∧ s p.2 < s p.1)
+        = insert (x, y) (univ.filter fun p : Fin n × Fin n => r' p.1 < r' p.2 ∧ s p.2 < s p.1) := by
+      ext ⟨u, v⟩
+      simp only [Finset.mem_filter, mem_univ, true_and, mem_insert, Prod.mk.injEq]
+      by_cases hxy2 : u = x ∧ v = y
+      · obtain ⟨rfl, rfl⟩ := hxy2
+        simp only [true_and, true_or, iff_true]
+        exact ⟨by rw [Fin.lt_def]; omega, hs⟩
+      by_cases hyx : u = y ∧ v = x
+      · obtain ⟨rfl, rfl⟩ := hyx
+        simp only [hne.symm, false_and, false_or]
+        constructor
+        · rintro ⟨h1, -⟩; rw [Fin.lt_def] at h1; omega
+        · rintro ⟨-, h2⟩; exact absurd hs (not_lt.mpr h2.le)
+      simp only [hxy2, false_or]
+      rw [hagree u v hxy2 hyx]
+    rw [this, card_insert_of_notMem]
+    simp only [Finset.mem_filter, mem_univ, true_and, not_and]
+    intro h
+    rw [hx', hy', Fin.lt_def] at h; omega
+
+/-- The permutohedron is connected: any two rankings are joined by steps. -/
+theorem connected (r s : Rk n) : Relation.ReflTransGen (fun a b : Rk n => dist a b = 1) r s := by
+  induction h : dist r s using Nat.strong_induction_on generalizing r with
+  | _ k ih =>
+    by_cases hrs : r = s
+    · subst hrs; exact Relation.ReflTransGen.refl
+    obtain ⟨x, y, hxy, hs⟩ := exists_adjacent hrs
+    obtain ⟨h1, h2⟩ := step_towards hxy hs
+    exact Relation.ReflTransGen.head h1 (ih _ (by omega) _ rfl)
+
+/-! ### Theorem 16 from Theorem 10 and Lemma 15 -/
+
+section Rules
+
+variable {ι : Type*} [DecidableEq ι]
+
+/-- A rule is local if a step of one voter moves the outcome by at most one step. -/
+def LocalRule (F : (ι → Rk n) → Rk n) : Prop :=
+  ∀ c j t, dist (c j) t ≤ 1 → dist (F c) (F (Function.update c j t)) ≤ 1
+
+/-- The slice of voter `i` at the other voters' rankings in `c`. -/
+def slice (F : (ι → Rk n) → Rk n) (i : ι) (c : ι → Rk n) (s : Rk n) : Rk n :=
+  F (Function.update c i s)
+
+theorem auto_dist_le {φ : Rk n → Rk n} (hφ : IsAuto φ) {a b : Rk n}
+    (h : dist (φ a) (φ b) ≤ 1) : dist a b ≤ 1 := by
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp h with h0 | h1
+  · rw [hφ.1.1 (eq_of_dist_zero h0)]
+    have : dist b b = 0 := by
+      unfold dist disagree; rw [card_eq_zero, filter_eq_empty_iff]
+      rintro p - ⟨h1, h2⟩; exact absurd h1 (not_lt.mpr h2.le)
+    omega
+  · exact ((hφ.2 a b).mp h1).le
+
+theorem slice_update_self (F : (ι → Rk n) → Rk n) (i : ι) (c : ι → Rk n) (t : Rk n) :
+    slice F i (Function.update c i t) = slice F i c := by
+  funext s; simp [slice]
+
+/-- Neighbouring contexts give the same slice: a step of another voter changes the slice by an
+    automorphism that moves every ranking by at most one step. -/
+theorem slice_step (hFeng : FengAuto n) (h4 : 4 ≤ n) {F : (ι → Rk n) → Rk n} (hloc : LocalRule F)
+    {i : ι} (hsl : ∀ c, IsAuto (slice F i c)) (c : ι → Rk n) {j : ι} (hj : j ≠ i) {t : Rk n}
+    (ht : dist (c j) t ≤ 1) : slice F i (Function.update c j t) = slice F i c := by
+  have hφ := hsl c
+  have hφ' := hsl (Function.update c j t)
+  let e' := Equiv.ofBijective (slice F i (Function.update c j t)) hφ'.1
+  let ψ : Rk n → Rk n := fun s => e'.symm ((slice F i c) s)
+  have hψφ : ∀ s, (slice F i (Function.update c j t)) (ψ s) = (slice F i c) s := fun s => e'.apply_symm_apply ((slice F i c) s)
+  have hnear : ∀ s, dist ((slice F i c) s) ((slice F i (Function.update c j t)) s) ≤ 1 := by
+    intro s
+    have h := hloc (Function.update c i s) j t (by rw [Function.update_of_ne hj]; exact ht)
+    simp only [slice]
+    rwa [Function.update_comm hj]
+  have hψ : IsAuto ψ := by
+    refine ⟨?_, fun a b => ?_⟩
+    · exact e'.symm.bijective.comp hφ.1
+    · rw [← hφ'.2, hψφ, hψφ, hφ.2]
+  have hd : ∀ s, dist s (ψ s) ≤ 1 := by
+    intro s
+    rw [dist_symm]
+    apply auto_dist_le hφ'
+    rw [hψφ]
+    exact hnear s
+  have hid := lemma15 hFeng h4 ψ hψ hd
+  funext s
+  have := hψφ s
+  rw [hid] at this
+  simpa using this
+
+/-- **Theorem 16**, from Theorem 10 and Lemma 15: if the slices of voter `i` are automorphisms
+    (Theorem 10 and the first step of its proof, for four alternatives, taken as a hypothesis),
+    then a local unanimous rule is the dictatorship of `i`, for any number of voters. Lemma 15
+    rests on Feng's theorem, also a hypothesis. -/
+theorem thm16 [Fintype ι] (hFeng : FengAuto n) (h4 : 4 ≤ n) {F : (ι → Rk n) → Rk n}
+    (hloc : LocalRule F) (hun : ∀ r, F (fun _ => r) = r) (i : ι)
+    (hsl : ∀ c, IsAuto (slice F i c)) (c : ι → Rk n) : F c = c i := by
+  -- one voter's ranking changed to any other leaves the slice unchanged
+  have hone : ∀ (d : ι → Rk n) (j : ι) (t : Rk n),
+      slice F i (Function.update d j t) = slice F i d := by
+    intro d j t
+    by_cases hj : j = i
+    · subst hj; exact slice_update_self F j d t
+    have hpath := connected (d j) t
+    induction hpath with
+    | refl => rw [Function.update_eq_self]
+    | @tail b' c' _ hst ih =>
+      rw [← ih, ← slice_step hFeng h4 hloc hsl (Function.update d j b') hj (t := c')
+        (by rw [Function.update_self]; exact hst.le), Function.update_idem]
+  -- so the slice does not depend on the context
+  have hall : ∀ d d' : ι → Rk n, slice F i d = slice F i d' := by
+    intro d d'
+    have key : ∀ S : Finset ι, slice F i d =
+        slice F i (fun j => if j ∈ S then d' j else d j) := by
+      intro S
+      induction S using Finset.induction_on with
+      | empty => simp
+      | insert j S hjS ih =>
+        rw [ih, ← hone _ j (d' j)]
+        congr 1
+        funext k
+        by_cases hk : k = j
+        · subst hk; simp
+        · simp [hk]
+    rw [key univ]
+    simp
+  have h1 : F c = slice F i c (c i) := by simp [slice]
+  rw [h1, hall c (fun _ => c i)]
+  simp only [slice]
+  rw [show Function.update (fun _ : ι => c i) i (c i) = fun _ => c i by simp]
+  exact hun (c i)
+
+end Rules
 
 end Permutohedron
