@@ -38,10 +38,15 @@
   for the outcome of S, and that value enters their call at the larger
   groups that contain them.
 
+  * `all_call` (part 1, second statement): without the refinement
+    (`SPEAny`, where a member may also gain by another vote), every profile
+    in which all members always call is an equilibrium, whatever the
+    lottery proposals, and its outcome at every group is the random ballot
+    over the members' ideals, which gives each participant their endowment.
+
   Not formalised: history-dependent strategies (the one-shot condition is
-  taken as the definition of subgame perfection for Markov profiles), the
-  equilibria without the undominated-vote refinement (part 1, all members
-  calling), and the computations.
+  taken as the definition of subgame perfection for Markov profiles), and
+  the computations.
 -/
 
 module
@@ -381,5 +386,81 @@ theorem spe_unique {U : V → X → ℝ} {ideal : V → X} {σ σ' : Profile V X
       refine avg_congr S fun k hk => huniq S h2 k hk _ _ (hPb k hk) ?_ m
       rw [← hthr]
       exact hPb' k hk
+
+/-! ### Part 1: without the refinement, all calling is an equilibrium -/
+
+omit [DecidableEq X] in
+/-- What the vote enacts with the votes `v`: L if all members accept, otherwise the call. -/
+noncomputable def resultV (v : V → Bool) (R : Finset V → X → ℝ) (S : Finset V) (L : X → ℝ) :
+    X → ℝ :=
+  if ∀ m ∈ S, v m = true then L else callLaw R S
+
+omit [DecidableEq X] in
+/-- A subgame-perfect equilibrium without the refinement to undominated votes: proposals are
+    lotteries, and at no node does a proposer gain by another lottery or a member by another
+    vote. -/
+structure SPEAny (U : V → X → ℝ) (σ : Profile V X) (R : Finset V → X → ℝ) : Prop where
+  lot : ∀ S : Finset V, 2 ≤ S.card → ∀ k ∈ S, IsLot (σ.prop S k)
+  vote : ∀ S : Finset V, 2 ≤ S.card → ∀ k ∈ S, ∀ L, ∀ m ∈ S, ∀ b : Bool,
+    eu (resultV (Function.update (σ.vote S k L) m b) R S L) (U m) ≤ eu (result σ R S k L) (U m)
+  prop : ∀ S : Finset V, 2 ≤ S.card → ∀ k ∈ S, ∀ L, IsLot L →
+    eu (result σ R S k L) (U k) ≤ eu (result σ R S k (σ.prop S k)) (U k)
+
+omit [DecidableEq V] in
+lemma eu_avg_delta (ideal : V → X) (S : Finset V) (u : X → ℝ) :
+    eu (fun x => avg S (fun j => delta ideal {j} x)) u = avg S (fun j => u (ideal j)) := by
+  simp only [eu, avg, delta, sum_singleton, mul_assoc, ← mul_sum]
+  congr 1
+  simp_rw [sum_mul]
+  rw [sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  simp [ite_mul]
+
+/-- **Part 1, second statement.** If every member always calls, then whatever the lottery
+    proposals, the profile is a subgame-perfect equilibrium without the refinement, and the
+    outcome at every group is the random ballot over its members' ideals, which gives every
+    participant their endowment. -/
+theorem all_call (U : V → X → ℝ) (ideal : V → X) (σ : Profile V X)
+    (hcall : ∀ S k L m, σ.vote S k L m = false)
+    (hp : ∀ S : Finset V, 2 ≤ S.card → ∀ k ∈ S, IsLot (σ.prop S k))
+    {R : Finset V → X → ℝ} (hO : IsOutcome σ ideal R) :
+    SPEAny U σ R ∧ ∀ S : Finset V, S.Nonempty → ∀ m,
+      eu (R S) (U m) = avg S (fun j => U m (ideal j)) := by
+  have hres : ∀ S : Finset V, 2 ≤ S.card → ∀ k L, result σ R S k L = callLaw R S := by
+    intro S hS k L
+    obtain ⟨m, hm⟩ : S.Nonempty := card_pos.mp (by omega)
+    unfold result
+    rw [ite_eq_right (fun h => by have := h m hm; rw [hcall] at this; exact absurd this (by simp))]
+  have hresV : ∀ S : Finset V, 2 ≤ S.card → ∀ k L m b,
+      resultV (Function.update (σ.vote S k L) m b) R S L = callLaw R S := by
+    intro S hS k L m b
+    obtain ⟨m', hm', hne⟩ : ∃ m' ∈ S, m' ≠ m := by
+      by_contra hc
+      push Not at hc
+      have : S ⊆ {m} := fun x hx => by simp [hc x hx]
+      have := card_le_card this
+      simp at this
+      omega
+    unfold resultV
+    rw [ite_eq_right (fun h => by
+      have := h m' hm'
+      rw [Function.update_of_ne hne, hcall] at this
+      exact absurd this (by simp))]
+  refine ⟨⟨hp, fun S hS k _ L m _ b => ?_, fun S hS k _ L _ => ?_⟩, fun S hS m => ?_⟩
+  · rw [hresV S hS, hres S hS]
+  · rw [hres S hS, hres S hS]
+  · have hx : ∀ x, R S x = avg S (fun j => delta ideal {j} x) := by
+      intro x
+      refine eq_of_step (fun j => delta ideal {j} x) (fun T => R T x)
+        (fun j => by rw [hO.single j]) (fun T hT => ?_) S hS
+      rw [hO.step T hT]
+      simp only [hres T hT, callLaw]
+      unfold avg
+      simp only [sum_const, nsmul_eq_mul]
+      have : (T.card : ℝ) ≠ 0 := by exact_mod_cast (by omega : T.card ≠ 0)
+      field_simp
+    rw [show R S = fun x => avg S (fun j => delta ideal {j} x) from funext hx]
+    exact eu_avg_delta ideal S (U m)
+
 
 end CallGame
