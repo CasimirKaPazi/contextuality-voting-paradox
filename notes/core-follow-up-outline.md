@@ -59,7 +59,7 @@ Appendix: the computations, with scripts and the settings of every table.
 - safe agreements as poolings (parts 1 and 2 also checked in Lean);
 - the call game with complete information (each stage and its individual rationality also checked in Lean);
 - cautious proposers with private attitudes;
-- the line theorem with private ideals, from the characterisation of Ehlers, Peters and Storcken by fixed probabilistic ballots (Theorem 4.1 and Proposition 5.2 of their paper, checked against the original), with exact grid computations as an independent check;
+- the line theorem with private ideals, from the characterisation of Ehlers, Peters and Storcken by fixed probabilistic ballots (Theorem 4.1 and Proposition 5.2 of their paper, checked against the original), and by a direct proof without it (`lean/CoreLine.lean`), with exact grid computations as an independent check;
 - the properties of proposals inside the call, and the veto-kept induction (the induction also checked in Lean).
 
 **Settled with a caveat:**

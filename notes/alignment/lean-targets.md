@@ -39,7 +39,7 @@ here. `Gibbard1977.lean`, `RandomDictatorship.lean` and `Strassen.lean` may be
 the only ones. Offering them to EconCSLib or Mathlib would make the project
 visible to the people most able to help with formalization, which the README
 names as the bottleneck. Conversely, the theorems the Lean roadmap takes as
-hypotheses (Gibbard 1978 Corollary 2; Ehlers, Peters and Storcken), the theorem of
+hypotheses (Gibbard 1978 Corollary 2; Ehlers, Peters and Storcken, which is no longer needed for the theorem on the line, `CoreLine.lean`), the theorem of
 Chein, Habib and Maurer for arbitrary families (proved here only for the clone sets of
 rankings, `CloneTree.lean`) and the determinant as the square of the Pfaffian (Pfaffians
 are built in `Pfaffian.lean`) could be posted there as open formalization targets.
