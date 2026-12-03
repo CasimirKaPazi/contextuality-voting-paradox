@@ -1,6 +1,6 @@
 # Strategy and the Maximal Lottery
 
-*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 and 2 are proved here by hand and are not checked in Lean; the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 is interpretation.*
+*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 and 2 are proved here by hand and are not checked in Lean; the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 asks how badly exact play can turn out (one small statement proved, the rest computed, with short searches that can show what exists and not what does not); Section 7 is interpretation.*
 
 ## 1. The question
 
@@ -88,18 +88,47 @@ Three things can be read off.
 
 In this model the leader rule does not reproduce the maximal lottery exactly, since the outcome is the lottery of mistakes at nearly tied polls and not the frequency of leaders; it stays close. A rule with the limiting weights of the mistakes model lies between the leader rule and the exact replies.
 
-## 6. Reading
+## 6. How badly can it turn out?
+
+Some voting rules have strategic runaways. The best known is the dark horse under Borda-type rules: three rivals are each ranked below an unknown fourth candidate by the others' supporters, in order to hurt the rivals, and the candidate nobody wants wins. Can exact strategic play under approval run away like this, or is there a limit?
+
+**Proposition 3 (no dark horse).** Let voters use only ballots that approve their favourite and not their least preferred candidate. Then a candidate's intended tally is at most the number of voters who do not rank that candidate last. A candidate whom everyone ranks last gets no approval, and a candidate ranked last by more than the fraction 1 − 1/m of the voters cannot have the highest intended tally. *(Proved here.)*
+
+*Proof.* The first claim is the definition. Every voter approves at least her favourite, so the tallies sum to at least the number n of voters and the highest is at least n/m. ∎
+
+Exact best replies are of this kind, since approving the least preferred candidate, or leaving out the favourite, can only hurt; the computations restrict to such ballots. The dark horse arises under Borda because lowering a rival means raising someone else. Under approval, withholding a mark raises no one.
+
+That excludes the extreme case only. What happens short of it was computed.
+
+*Random profiles.* On 60 profiles with four candidates, the outcome of exact play is worse than a random candidate in one. The candidate with the lowest total utility receives probability 0.02 on average and 0.43 at most; a Condorcet loser, where there is one, 0.008 on average and 0.15 at most; candidates ranked last by a majority, none at all. The honest starting poll has welfare 0.90 and the play ends at 0.81: it descends to a level and stays there.
+
+*Searches for bad electorates.* Starting from a random electorate, one voter type at a time was redrawn and the change kept when the outcome was at least as bad.
+
+| searching for | candidates | what was found | utility lost per voter, exact play / maximal lottery |
+|---|---|---|---|
+| utility lost | 3 | a Condorcet winner with low total utility is elected over a candidate whom a minority values far more | 0.219 / 0.233 |
+| utility lost | 4 | the same kind of electorate | 0.145 / 0.129 |
+| a Condorcet loser winning | 3 | a candidate who loses both comparisons by one voter type in 31 wins with probability 0.82, and is not worse in total utility | 0.017 / 0.034 |
+
+Utility lost is measured against the best candidate, as a fraction of the utility scale.
+
+So the worst electorates the searches found are not strategic runaways. They are electorates in which a majority outvotes an intense minority, and there the maximal lottery loses as much. A Condorcet loser can win, but in what was found only when the comparisons it loses are as close as they can be. In no electorate found does exact play lose much more than the maximal lottery does. The searches were short, 200 and 70 steps from one start, and prove nothing about what was not found.
+
+## 7. Reading
 
 *Interpretation.* For voters who follow the leader rule exactly, the maximal lottery is where strategic approval voting comes to rest, in the sense of long-run frequencies, provided voters remember. The result belongs to that corner. It uses only rankings, as the maximal lottery does, and it is lost as soon as intensities of preference enter the voters' replies, which for exact best replies they do. So the claim that strategy as such settles on the maximal lottery is not supported: what is supported is that one idealised form of strategic behaviour does.
 
-Is the maximal lottery then a lower bound on what strategic voters achieve? Section 5 says: not case by case. Exact strategic play uses intensities, which rankings discard, and where no Condorcet winner exists this helps more often than it hurts; where one exists, the same sensitivity occasionally loses it. In welfare the maximal lottery is about the level of exact strategic play, a little below it on profiles with a cycle and a little above it on the others. It is better described as the ordinal idealisation of the strategic outcome than as its floor. Nothing is at rest in any single round: someone wins each time. The lottery exists only over the course of the play. This agrees with the essay's claim that the strategic outcome is contextual, and adds that memory is what turns a cycle into a lottery.
+Is the maximal lottery then a lower bound on what strategic voters achieve? Section 5 says: not case by case. Exact strategic play uses intensities, which rankings discard, and where no Condorcet winner exists this helps more often than it hurts; where one exists, the same sensitivity occasionally loses it. In welfare the maximal lottery is about the level of exact strategic play, a little below it on profiles with a cycle and a little above it on the others. It is better described as the ordinal idealisation of the strategic outcome than as its floor.
+
+Section 6 suggests that a floor of another kind may exist. Under approval the play has no way to run away to a candidate nobody wants, and in the searches its loss stayed close to that of the maximal lottery even where both are large. The conjecture this supports is that exact strategic play under approval never loses much more than the maximal lottery, and that what both lose is the price of majority over intensity and not of strategy. It is a conjecture. Nothing is at rest in any single round: someone wins each time. The lottery exists only over the course of the play. This agrees with the essay's claim that the strategic outcome is contextual, and adds that memory is what turns a cycle into a lottery.
 
 The term g is what the classical procedure of fictitious play would use in the game of majority margins, whose equilibrium is the maximal lottery; that procedure is known to converge in such games (Robinson 1951). The term h is the correction that comes from the leader's own treatment under the leader rule. In the computations it dies out.
 
-## 7. What is not shown
+## 8. What is not shown
 
 - **Convergence.** It is observed, not proved. A proof would have to show that h vanishes, which Proposition 2 only shows to be possible.
 - **The voters' rule.** It is assumed (Section 2), and the result depends on it (Section 4). Whether the resting points of exact play (Section 5) are maximal lotteries of some altered comparison between candidates is not examined.
+- **A bound on the loss.** That exact play never loses much more than the maximal lottery is conjectured from short searches. Neither a proof nor a thorough search exists, and methods other than approval are not examined; under rules that allow a dark horse the answer is presumably different.
 - **The exact play is one model.** One kind of mistake (marks lost at one rate), one size of electorate, utilities drawn uniformly, 600 rounds from one starting poll, samples of 40. Whether the plays have converged was not checked, and no errors of estimation are given. Other models of uncertainty, for instance weights of ties taken from how often two candidates were in fact the top two, are not examined.
 - **Mixed beliefs.** Even under (T), a voter who holds a belief over several polls would weigh them together. Recalling one poll and answering it is a simpler behaviour, of the kind studied as best replies to a sample (Osborne and Rubinstein 1998).
 - **Finite electorates and noise.** Scores are taken at their expectations.
@@ -107,13 +136,13 @@ The term g is what the classical procedure of fictitious play would use in the g
 - **Ties.** With an odd number of voters the maximal lottery is unique. Ties in margins or scores are broken by the order of the candidates and not examined.
 - **Lotteries over lotteries.** The refinement treated in *Maximal Lottery-Lotteries after the Counterexample* is not touched.
 
-## 8. For Lean
+## 9. For Lean
 
-Propositions 1 and 2 are small: a count, and an intermediate-value argument on finitely many margins.
+Propositions 1 and 2 are small: a count, and an intermediate-value argument on finitely many margins. Proposition 3 is a count.
 
 ## Computations
 
-`scripts/strategy/leader_history.py` (Section 4) and `scripts/strategy/exact_play.py` (Section 5), which uses `scripts/information/ballot_mistakes.py`.
+`scripts/strategy/leader_history.py` (Section 4) and `scripts/strategy/exact_play.py` (Section 5), which uses `scripts/information/ballot_mistakes.py`, and `scripts/strategy/worst_cases.py` (Section 6).
 
 ## References
 
