@@ -20,8 +20,8 @@ comparisons of expected utility are exact however small the probabilities of tie
    one the voter prefers to it).
 3. A profile in which the Condorcet winner c is the lukewarm second choice of two camps: the poll
    (a1, a2) with c third reproduces itself exactly under exact best replies, for 100 to 800 voters, so
-   it is an equilibrium in Laslier's sense in which the Condorcet winner loses (Laslier's Corollary 2
-   fails in the model with lost marks). Under symmetric errors it is still an equilibrium at 100 and
+   it is an equilibrium of voters who count every tie, in which the Condorcet winner loses. (The
+   voters of Laslier 2009 neglect ties of three or more; for them see two_way_ties.py.) Under symmetric errors it is still an equilibrium at 100 and
    200 voters and not at 400.
 Run: python3 ballot_mistakes.py   (pure Python; about half a minute)
 """
