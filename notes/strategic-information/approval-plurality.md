@@ -1,6 +1,6 @@
 # Plurality and Approval under a Common Rationale
 
-*Working note, part of [Strategic Information](README.md). It compares plurality and approval voting under the common rationale of [The Common Rationale](rationale.md). Conventions as in the README. The checks are in `scripts/information/strategic_information.py`, `ballot_mistakes.py` and `lost_marks_walk.py`; Propositions 1 to 3 and the statement on the Smith set are checked in Lean in `lean/LeaderRule.lean`, with the best replies as definitions, and Propositions 5 and 6 in `lean/StrategicInformation.lean`. There is no Proposition 4: a walk of polls with memory, which stood here, was taken out as a side branch, and the later numbers are kept because the Lean files cite them.*
+*Working note, part of [Strategic Information](README.md). It compares plurality and approval voting under the common rationale of [The Common Rationale](rationale.md). Conventions as in the README. The checks are in `scripts/information/strategic_information.py`, `ballot_mistakes.py` and `lost_marks_walk.py`; Propositions 1 to 3, Proposition 7 and the statement on the Smith set are checked in Lean in `lean/LeaderRule.lean`, with the best replies as definitions, and Propositions 5 and 6 in `lean/StrategicInformation.lean`. There is no Proposition 4: a walk of polls with memory, which stood here, was taken out as a side branch, and the later numbers are kept because the Lean files cite them.*
 
 ## 1. Best replies
 
@@ -112,12 +112,12 @@ The propositions exclude ties. Three kinds can occur: ties between pairwise coun
 
 **Proposition 7.** Under the common rationale, with approval and the walk of Section 5:
 
-1. If no two candidates tie pairwise, ties between tallies do no harm: with any rule for breaking them, Propositions 2 and 3 hold as stated.
+1. If no two candidates tie pairwise, ties between tallies do little harm: with any rule for breaking them, Proposition 3 and the statement on the Smith set hold as stated. In Proposition 2 the poll then confirms itself exactly when a₁ beats a₂, under plurality, and when a₁ is the Condorcet winner and a₂ a strongest challenger, not necessarily the only one, under approval, if the rule breaks the ties in their favour; statement 3 holds.
 2. With pairwise ties, every change of leader goes to a candidate that beats or ties the old leader. A leader in the Smith set (each member beats every non-member) keeps the walk in it.
 
-*Proof.* Every tally is a pairwise count: N(L > R) for the leader and N(x > L) for every other candidate. For 1: a candidate x reaching the top beside or above the leader has N(x > L) at least max(N(L > R), N(R > L)), which is at least n/2, and with no pairwise ties more than n/2, so x beats L; a beaten leader that keeps the lead hands the runner-up position to a strongest challenger, any of which beats it, and loses the next tally strictly; a Condorcet winner as leader has a tally above n/2 and every other candidate one below, so no tie arises. The arguments of Propositions 2 and 3 go through with these inequalities. For 2, the same computation gives N(x > L) ≥ n/2, so x beats or ties L, and a member of the Smith set is not beaten or tied by a non-member. ∎
+*Proof.* Every tally is a pairwise count: N(L > R) for the leader and N(x > L) for every other candidate. For Proposition 2, the inequalities of its proof become weak except the first, N(a₁ > a₂) > N(a₂ > a₁), which is strict since the two do not tie pairwise; the conditions that some voter prefers a₂ and that the strongest challenger is unique served only to make the other inequalities strict. For Proposition 3: a candidate x reaching the top beside or above the leader has N(x > L) at least max(N(L > R), N(R > L)), which is at least n/2, and with no pairwise ties more than n/2, so x beats L; a beaten leader that keeps the lead hands the runner-up position to a strongest challenger, any of which beats it, and loses the next tally strictly; a Condorcet winner as leader has a tally above n/2 and every other candidate one below, so no tie arises. The arguments of Propositions 2 and 3 go through with these inequalities. For 2, the same computation gives N(x > L) ≥ n/2, so x beats or ties L, and a member of the Smith set is not beaten or tied by a non-member. ∎
 
-*(Proved.)* The assumption of no ties in Section 5 can therefore be dropped: it fixes only the strictness of the defeats along the walk.
+*(Proved; checked in Lean, `lean/LeaderRule.lean`, Proposition 7.)* The assumption of no ties in Section 5 can therefore be dropped: it fixes only the strictness of the defeats along the walk.
 
 ## 8. Ballot mistakes
 

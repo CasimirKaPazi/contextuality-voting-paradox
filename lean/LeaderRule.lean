@@ -27,6 +27,20 @@
     lead at the next poll; a Condorcet winner as leader keeps the lead.
   * The Smith set: a set of candidates each of whom beats every candidate
     outside it is never left once the leader is in it.
+  * Proposition 7, ties, with leaders and runners-up at the top of the
+    tally only weakly, as any rule for breaking ties between tallies allows.
+    Part 1, without pairwise ties (`NoPairTies`): Proposition 3 holds
+    (`new_leader_beats_ties`, `beaten_leader_falls_ties`, and
+    `condorcet_keeps`, where no tie arises). Proposition 2 holds in a weaker
+    form: the poll can confirm itself under some rule for ties exactly when
+    `a1` beats `a2` under plurality (`wPSelfConfirming_iff`), and exactly
+    when `a1` is the Condorcet winner and `a2` *a* strongest challenger
+    under approval (`wSelfConfirming_iff`); part 3 holds
+    (`wSelfConfirming_plurality`). The conditions "some voter prefers `a2`"
+    and "unique" of Proposition 2 only make the tally strict
+    (`wPSelfConfirming_of_unanimous`). Part 2, with pairwise ties: a new
+    leader beats or ties the old one (`new_leader_weak`), and the Smith set
+    is never left (`stays_dominant_ties`).
   Uses only core Lean, no Mathlib. A ballot is a function giving each
   candidate a position (smaller is better); preferences are strict.
 -/
@@ -333,6 +347,173 @@ theorem stays_dominant (p : V → A → Nat) (hs : Strict p) (vs : List V) {a1 a
   refine Classical.byContradiction (fun hSL => ?_)
   have hb' := hS a1 L ha1 hSL
   unfold beats at hb hb'
+  omega
+
+/-! ### Proposition 7: ties
+
+Ties between tallies are left to any rule for breaking them, so a candidate
+that leads, or is second, need only do so weakly. Pairwise ties are
+excluded in part 1 by `NoPairTies`, allowed in part 2. -/
+
+/-- No two candidates tie pairwise. -/
+def NoPairTies (p : V → A → Nat) (vs : List V) : Prop :=
+  ∀ x y, x ≠ y → pref p vs x y ≠ pref p vs y x
+
+/-- `L` is at the top of the approval tally, ties allowed. -/
+def WLeads (p : V → A → Nat) (vs : List V) (a1 a2 L : A) : Prop :=
+  ∀ y, tally p vs a1 a2 y ≤ tally p vs a1 a2 L
+
+/-- `c` is second behind `a1` in the approval tally, ties allowed. -/
+def WSecond (p : V → A → Nat) (vs : List V) (a1 a2 c : A) : Prop :=
+  ∀ y, y ≠ a1 → tally p vs a1 a2 y ≤ tally p vs a1 a2 c
+
+/-- Part 2, first statement: with pairwise ties allowed, a new leader at the
+    top of the tally, ties allowed, beats or ties the old leader. -/
+theorem new_leader_weak (p : V → A → Nat) (hs : Strict p) (vs : List V) {a1 a2 L : A}
+    (h12 : a1 ≠ a2) (hL1 : L ≠ a1) (hL : WLeads p vs a1 a2 L) :
+    pref p vs a1 L ≤ pref p vs L a1 := by
+  have h21 : a2 ≠ a1 := fun h => h12 h.symm
+  have hsum := pref_add p hs vs h12
+  have hsL := pref_add p hs vs hL1
+  have ha1 := hL a1
+  rw [tally_leader, tally_other p vs a1 a2 hL1] at ha1
+  by_cases hL2 : L = a2
+  · subst hL2
+    omega
+  · have ha2 := hL a2
+    rw [tally_other p vs a1 a2 h21, tally_other p vs a1 a2 hL1] at ha2
+    omega
+
+/-- Part 1 for Proposition 3, part 1: without pairwise ties, a new leader
+    beats the old one, whatever rule breaks ties between tallies. -/
+theorem new_leader_beats_ties (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    (hnt : NoPairTies p vs) {a1 a2 L : A} (h12 : a1 ≠ a2) (hL1 : L ≠ a1)
+    (hL : WLeads p vs a1 a2 L) : beats p vs L a1 := by
+  have h := new_leader_weak p hs vs h12 hL1 hL
+  have hne := hnt L a1 hL1
+  unfold beats
+  omega
+
+/-- Part 1 for Proposition 3, part 2: a beaten leader that keeps the lead,
+    ties allowed, hands the runner-up position to any strongest challenger
+    `c`, which beats it, and `a1` then loses the next tally strictly. -/
+theorem beaten_leader_falls_ties (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    {a1 a2 c : A} (hc1 : c ≠ a1) (hsec : WSecond p vs a1 a2 c)
+    (hbeaten : ∃ b, b ≠ a1 ∧ beats p vs b a1) :
+    beats p vs c a1 ∧ tally p vs a1 c a1 < tally p vs a1 c c := by
+  obtain ⟨b, hb1, hb⟩ := hbeaten
+  unfold beats at hb
+  have hsb := pref_add p hs vs hb1
+  have hsc := pref_add p hs vs hc1
+  have hcb : pref p vs b a1 ≤ pref p vs c a1 := by
+    have := hsec b hb1
+    rwa [tally_other p vs a1 a2 hb1, tally_other p vs a1 a2 hc1] at this
+  have hwin : beats p vs c a1 := by
+    unfold beats
+    omega
+  refine ⟨hwin, ?_⟩
+  rw [tally_leader, tally_other p vs a1 c hc1]
+  exact hwin
+
+/-- Part 2, second statement: with pairwise ties allowed, a leader at the
+    top, ties allowed, stays in a dominant set (the Smith set) once the old
+    leader is in it. -/
+theorem stays_dominant_ties (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    {a1 a2 L : A} {S : A → Prop} (hS : Dominant p vs S) (h12 : a1 ≠ a2)
+    (hL1 : L ≠ a1) (hL : WLeads p vs a1 a2 L) (ha1 : S a1) : S L := by
+  have hb := new_leader_weak p hs vs h12 hL1 hL
+  refine Classical.byContradiction (fun hSL => ?_)
+  have hb' := hS a1 L ha1 hSL
+  unfold beats at hb'
+  omega
+
+/-- The approval tally can rank `a1` first and `a2` second under some rule
+    for breaking ties between tallies. -/
+def WSelfConfirming (p : V → A → Nat) (vs : List V) (a1 a2 : A) : Prop :=
+  tally p vs a1 a2 a2 ≤ tally p vs a1 a2 a1 ∧
+    ∀ x, x ≠ a1 → x ≠ a2 → tally p vs a1 a2 x ≤ tally p vs a1 a2 a2
+
+/-- The same for the plurality tally. -/
+def WPSelfConfirming (p : V → A → Nat) (vs : List V) (a1 a2 : A) : Prop :=
+  ptally p vs a1 a2 a2 ≤ ptally p vs a1 a2 a1 ∧
+    ∀ x, x ≠ a1 → x ≠ a2 → ptally p vs a1 a2 x ≤ ptally p vs a1 a2 a2
+
+/-- Proposition 2, part 2, with ties between tallies broken by some rule and
+    no pairwise ties: `a1` is the Condorcet winner and `a2` *a* strongest
+    challenger, not necessarily the only one. -/
+theorem wSelfConfirming_iff (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    (hnt : NoPairTies p vs) {a1 a2 : A} (h12 : a1 ≠ a2) :
+    WSelfConfirming p vs a1 a2 ↔
+      (∀ y, y ≠ a1 → beats p vs a1 y) ∧
+        ∀ x, x ≠ a1 → x ≠ a2 → pref p vs x a1 ≤ pref p vs a2 a1 := by
+  have h21 : a2 ≠ a1 := fun h => h12 h.symm
+  unfold WSelfConfirming beats
+  rw [tally_leader, tally_other p vs a1 a2 h21]
+  have hsum := pref_add p hs vs h12
+  have hne := hnt a1 a2 h12
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hx : ∀ x, x ≠ a1 → x ≠ a2 → pref p vs x a1 ≤ pref p vs a2 a1 := by
+      intro x hx1 hx2
+      have := h2 x hx1 hx2
+      rwa [tally_other p vs a1 a2 hx1] at this
+    refine ⟨?_, hx⟩
+    intro y hy
+    by_cases hy2 : y = a2
+    · subst hy2; omega
+    · have hle := hx y hy hy2
+      have hsy := pref_add p hs vs hy
+      omega
+  · rintro ⟨h1, h2⟩
+    refine ⟨Nat.le_of_lt (h1 a2 h21), ?_⟩
+    intro x hx1 hx2
+    rw [tally_other p vs a1 a2 hx1]
+    exact h2 x hx1 hx2
+
+/-- Proposition 2, part 1, with ties between tallies broken by some rule and
+    no pairwise ties: exactly when `a1` beats `a2`; a voter preferring `a2`
+    is no longer needed. -/
+theorem wPSelfConfirming_iff (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    (hnt : NoPairTies p vs) {a1 a2 : A} (h12 : a1 ≠ a2) :
+    WPSelfConfirming p vs a1 a2 ↔ beats p vs a1 a2 := by
+  unfold WPSelfConfirming beats
+  rw [ptally_leader p vs h12, ptally_runner p hs vs h12]
+  have hne := hnt a1 a2 h12
+  constructor
+  · rintro ⟨h1, -⟩
+    omega
+  · intro h1
+    refine ⟨Nat.le_of_lt h1, ?_⟩
+    intro x hx1 hx2
+    rw [ptally_other p vs hx1 hx2]
+    exact Nat.zero_le _
+
+/-- Proposition 2, part 3, with ties between tallies broken by some rule. -/
+theorem wSelfConfirming_plurality (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    {a1 a2 : A} (h12 : a1 ≠ a2) (h : WSelfConfirming p vs a1 a2) :
+    WPSelfConfirming p vs a1 a2 := by
+  have h21 : a2 ≠ a1 := fun h => h12 h.symm
+  obtain ⟨h1, -⟩ := h
+  unfold WPSelfConfirming
+  rw [ptally_leader p vs h12, ptally_runner p hs vs h12]
+  rw [tally_leader, tally_other p vs a1 a2 h21] at h1
+  refine ⟨h1, ?_⟩
+  intro x hx1 hx2
+  rw [ptally_other p vs hx1 hx2]
+  exact Nat.zero_le _
+
+/-- Without pairwise ties and with a third candidate, a weakly
+    self-confirming plurality poll need not have a voter preferring `a2`:
+    the strict and the weak notions differ exactly there. -/
+theorem wPSelfConfirming_of_unanimous (p : V → A → Nat) (hs : Strict p) (vs : List V)
+    (hnt : NoPairTies p vs) {a1 a2 : A} (h12 : a1 ≠ a2)
+    (hthird : ∃ x, x ≠ a1 ∧ x ≠ a2) (hpos : 0 < vs.length)
+    (hu : pref p vs a2 a1 = 0) :
+    WPSelfConfirming p vs a1 a2 ∧ ¬ PSelfConfirming p vs a1 a2 := by
+  have hsum := pref_add p hs vs h12
+  refine ⟨(wPSelfConfirming_iff p hs vs hnt h12).2 (by unfold beats; omega), ?_⟩
+  intro h
+  have := ((pSelfConfirming_iff p hs vs h12 hthird).1 h).2
   omega
 
 end LeaderRule
