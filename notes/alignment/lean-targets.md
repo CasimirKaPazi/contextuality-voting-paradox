@@ -215,7 +215,9 @@ except where noted. Each item says how precise the source is.
   (of 31 · 500) at every lottery. Then every lottery-lottery loses to one of the tests
   once the step is small enough. The arithmetic was checked here independently, in exact
   fractions on one point of every face of the arrangement of the tests' indifference lines
-  and on all multiples of 1/240. The Lean proof was not built here.
+  and on all multiples of 1/240. The certificate is now also checked in this repository's
+  own Lean (`certificate` and `no_maximal` in `lean/LotteryLotteries.lean`); the original
+  Lean proof was not built here.
 - **What the example uses.** Three of the four voters are indifferent between two
   candidates, so the electorate is not in general position. A plain finite certificate
   cannot exist, since a mixture of tests ties with itself; the infinitesimal steps are
@@ -237,7 +239,10 @@ except where noted. Each item says how precise the source is.
   gives a short proof of it. For finite electorates without indifferences between candidates it proves
   that the limit of grid solutions can be beaten only by a pure candidate, and that it is
   maximal if it has no atoms away from the candidates; whether that always holds is open.
-  Lean targets: its Lemma 1, Proposition 2 and Theorem 8.
+  Its statements are checked in Lean: Lemmas 1 and 4 and the counterexample
+  (`lean/LotteryLotteries.lean`), Proposition 2 and Corollary 3 (`lean/LotteryLimits.lean`),
+  Theorem 8 in a wider form (`lean/LotteryDiffuse.lean`), Proposition 5, Corollary 6 and
+  Theorem 7 (`lean/LotterySupport.lean`). No target remains from that note.
 
 ### 3.3 Bargaining from a random-dictator point (thread G)
 

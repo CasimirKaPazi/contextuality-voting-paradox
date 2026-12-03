@@ -1,6 +1,6 @@
 # Strategy and the Maximal Lottery
 
-*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 and 2 are proved here by hand and are not checked in Lean; the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 asks how badly exact play can turn out (one small statement proved, the rest computed, with short searches that can show what exists and not what does not); Section 7 is interpretation.*
+*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 to 3 are proved here and checked in Lean (`lean/StrategyLottery.lean`); the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 asks how badly exact play can turn out (one small statement proved, the rest computed, with short searches that can show what exists and not what does not); Section 7 is interpretation.*
 
 ## 1. The question
 
@@ -21,15 +21,15 @@ Let π(L, R) be the frequency of the poll (L, R) in the history and q_L = Σ_R �
 - g_x = Σ_L q_L m_xL, the margin of x against the lottery q, and
 - h_x = Σ_R π(x, R) m_xR, the margin of x against its own challengers, weighted by how often x has led.
 
-**Proposition 1 (scores).** The expected score of x is n/2 + (g_x + h_x)/2. *(Proved here.)*
+**Proposition 1 (scores).** The expected score of x is n/2 + (g_x + h_x)/2. *(Proved here; checked in Lean as `prop1`.)*
 
 *Proof.* A voter who recalls a poll led by L ≠ x approves x when she prefers x to L; there are (n + m_xL)/2 such voters. A voter who recalls a poll (x, R) approves x when she prefers x to R; there are (n + m_xR)/2. Summing with the frequencies gives the claim. ∎
 
-**Proposition 2 (maximal lotteries can rest).** Let q be a maximal lottery. If its support has more than one candidate, challengers can be assigned so that h_x = 0 for every x, and with any such history all candidates in the support have score n/2 and all others at most n/2. If its support is a single candidate, that candidate has the highest score whoever the challenger is. *(Proved here.)*
+**Proposition 2 (maximal lotteries can rest).** Let q be a maximal lottery. If its support has more than one candidate, challengers can be assigned so that h_x = 0 for every x, and with any such history all candidates in the support have score n/2 and all others at most n/2. If its support is a single candidate, no candidate has a higher score than that one, whoever the challenger is; scores can be equal when margins are zero. *(Proved here; checked in Lean as `prop2_many` and `prop2_single` in `lean/StrategyLottery.lean`.)*
 
 *Proof.* Maximality means g_y ≤ 0 for every y, with g_x = 0 on the support. For x in the support, g_x = 0 is a weighted sum of the margins of x against the other candidates of the support, with positive weights. So either all these margins vanish, or x beats one and loses to another, and a mixture of those two as challengers gives h_x = 0. Candidates outside the support never lead, so their h is zero and their score is n/2 + g_y/2. A single candidate x in the support loses to no one, so h_x ≥ 0 and g_y = m_yx ≤ 0 for all others. ∎
 
-**The converse fails.** Scores also tie when g_x + h_x is the same for all candidates. In the profile with 7 voters ranking ABC, 6 ranking BCA and 5 ranking CAB, the lottery (0.5, 0.2, 0.3) is not maximal, yet with the polls (A,B), (A,C), (B,A), (B,C), (C,A), (C,B) at frequencies 0.2, 0.3, 1/14, 9/70, 1/6, 2/15 all three scores are equal. So a tie of scores alone does not single out the maximal lottery. What singles it out, if anything does, is the way the play moves: who actually comes second.
+**The converse fails.** Scores also tie when g_x + h_x is the same for all candidates. In the profile with 7 voters ranking ABC, 6 ranking BCA and 5 ranking CAB, the lottery (0.5, 0.2, 0.3) is not maximal, yet with the polls (A,B), (A,C), (B,A), (B,C), (C,A), (C,B) at frequencies 0.2, 0.3, 1/14, 9/70, 1/6, 2/15 all three scores are equal *(checked in Lean as `converse_fails`)*. So a tie of scores alone does not single out the maximal lottery. What singles it out, if anything does, is the way the play moves: who actually comes second.
 
 ## 4. What is computed
 
@@ -92,7 +92,7 @@ In this model the leader rule does not reproduce the maximal lottery exactly, si
 
 Some voting rules have strategic runaways. The best known is the dark horse under Borda-type rules: three rivals are each ranked below an unknown fourth candidate by the others' supporters, in order to hurt the rivals, and the candidate nobody wants wins. Can exact strategic play under approval run away like this, or is there a limit?
 
-**Proposition 3 (no dark horse).** Let voters use only ballots that approve their favourite and not their least preferred candidate. Then a candidate's intended tally is at most the number of voters who do not rank that candidate last. A candidate whom everyone ranks last gets no approval, and a candidate ranked last by more than the fraction 1 − 1/m of the voters cannot have the highest intended tally. *(Proved here.)*
+**Proposition 3 (no dark horse).** Let voters use only ballots that approve their favourite and not their least preferred candidate. Then a candidate's intended tally is at most the number of voters who do not rank that candidate last. A candidate whom everyone ranks last gets no approval, and a candidate ranked last by more than the fraction 1 − 1/m of the voters cannot have the highest intended tally. *(Proved here; checked in Lean as `prop3_bound` and `prop3`.)*
 
 *Proof.* The first claim is the definition. Every voter approves at least her favourite, so the tallies sum to at least the number n of voters and the highest is at least n/m. ∎
 
@@ -138,7 +138,7 @@ The term g is what the classical procedure of fictitious play would use in the g
 
 ## 9. For Lean
 
-Propositions 1 and 2 are small: a count, and an intermediate-value argument on finitely many margins. Proposition 3 is a count.
+In place: Propositions 1 to 3 and the example showing that the converse of Proposition 2 fails (`lean/StrategyLottery.lean`). The convergence is open, holds only under the leader rule, and is not a target.
 
 ## Computations
 

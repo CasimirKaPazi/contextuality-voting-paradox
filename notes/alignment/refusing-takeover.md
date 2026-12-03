@@ -1,6 +1,6 @@
 # When the Refusal of Takeover Is Forced
 
-*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6 and Lemma 3 are proved here by hand and are not checked in Lean; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
+*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6, Lemma 3 and Corollary 4 are proved here and checked in Lean (`lean/Takeover.lean`, `lean/PassedWeight.lean`); the statements on blocs and on consent among candidates are not; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
 
 ## 1. The question
 
@@ -17,7 +17,7 @@ There are n voters, n odd, and a series of m issues, each with two sides. A prof
 
   1/2 + C(n−1, (n−1)/2) / 2ⁿ,
 
-and under D_j every voter other than j with probability 1/2. So every voter other than j expects a strictly higher score under M, and the question "may j take over?" is answered no by n − 1 of n. *(Proved here; the numbers are computed.)*
+and under D_j every voter other than j with probability 1/2. So every voter other than j expects a strictly higher score under M, and the question "may j take over?" is answered no by n − 1 of n. *(Proved here and checked in Lean: `prop1`, with the counts `card_winM` and `card_winD`, in `lean/Takeover.lean`; the numbers are computed.)*
 
 *Proof.* A voter is on the winning side under M when at least (n−1)/2 of the other n − 1 share her side. By symmetry this has probability 1/2 plus half the probability that exactly (n−1)/2 of them do. Under D_j she wins when j shares her side. ∎
 
@@ -27,9 +27,9 @@ and under D_j every voter other than j with probability 1/2. So every voter othe
 
 This is a small case of a known theorem: among all thresholds a committee could adopt, simple majority alone gives a typical member the best chance of being on the winning side (Rae 1969; proved by Taylor 1969).
 
-**Proposition 2 (once the positions are known).** For n ≤ 5 there is no profile at which a strict majority of voters score strictly higher under some D_j than under M. For n = 7 and n = 9 there are such profiles. *(The first part is proved here and confirmed by exhaustive search for n = 3, m ≤ 5 and n = 5, m ≤ 4; the second is computed.)*
+**Proposition 2 (once the positions are known).** For n ≤ 5 there is no profile at which a strict majority of voters score strictly higher under some D_j than under M. For n = 7 and n = 9 there are such profiles. *(The first part is proved here, checked in Lean as `prop2` in `lean/Takeover.lean`, and confirmed by exhaustive search for n = 3, m ≤ 5 and n = 5, m ≤ 4. The second is computed; the example for n = 7 below is checked in Lean as `ex7_better`, the profiles for n = 9 are not.)*
 
-*Proof of the first part.* Let B be the set of issues on which j is in the minority. Outside B the two regimes decide alike. On an issue in B at most (n−3)/2 voters other than j share j's side. A voter other than j scores higher under D_j only if she shares j's side on more than half of B. Counting pairs of such a voter and an issue in B, the number k of these voters satisfies k·|B|/2 < |B|·(n−3)/2, so k ≤ n − 4. With j herself that is at most n − 3 voters, and a strict majority needs (n+1)/2. This is impossible for n ≤ 5. ∎
+*Proof of the first part.* Let B be the set of issues on which j is in the minority. Outside B the two regimes decide alike. On an issue in B at most (n−3)/2 voters other than j share j's side. A voter other than j scores higher under D_j only if she shares j's side on more than half of B. Counting pairs of such a voter and an issue in B, the number k of these voters satisfies k·|B|/2 < |B|·(n−3)/2, so k ≤ n − 4, and k = 0 when n = 3. With j herself that is at most max(1, n − 3) voters, and a strict majority needs (n+1)/2. This is impossible for n ≤ 5. ∎
 
 An example with n = 7 and m = 5, in which voters 2, 3, 4 and 5 score higher under the rule of voter 5 than under majority (2, 4, 2, 5 against 1, 3, 1, 2) (rows are voters, columns issues):
 
@@ -88,7 +88,7 @@ So in this setting competence can justify deciding alone, and the threshold is s
 
 What is the agent's competence, when it may have drifted without noticing? Let it be sound or drifted, and let x be everything it can observe of itself, its own estimate of its competence included.
 
-**Lemma 3 (self-evidence is bounded).** If P(x | sound) ≤ L · P(x | drifted) for every x, then after any x the log-odds that the agent is sound exceed the prior log-odds by at most log L. If drift cannot be detected from inside, L = 1, and nothing the agent observes of itself changes them. *(Proved here: Bayes' rule in odds form.)*
+**Lemma 3 (self-evidence is bounded).** If P(x | sound) ≤ L · P(x | drifted) for every x, then after any x the log-odds that the agent is sound exceed the prior log-odds by at most log L. If drift cannot be detected from inside, L = 1, and nothing the agent observes of itself changes them. *(Proved here: Bayes' rule in odds form. Checked in Lean: `lemma3` and `lemma3_one` in `lean/Takeover.lean`.)*
 
 The weight the agent can claim is therefore that of its effective competence, πp + (1−π)q, where p and q are its competence when sound and when drifted and π is the probability of soundness, which only evidence from outside can raise by more than log L. Against four overseers at 0.8, whose weights sum to 5.55 *(computed)*:
 
@@ -114,7 +114,7 @@ For an agent this gives: more autonomy on questions of fact and skill as trust i
 
 Lemma 3 was stated for the agent's view of itself. Its proof uses nothing about that view.
 
-**Corollary 4 (every observer).** For any observer, let L bound the ratio P(y | sound) / P(y | drifted) over everything y that this observer can take in. Then the observer's log-odds that the agent is sound can rise by at most log L. *(Proved here: the same line.)*
+**Corollary 4 (every observer).** For any observer, let L bound the ratio P(y | sound) / P(y | drifted) over everything y that this observer can take in. Then the observer's log-odds that the agent is sound can rise by at most log L. *(Proved here: the same line. The Lean statement `lemma3` is for any observer.)*
 
 An observer who cannot tell insight from its imitation has L = 1, and can grant no weight on that ground, however real the insight. Judging reliability requires reliability at judging. So where weight needs the assent of several, the one with the smallest L is the one who binds, and establishing trust means raising that observer's L: building something they can check.
 
@@ -161,7 +161,7 @@ The weak point is the unresolved debate. It is not an outcome and can change at 
 
 Let a walk start at an observer o. At a member i it stops with probability k_i > 0 and otherwise moves to one of the teachers i names, with given probabilities; a member who names no one has k_i = 1. The **weight of x from o** is the probability that the walk stops at x.
 
-**Proposition 5 (a ring gains nothing by itself).** Let R be a set of members who name only members of R. The total weight of R from o equals the probability that the walk from o ever enters R. It is zero when no chain of namings leads from o into R, and it does not change when namings inside R change or when members are added who are named only from within R. *(Proved here; checked numerically on an example.)*
+**Proposition 5 (a ring gains nothing by itself).** Let R be a set of members who name only members of R. The total weight of R from o equals the probability that the walk from o ever enters R. It is zero when no chain of namings leads from o into R, and it does not change when namings inside R change or when members are added who are named only from within R. *(Proved here; checked in Lean as `prop5`, `prop5_zero`, `prop5_inside` and `prop5_added` in `lean/PassedWeight.lean`; checked numerically on an example.)*
 
 *Proof.* Once in R the walk stays in R, and it stops with probability one since every k_i is positive. So the weight of R is the probability of entering R. Whether the walk enters R is settled before its first step inside R, and until then it uses only namings made outside R. ∎
 
@@ -169,7 +169,7 @@ So a ring carries, for a given observer, exactly the weight that the people this
 
 **The same structure in delegation.** A consensus procedure may draw a random sample to stand in for the whole group, and let each person drawn pass the seat to someone else, who may pass it on again (CORE paper, Section 13.2). Then the walk above starts at a uniformly drawn member, and "stops" means that the holder serves.
 
-**Proposition 6 (seats).** If every holder serves with the same probability a and otherwise passes the seat according to a fixed rule P, the probability that a given member ends with the seat is that member's PageRank for P with damping 1 − a and uniform restart (Brin and Page 1998). *(Proved here; compared numerically.)*
+**Proposition 6 (seats).** If every holder serves with the same probability a and otherwise passes the seat according to a fixed rule P, the probability that a given member ends with the seat is that member's PageRank for P with damping 1 − a and uniform restart (Brin and Page 1998). *(Proved here; checked in Lean as `prop6`, with `pageRank_unique`, in `lean/PassedWeight.lean`; compared numerically.)*
 
 *Proof.* The seat is served after a number of passes that is geometric with parameter a. So the distribution of the final holder is a·Σ_t (1−a)^t u P^t with u uniform, which is the series for the PageRank vector. ∎
 
@@ -204,7 +204,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 
 ## 8. For Lean
 
-All the statements are small: the formula of Proposition 1 as a count over the other voters' positions; the first part of Proposition 2 by the counting argument, with the example for n = 7 as a decidable check; Lemma 3 and Corollary 4 from Bayes' rule on a finite space; Propositions 5 and 6 for a finite absorbing chain, the second as an identity of two geometric series.
+In place: Propositions 1 and 2 with the example for n = 7, Lemma 3 and Corollary 4 (`lean/Takeover.lean`); Propositions 5 and 6 (`lean/PassedWeight.lean`). Not formalised: the profiles for n = 9 of Proposition 2; in the passage on blocs, how often two voters agree and the value of the random ballot (both small), and the tables, which could be checked as decidable statements for given sizes and rational r; that the threshold on blocs always exceeds one half, which is not proved by hand either. The decomposition used in Section 5 is in `lean/CoreDraw.lean`.
 
 ## Computations
 
