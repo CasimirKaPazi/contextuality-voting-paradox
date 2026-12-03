@@ -41,8 +41,9 @@
   `scripts/lottery_lotteries/check_counterexample.py`. Harfe's own Lean proof
   was neither built nor used.
 
-  Proposition 2 and Corollary 3 are in `LotteryLimits.lean`. Not here:
-  Proposition 5 and Corollary 6, Theorem 7, and Theorem 8.
+  Proposition 2 and Corollary 3 are in `LotteryLimits.lean`, Proposition 5,
+  Corollary 6 and Theorem 7 in `LotterySupport.lean`, and Theorem 8 in
+  `LotteryDiffuse.lean`.
 -/
 
 module
