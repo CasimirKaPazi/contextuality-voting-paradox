@@ -1,6 +1,6 @@
 # When the Refusal of Takeover Is Forced
 
-*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6, Lemma 3 and Corollary 4 are proved here and checked in Lean (`lean/Takeover.lean`, `lean/PassedWeight.lean`), and so are the statements on blocs that are marked so (`lean/Blocs.lean`); those on consent among candidates are not; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
+*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6, Lemma 3 and Corollary 4 are proved here and checked in Lean; Proposition 7 is proved here and not yet checked (`lean/Takeover.lean`, `lean/PassedWeight.lean`), and so are the statements on blocs that are marked so (`lean/Blocs.lean`); those on consent among candidates are not; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
 
 ## 1. The question
 
@@ -149,9 +149,27 @@ For 7 participants and four candidates the sequential variant, in which smaller 
 
 Three things follow *(interpretation)*.
 
-- *The two floors measure different things.* The proportional share is a guarantee to each participant and is low in total. The majoritarian level is high in total and leaves a quarter to almost half of the participants below their share. Neither improves on the other for everyone.
+- *The two floors measure different things.* The proportional share is a guarantee to each participant and is low in total. The majoritarian level is high in total and leaves a quarter to almost half of the participants below their share. At a single decision with positions known, neither improves on the other for everyone; over issues still open the picture changes (Proposition 7 below).
 - *With few unrelated options consent adds little.* Among 31 participants someone almost always loses from any change, so the random ballot stands. Agreement needs options between the favourites, and attitudes that prefer a sure middle to a gamble; where those exist it adds much more (*CORE and the Formal Results*, Sections 3b to 3e).
 - *A larger common share closes the gap by itself.* As interests align, favourites coincide and the random ballot approaches the best candidate without any agreement.
+
+**From the proportional share to majority rule.** The table compares the two floors at one decision, with everyone's position known. Over a series of issues whose positions are still open, the comparison changes, in the setting of Section 2.
+
+**Proposition 7 (majority as an agreement).** Let n ≥ 3 voters, n odd, have independent positions on an issue, each side equally likely. Then every voter is on the winning side with a strictly higher probability under majority than under the random ballot: 1/2 + C(n−1, (n−1)/2)/2ⁿ against 1/2 + 1/(2n). *(Proved here.)*
+
+*Proof.* The first value is Proposition 1. Under the random ballot a voter wins when she is drawn, with probability 1/n, and otherwise with probability 1/2. The middle binomial coefficient is the largest of the n coefficients C(n−1, k), which add up to 2^(n−1), so it is at least 2^(n−1)/n, strictly more for n ≥ 3. ∎
+
+So while the future is open, replacing the random ballot by majority rule is an improvement for every single voter, and therefore something all can consent to. Majority rule is then reached from the proportional share by agreement, and is not a second principle beside it.
+
+With two blocs the agreement can break down *(computed with `blocs.py`; the values for the larger bloc are in the table of Section 2)*. The larger bloc does better under majority than under the random ballot at every tightness. The smaller bloc does better under the random ballot once the blocs are tight enough:
+
+| blocs | 5 and 4 | 11 and 10 | 51 and 50 | 60 and 41 | 9 and 4 | 30 and 3 |
+|---|---|---|---|---|---|---|
+| smaller bloc prefers the random ballot from r = | 0.76 | 0.83 | 0.89 | 0.47 | 0.55 | 0.33 |
+
+The smaller and the more outnumbered a group that votes together, the earlier it has reason to withhold its consent to majority rule and to keep its proportional share.
+
+*Interpretation.* The two floors are thereby ordered by one condition. Where majorities form anew on each issue, everyone agrees to majority rule, the refusal of takeover is nearly unanimous (Proposition 1), and the proportional share is the fallback that is never needed. Where a group expects to be outvoted persistently, it has no reason to agree, and the proportional share is what it can still insist on. Majority rule imposed on such a group is not an agreement; in the terms of this note it is closer to a takeover by the larger bloc.
 
 ## 6. Weight from where one stands
 
@@ -210,7 +228,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 
 ## 8. For Lean
 
-In place: Propositions 1 and 2 with the example for n = 7, Lemma 3 and Corollary 4 (`lean/Takeover.lean`); Propositions 5 and 6 (`lean/PassedWeight.lean`); on blocs, how often two voters agree, the value of the random ballot and that the threshold exceeds one half (`lean/Blocs.lean`). Not formalised: the profiles for n = 9 of Proposition 2, and the tables on blocs, which could be checked as decidable statements for given sizes and rational r. The decomposition used in Section 5 is in `lean/CoreDraw.lean`.
+In place: Propositions 1 and 2 with the example for n = 7, Lemma 3 and Corollary 4 (`lean/Takeover.lean`); Propositions 5 and 6 (`lean/PassedWeight.lean`); on blocs, how often two voters agree, the value of the random ballot and that the threshold exceeds one half (`lean/Blocs.lean`). Not formalised: the profiles for n = 9 of Proposition 2, and the tables on blocs, which could be checked as decidable statements for given sizes and rational r. The decomposition used in Section 5 is in `lean/CoreDraw.lean`. Proposition 7 is small and not formalised: the comparison of the middle binomial coefficient with the average.
 
 ## Computations
 

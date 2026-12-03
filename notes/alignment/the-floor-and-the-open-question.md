@@ -141,6 +141,15 @@ mechanism standing above its members. They may change it whenever they agree
 to, and a group that tried to use it for domination would find the others no
 longer bound.
 
+*Addition, 4 December 2026.* The floor of section 6 and the fair baseline of
+this section are connected. While positions on future issues are open, every
+single voter does better under majority rule than under the proportional
+lottery, so majority rule is itself something all can agree to, starting
+from the baseline. A group that expects to be outvoted persistently does
+better keeping its proportional share and has no reason to agree; majority
+rule imposed on it is then closer to a takeover than to an agreement
+(*When the Refusal of Takeover Is Forced*, Section 5, Proposition 7).
+
 Humanity is, at present, above a much lower floor (no mutual destruction)
 and below this one.
 
