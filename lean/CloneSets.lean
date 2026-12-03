@@ -47,9 +47,9 @@
     that is not a node is a union of several, but not all, children of the
     smallest node that contains it.
 
-  Not here: the three kinds of children (Chein, Habib and Maurer 1981),
-  which the theorem cited in the note gives, the rest of Step 3 (b) on the
-  kinds and of (c), and the order drawn along the tree.
+  The three kinds of children, the tree itself and the rest of Step 3 (b) and
+  (c) are in `CloneTree.lean`, the order drawn along a tree in
+  `CloneOrder.lean`.
 -/
 
 module

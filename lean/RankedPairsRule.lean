@@ -39,7 +39,8 @@
   strengths `strengthC`. A ballot that comes up again changes no comparison
   (`strengthC_dup`, `strengthC_newImgs`) and no sign of a strength
   (`zeros_lt_iff`), so the order of the pairs is the same (`ordOf_congr`).
-  As in `CloneOrder.lean`, the relation of the two trees is a hypothesis.
+  As in `CloneOrder.lean`, the relation of the two trees is a hypothesis here;
+  `CloneTreeRules.prop19` is the statement without it.
 
   `shape` collects the facts about one draw that the Schulze method uses as
   well (`SchulzeRule.lean`).

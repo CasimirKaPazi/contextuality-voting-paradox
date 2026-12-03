@@ -1,6 +1,6 @@
 # Outside work and possible Lean targets
 
-Survey date: 2026-12-01. Status: candidates to explore, nothing here is started.
+Survey date: 2026-12-01. Status: candidates to explore; only Section 3.2 has been taken up (see there).
 
 This note looks outward. `lean/roadmap.md` says what remains to be formalised of
 the project's own results, and `notes/alignment/roadmap.md` sets the threads
@@ -39,8 +39,10 @@ here. `Gibbard1977.lean`, `RandomDictatorship.lean` and `Strassen.lean` may be
 the only ones. Offering them to EconCSLib or Mathlib would make the project
 visible to the people most able to help with formalization, which the README
 names as the bottleneck. Conversely, the theorems the Lean roadmap takes as
-hypotheses (Gibbard 1978 Corollary 2; Ehlers, Peters and Storcken; Chein, Habib
-and Maurer; Pfaffians) could be posted there as open formalization targets.
+hypotheses (Gibbard 1978 Corollary 2; Ehlers, Peters and Storcken), the theorem of
+Chein, Habib and Maurer for arbitrary families (proved here only for the clone sets of
+rankings, `CloneTree.lean`) and Pfaffians could be posted there as open formalization
+targets.
 Whether any of these already exists elsewhere was not searched.
 
 ## 2. Targets that connect to the threads

@@ -27,7 +27,8 @@
 
   As in `RankedPairsRule.lean`, the voters are drawn all, each once, in a
   uniformly random order, and the relation of the two trees is a
-  hypothesis. `schRule_eq_ballots`: this is the rule in the note's form
+  hypothesis here (`CloneTreeRules.prop20` is the statement without it).
+  `schRule_eq_ballots`: this is the rule in the note's form
   (`schRuleC`), with the ballots drawn until each has come up, since the
   winners depend only on how the strengths compare (`topW_congr`).
 

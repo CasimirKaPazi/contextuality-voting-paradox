@@ -29,15 +29,17 @@
     `ClonesMaximal.CloneMargins` and the ballots of p′ of the form of Step
     1 (`Narrowing.Form`).
 
-  What is taken as hypotheses: that the trees of p and p′ are related by
-  `xp`. In the note this is the structural part of Step 3 (b) and (c): the
+  What is taken as hypotheses here: that the trees of p and p′ are related by
+  `xp`, or, in `clones_ruleR`, that the orders drawn along them correspond.
+  `CloneTree.lean` proves the latter for the trees of clone sets of a profile,
+  and `CloneTreeRules.lean` states the propositions without the hypothesis. In the note this is the structural part of Step 3 (b) and (c): the
   decomposition tree of a family of sets closed as in Step 3 (a) (Chein,
   Habib and Maurer 1981, with the clause that a clone set that is not a
   node is a union of children of a node of the second or third kind), the
   exclusion of the third kind by `CloneSets.third_kind`, and the
   correspondence of clone sets of (b) (`CloneSets.replace`,
-  `CloneSets.preimage_image`). The decomposition tree is not defined
-  here. Likewise, as in `NarrowingRule.lean`, the margins enter with
+  `CloneSets.preimage_image`). The decomposition tree is defined in
+  `CloneTree.lean` (`CloneTree.Dec`) and not here. Likewise, as in `NarrowingRule.lean`, the margins enter with
   `CloneMargins` and the ballots with `Form`.
 -/
 
@@ -624,21 +626,20 @@ lemma order_step {S : Set (Option O → ℝ)} {E' : Set (X → ℝ)} (hS : IsCom
 variable {β γ : Type*} [DecidableEq β] [DecidableEq γ]
 
 omit [DecidableEq X] in
-/-- **Condition 1′ with the order drawn along the tree**, for compact
-    nonempty sets F of lotteries of p and E of divisions. The tree t of p
-    has every candidate as a leaf exactly once; the tree of p′ is
-    `xp blk R t`, where the leaves of `blk` and of R are the clones, each
-    once. The ballots are as in `NarrowingRule.clones_rule`. -/
-theorem clones_ruleT {F : Set (Option O → ℝ)} {E' : Set (X → ℝ)} (hF : IsCompact F)
+/-- **Condition 1′ with orders that correspond**, for compact nonempty sets F
+    of lotteries of p and E of divisions. The tree t of p has every candidate
+    as a leaf exactly once; the orders drawn along the tree t′ of p′
+    correspond to those drawn along t (`Rel`). The ballots are as in
+    `NarrowingRule.clones_rule`. -/
+theorem clones_ruleR {F : Set (Option O → ℝ)} {E' : Set (X → ℝ)} (hF : IsCompact F)
     (hFne : F.Nonempty) (hF0 : ∀ s ∈ F, 0 ≤ s none) (hE : IsCompact E') (hEne : E'.Nonempty)
     (hEd : Narrowing.Div E')
     (w : β → ℝ) {D : Finset β} (hpos : ∀ b ∈ D, 0 < w b)
     (bal' : β → List (Finset (O ⊕ X))) (bal : γ → List (Finset (Option O))) (m : β → γ)
     (rX : β → List (Finset X)) (hform : ∀ b, Form (bal' b) (bal (m b)) (rX b))
     (t : Tr (Option O)) (hnd : (leaves t).Nodup) (hall : ∀ c, c ∈ leaves t)
-    (blk : Tr (O ⊕ X)) (R : List (Tr (O ⊕ X))) (hblk : (leaves blk).Perm (Xs O X))
-    (hR : (R.flatMap leaves).Perm (Xs O X)) :
-    merge (ruleT w D bal' (tensor F E') (xp blk R t)) =
+    (t' : Tr (O ⊕ X)) (hrel : Rel (Option O → ℝ) (Xs O X) (dist t') (dist t) (leaves t)) :
+    merge (ruleT w D bal' (tensor F E') t') =
       ruleT (fun c => ∑ b ∈ D.filter (fun b => m b = c), w b) (D.image m) bal F t := by
   show mergeL _ = _
   unfold ruleT
@@ -658,9 +659,29 @@ theorem clones_ruleT {F : Set (Option O → ℝ)} {E' : Set (X → ℝ)} (hF : I
   have hSc := narrowSeq_compact (s.map (bal ∘ m)) hF hFne
   have hEc := narrowSeq_compact (s.map rX) hE hEne
   rw [hS, E_lin, hseq]
-  exact rel_xp blk R hblk hR t _ _ fun o' o hc hp => order_step hSc.1 hSc.2
+  exact hrel _ _ fun o' o hc hp => order_step hSc.1 hSc.2
     (fun q hq => hF0 q (narrowSeq_subset _ F hq)) hEc.1 hEc.2
     (fun e he => hEd e (narrowSeq_subset _ E' he)) hnd hall hc hp
+
+omit [DecidableEq X] in
+/-- **Condition 1′ with the order drawn along the tree**, for compact
+    nonempty sets F of lotteries of p and E of divisions. The tree t of p
+    has every candidate as a leaf exactly once; the tree of p′ is
+    `xp blk R t`, where the leaves of `blk` and of R are the clones, each
+    once. The ballots are as in `NarrowingRule.clones_rule`. -/
+theorem clones_ruleT {F : Set (Option O → ℝ)} {E' : Set (X → ℝ)} (hF : IsCompact F)
+    (hFne : F.Nonempty) (hF0 : ∀ s ∈ F, 0 ≤ s none) (hE : IsCompact E') (hEne : E'.Nonempty)
+    (hEd : Narrowing.Div E')
+    (w : β → ℝ) {D : Finset β} (hpos : ∀ b ∈ D, 0 < w b)
+    (bal' : β → List (Finset (O ⊕ X))) (bal : γ → List (Finset (Option O))) (m : β → γ)
+    (rX : β → List (Finset X)) (hform : ∀ b, Form (bal' b) (bal (m b)) (rX b))
+    (t : Tr (Option O)) (hnd : (leaves t).Nodup) (hall : ∀ c, c ∈ leaves t)
+    (blk : Tr (O ⊕ X)) (R : List (Tr (O ⊕ X))) (hblk : (leaves blk).Perm (Xs O X))
+    (hR : (R.flatMap leaves).Perm (Xs O X)) :
+    merge (ruleT w D bal' (tensor F E') (xp blk R t)) =
+      ruleT (fun c => ∑ b ∈ D.filter (fun b => m b = c), w b) (D.image m) bal F t :=
+  clones_ruleR hF hFne hF0 hE hEne hEd w hpos bal' bal m rX hform t hnd hall _
+    (rel_xp blk R hblk hR t)
 
 omit [DecidableEq X] in
 /-- **Condition 1′ of Proposition 11**: maximal lotteries on rankings with
