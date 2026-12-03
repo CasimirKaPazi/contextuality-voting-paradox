@@ -40,6 +40,7 @@
 
   Not here: that the families at eight voters extend to empirical models, so
   that the draws of two joins agree on the profiles they share (Section 3d).
+  That is in `ConsistencyModels.lean`, for the joins and with another rule.
 -/
 
 module
