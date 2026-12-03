@@ -65,6 +65,17 @@ A ruler from the other bloc gives 0.5 throughout. Three things follow.
 
 So the refusal of takeover by majority vote needs majorities that form anew on each issue. Where a majority stands fixed, majority rule is already rule by a group, and a ruler from that group is a small further step which the group itself may welcome. What remains for everyone in that case is the guarantee of the random ballot, a proportional share, which is the baseline that a consensus procedure such as CORE falls back on. *(The last two sentences are interpretation.)*
 
+**Not knowing which bloc will be the larger.** A ruler outlasts a majority. Let a voter give her bloc the chance q of being the larger one, whenever that matters, and compare two standing rules: takeovers are allowed, and the larger bloc installs a ruler of its own for good; or they are refused, and issues are decided by majority for good. Refusing is the better rule for her as long as q stays below a threshold *(computed from the exact values above)*:
+
+| blocs | r = 0.5 | 0.7 | 0.9 | 0.95 | 0.99 |
+|---|---|---|---|---|---|
+| 5 and 4 | always | always | 0.93 | 0.88 | 0.84 |
+| 11 and 10 | always | 0.96 | 0.69 | 0.65 | 0.62 |
+| 51 and 50 | always | 0.81 | 0.59 | 0.55 | 0.53 |
+| 60 and 41 | always | always | always | always | always |
+
+The threshold is above one half in every case computed (17 pairs of sizes, r from 0.01 to 0.99), and approaches one half as the blocs become perfectly tight. It exceeds one half exactly when majority rule, averaged over being in the larger and in the smaller bloc, beats a ruler from a bloc chosen by a fair coin; that this always holds is not proved. Since the two blocs' chances add up to one, at most one bloc can be above the threshold, and a voter who gives her side an even chance refuses. So the refusal returns for voters who are unsure enough of staying in the majority, and it is lost only for a bloc that is confident of it. This is the first finding of this section again, one level up: what forces the refusal is not knowing one's future position.
+
 ## 3. A common aim
 
 Now every issue has a right answer that all want, and each judge is right independently with a known probability. The optimal rule is a weighted majority in which a judge of competence p has weight log(p/(1−p)) (Nitzan and Paroush 1982). Hence one judge deciding alone is optimal exactly when her weight exceeds the sum of all the others'. *(The rule is cited; the consequence is immediate.)*
@@ -163,7 +174,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 ## 7. What is not shown
 
 - **Mixed decisions.** Real decisions combine a common aim with conflicting interests. The models treat them apart, and nothing here says how to separate the two in a given case. A ruler could present a conflict of interests as a question of competence.
-- **Blocs beyond two.** Section 2 treats two blocs with fixed sizes and one degree of tightness. Several blocs, blocs that change in size, and voters unsure which bloc will be the larger are not treated; the last may restore the refusal, since a ruler outlasts a majority.
+- **Blocs beyond two.** Section 2 treats two blocs with fixed sizes and one degree of tightness. Several blocs, and blocs whose sizes drift in a definite way, are not treated; uncertainty about which bloc is the larger is treated only as a single chance.
 - **Unequal stakes.** Every issue counts the same, and nothing is irreversible. Both matter for the argument in the essay and are absent here.
 - **The overseers.** Their competence and independence are assumed. They may drift too, and their errors may be correlated. Who verifies them is the regress of *What Cannot Be Defined from Inside*.
 - **Learning over time.** With drift, an agent's errors are correlated across issues, and overseers could learn from disagreements. The tables treat one issue at a time.

@@ -19,6 +19,12 @@ ballot, or under a ruler of her own bloc, than under majority, and the range
 of r in which a member of the larger bloc does better under a ruler of her
 own bloc than under majority.
 
+Last, the same choice for a voter who does not know which bloc will be the
+larger. With probability q her bloc is the larger one, whenever that matters.
+If takeovers are allowed, the larger bloc installs a ruler of its own for
+good; if not, issues are decided by majority for good. Printed: the largest q
+at which she still prefers to refuse.
+
 Used in notes/alignment/refusing-takeover.md, Section 2.
 Standard library only. Run time: seconds.
 """
@@ -66,6 +72,20 @@ def table(a, b, r):
     return out
 
 
+def refusal_threshold(a, b, r):
+    """Largest chance q of belonging to the larger bloc at which refusing
+    takeovers is at least as good as allowing them; None if refusing is
+    better for every q."""
+    t = table(a, b, r)
+    v_large, v_small, ruler = t["a"][0], t["b"][0], 0.5 + r * r / 2
+    # refuse: q v_large + (1 - q) v_small;  allow: q ruler + (1 - q) / 2
+    slope = (ruler - 0.5) - (v_large - v_small)
+    if slope <= 0:
+        return None
+    q = (v_small - 0.5) / slope
+    return None if q >= 1 else q
+
+
 if __name__ == "__main__":
     for a, b in ((5, 4), (6, 5), (9, 4), (51, 50), (60, 41)):
         print(f"blocs of {a} and {b}")
@@ -86,3 +106,13 @@ if __name__ == "__main__":
                   if table(a, b, k / 100)["a"][1] > table(a, b, k / 100)["a"][0] + 1e-12]
         print("   larger bloc prefers a ruler of its own to majority "
               + (f"for r from {window[0]} to {window[-1]}" if window else "for no r"))
+
+    print("refusing takeovers is preferred while the chance of being in the")
+    print("larger bloc is below (a dash: for every chance)")
+    print("   blocs      r = 0.5    0.7    0.9   0.95   0.99")
+    for a, b in ((5, 4), (11, 10), (51, 50), (60, 41)):
+        cells = []
+        for r in (0.5, 0.7, 0.9, 0.95, 0.99):
+            q = refusal_threshold(a, b, r)
+            cells.append("    -  " if q is None else f"{q:7.2f}")
+        print(f"   {a:>2} and {b:<2} " + "".join(cells))

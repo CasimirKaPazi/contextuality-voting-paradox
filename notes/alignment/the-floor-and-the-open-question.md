@@ -112,8 +112,10 @@ future, which is why the decision has to be the ongoing one described below
 *Addition, 3 December 2026.* The refusal also needs majorities that form anew
 on each issue. Where two tight blocs of nearly equal size stand fixed, the
 larger does better under a ruler of its own than under majority rule, and
-would vote to allow one. What then remains for everyone is a proportional
-share, the baseline of section 7 (same note, Section 2, "Blocs").
+would vote to allow one, unless its members are unsure enough of remaining
+the larger: a ruler outlasts a majority. What remains for everyone in any
+case is a proportional share, the baseline of section 7 (same note, Section
+2, "Blocs").
 
 The temptation is real and individual. Each can ask what their chance is of
 being the one who rules. A lottery over rulers is random dictatorship, the
