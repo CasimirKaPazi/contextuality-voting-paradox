@@ -109,6 +109,12 @@ future, which is why the decision has to be the ongoing one described below
 (*When the Refusal of Takeover Is Forced*,
 [refusing-takeover.md](refusing-takeover.md), Propositions 1 and 2).
 
+*Addition, 3 December 2026.* The refusal also needs majorities that form anew
+on each issue. Where two tight blocs of nearly equal size stand fixed, the
+larger does better under a ruler of its own than under majority rule, and
+would vote to allow one. What then remains for everyone is a proportional
+share, the baseline of section 7 (same note, Section 2, "Blocs").
+
 The temptation is real and individual. Each can ask what their chance is of
 being the one who rules. A lottery over rulers is random dictatorship, the
 only scheme that is strategyproof and never picks a dominated option

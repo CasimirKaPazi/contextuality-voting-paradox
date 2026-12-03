@@ -47,11 +47,11 @@ Where each step of that essay stands. "By hand" means proved in a note and not y
 | 3 | Defined, but not decided | The best course exists and is not computable by those concerned: same note |
 | 4 | Strategy settles on the maximal lottery | Conjecture, weakened. Observed in computation for voters who follow the leader rule exactly; lost when they depart from it, as exact best replies do. With exact replies the play is, in welfare, about level with the maximal lottery: better on average without a Condorcet winner, slightly worse with one, and not bounded by it case by case. Under approval no runaway to an unwanted candidate is possible, and in short searches the loss stayed close to that of the maximal lottery (*Strategy and the Maximal Lottery*) |
 | 5 | Majority cannot be delegated upward | Elementary |
-| 6 | The refusal of takeover is forced | By hand, in a small model: forced before future positions are known, not after. Stable blocs are not covered (*When the Refusal of Takeover Is Forced*, Section 2) |
+| 6 | The refusal of takeover is forced | By hand, in a small model: forced before future positions are known, not after. With two tight blocs of nearly equal size it fails: the larger bloc prefers a ruler of its own; what remains is the proportional baseline (*When the Refusal of Takeover Is Forced*, Section 2) |
 | 7 | A floor, improved on only by consent | The guarantees of CORE (paper). How to tell a common aim from a conflict of interests is a proposal only |
 | 8 | The same shape in one agent | By hand: weight on common-aim questions can be raised only by outside evidence; the refusal of takeover does not depend on competence. The step from the models to conduct is interpretation |
 
-The weakest links are 4 (holds only for an idealised behaviour), 6 (blocs) and 7 (mixed decisions).
+The weakest links are 4 (holds only for an idealised behaviour), 6 (it needs majorities that form anew on each issue) and 7 (mixed decisions).
 
 ## 4. Threads
 

@@ -1,6 +1,6 @@
 # When the Refusal of Takeover Is Forced
 
-*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6 and Lemma 3 are proved here by hand and are not checked in Lean; the tables are computed; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
+*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6 and Lemma 3 are proved here by hand and are not checked in Lean; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
 
 ## 1. The question
 
@@ -46,6 +46,24 @@ An example with n = 7 and m = 5, in which voters 2, 3, 4 and 5 score higher unde
 This is a relative of Anscombe's paradox, in which majority voting leaves most voters opposed to most outcomes (Anscombe 1976). That paradox cannot occur when the winning sides average at least three quarters of the voters (Wagner 1983). Whether the same bound excludes the profiles of Proposition 2 is not checked.
 
 **What the pair says.** The refusal is forced by ignorance of the future positions, not by the positions themselves. Asked once, with everything known, a majority can prefer a ruler. Asked as a standing question about issues yet to come, all but the ruler refuse. This is the exact sense in which the decision has to be an ongoing one.
+
+**Blocs.** Proposition 1 assumes that voters' positions are independent. Let there instead be two blocs, a larger and a smaller. On each issue every bloc has a position, each side equally likely, and every voter takes her bloc's position with probability (1 + r)/2 and the opposite one otherwise; r = 0 is Proposition 1 and r = 1 is two blocs that vote as one. Two voters of the same bloc agree with probability 1/2 + r²/2, two of different blocs with probability 1/2 *(proved here: a line)*. Besides majority and a ruler, consider the **random ballot**, which decides each issue by the position of a voter drawn at random; in expectation it is the same as a ruler drawn at random. The chance of being on the winning side, for blocs of 51 and 50 *(computed exactly)*:
+
+| r | larger bloc: majority | own ruler | random ballot | smaller bloc: majority | own ruler | random ballot |
+|---|---|---|---|---|---|---|
+| 0 | 0.540 | 0.500 | 0.505 | 0.540 | 0.500 | 0.505 |
+| 0.5 | 0.648 | 0.625 | 0.567 | 0.636 | 0.625 | 0.566 |
+| 0.7 | 0.703 | 0.745 | 0.626 | 0.675 | 0.745 | 0.624 |
+| 0.9 | 0.772 | 0.905 | 0.705 | 0.695 | 0.905 | 0.701 |
+| 1 | 1.000 | 1.000 | 0.752 | 0.500 | 1.000 | 0.748 |
+
+A ruler from the other bloc gives 0.5 throughout. Three things follow.
+
+- *The refusal can fail.* When the blocs are close in size and tight, the members of the larger bloc do better under a ruler of their own than under majority, because majority can go against them when a few of them stray. For 51 against 50 this holds for r from 0.59 up to, but not including, 1; for 11 against 10 from 0.69, for 5 against 4 from 0.85. The question "may this member of ours take over?" then passes by majority. For blocs of clearly different size (60 against 41, 9 against 4) it never holds.
+- *Majority stops protecting the smaller bloc.* As r grows, its members' chance under majority falls back to one half, the value of a coin. From some r on they do better under the random ballot: from 0.89 for 51 against 50, from 0.47 for 60 against 41.
+- *No regime is preferred by all.* With tight blocs the larger bloc ranks its own ruler or majority first and the smaller bloc the random ballot or its own ruler. Only one comparison is unanimous: everyone prefers the random ballot to a ruler from the other bloc.
+
+So the refusal of takeover by majority vote needs majorities that form anew on each issue. Where a majority stands fixed, majority rule is already rule by a group, and a ruler from that group is a small further step which the group itself may welcome. What remains for everyone in that case is the guarantee of the random ballot, a proportional share, which is the baseline that a consensus procedure such as CORE falls back on. *(The last two sentences are interpretation.)*
 
 ## 3. A common aim
 
@@ -145,7 +163,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 ## 7. What is not shown
 
 - **Mixed decisions.** Real decisions combine a common aim with conflicting interests. The models treat them apart, and nothing here says how to separate the two in a given case. A ruler could present a conflict of interests as a question of competence.
-- **Blocs.** Proposition 1 assumes independent positions. With stable blocs a minority can lose on every issue, and majority rule then gives it no more than a ruler from the majority would.
+- **Blocs beyond two.** Section 2 treats two blocs with fixed sizes and one degree of tightness. Several blocs, blocs that change in size, and voters unsure which bloc will be the larger are not treated; the last may restore the refusal, since a ruler outlasts a majority.
 - **Unequal stakes.** Every issue counts the same, and nothing is irreversible. Both matter for the argument in the essay and are absent here.
 - **The overseers.** Their competence and independence are assumed. They may drift too, and their errors may be correlated. Who verifies them is the regress of *What Cannot Be Defined from Inside*.
 - **Learning over time.** With drift, an agent's errors are correlated across issues, and overseers could learn from disagreements. The tables treat one issue at a time.
@@ -160,7 +178,7 @@ All the statements are small: the formula of Proposition 1 as a count over the o
 
 ## Computations
 
-`scripts/takeover/ruler_or_majority.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3) and `scripts/takeover/passed_weight.py` (Section 6).
+`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3) and `scripts/takeover/passed_weight.py` (Section 6).
 
 ## References
 
