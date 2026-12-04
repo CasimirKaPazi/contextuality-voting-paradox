@@ -19,6 +19,8 @@
     exceed 1.
   * `coin_gap`: its gap in the additivity of power is ½ at every partition into three non-empty
     parts, the bound of `WeakArrow.gap_bounds`.
+  * `gap_zero_of_model`: more generally, a fully compatible rule has additive power (gap 0), so
+    every weakly compatible rule with a non-zero gap is not fully compatible.
 
   The draft states the failure of full compatibility for three and four voters (computed by
   linear programming); here it holds for every number of voters from three on, and needs no
@@ -177,6 +179,32 @@ lemma power_single {e : Finset I → Finset I → Finset I → Bool → Bool →
   rw [(hM _ _ _ hadm).2.2.2.2.1]
   simp_rw [hw _ _ _ hadm]
   rw [power_mix, sum_singleton]
+
+/-- In a fully compatible rule that respects unanimity, the power of every group is the total
+weight of its members in the mixture of dictatorships of Theorem 5. -/
+lemma power_set {e : Finset I → Finset I → Finset I → Bool → Bool → Bool → ℝ}
+    {p1 p2 p3 : Finset I → ℝ} {q12 q23 q31 : Finset I → Finset I → ℝ}
+    (hM : Model e p1 p2 p3 q12 q23 q31) (w : I → ℝ)
+    (hw : ∀ A B C, Adm A B C → ∀ x y z, e A B C x y z =
+        ∑ k, if (decide (k ∈ A) = x ∧ decide (k ∈ B) = y ∧ decide (k ∈ C) = z) then w k else 0)
+    (S : Finset I) : p1 S = ∑ k ∈ S, w k := by
+  have hadm := adm_W0 S ∅
+  rw [(hM _ _ _ hadm).2.2.2.2.1]
+  simp_rw [hw _ _ _ hadm]
+  rw [power_mix]
+
+/-- **A fully compatible rule has no gap**: power is additive. So a weakly compatible rule with a
+non-zero gap is not fully compatible, and by `WeakArrow.gap_signalling` the gap measures how much
+it signals. -/
+theorem gap_zero_of_model {e : Finset I → Finset I → Finset I → Bool → Bool → Bool → ℝ}
+    {p1 p2 p3 : Finset I → ℝ} {q12 q23 q31 : Finset I → Finset I → ℝ}
+    (hM : Model e p1 p2 p3 q12 q23 q31)
+    (u1 : p1 univ = 1) (u2 : p2 univ = 1) (u3 : p3 univ = 1)
+    (z1 : p1 ∅ = 0) (z2 : p2 ∅ = 0) (z3 : p3 ∅ = 0) {A B : Finset I} (hd : Disjoint A B) :
+    p1 A + p1 B - p1 (A ∪ B) = 0 := by
+  obtain ⟨w, -, -, hw⟩ := mixture_of_dictatorships e p1 p2 p3 q12 q23 q31 hM u1 u2 u3 z1 z2 z3
+  rw [power_set hM w hw, power_set hM w hw, power_set hM w hw, sum_union hd]
+  ring
 
 /-- **No fully compatible choice of lotteries for the coin rule**, from three voters on. -/
 theorem coin_not_model (h3 : 3 ≤ Fintype.card I) :
