@@ -60,7 +60,7 @@ The first reading has a general part and a part that depends on the scenario. Wh
 
 The three that remain, whether there is an empirical model, a global section, and a symmetric global section, are ordered: a symmetric global section is a global section, and a global section is an empirical model. So exactly four patterns of answers are possible, and they are the four levels.
 
-*Proof.* A global section is a non-contextual model, and the distribution behind a non-contextual model has a global section in its support. For an empirical model $e$, each $g \cdot e$ is an empirical model, since $G$ takes contexts to contexts and admissible values to admissible values, and a mixture of compatible families is compatible; the uniform mixture over $G$ is symmetric. The third statement is Proposition 1 together with the first. $\square$
+*Proof.* A global section is a non-contextual model, and the distribution behind a non-contextual model has a global section in its support. For an empirical model $e$, each $g \cdot e$ is an empirical model, since $G$ takes contexts to contexts and admissible values to admissible values, and a mixture of compatible families is compatible; the uniform mixture over $G$ is symmetric. The third statement is Proposition 1 together with the first. $\square$ (Checked in Lean, `lean/Scenarios.lean`: `nonContextual_iff`, `symModel_iff`, `symNonContextual_iff`, and `levels` for the four patterns. The second statement uses that $G$ acts on variables and values, so that its action on joint values commutes with restriction (`Symmetry.Lawful`); for Arrow's scenario this is `voters_lawful` in `lean/ArrowScenario.lean`.)
 
 The levels therefore record everything about the existence of solutions with and without symmetry. Four distinctions are of a different kind, and are noted where they occur:
 
@@ -292,7 +292,7 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 | Proposition 1 (division) | proved here, elementary | `lean/Scenarios.lean` |
 | Converse on loops: every empirical model of a loop is the division of a non-contextual model on a finite cover | proved (*Covers and Division*); the vertex form is Kharoof, Okay and Ipek's | `lean/Covers.lean`, `lean/CoversDecomp.lean` (levels stated for loops directly); `scripts/contextuality/loop_covers.py` |
 | Converse in general: the same for any finite scenario, with covers of its graph of overlaps; the weak form with the factor graph | proved (*Covers and Division*, Section 3); the weak form is Vontobel's graph-cover characterisation | `scripts/contextuality/overlap_covers.py` (the construction on examples); not in Lean |
-| Corollary (no further levels) | proved here, elementary | not in Lean |
+| Corollary (no further levels) | proved here, elementary | `lean/Scenarios.lean` |
 | Value spaces at levels 1, 2, 4 | proved (*Cycles and Twists*) | `lean/ValueSpaces.lean` |
 | Theorem 2 (consistent Condorcet extensions elect no beaten candidate) | proved; sharpens Young and Levenglick | `lean/Consistency.lean` |
 | Lemma 3 (joint draw), Theorem 4 | proved here | `lean/Couplings.lean` (Lemma 3, both directions), `lean/JoinLotteries.lean` (Theorem 4, weighted electorates); `scripts/consistency/ex_post_consistency.py` |
@@ -319,7 +319,7 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 1. The levels as statements about scenarios. Only Arrow's scenario is stated in Lean as a level in the frame of Section 2. For the value spaces of Section 3, the electorates of Section 4, the loops of Section 2 and the Gibbard–Satterthwaite scenario, Lean checks the facts that make up the level (no model, a model and no section, sections of which none is symmetric), each in its own encoding.
 2. The first row of the table of Section 4: a neutral consistent Condorcet extension for at most two voters.
 3. The coin rule: that it is weakly compatible, admits no fully compatible lotteries for three voters, and has no degree.
-4. The corollary of Section 2 that there are no further levels, and the remark of Section 4 on electing nobody.
+4. The remark of Section 4 on electing nobody.
 5. The converse of division beyond loops, with its form for symmetric models, and the identity between the gap in additivity and the signalling.
 6. The rule on the double covering at eight voters.
 

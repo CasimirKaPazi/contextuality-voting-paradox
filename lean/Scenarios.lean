@@ -27,6 +27,19 @@ public import Mathlib
 `mix_model`: every distribution on global sections gives an empirical model.
 `division`: averaging a global section over a finite symmetry group gives a symmetric,
 non-contextual empirical model; at level 3 there is no symmetric global section to explain it.
+
+The corollary of Section 2 (no further levels):
+* `nonContextual_iff`: a non-contextual empirical model exists exactly when a global section does;
+* `symModel_iff`: a symmetric empirical model exists exactly when an empirical model does, by
+  averaging the images of a model over the group (`symAvg`, `Symmetry.Lawful.symAvg_model`);
+* `symNonContextual_iff`: a symmetric non-contextual model exists exactly when a global section
+  does;
+* `levels`: every scenario is at exactly one of the four levels.
+
+`symModel_iff` needs more of the action than `Symmetry` asks for: an action on local assignments
+that is a group action and commutes with intersection and restriction (`Symmetry.Lawful`). The
+draft's symmetries, which act on variables and values, have these properties; for Arrow's scenario
+this is `voters_lawful` in `ArrowScenario.lean`. The other statements hold for every `Symmetry`.
 -/
 
 open Finset
@@ -248,5 +261,122 @@ theorem division_of_level3 (Y : Symmetry S G) [Fintype G] (h : Level3 Y) :
     (∃ e, Model S e ∧ NonContextual S e ∧ SymModel Y e) ∧ ¬ ∃ f, IsSymGlobal Y f := by
   obtain ⟨⟨s, hs⟩, hno⟩ := h
   exact ⟨⟨_, division Y hs⟩, hno⟩
+
+/-! ### No further levels -/
+
+/-- A symmetry whose action on local assignments is a group action compatible with intersection
+and restriction, as when the group acts on variables and values. -/
+structure Symmetry.Lawful (Y : Symmetry S G) : Prop where
+  onL_mul : ∀ g h ρ, Y.onL (g * h) ρ = Y.onL g (Y.onL h ρ)
+  onL_one : ∀ ρ, Y.onL 1 ρ = ρ
+  onC_inter : ∀ g c c', Y.onC g (c ∩ c') = Y.onC g c ∩ Y.onC g c'
+  restr_onL : ∀ g T ρ, restr (Y.onC g T) (Y.onL g ρ) = Y.onL g (restr T ρ)
+
+/-- The average of the images of a family of context distributions under the group. -/
+noncomputable def symAvg (Y : Symmetry S G) [Fintype G] (e : Finset V → Loc V O → ℝ)
+    (c : Finset V) (ρ : Loc V O) : ℝ :=
+  (Fintype.card G : ℝ)⁻¹ * ∑ g : G, e (Y.onC g c) (Y.onL g ρ)
+
+lemma Symmetry.Lawful.marg_act {Y : Symmetry S G} (hY : Y.Lawful) (μ : Loc V O → ℝ) (g : G)
+    (T : Finset V) (τ : Loc V O) :
+    marg (fun ρ => μ (Y.onL g ρ)) T τ = marg μ (Y.onC g T) (Y.onL g τ) := by
+  have hb : Function.Bijective (Y.onL g) := Finite.injective_iff_bijective.mp (Y.onL_inj g)
+  unfold marg
+  rw [sum_filter, sum_filter,
+    ← hb.sum_comp (fun ρ => if restr (Y.onC g T) ρ = Y.onL g τ then μ ρ else 0)]
+  refine sum_congr rfl (fun ρ _ => ?_)
+  simp only [hY.restr_onL, (Y.onL_inj g).eq_iff]
+
+/-- The average over the group of an empirical model is a symmetric empirical model. -/
+theorem Symmetry.Lawful.symAvg_model {Y : Symmetry S G} (hY : Y.Lawful) [Fintype G]
+    {e : Finset V → Loc V O → ℝ} (he : Model S e) :
+    Model S (symAvg Y e) ∧ SymModel Y (symAvg Y e) := by
+  have hk : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  refine ⟨⟨fun c ρ => mul_nonneg (by positivity) (sum_nonneg fun g _ => he.nonneg _ _), ?_, ?_, ?_⟩,
+    ?_⟩
+  · intro c hc
+    unfold symAvg
+    rw [← mul_sum, sum_comm]
+    have : ∀ g : G, ∑ ρ, e (Y.onC g c) (Y.onL g ρ) = 1 := fun g => by
+      rw [(Finite.injective_iff_bijective.mp (Y.onL_inj g)).sum_comp
+        (fun ρ => e (Y.onC g c) ρ)]
+      exact he.total _ (Y.ctx_mem g c hc)
+    simp [this, hk]
+  · intro c hc ρ hρ
+    unfold symAvg at hρ
+    obtain ⟨g, -, hg⟩ := exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul hρ)
+    obtain ⟨ha, f, hf⟩ := he.supp _ (Y.ctx_mem g c hc) _ hg
+    refine ⟨(Y.adm_iff g c ρ).mp ha, Y.onA g⁻¹ f, Y.onL_inj g ?_⟩
+    rw [hf, ← Y.res, ← Y.onA_mul, mul_inv_cancel]
+    have h1 := Y.res 1 (Y.onC g c) f
+    rw [hY.onL_one, Y.onC_one] at h1
+    exact h1.symm
+  · intro c hc c' hc' τ
+    unfold symAvg
+    have hl : ∀ (a : Finset V) (T : Finset V) (τ : Loc V O),
+        marg (fun ρ => (Fintype.card G : ℝ)⁻¹ * ∑ g : G, e (Y.onC g a) (Y.onL g ρ)) T τ =
+          (Fintype.card G : ℝ)⁻¹ * ∑ g : G, marg (fun ρ => e (Y.onC g a) (Y.onL g ρ)) T τ := by
+      intro a T τ
+      unfold marg
+      rw [← mul_sum, sum_comm]
+    rw [hl, hl]
+    congr 1
+    refine sum_congr rfl (fun g _ => ?_)
+    rw [hY.marg_act, hY.marg_act, hY.onC_inter]
+    exact he.compat _ (Y.ctx_mem g c hc) _ (Y.ctx_mem g c' hc') _
+  · intro h c _ ρ
+    unfold symAvg
+    congr 1
+    symm
+    rw [← Equiv.sum_comp (Equiv.mulRight h)]
+    refine sum_congr rfl (fun g _ => ?_)
+    simp only [Equiv.coe_mulRight, Y.onC_mul, hY.onL_mul]
+
+/-- The model of a single global assignment. -/
+noncomputable def point (s : V → O) : (V → O) → ℝ := fun f => if f = s then 1 else 0
+
+lemma point_model {s : V → O} (hs : IsGlobal S s) :
+    Model S (mix (point s)) ∧ NonContextual S (mix (point s)) := by
+  have h0 : ∀ f, 0 ≤ point s f := fun f => by unfold point; split_ifs <;> norm_num
+  have h1 : ∑ f, point s f = 1 := by simp [point]
+  have hg : ∀ f, point s f ≠ 0 → IsGlobal S f := fun f hf => by
+    unfold point at hf; split_ifs at hf with h
+    · exact h ▸ hs
+    · exact absurd rfl hf
+  exact ⟨mix_model S h0 h1 hg, mix_nonContextual S h0 h1 hg⟩
+
+variable (S) in
+/-- The corollary of *Four Levels*, first statement: a non-contextual empirical model exists
+exactly when a global section exists. -/
+theorem nonContextual_iff : (∃ e, Model S e ∧ NonContextual S e) ↔ ∃ f, IsGlobal S f := by
+  constructor
+  · rintro ⟨e, -, d, -, h1, hg, -⟩
+    obtain ⟨f, -, hf⟩ := exists_ne_zero_of_sum_ne_zero (h1 ▸ one_ne_zero : ∑ f, d f ≠ 0)
+    exact ⟨f, hg f hf⟩
+  · rintro ⟨s, hs⟩
+    exact ⟨_, point_model hs⟩
+
+/-- The corollary, second statement: for a finite group acting lawfully, a symmetric empirical
+model exists exactly when an empirical model exists. -/
+theorem symModel_iff {Y : Symmetry S G} (hY : Y.Lawful) [Fintype G] :
+    (∃ e, Model S e ∧ SymModel Y e) ↔ ∃ e, Model S e :=
+  ⟨fun ⟨e, he, _⟩ => ⟨e, he⟩, fun ⟨_, he⟩ => ⟨_, hY.symAvg_model he⟩⟩
+
+/-- The corollary, third statement: for a finite group, a symmetric non-contextual empirical
+model exists exactly when a global section exists. -/
+theorem symNonContextual_iff (Y : Symmetry S G) [Fintype G] :
+    (∃ e, Model S e ∧ NonContextual S e ∧ SymModel Y e) ↔ ∃ f, IsGlobal S f :=
+  ⟨fun ⟨e, he, hn, _⟩ => (nonContextual_iff S).mp ⟨e, he, hn⟩,
+    fun ⟨_, hs⟩ => ⟨_, division Y hs⟩⟩
+
+/-- The corollary, last part: every scenario is at exactly one of the four levels. -/
+theorem levels (Y : Symmetry S G) :
+    (Level1 S ∨ Level2 S ∨ Level3 Y ∨ Level4 Y) ∧ ¬ (Level1 S ∧ Level2 S) ∧
+      ¬ (Level1 S ∧ Level3 Y) ∧ ¬ (Level1 S ∧ Level4 Y) ∧ ¬ (Level2 S ∧ Level3 Y) ∧
+      ¬ (Level2 S ∧ Level4 Y) ∧ ¬ (Level3 Y ∧ Level4 Y) := by
+  have hgm : (∃ f, IsGlobal S f) → ∃ e, Model S e := fun ⟨_, hs⟩ => ⟨_, (point_model hs).1⟩
+  have hsg : (∃ f, IsSymGlobal Y f) → ∃ f, IsGlobal S f := fun ⟨f, hf, _⟩ => ⟨f, hf⟩
+  unfold Level1 Level2 Level3 Level4
+  tauto
 
 end Scenarios

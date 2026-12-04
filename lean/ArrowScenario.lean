@@ -34,6 +34,8 @@
     agrees with one dictatorship on every context.
   * `voters`: the permutations of the voters as a symmetry of the scenario,
     acting on the columns.
+  * `voters_lawful`: that symmetry acts lawfully in the sense of
+    `Scenarios.lean`, so averaging over it keeps empirical models.
   * `level3`: with at least three alternatives and two voters the scenario is
     at level 3, and `division_voters` gives random dictatorship as a symmetric,
     non-contextual model without symmetric global section.
@@ -626,5 +628,21 @@ theorem division_voters (hα : 3 ≤ Fintype.card α) (hι : 2 ≤ Fintype.card 
     (∃ e, Scenarios.Model scen e ∧ NonContextual scen e ∧ SymModel (voters (ι := ι) (α := α)) e) ∧
       ¬ ∃ f, IsSymGlobal (voters (ι := ι) (α := α)) f :=
   division_of_level3 _ (level3 hα hι)
+
+/-- The voters' symmetry acts lawfully (on variables, so compatibly with intersection and
+restriction); `symModel_iff` of `Scenarios.lean` applies to it. -/
+theorem voters_lawful : (voters (ι := ι) (α := α)).Lawful where
+  onL_mul g h ρ := by
+    funext v
+    simp only [voters, onLf, mul_inv_rev, actV_mul]
+  onL_one ρ := by
+    funext v
+    simp only [voters, onLf, inv_one, actV_one]
+  onC_inter g c c' := by
+    ext v
+    simp only [voters, onCf, mem_inter, mem_image_actV]
+  restr_onL g T ρ := by
+    funext v
+    simp only [voters, onCf, onLf, restr, mem_image_actV]
 
 end ArrowScenario
