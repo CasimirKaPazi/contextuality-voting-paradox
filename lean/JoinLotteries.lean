@@ -14,7 +14,19 @@ public import Mathlib
   winner with certainty, and admits for every join of two electorates such a joint draw of the
   winners at the two electorates and at their union, gives probability zero to every candidate
   whom another candidate beats by majority. So there is no such rule as soon as some electorate
-  has every candidate beaten, as at a majority cycle on three candidates.
+  has every candidate beaten, as at a majority cycle on three candidates. The electorate of the
+  construction is `counter`.
+* **Electing nobody** (the remark after Theorem 4). Results are `Option α`, `none` for nobody.
+  If the condition of the joint draw is asked only where both parts elect a candidate
+  (`JointDrawCand`), part (a) holds unchanged (`joint_unbeaten_nobody`); its proof uses the
+  inequality of Lemma 3 at one candidate only (`lemma3_core`). The rule that elects the
+  Condorcet winner or nobody (`cwOrNobody`) is a Condorcet rule consistent in this sense
+  (`cwOrNobody_consistent`). With nobody under the condition as well (`JointDraw3` on
+  `Option α`), a Condorcet rule that elects nobody at the two five-voter cycles `cyc1` (abc, abc,
+  bca, bca, cab) and `cyc2` (acb, bac, bac, cba, cba) admits no joint draw at their join, whose
+  Condorcet winner is b (`nobody_fails`, `cwOrNobody_fails`). That the rule is anonymous and
+  neutral, and the reading as level 4, are not stated here: rules on weighted lists have no
+  notion of either in this file.
 
 Setting. An electorate is a finite list of ballots with nonnegative real weights (vote shares
 need not sum to one); joining two electorates appends the lists. A ballot gives each candidate a
@@ -42,12 +54,16 @@ def JointDraw3 (μ ν lam : α → ℝ) : Prop :=
     (∀ y, ∑ x, ∑ z, P x y z = ν y) ∧ (∀ z, ∑ x, ∑ y, P x y z = lam z) ∧
     (∀ x z, P x x z ≠ 0 → z = x)
 
-theorem lemma3_nec {μ ν lam : α → ℝ} (hν : ∑ y, ν y = 1) (h : JointDraw3 μ ν lam) (a : α) :
+/-- The core of Lemma 3: the inequality at one value `a` needs the condition `X = Y → Z = X`
+only where `X = Y = a`. -/
+theorem lemma3_core {β : Type*} [Fintype β] [DecidableEq β] {μ ν lam : β → ℝ}
+    (hν : ∑ y, ν y = 1) (P : β → β → β → ℝ) (h0 : ∀ x y z, 0 ≤ P x y z)
+    (hX : ∀ x, ∑ y, ∑ z, P x y z = μ x) (hY : ∀ y, ∑ x, ∑ z, P x y z = ν y)
+    (hZ : ∀ z, ∑ x, ∑ y, P x y z = lam z) (a : β) (hs : ∀ z, P a a z ≠ 0 → z = a) :
     μ a + ν a - 1 ≤ lam a := by
-  obtain ⟨P, h0, hX, hY, hZ, hs⟩ := h
   have hoff : ∀ z, z ≠ a → P a a z = 0 := fun z hz => by
     by_contra hne
-    exact hz (hs a z hne)
+    exact hz (hs z hne)
   have hdiag : ∑ z, P a a z = P a a a := Fintype.sum_eq_single a hoff
   have hl : P a a a ≤ lam a := by
     calc P a a a ≤ ∑ y, P a y a :=
@@ -71,6 +87,11 @@ theorem lemma3_nec {μ ν lam : α → ℝ} (hν : ∑ y, ν y = 1) (h : JointDr
   have hle : ∑ y ∈ univ.erase a, ∑ z, P a y z ≤ ∑ y ∈ univ.erase a, ν y :=
     sum_le_sum (fun y _ => hrow y)
   linarith
+
+theorem lemma3_nec {μ ν lam : α → ℝ} (hν : ∑ y, ν y = 1) (h : JointDraw3 μ ν lam) (a : α) :
+    μ a + ν a - 1 ≤ lam a := by
+  obtain ⟨P, h0, hX, hY, hZ, hs⟩ := h
+  exact lemma3_core hν P h0 hX hY hZ a (hs a)
 
 /-! ### Electorates -/
 
@@ -171,8 +192,9 @@ end Counter
 
 /-! ### Theorem 4 -/
 
-/-- Lottery rules: nonnegative lotteries summing to one on valid electorates. -/
-structure LotteryRule (L : Elec α → α → ℝ) : Prop where
+/-- Lottery rules: nonnegative lotteries summing to one on valid electorates. The outcomes are
+the candidates, or (in the remark on electing nobody) the candidates and nobody. -/
+structure LotteryRule {β : Type*} [Fintype β] (L : Elec α → β → ℝ) : Prop where
   nonneg : ∀ p, Valid p → ∀ a, 0 ≤ L p a
   total : ∀ p, Valid p → ∑ a, L p a = 1
 
@@ -184,18 +206,20 @@ electorates and at their union with `X = Y → Z = X`. -/
 def JointConsistent (L : Elec α → α → ℝ) : Prop :=
   ∀ p q, Valid p → Valid q → JointDraw3 (L p) (L q) (L (p ++ q))
 
-lemma zero_of_one {L : Elec α → α → ℝ} (hL : LotteryRule L) {p : Elec α} (hp : Valid p)
-    {w x : α} (hw : L p w = 1) (hxw : x ≠ w) : L p x = 0 := by
+omit [Fintype α] [DecidableEq α] in
+lemma zero_of_one {β : Type*} [Fintype β] [DecidableEq β] {L : Elec α → β → ℝ}
+    (hL : LotteryRule L) {p : Elec α} (hp : Valid p) {w x : β} (hw : L p w = 1) (hxw : x ≠ w) : L p x = 0 := by
   have hs := hL.total p hp
   rw [← add_sum_erase univ (L p) (mem_univ w), hw] at hs
   have h0 : ∑ a ∈ univ.erase w, L p a = 0 := by linarith
   rw [sum_eq_zero_iff_of_nonneg (fun a _ => hL.nonneg p hp a)] at h0
   exact h0 x (mem_erase.mpr ⟨hxw, mem_univ x⟩)
 
-/-- Theorem 4: a candidate beaten by majority gets probability zero. -/
-theorem joint_unbeaten {L : Elec α → α → ℝ} (hL : LotteryRule L) (hC : CondorcetL L)
-    (hJ : JointConsistent L) {p : Elec α} (hp : Valid p) {x w : α} (hwx : beats p w x) :
-    L p x = 0 := by
+omit [Fintype α] in
+/-- The construction of Theorem 2 for weighted electorates: if `w` beats `x` at `p`, some
+electorate has `x` as Condorcet winner, and its join with `p` has `w`. -/
+theorem counter {p : Elec α} (hp : Valid p) {x w : α} (hwx : beats p w x) :
+    ∃ q, Valid q ∧ CW q x ∧ CW (p ++ q) w := by
   have hxw : x ≠ w := by
     intro h
     rw [h] at hwx
@@ -216,8 +240,8 @@ theorem joint_unbeaten {L : Elec α → α → ℝ} (hL : LotteryRule L) (hC : C
     rcases he with rfl | rfl
     · exact hA0
     · exact hB0
-  -- x is the Condorcet winner of the counter-electorate
-  have hcwq : CW (cq x w A B) x := by
+  refine ⟨cq x w A B, hq, ?_, ?_⟩
+  · -- x is the Condorcet winner of the counter-electorate
     intro t htx
     unfold beats
     by_cases htw : t = w
@@ -225,8 +249,7 @@ theorem joint_unbeaten {L : Elec α → α → ℝ} (hL : LotteryRule L) (hC : C
       linarith
     · rw [cq_xt hxw A B htx htw, cq_tx hxw A B htx htw, hA, hB]
       linarith
-  -- w is the Condorcet winner of the join
-  have hcwm : CW (p ++ cq x w A B) w := by
+  · -- w is the Condorcet winner of the join
     intro t htw
     unfold beats
     rw [sup_append, sup_append]
@@ -237,11 +260,21 @@ theorem joint_unbeaten {L : Elec α → α → ℝ} (hL : LotteryRule L) (hC : C
       obtain ⟨_, btw2⟩ := sup_bounds p hp t w
       obtain ⟨bwt1, _⟩ := sup_bounds p hp w t
       linarith
-  have hm : Valid (p ++ cq x w A B) := valid_append hp hq
-  have hLq : L (cq x w A B) x = 1 := hC _ hq x hcwq
-  have hLm : L (p ++ cq x w A B) x = 0 :=
-    zero_of_one hL hm (hC _ hm w hcwm) hxw
-  have key := lemma3_nec (hL.total _ hq) (hJ p (cq x w A B) hp hq) x
+
+omit [Fintype α] [DecidableEq α] in
+lemma beats_ne {p : Elec α} {x w : α} (h : beats p w x) : x ≠ w := by
+  rintro rfl
+  exact lt_irrefl _ h
+
+/-- Theorem 4: a candidate beaten by majority gets probability zero. -/
+theorem joint_unbeaten {L : Elec α → α → ℝ} (hL : LotteryRule L) (hC : CondorcetL L)
+    (hJ : JointConsistent L) {p : Elec α} (hp : Valid p) {x w : α} (hwx : beats p w x) :
+    L p x = 0 := by
+  obtain ⟨q, hq, hcwq, hcwm⟩ := counter hp hwx
+  have hm : Valid (p ++ q) := valid_append hp hq
+  have hLq : L q x = 1 := hC _ hq x hcwq
+  have hLm : L (p ++ q) x = 0 := zero_of_one hL hm (hC _ hm w hcwm) (beats_ne hwx)
+  have key := lemma3_nec (hL.total _ hq) (hJ p q hp hq) x
   rw [hLq, hLm] at key
   have := hL.nonneg p hp x
   linarith
@@ -255,5 +288,157 @@ theorem no_joint_consistent {L : Elec α → α → ℝ} (hL : LotteryRule L) (h
     obtain ⟨w, hw⟩ := hall a
     exact joint_unbeaten hL hC hJ hp hw)
   linarith
+
+/-! ### Electing nobody
+
+The remark after Theorem 4. Results are `Option α`, with `none` for nobody. -/
+
+/-- A joint draw with `X = Y → Z = X` required only when the two parts elect a candidate. -/
+def JointDrawCand (μ ν lam : Option α → ℝ) : Prop :=
+  ∃ P : Option α → Option α → Option α → ℝ, (∀ x y z, 0 ≤ P x y z) ∧
+    (∀ x, ∑ y, ∑ z, P x y z = μ x) ∧ (∀ y, ∑ x, ∑ z, P x y z = ν y) ∧
+    (∀ z, ∑ x, ∑ y, P x y z = lam z) ∧ (∀ x z, P (some x) (some x) z ≠ 0 → z = some x)
+
+/-- The Condorcet principle for rules that may elect nobody. -/
+def CondorcetN (L : Elec α → Option α → ℝ) : Prop :=
+  ∀ p, Valid p → ∀ x, CW p x → L p (some x) = 1
+
+/-- Consistency for joint draws, with nobody left out of the condition. -/
+def JointConsistentCand (L : Elec α → Option α → ℝ) : Prop :=
+  ∀ p q, Valid p → Valid q → JointDrawCand (L p) (L q) (L (p ++ q))
+
+/-- Theorem 4 (a) when nobody may be elected: it does not use that the candidates' probabilities
+sum to one. -/
+theorem joint_unbeaten_nobody {L : Elec α → Option α → ℝ} (hL : LotteryRule L)
+    (hC : CondorcetN L) (hJ : JointConsistentCand L) {p : Elec α} (hp : Valid p) {x w : α}
+    (hwx : beats p w x) : L p (some x) = 0 := by
+  obtain ⟨q, hq, hcwq, hcwm⟩ := counter hp hwx
+  have hm : Valid (p ++ q) := valid_append hp hq
+  have hLq : L q (some x) = 1 := hC _ hq x hcwq
+  have hLm : L (p ++ q) (some x) = 0 :=
+    zero_of_one hL hm (hC _ hm w hcwm) (by simpa using beats_ne hwx)
+  obtain ⟨P, h0, hX, hY, hZ, hs⟩ := hJ p q hp hq
+  have key := lemma3_core (hL.total _ hq) P h0 hX hY hZ (some x) (hs x)
+  rw [hLq, hLm] at key
+  have := hL.nonneg p hp (some x)
+  linarith
+
+omit [Fintype α] [DecidableEq α] in
+lemma cw_unique {p : Elec α} {x y : α} (hx : CW p x) (hy : CW p y) : x = y := by
+  by_contra h
+  exact lt_asymm (hx y (Ne.symm h)) (hy x h)
+
+omit [Fintype α] [DecidableEq α] in
+lemma cw_append {p q : Elec α} {x : α} (hp : CW p x) (hq : CW q x) : CW (p ++ q) x := by
+  intro t ht
+  have h1 := hp t ht
+  have h2 := hq t ht
+  unfold beats at *
+  rw [sup_append, sup_append]
+  linarith
+
+/-- The winner of the rule that elects the Condorcet winner, or nobody. -/
+noncomputable def cwOrNobody (p : Elec α) : Option α :=
+  open Classical in if h : ∃ x, CW p x then some h.choose else none
+
+omit [DecidableEq α] in
+lemma cwOrNobody_eq_some {p : Elec α} {x : α} : cwOrNobody p = some x ↔ CW p x := by
+  unfold cwOrNobody
+  split_ifs with h
+  · simp only [Option.some.injEq]
+    exact ⟨fun e => e ▸ h.choose_spec, fun hx => cw_unique h.choose_spec hx⟩
+  · simp only [false_iff]
+    exact fun hx => h ⟨x, hx⟩
+
+/-- As a lottery rule: all weight on its winner. -/
+noncomputable def cwOrNobodyL (p : Elec α) (o : Option α) : ℝ := if o = cwOrNobody p then 1 else 0
+
+/-- The rule that elects the Condorcet winner or nobody is a Condorcet rule, consistent for joint
+draws when nobody is left out of the condition. -/
+theorem cwOrNobody_consistent :
+    LotteryRule (cwOrNobodyL (α := α)) ∧ CondorcetN (cwOrNobodyL (α := α)) ∧
+      JointConsistentCand (cwOrNobodyL (α := α)) := by
+  refine ⟨⟨fun p _ a => by unfold cwOrNobodyL; split_ifs <;> norm_num,
+    fun p _ => by simp [cwOrNobodyL]⟩, fun p _ x hx => by
+      rw [cwOrNobodyL, ite_eq_left (cwOrNobody_eq_some.mpr hx).symm], ?_⟩
+  intro p q _ _
+  refine ⟨fun x y z => if x = cwOrNobody p ∧ y = cwOrNobody q ∧ z = cwOrNobody (p ++ q)
+    then 1 else 0, fun x y z => by dsimp only; split_ifs <;> norm_num, ?_, ?_, ?_, ?_⟩
+  · intro x; simp [cwOrNobodyL, ite_and]
+  · intro y; simp [cwOrNobodyL, ite_and]
+  · intro z; simp [cwOrNobodyL, ite_and]
+  · intro x z h
+    simp only [ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at h
+    obtain ⟨h1, h2, rfl⟩ := h
+    exact cwOrNobody_eq_some.mpr
+      (cw_append (cwOrNobody_eq_some.mp h1.symm) (cwOrNobody_eq_some.mp h2.symm))
+
+/-! #### Two cycles whose join has a Condorcet winner -/
+
+/-- The ballot ranking `a`, `b`, `c` in this order, of weight one. -/
+def rk (a b c : Fin 3) : Ballot (Fin 3) × ℝ := (fun t => if t = a then 0 else if t = b then 1 else if t = c then 2 else 3, 1)
+
+/-- abc, abc, bca, bca, cab: a majority cycle a > b > c > a. -/
+def cyc1 : Elec (Fin 3) := [rk 0 1 2, rk 0 1 2, rk 1 2 0, rk 1 2 0, rk 2 0 1]
+
+/-- acb, bac, bac, cba, cba: a majority cycle b > a > c > b. -/
+def cyc2 : Elec (Fin 3) := [rk 0 2 1, rk 1 0 2, rk 1 0 2, rk 2 1 0, rk 2 1 0]
+
+lemma valid_rk_list {p : Elec (Fin 3)} (h : ∀ e ∈ p, e.2 = 1) : Valid p :=
+  fun e he => by rw [h e he]; norm_num
+
+lemma valid_cyc1 : Valid cyc1 := valid_rk_list (by simp [cyc1, rk])
+lemma valid_cyc2 : Valid cyc2 := valid_rk_list (by simp [cyc2, rk])
+
+lemma cyc1_beaten : ∀ a, ∃ w, beats cyc1 w a := by
+  intro a
+  fin_cases a
+  · exact ⟨2, by norm_num [beats, sup, cyc1, rk]⟩
+  · exact ⟨0, by norm_num [beats, sup, cyc1, rk]⟩
+  · exact ⟨1, by norm_num [beats, sup, cyc1, rk]⟩
+
+lemma cyc2_beaten : ∀ a, ∃ w, beats cyc2 w a := by
+  intro a
+  fin_cases a
+  · exact ⟨1, by norm_num [beats, sup, cyc2, rk]⟩
+  · exact ⟨2, by norm_num [beats, sup, cyc2, rk]⟩
+  · exact ⟨0, by norm_num [beats, sup, cyc2, rk]⟩
+
+lemma cw_join : CW (cyc1 ++ cyc2) 1 := by
+  intro t ht
+  fin_cases t
+  · norm_num [beats, sup, cyc1, cyc2, rk]
+  · exact absurd rfl ht
+  · norm_num [beats, sup, cyc1, cyc2, rk]
+
+omit [Fintype α] [DecidableEq α] in
+lemma no_cw_of_beaten {p : Elec α} (h : ∀ a, ∃ w, beats p w a) (x : α) : ¬ CW p x := by
+  intro hx
+  obtain ⟨w, hw⟩ := h x
+  exact lt_asymm hw (hx w (beats_ne hw).symm)
+
+/-- With nobody subject to consistency the escape closes: a Condorcet rule that elects nobody
+with certainty at both cycles admits no joint draw at their join. In particular the rule that
+elects the Condorcet winner or nobody fails. -/
+theorem nobody_fails {L : Elec (Fin 3) → Option (Fin 3) → ℝ} (hL : LotteryRule L)
+    (hC : CondorcetN L) (h1 : L cyc1 none = 1) (h2 : L cyc2 none = 1) :
+    ¬ JointDraw3 (L cyc1) (L cyc2) (L (cyc1 ++ cyc2)) := by
+  intro hJ
+  have hm := valid_append valid_cyc1 valid_cyc2
+  have key := lemma3_nec (hL.total _ valid_cyc2) hJ none
+  have h0 := zero_of_one hL hm (hC _ hm 1 cw_join) (by simp : (none : Option (Fin 3)) ≠ some 1)
+  linarith
+
+theorem cwOrNobody_fails :
+    ¬ JointDraw3 (cwOrNobodyL cyc1) (cwOrNobodyL cyc2) (cwOrNobodyL (cyc1 ++ cyc2)) := by
+  have hn : ∀ p : Elec (Fin 3), (∀ a, ∃ w, beats p w a) → cwOrNobodyL p none = 1 := by
+    intro p hp
+    have : cwOrNobody p = none := by
+      cases h : cwOrNobody p with
+      | none => rfl
+      | some x => exact absurd (cwOrNobody_eq_some.mp h) (no_cw_of_beaten hp x)
+    simp [cwOrNobodyL, this]
+  obtain ⟨hL, hC, -⟩ := cwOrNobody_consistent (α := Fin 3)
+  exact nobody_fails hL hC (hn _ cyc1_beaten) (hn _ cyc2_beaten)
 
 end JoinLotteries
