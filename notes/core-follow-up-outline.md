@@ -71,6 +71,9 @@ Appendix: the computations, with scripts and the settings of every table.
 
 Beyond eight participants, nothing has been computed, and larger groups are not pursued further: the comparisons are illustrations, not a basis for asymptotic claims.
 
+**Not yet placed in the structure:**
+- *Agreement and Width* (`notes/agreement-and-width.md`): utilities that are concave only within a width. Proved: the Nash product from zero is deterministic annealing and a safe agreement, with an exact condition for when it is the mean alone. Computed on a few instances, one-shot variant only: with the endowment as floor the group splits earlier, the mean moves, and a smaller stated width pays up to a threshold. It would belong with safe agreements (5) and with information (7), where it qualifies the statement that private attitudes cost nothing, which is for concave utilities.
+
 **Open:**
 - a closed form of the rational floor beyond the line;
 - the call game with private ideals;
