@@ -80,7 +80,7 @@ Consequences:
 
 - **No contextual model.** Every empirical model is a mixture of global sections, with the dictator as hidden variable. This is the situation of Theorems 5 and 5′ for Arrow's scenario.
 - **Level 3.** For two or more voters, no dictatorship is fixed by permuting the voters.
-- **Random dictatorship** is the only anonymous empirical model, since an anonymous mixture gives every voter weight 1/|N| (checked in Lean, `anonymous_uniform` in `lean/GSCorollary.lean`). Divided by the voters' permutations, the scenario is at level 2, and random dictatorship is an empirical model with no symmetric global explanation (*Four Levels*, Proposition 1).
+- **Random dictatorship** is the only anonymous empirical model, since an anonymous mixture gives every voter weight 1/|N| (checked in Lean, `anonymous_uniform` in `lean/GSCorollary.lean`). Divided by the voters' permutations, the scenario is at level 2, and random dictatorship is an empirical model with no symmetric global explanation (*Four Levels*, Proposition 1). (Checked in Lean in the frame of `lean/Scenarios.lean`, with unanimity as a boundary condition: level 3, `level3`, and the division, with random dictatorship as the marginals of every symmetric empirical model, `division_gs`, in `lean/GSLevels.lean`.)
 
 Corollary 2 rests on Gibbard's theorem. The linear programs in `gs_scenario.py` check it directly on small cases, without that theorem. Over all empirical models with unanimity, they maximise:
 - the total probability of outcomes that are no voter's top;
@@ -90,7 +90,7 @@ Both maxima are 0. This holds with joint draws and with SD-strategy-proofness al
 
 ## 4. Without unanimity: contextual models for one voter
 
-Without unanimity the constant rules are global sections, and they are anonymous. Relative to the voters' permutations the scenario is then at level 4. Its empirical models are nonetheless richer than the mixtures of its global sections, already for a single voter.
+Without unanimity the constant rules are global sections, and they are anonymous. Relative to the voters' permutations the scenario is then at level 4 (checked in Lean, `level4_no_unanimity` in `lean/GSLevels.lean`). Its empirical models are nonetheless richer than the mixtures of its global sections, already for a single voter.
 
 For one voter, a deterministic strategy-proof rule picks the voter's best element of its range: f(R) ≽_R f(R′) for all R′ means that f(R) is R's best element of the range. So the global sections are the *range rules* "best element of S", one for each nonempty S ⊆ A.
 
@@ -126,7 +126,7 @@ Both theorems sit at the same place in the hierarchy. The difference is how they
 
 - **Strict preferences only.** Gibbard (1977) works with strict orderings. Indifferences were not examined.
 - **Corollary 2 cites Gibbard's characterisation** and uses only its "only if" direction. It is not reproved here. What the corollary needs is Gibbard's random dictatorship theorem (unanimous SD-strategy-proof schemes are mixtures of dictatorships), and that is checked in Lean with Duggan's (1996) proof (`lean/RandomDictatorship.lean`), so Corollary 2 is checked without hypothesis. The direct checks are the linear programs for small cases in Section 3.
-- **Formalised in Lean:** Proposition 1 for one voter's slice (`lean/JointDraws.lean`, `prop1`) and for whole rules in the scenario (`lean/GSScenario.lean`, `gs_prop1`); Corollary 2 and the anonymous case (`lean/GSCorollary.lean`, and without hypothesis, through the random dictatorship theorem, `lean/RandomDictatorship.lean`, `cor2_models`); Proposition 3 (`lean/GSTopTwo.lean`).
+- **Formalised in Lean:** Proposition 1 for one voter's slice (`lean/JointDraws.lean`, `prop1`) and for whole rules in the scenario (`lean/GSScenario.lean`, `gs_prop1`); Corollary 2 and the anonymous case (`lean/GSCorollary.lean`, and without hypothesis, through the random dictatorship theorem, `lean/RandomDictatorship.lean`, `cor2_models`); the levels with and without unanimity, and the division (`lean/GSLevels.lean`); Proposition 3 (`lean/GSTopTwo.lean`).
 - **Only the probabilistic models.** Possibilistic models and strong contextuality, such as whether the random top two is strongly contextual, were not examined.
 - **Renaming alternatives** was left out of G. With unanimity it changes nothing. Without unanimity it removes the constant rules as symmetric sections. The resulting placement was not worked out.
 - **Arrow without unanimity**, the empty cell of the table, was not examined.
