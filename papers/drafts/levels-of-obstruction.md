@@ -144,14 +144,15 @@ The obstruction in the second row is an instance of the isotropy lemma of Sectio
 
 **Eight voters on a double covering.** By the converse of Section 2, these models are deterministic rules on covers. Here the cover can be taken of the simplest kind. Give every profile without a Condorcet winner two copies, and let every two such profiles that occur together in a join be matched either straight or crosswise, in the same way in every join that holds both. For a suitable matching there is a deterministic rule on the copies that elects every Condorcet winner and is consistent on both copies of every join of at most eight voters together. In the rule found, 152 of the 671 profiles without a Condorcet winner have two different winners, and its average over the two copies is an empirical model with probabilities in halves. The same is true with participation as a further constraint. So the smallest electorate at which consistent Condorcet extensions fail is one at which they exist once every profile is allowed two readings, and at nine voters no number of readings helps. (Computed: found by integer programming and checked against the definition, `scripts/consistency/complex_covers.py`; not in Lean. We know no description of the matching other than its list.)
 
-The table was found by computation. All of it except the first row is now checked in Lean, for anonymous rules:
+The table was found by computation. All of it is now checked in Lean, for anonymous rules:
 
 - the two impossibilities, no deterministic rule at eight voters and no lottery rule with the joint-draw inequality at nine (`lean/ConsistencyCertificates.lean`, `det8` and `lot9`);
 - a deterministic consistent Condorcet extension up to seven voters and a lottery rule up to eight (`lean/ConsistencyExistence.lean`, `lean/ConsistencyLotteries.lean`), so that the thresholds are exactly eight and nine;
 - an empirical model at eight voters, and that every such model is strongly contextual (`lean/ConsistencyModels.lean`, `model8` and `strongly_contextual`);
+- a neutral consistent Condorcet extension up to two voters (`lean/NeutralTwo.lean`, `neutral_two`; neutrality is asked of non-empty electorates, since every renaming fixes the empty one);
 - that no rule is neutral at the Condorcet profile of three voters (`lean/ProfileFacts.lean`).
 
-The neutral rule for at most two voters is computed only, and the four rows are checked as facts about rules and models, not yet as levels of one scenario in the frame of `lean/Scenarios.lean`.
+The four rows are checked as facts about rules and models, not yet as levels of one scenario in the frame of `lean/Scenarios.lean`.
 
 The thresholds of eight and nine voters are known for set-valued rules, which assign to every electorate a set of winners. Brandt, Dong and Peters show that every Condorcet extension violates subset-reinforcement (a candidate chosen in both parts is chosen in the union) from nine voters, and that every anonymous one violates reinforcement (if the sets chosen in the two parts have candidates in common, the union chooses exactly those) from eight. Their proofs are the two obstructions of the table.
 
@@ -298,7 +299,7 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 | Lemma 3 (joint draw), Theorem 4 | proved here | `lean/Couplings.lean` (Lemma 3, both directions), `lean/JoinLotteries.lean` (Theorem 4, weighted electorates); `scripts/consistency/ex_post_consistency.py` |
 | Electing nobody: the rule that elects the Condorcet winner or nobody is consistent; it fails when "nobody" is subject to consistency | proved here, elementary; the example checked by enumeration | `lean/JoinLotteries.lean` (not the level) |
 | Participation at level 1 | cited (Brandt, Geist and Peters), equivalence with joint draws proved here | `lean/Couplings.lean` (`mono_iff_dom`, the equivalence); same script |
-| Finite electorates through all four levels (three alternatives) | proved by exhibited rules, models and certificates, found by computation; the certificates at 8 and 9 voters are Brandt, Dong and Peters' proofs; the neutral rule for at most two voters computed only | `lean/ConsistencyCertificates.lean`, `lean/ConsistencyExistence.lean`, `lean/ConsistencyLotteries.lean`, `lean/ConsistencyModels.lean`, `lean/ProfileFacts.lean` (anonymous rules; not as levels of one scenario); `scripts/consistency/yl_certificates.py`, `electorate_scenario.py` |
+| Finite electorates through all four levels (three alternatives) | proved by exhibited rules, models and certificates, found by computation; the certificates at 8 and 9 voters are Brandt, Dong and Peters' proofs | `lean/NeutralTwo.lean`, `lean/ConsistencyCertificates.lean`, `lean/ConsistencyExistence.lean`, `lean/ConsistencyLotteries.lean`, `lean/ConsistencyModels.lean`, `lean/ProfileFacts.lean` (anonymous rules; not as levels of one scenario); `scripts/consistency/yl_certificates.py`, `electorate_scenario.py` |
 | The obstruction at level 1 is pointwise, a dual certificate | proved for the two certificates; the comparison with the winding is interpretation | same Lean files; `scripts/consistency/yl_certificates.py` |
 | Global sections of Arrow's scenario | cited (Arrow); here also derived from Theorem 5′ | `lean/ArrowScenario.lean` (`global_dict`, any finite sets of voters and of at least three alternatives); `scripts/symmetry/arrow_as_csp.py`, two and three voters |
 | Theorem 5: empirical models of Arrow's scenario are mixtures of dictatorships | proved here, three alternatives, any number of voters | `lean/ProbabilisticArrow.lean` (any finite set of voters, following the proof step by step); `scripts/symmetry/probabilistic_arrow.py` (two and three voters) |
@@ -317,10 +318,9 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 **Not checked in Lean.** The repository's Lean roadmap (`lean/roadmap.md`) lists these as targets.
 
 1. The levels as statements about scenarios. Only Arrow's scenario is stated in Lean as a level in the frame of Section 2. For the value spaces of Section 3, the electorates of Section 4, the loops of Section 2 and the Gibbard–Satterthwaite scenario, Lean checks the facts that make up the level (no model, a model and no section, sections of which none is symmetric), each in its own encoding.
-2. The first row of the table of Section 4: a neutral consistent Condorcet extension for at most two voters.
-3. The coin rule: that it is weakly compatible, admits no fully compatible lotteries for three voters, and has no degree.
-4. The converse of division beyond loops, with its form for symmetric models.
-5. The rule on the double covering at eight voters.
+2. The coin rule: that it is weakly compatible, admits no fully compatible lotteries for three voters, and has no degree.
+3. The converse of division beyond loops, with its form for symmetric models.
+4. The rule on the double covering at eight voters.
 
 Not planned: the no-show theorem at level 1, which is cited and rests on a computer search; the existence conditions recovered from the isotropy lemma, which are computed for small cases; that ten profiles are the least for the certificate at eight voters; degrees for more than three alternatives.
 
