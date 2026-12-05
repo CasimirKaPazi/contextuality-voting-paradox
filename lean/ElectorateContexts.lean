@@ -12,8 +12,13 @@
   * `transfer`: the support of an empirical model passes between contexts: a section of positive
     weight in one context agrees on a set of shared variables with a section of positive weight
     in any other context that contains the set. This is all that is used of the probabilities.
-  * `global_iff`: global sections are consistent Condorcet extensions on electorates of at most
-    n voters, as for the joins (remark 2 of the section).
+  * `isGlobal_of`, `global_iff`: global sections are consistent Condorcet extensions on
+    electorates of at most n voters, as for the joins (remark 2 of the section).
+  * `image_sub`, `neutE`, `neutE_lawful`: the renamings of the alternatives, acting as in
+    `ElectorateScenario.neut`, map the sub-electorates of N onto those of the renamed N, and so
+    form a lawful symmetry of this scenario as well.
+  * `level4` (at most two voters), `level3` (three to seven voters): the levels of "The levels
+    again", by the rules `W2` and `W7` and the Condorcet profile, as for the joins.
   * `no_a`: **the step of the proof**, for a profile Q0 and profiles A, B with Q0 + R = A + B,
     under conditions on Condorcet winners that are decided: no section of positive weight elects
     x at Q0. In the electorate Q0 + A the event "x at Q0" forces the third alternative y at A
@@ -25,10 +30,7 @@
     conditions of `no_a` in each case are decided.
 
   The proof follows supports only and does not count probabilities, as the note says. Not here:
-  the levels up to seven voters (the global sections are those of the join scenario, so the
-  levels 4 and 3 would follow as in `ElectorateScenario.lean` once the renamings are shown to be
-  a symmetry of this scenario), and the computation that every electorate of at most eleven
-  voters has a local section.
+  the computation that every electorate of at most eleven voters has a local section.
 -/
 
 module
@@ -131,6 +133,20 @@ lemma size_pos_of_cw {p : Prof} {x : Fin 3} (h : CW p x) : 0 < size p := by
     simp only [pref, size]; split_ifs <;> omega
   omega
 
+/-- A consistent Condorcet extension gives a global section. -/
+lemma isGlobal_of {n : ℕ} {W : Prof → Fin 3} (hD : CondDet n W) (hC : ConsDet n W) :
+    IsGlobal (scenE n) (fun v => W v.1) := by
+  intro c hc
+  obtain ⟨N, -, rfl⟩ := mem_image.mp hc
+  refine ⟨fun r hr x y hcw hy => ?_, fun p hp q hq r hr hj x hpx hqx => ?_⟩
+  · rw [ofG_mem _ hr, Option.some.injEq] at hy
+    rw [← hy]
+    exact hD _ _ r.2.2 hcw
+  · rw [ofG_mem _ hp, Option.some.injEq] at hpx
+    rw [ofG_mem _ hq, Option.some.injEq] at hqx
+    rw [ofG_mem _ hr, Option.some.injEq, hj]
+    rw [hC p.1 q.1 p.2.1 q.2.1 (hj ▸ r.2.2) (hpx.trans hqx.symm), hpx]
+
 /-- **Global sections are consistent Condorcet extensions**, as for the joins. -/
 theorem global_iff {n : ℕ} :
     (∃ f, IsGlobal (scenE n) f) ↔ ∃ W : Prof → Fin 3, CondDet n W ∧ ConsDet n W := by
@@ -152,16 +168,108 @@ theorem global_iff {n : ℕ} :
       change W vr.1 = W vp.1
       rw [hW, hW, this]
   · rintro ⟨W, hD, hC⟩
-    refine ⟨fun v => W v.1, fun c hc => ?_⟩
+    exact ⟨_, isGlobal_of hD hC⟩
+
+/-! ### The renamings as a symmetry, and the levels up to seven voters -/
+
+lemma le_act (σ : Equiv.Perm (Fin 3)) {p q : Prof} (h : Le p q) : Le (actP σ p) (actP σ q) :=
+  fun _ => h _
+
+lemma act_inv_act (σ : Equiv.Perm (Fin 3)) (p : Prof) : actP σ (actP σ⁻¹ p) = p := by
+  rw [← act_mul, mul_inv_cancel, act_one]
+
+lemma act_act_inv (σ : Equiv.Perm (Fin 3)) (p : Prof) : actP σ⁻¹ (actP σ p) = p := by
+  rw [← act_mul, inv_mul_cancel, act_one]
+
+/-- The renaming maps the sub-electorates of N onto those of the renamed N. -/
+lemma image_sub {n : ℕ} (σ : Equiv.Perm (Fin 3)) (N : V n) :
+    (sub N).image (onP σ) = sub (onP σ N) := by
+  ext v
+  rw [mem_onC, mem_sub, mem_sub]
+  change Le (actP σ⁻¹ v.1) N.1 ↔ Le v.1 (actP σ N.1)
+  constructor
+  · intro h
+    have := le_act σ h
+    rwa [act_inv_act] at this
+  · intro h
+    have := le_act σ⁻¹ h
+    rwa [act_act_inv] at this
+
+lemma adm_actE {n : ℕ} (σ : Equiv.Perm (Fin 3)) {c : Finset (V n)} {ρ : Loc (V n) (Fin 3)}
+    (h : (scenE n).adm c ρ) : (scenE n).adm (c.image (onP σ)) (onLe σ ρ) := by
+  refine ⟨fun r hr x y hcw hy => ?_, fun p hp q hq r hr hj x hpx hqx => ?_⟩
+  · rw [mem_onC] at hr
+    simp only [onLe, Option.map_eq_some_iff] at hy
+    obtain ⟨y', hy', rfl⟩ := hy
+    have hx : σ (σ⁻¹ x) = x := by simp
+    have hcw' : CW (onP σ⁻¹ r).1 (σ⁻¹ x) := by
+      rw [← cw_act σ]
+      simp only [onP, ← act_mul, mul_inv_cancel, act_one, hx]
+      exact hcw
+    have := h.1 _ hr _ _ hcw' hy'
+    rw [this, hx]
+  · rw [mem_onC] at hp hq hr
+    simp only [onLe, Option.map_eq_some_iff] at hpx hqx ⊢
+    obtain ⟨xp, hxp, ex⟩ := hpx
+    obtain ⟨xq, hxq, ex'⟩ := hqx
+    have hxq' : xq = xp := σ.injective (ex'.trans ex.symm)
+    subst hxq'
+    refine ⟨xq, h.2 _ hp _ hq _ hr ?_ xq hxp hxq, ex⟩
+    change actP σ⁻¹ r.1 = actP σ⁻¹ p.1 + actP σ⁻¹ q.1
+    rw [hj, act_add]
+
+/-- **The renamings of the alternatives** as a symmetry of the scenario, acting as in
+`ElectorateScenario.neut`. -/
+def neutE (n : ℕ) : Symmetry (scenE n) (Equiv.Perm (Fin 3)) where
+  onC σ c := c.image (onP σ)
+  onA σ f := fun v => σ (f (onP σ⁻¹ v))
+  onL := onLe
+  onC_mul σ τ c := (neut n).onC_mul σ τ c
+  onC_one c := (neut n).onC_one c
+  onA_mul σ τ f := (neut n).onA_mul σ τ f
+  onL_inj σ := (neut n).onL_inj σ
+  ctx_mem σ c hc := by
     obtain ⟨N, -, rfl⟩ := mem_image.mp hc
-    refine ⟨fun r hr x y hcw hy => ?_, fun p _ q _ r hr hj x hp hq => ?_⟩
-    · rw [ofG_mem _ hr, Option.some.injEq] at hy
-      rw [← hy]
-      exact hD _ _ r.2.2 hcw
-    · rw [ofG_mem _ ‹p ∈ sub N›, Option.some.injEq] at hp
-      rw [ofG_mem _ ‹q ∈ sub N›, Option.some.injEq] at hq
-      rw [ofG_mem _ hr, Option.some.injEq, hj]
-      rw [hC p.1 q.1 p.2.1 q.2.1 (hj ▸ r.2.2) (hp.trans hq.symm), hp]
+    rw [image_sub]
+    exact sub_mem _
+  adm_iff σ c ρ := by
+    constructor
+    · intro h
+      have := adm_actE σ⁻¹ h
+      rwa [image_inv, onLe_inv] at this
+    · exact adm_actE σ
+  res σ c f := (neut n).res σ c f
+
+theorem neutE_lawful (n : ℕ) : (neutE n).Lawful where
+  onL_mul := (neut_lawful n).onL_mul
+  onL_one := (neut_lawful n).onL_one
+  onC_inter := (neut_lawful n).onC_inter
+  restr_onL := (neut_lawful n).restr_onL
+
+/-- **Up to two voters: level 4**, by the neutral rule `W2`. -/
+theorem level4 {n : ℕ} (hn : n ≤ 2) : Level4 (neutE n) := by
+  refine ⟨fun v => NeutralTwo.W2 v.1,
+    isGlobal_of (NeutralTwo.W2_cond n) (cons_mono NeutralTwo.W2_cons hn), fun σ => ?_⟩
+  funext v
+  change σ (NeutralTwo.W2 (actP σ⁻¹ v.1)) = NeutralTwo.W2 v.1
+  rcases NeutralTwo.le_two (v.2.2.trans hn) with h | ⟨u, h⟩ | ⟨u, w, h⟩
+  · exact absurd v.2.1 (by rw [h]; simp [size])
+  · rw [h, (neutral_W2 σ⁻¹ u u).1]; simp
+  · rw [h, (neutral_W2 σ⁻¹ u w).2]; simp
+
+/-- **From three voters no neutral assignment**, as in the join scenario. -/
+theorem no_neutral {n : ℕ} (h3 : 3 ≤ n) : ¬ ∃ f, IsSymGlobal (neutE n) f := by
+  rintro ⟨f, -, hsym⟩
+  let q : V n := ⟨Q0, by decide, le_trans (by decide) h3⟩
+  have := congrFun (hsym (finRotate 3)) q
+  change finRotate 3 (f (onP (finRotate 3)⁻¹ q)) = f q at this
+  rw [show onP (finRotate 3)⁻¹ q = q from Subtype.ext act_Q0] at this
+  exact rot_ne _ this
+
+/-- **Three to seven voters: level 3**, by the rule `W7` and the Condorcet profile. -/
+theorem level3 {n : ℕ} (h3 : 3 ≤ n) (h7 : n ≤ 7) : Level3 (neutE n) :=
+  ⟨⟨_, isGlobal_of (ConsistencyExistence.W7_cond n) (cons_mono ConsistencyExistence.W7_cons h7)⟩,
+    no_neutral h3⟩
 
 /-! ### The proposition -/
 
