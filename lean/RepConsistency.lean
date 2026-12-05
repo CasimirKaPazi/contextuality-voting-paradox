@@ -47,6 +47,21 @@
   * `cons_mixed`: **the step of the gambler's ruin**: with a mixed pair x, y as the group,
     f(e_x + e_y + r) = q_xy f(2e_x + r) + q_yx f(2e_y + r).
 
+  Lemmas 1 and 2.
+
+  * `ruin_unique`, `ruin_eq`: a solution of g(t) = q g(t+1) + (1 − q) g(t−1) on 0 < t < m is
+    determined by its two ends, for 0 ≤ q ≤ 1; for 0 < q < 1 the differences form a geometric
+    sequence, for q = 0 or 1 the solution is constant away from one end.
+  * `phi_rec`: the geometric probabilities of ratio (1 − q)/q solve it.
+  * `line`, `line_rec`: a line of profiles, k′ with t votes for x and m − t for y, on which the
+    rule solves the gambler's ruin with q = q_xy.
+  * `lemma1`: **Lemma 1**: on i votes for x and n − i for y, x wins for certain if q_xy = 1
+    and i > 0, never if q_xy = 0 and i < n, and otherwise with φ of ratio (1 − q_xy)/q_xy.
+  * `lemma2`: **Lemma 2**: two rules with the support condition and representative consistency
+    that agree on the profiles of two voters are equal; by induction on the number of
+    alternatives with votes, along the line through the profile on which the votes for two of
+    them are redistributed.
+
   Dependent draws (Section 5). `DepCons`: consistency for every joint law of the groups' results
   with the given marginals.
 
@@ -70,7 +85,7 @@
 
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: Lemmas 1 and 2 in general (the solution of the gambler's ruin) and the conclusion of Theorem 1; in
+  Not here: the conclusion of Theorem 1; in
   Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
   rests on Theorem 1, and Proposition 5 under dependent draws in the direction
   from the priority rules (the converse follows, since independent draws are one joint law) (Section 5) and districts that count once
@@ -599,6 +614,141 @@ lemma sum_singles (r : X → ℕ) :
   rw [Finset.sum_eq_single w (fun b _ hb => by simp [Ne.symm hb]) (by simp)]
   simp
 
+/-! ### The gambler's ruin (Section 4.2, Lemma 1) -/
+
+/-- **Uniqueness for the gambler's ruin**: a solution of D(t) = q D(t+1) + (1 − q) D(t−1) on
+0 < t < m with D(0) = D(m) = 0 vanishes on 0 ≤ t ≤ m, for 0 ≤ q ≤ 1. -/
+lemma ruin_unique {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) {m : ℕ} {D : ℕ → ℝ} (h0 : D 0 = 0)
+    (hm : D m = 0) (hrec : ∀ t, 0 < t → t < m → D t = q * D (t + 1) + (1 - q) * D (t - 1)) :
+    ∀ t ≤ m, D t = 0 := by
+  rcases eq_or_lt_of_le hq1 with hq | hq
+  · -- q = 1: D(t) = D(t+1), so D is constant from 1 to m
+    subst hq
+    have : ∀ j, j < m → D (m - j) = 0 := by
+      intro j
+      induction j with
+      | zero => intro _; simpa using hm
+      | succ j ih =>
+        intro hj
+        have := hrec (m - (j + 1)) (by omega) (by omega)
+        rw [show m - (j + 1) + 1 = m - j by omega, ih (by omega)] at this
+        linarith
+    intro t ht
+    rcases Nat.eq_zero_or_pos t with rfl | htp
+    · exact h0
+    · have := this (m - t) (by omega)
+      rwa [show m - (m - t) = t by omega] at this
+  rcases eq_or_lt_of_le hq0 with hq' | hq'
+  · -- q = 0: D(t) = D(t−1), so D is constant from 0 to m − 1
+    subst hq'
+    have : ∀ t, t < m → D t = 0 := by
+      intro t
+      induction t with
+      | zero => intro _; exact h0
+      | succ t ih =>
+        intro ht
+        have := hrec (t + 1) (by omega) ht
+        simp only [zero_mul, sub_zero, one_mul, zero_add, Nat.add_sub_cancel] at this
+        rw [this, ih (by omega)]
+    intro t ht
+    rcases eq_or_lt_of_le ht with rfl | ht'
+    · exact hm
+    · exact this t ht'
+  · -- 0 < q < 1: the differences form a geometric sequence
+    set ρ := (1 - q) / q with hρ
+    have hρ0 : 0 < ρ := div_pos (by linarith) hq'
+    have hd : ∀ s, s + 1 < m → D (s + 2) - D (s + 1) = ρ * (D (s + 1) - D s) := by
+      intro s hs
+      have := hrec (s + 1) (by omega) (by omega)
+      simp only [Nat.add_sub_cancel] at this
+      rw [hρ, div_mul_eq_mul_div, eq_div_iff hq'.ne']
+      linarith
+    have hgeo : ∀ s, s < m → D (s + 1) - D s = ρ ^ s * (D 1 - D 0) := by
+      intro s
+      induction s with
+      | zero => intro _; simp
+      | succ s ih =>
+        intro hs
+        rw [hd s hs, ih (by omega), pow_succ]
+        ring
+    have hsum : ∀ t, t ≤ m → D t = (∑ s ∈ Finset.range t, ρ ^ s) * D 1 := by
+      intro t ht
+      rw [← sub_zero (D t), ← h0, ← Finset.sum_range_sub D t, Finset.sum_mul]
+      exact Finset.sum_congr rfl (fun s hs => by
+        rw [hgeo s (by simp at hs; omega), h0, sub_zero])
+    rcases Nat.eq_zero_or_pos m with rfl | hmp
+    · intro t ht
+      rw [Nat.le_zero.mp ht, h0]
+    have hS : 0 < ∑ s ∈ Finset.range m, ρ ^ s :=
+      Finset.sum_pos (fun s _ => pow_pos hρ0 s) ⟨0, by simp [hmp]⟩
+    have hD1 : D 1 = 0 := by
+      have := hsum m le_rfl
+      rw [hm] at this
+      rcases mul_eq_zero.mp this.symm with h | h
+      · exact absurd h hS.ne'
+      · exact h
+    intro t ht
+    rw [hsum t ht, hD1, mul_zero]
+
+/-- Two solutions of the gambler's ruin with the same ends agree. -/
+lemma ruin_eq {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) {m : ℕ} {g g' : ℕ → ℝ} (h0 : g 0 = g' 0)
+    (hm : g m = g' m)
+    (hrec : ∀ t, 0 < t → t < m → g t = q * g (t + 1) + (1 - q) * g (t - 1))
+    (hrec' : ∀ t, 0 < t → t < m → g' t = q * g' (t + 1) + (1 - q) * g' (t - 1)) :
+    ∀ t ≤ m, g t = g' t := by
+  intro t ht
+  have := ruin_unique (D := fun t => g t - g' t) hq0 hq1 (by simp [h0]) (by simp [hm])
+    (fun t h1 h2 => by show g t - g' t = _; rw [hrec t h1 h2, hrec' t h1 h2]; ring) t ht
+  linarith
+
+/-- The geometric probabilities solve the gambler's ruin with ratio (1 − q)/q. -/
+lemma phi_rec {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (n t : ℕ) (ht : 0 < t) :
+    phi ((1 - q) / q) n t = q * phi ((1 - q) / q) n (t + 1) +
+      (1 - q) * phi ((1 - q) / q) n (t - 1) := by
+  obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
+  simp only [Nat.add_sub_cancel]
+  unfold phi
+  split_ifs with h
+  · have hq : q = 1/2 := by
+      field_simp at h
+      linarith
+    subst hq
+    push_cast
+    ring
+  · set ρ := (1 - q) / q with hρ
+    have hqρ : q * ρ = 1 - q := by rw [hρ]; field_simp
+    rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
+    congr 1
+    have : q * ρ ^ (s + 1 + 1) = (1 - q) * ρ ^ (s + 1) := by
+      rw [pow_succ, ← mul_assoc, mul_comm q, mul_assoc, hqρ]; ring
+    have h2 : (1 - q) * ρ ^ s = q * ρ ^ (s + 1) := by
+      rw [pow_succ, mul_comm (ρ ^ s), ← mul_assoc, hqρ]
+    linear_combination this + h2
+
+/-- A line of profiles: k′ together with t votes for x and m − t for y. -/
+def line (k' : X → ℕ) (x y : X) (m t : ℕ) : X → ℕ := k' + (t • e x + (m - t) • e y)
+
+omit [Fintype X] in
+lemma line_apply (k' : X → ℕ) (x y : X) (m t : ℕ) (v : X) :
+    line k' x y m t v = k' v + (t * (if v = x then 1 else 0) + (m - t) * (if v = y then 1 else 0)) := by
+  simp [line, e]
+
+omit [Fintype X] in
+/-- On the line, a mixed pair of x and y as a group, with the rest alone. -/
+lemma line_split (k' : X → ℕ) {x y : X} (hxy : x ≠ y) {m t : ℕ} (h1 : 0 < t) (h2 : t < m) :
+    line k' x y m t = e x + e y + line k' x y (m - 2) (t - 1) ∧
+      e x + e x + line k' x y (m - 2) (t - 1) = line k' x y m (t + 1) ∧
+      e y + e y + line k' x y (m - 2) (t - 1) = line k' x y m (t - 1) := by
+  refine ⟨?_, ?_, ?_⟩
+  all_goals
+    funext v
+    simp only [Pi.add_apply, line_apply, e]
+    rcases eq_or_ne v x with rfl | hvx
+    · first | (simp [hxy]; done) | (simp [hxy]; omega)
+    · rcases eq_or_ne v y with rfl | hvy
+      · first | (simp [hvx]; done) | (simp [hvx]; omega)
+      · simp [hvx, hvy]
+
 section Rule
 
 variable {f : (X → ℕ) → X → ℝ} (R : IsRule f)
@@ -837,7 +987,140 @@ lemma cons_mixed {x y : X} (hxy : x ≠ y) (r : X → ℕ) (z : X) :
     rw [R.supp _ b (by simp [e, hb.1, hb.2]), zero_mul])]
   rw [q, q, add_comm (e y) (e x), two_nsmul, two_nsmul]
 
+/-- A profile with votes for w only elects w. -/
+lemma sure_of_only {k : X → ℕ} {w : X} (hk : 0 < size k) (hw : ∀ v, v ≠ w → k v = 0) (a : X) :
+    f k a = if a = w then 1 else 0 := by
+  split_ifs with h
+  · have hs := R.sum k hk
+    rw [sum_eq_single w (fun b _ hb => R.supp _ _ (hw b hb)) (by simp)] at hs
+    rw [h, hs]
+  · exact R.supp _ _ (hw a h)
+
+/-- The step equation along a line of profiles. -/
+lemma line_rec {x y : X} (hxy : x ≠ y) (k' : X → ℕ) (m : ℕ) (z : X) :
+    ∀ t, 0 < t → t < m → f (line k' x y m t) z =
+      q f x y * f (line k' x y m (t + 1)) z + (1 - q f x y) * f (line k' x y m (t - 1)) z := by
+  intro t h1 h2
+  obtain ⟨e1, e2, e3⟩ := line_split k' hxy h1 h2
+  rw [e1, cons_mixed R hxy, e2, e3, q_swap R hxy]
+
+/-- **Lemma 1**: on i votes for x and n − i for y, x wins for certain if q_xy = 1 and i > 0,
+never if q_xy = 0 and i < n, and otherwise with the geometric probability of ratio
+(1 − q_xy)/q_xy. -/
+theorem lemma1 {x y : X} (hxy : x ≠ y) {n : ℕ} (hn : 0 < n) {i : ℕ} (hi : i ≤ n) :
+    f (line 0 x y n i) x =
+      if q f x y = 1 then (if 0 < i then 1 else 0)
+      else if q f x y = 0 then (if i = n then 1 else 0)
+      else phi ((1 - q f x y) / q f x y) n i := by
+  have hq0' : 0 ≤ q f x y := q_nn R x y
+  have hq1' : q f x y ≤ 1 := q_le R hxy
+  have hend0 : f (line 0 x y n 0) x = 0 := R.supp _ _ (by simp [line_apply, hxy])
+  have hendn : f (line 0 x y n n) x = 1 := by
+    rw [sure_of_only R (w := x) (by simp [size, line_apply]; omega)
+      (fun v hv => by simp [line_apply, hv])]
+    simp
+  refine ruin_eq hq0' hq1' (g' := fun i => if q f x y = 1 then (if 0 < i then 1 else 0)
+      else if q f x y = 0 then (if i = n then 1 else 0) else phi ((1 - q f x y) / q f x y) n i)
+    ?_ ?_ (line_rec R hxy 0 n x) ?_ i hi
+  · simp only [hend0, lt_irrefl, ↓reduceIte, phi_zero]
+    split_ifs <;> first | rfl | (exfalso; omega)
+  · simp only [hendn, hn, ↓reduceIte]
+    split_ifs with h1 h2
+    · rfl
+    · rfl
+    · exact (phi_self (div_nonneg (by linarith) hq0') hn).symm
+  · intro t h1 h2
+    by_cases a : q f x y = 1
+    · simp [a, h1]
+    · by_cases b : q f x y = 0
+      · simp [b, h2.ne, show t - 1 ≠ n by omega]
+      · simp only [a, b, ↓reduceIte]
+        exact phi_rec (lt_of_le_of_ne hq0' (Ne.symm b)) (lt_of_le_of_ne hq1' a) n t h1
+
 end Rule
+
+/-- **Lemma 2 (the pairs determine the rule)**: two rules with the support condition and
+representative consistency that agree on all profiles of two voters for different alternatives
+are equal. -/
+theorem lemma2 {f f' : (X → ℕ) → X → ℝ} (R : IsRule f) (R' : IsRule f')
+    (hpair : ∀ x y : X, x ≠ y → ∀ z, f (e x + e y) z = f' (e x + e y) z) :
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = f' k z := by
+  classical
+  intro k
+  induction hN : (univ.filter fun v => 0 < k v).card using Nat.strong_induction_on
+    generalizing k with
+  | _ N ih =>
+  intro hk z
+  -- one alternative with votes: both elect it
+  by_cases hone : ∃ w, ∀ v, v ≠ w → k v = 0
+  · obtain ⟨w, hw⟩ := hone
+    rw [sure_of_only R hk hw, sure_of_only R' hk hw]
+  push Not at hone
+  obtain ⟨x, hx⟩ : ∃ x, k x ≠ 0 := by
+    by_contra h
+    push Not at h
+    have : size k = 0 := sum_eq_zero (fun v _ => h v)
+    omega
+  obtain ⟨y, hyx, hy⟩ := hone x
+  have hxy : x ≠ y := Ne.symm hyx
+  -- the line through k on which the votes for x and y are redistributed
+  let k' : X → ℕ := fun v => if v = x ∨ v = y then 0 else k v
+  have hkl : k = line k' x y (k x + k y) (k x) := by
+    funext v
+    simp only [line_apply, k']
+    rcases eq_or_ne v x with rfl | hvx
+    · simp [hxy]
+    · rcases eq_or_ne v y with rfl | hvy
+      · simp [hvx]
+      · simp [hvx, hvy]
+  -- the two ends have fewer alternatives with votes
+  have hsmall : ∀ l : X → ℕ, ∀ w, k w ≠ 0 → (∀ v, 0 < l v → v ≠ w ∧ 0 < k v) →
+      (univ.filter fun v => 0 < l v).card < N := by
+    intro l w hw hl
+    rw [← hN]
+    apply card_lt_card
+    refine ⟨fun v hv => ?_, fun hsub => ?_⟩
+    · simp only [mem_filter, mem_univ, true_and] at hv ⊢
+      exact (hl v hv).2
+    · have : w ∈ univ.filter fun v => 0 < l v := hsub (by simp; omega)
+      simp only [mem_filter, mem_univ, true_and] at this
+      exact (hl w this).1 rfl
+  have hpos : ∀ t, 0 < size (line k' x y (k x + k y) t) := by
+    intro t
+    have le_size : ∀ (l : X → ℕ) v, l v ≤ size l := fun l v =>
+      single_le_sum (f := l) (fun _ _ => Nat.zero_le _) (mem_univ v)
+    rcases Nat.eq_zero_or_pos t with rfl | ht
+    · have h1 := le_size (line k' x y (k x + k y) 0) y
+      have h2 : line k' x y (k x + k y) 0 y = k x + k y := by simp [line_apply, k', hyx]
+      omega
+    · have h1 := le_size (line k' x y (k x + k y) t) x
+      have h2 : t ≤ line k' x y (k x + k y) t x := by simp [line_apply, k', hxy]
+      omega
+  have end0 : ∀ z, f (line k' x y (k x + k y) 0) z = f' (line k' x y (k x + k y) 0) z := by
+    refine ih _ (hsmall _ x hx (fun v hv => ?_)) _ rfl (hpos 0)
+    simp only [line_apply, k'] at hv
+    rcases eq_or_ne v x with rfl | hvx
+    · simp [hxy] at hv
+    · refine ⟨hvx, ?_⟩
+      rcases eq_or_ne v y with rfl | hvy
+      · omega
+      · simpa [hvx, hvy] using hv
+  have endm : ∀ z, f (line k' x y (k x + k y) (k x + k y)) z =
+      f' (line k' x y (k x + k y) (k x + k y)) z := by
+    refine ih _ (hsmall _ y hy (fun v hv => ?_)) _ rfl (hpos _)
+    simp only [line_apply, k'] at hv
+    rcases eq_or_ne v y with rfl | hvy
+    · simp [hyx] at hv
+    · refine ⟨hvy, ?_⟩
+      rcases eq_or_ne v x with rfl | hvx
+      · omega
+      · simpa [hvx, hvy] using hv
+  have hq : q f' x y = q f x y := (hpair x y hxy x).symm
+  have hrec' := line_rec R' hxy k' (k x + k y) z
+  rw [hq] at hrec'
+  rw [hkl]
+  exact ruin_eq (q_nn R x y) (q_le R hxy) (end0 z) (endm z) (line_rec R hxy k' (k x + k y) z)
+    hrec' (k x) (by omega)
 
 /-! ### Dependent draws (Section 5) -/
 

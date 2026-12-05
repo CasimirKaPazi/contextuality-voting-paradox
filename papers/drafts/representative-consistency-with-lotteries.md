@@ -120,9 +120,13 @@ $$g(i) = q_{xy}\, g(i + 1) + (1 - q_{xy})\, g(i - 1), \qquad 0 < i < n.$$
 
 This is the equation of the gambler's ruin. For $0 < q_{xy} < 1$ its solution with the given values at the ends is unique and is the one stated. For $q_{xy} = 1$ it gives $g(i) = g(i+1)$, so $g = 1$ for $i \ge 1$; for $q_{xy} = 0$, $g = 0$ for $i < n$. $\blacksquare$
 
+*(Checked in Lean, `lean/RepConsistency.lean` (`lemma1`), with uniqueness proved from the differences, which form a geometric sequence; the grouping is `cons_singles`.)*
+
 **Lemma 2 (the pairs determine the rule).** Two rules with the support condition and representative consistency that agree on all profiles of two voters are equal.
 
 *Proof.* By induction on the number of alternatives that received votes. If there is one, the result is that alternative. Otherwise choose two of them, $x$ and $y$, and consider the profiles that arise from the given one by redistributing its votes for $x$ and $y$ between these two, the others being fixed. As in Lemma 1, a mixed pair as a group gives $f(k) = q_{xy} f(k + e_x - e_y) + (1 - q_{xy}) f(k - e_x + e_y)$ for the profiles with votes for both, an equation between lotteries. At the two ends of this line one of $x$, $y$ has no vote, and the lottery is known by induction. The equation determines the lotteries in between, coordinate by coordinate, as in Lemma 1. $\blacksquare$
+
+*(Checked in Lean, `lean/RepConsistency.lean` (`lemma2`).)*
 
 **Lemma 3 (triples).** Let $x, y, z$ be three alternatives.
 
@@ -236,7 +240,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemma 3, parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemmas 1 to 3, parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 
