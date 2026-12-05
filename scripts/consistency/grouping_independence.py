@@ -19,7 +19,11 @@ Part 2: the closed form of the geometric rule (voters lined up by a strict order
         every partition, four alternatives and up to six voters.
 Part 3: two alternatives, 2k + 1 voters in districts: how often the majority of district
         majorities differs from the overall majority, against the rules above, which never do.
-Used in notes/ladder-of-lost-properties.md, Section "Grouping dependence in more detail".
+Part 4: dependent draws, two alternatives. Two mixed groups whose results are correlated, the
+        other voters fixed: the probability of the favoured alternative changes by the
+        covariance of the two results times a second difference of the rule, which is negative
+        for every r < 1 and zero for r = 1. The example of four voters in two mixed pairs.
+Used in notes/consistency-as-extension.md, Section 3g.
 A few seconds.
 """
 import itertools
@@ -124,6 +128,23 @@ def main():
             overall = 2 * sum(c) > n; indirect = 2 * sum(ci > k for ci in c) > d
             tot += w; bad += w * (overall != indirect)
         print(f"Part 3: {d} districts of {2 * k + 1}: the majority of district majorities differs from the overall majority in {bad / tot:.3f} of all profiles")
+
+    def phi(r, k, n):
+        return F(k, n) if r == 1 else (1 - r**k) / (1 - r**n)
+    neg = True; zero = True
+    for n in range(4, 11):
+        for g1 in range(2, n - 1):
+            for g2 in range(2, n - g1 + 1):
+                for s in range(n - g1 - g2 + 1):      # votes for the favoured alternative among the others
+                    for r in (F(1, 2), F(1, 3), F(9, 10), F(1)):
+                        d = phi(r, s + g1 + g2, n) - phi(r, s + g1, n) - phi(r, s + g2, n) + phi(r, s, n)
+                        if r == 1: zero &= d == 0
+                        else: neg &= d < 0
+    print(f"Part 4: second difference negative for r < 1: {neg}; zero for r = 1: {zero}")
+    for r in (F(1, 2), F(1, 3)):
+        q = 1 / (1 + r)
+        print(f"        two mixed pairs, r = {r}: favoured alternative wins with {phi(r, 2, 4)} directly and with independent draws, "
+              f"with {q} when the two pairs draw the same, with {2 * (1 - q) * 0 + (2 * q - 1) * 1 + 2 * (1 - q) * phi(r, 2, 4)} when they draw as differently as possible")
 
 
 if __name__ == "__main__":
