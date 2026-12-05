@@ -92,10 +92,11 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Question.* A decision binds only the group that reaches it, and effects on others need a wider agreement that includes them. State this as an extension problem and find which mechanisms extend well.
 
-*Exists.* Thread A of the main roadmap: joins and one-voter extensions as contexts (*Consistency as an Extension Problem*, Section 3c); associativity of proportional lotteries; sortition preserving the benchmark (CORE paper, Proposition 5); the delegation rules of the CORE paper, Section 13.2 (one seat per person, holder serves, nested revocation).
+*Exists.* Thread A of the main roadmap: joins and one-voter extensions as contexts (*Consistency as an Extension Problem*, Section 3c); the rules that give the same lottery directly and through any districting, classified, with the random ballot as the only neutral one and the only one when the districts' draws are dependent, and no lottery rule at all when districts count once each instead of by size (*Consistency as an Extension Problem*, Section 3g; draft *Representative Consistency with Lotteries*); sortition preserving the benchmark (CORE paper, Proposition 5); the delegation rules of the CORE paper, Section 13.2 (one seat per person, holder serves, nested revocation).
 
 *First steps.*
-- Covers by more than two overlapping sub-electorates, the step to a sheaf formulation (open in the main roadmap).
+- Covers by more than two overlapping sub-electorates, the step to a sheaf formulation. *Done for three and four alternatives:* with whole electorates and all their sub-electorates as contexts there is no empirical model from eight voters on for three alternatives, and the thresholds for four alternatives are five voters for deterministic rules and seven for lotteries (*Consistency as an Extension Problem*, Sections 3e and 3f).
+- What a group hands upward. A result alone admits only priority rules; a result with the size of the group admits the random ballot. State the same for delegation, where a delegate carries a number of seats: which rules of passing and recalling keep the proportional draw intact.
 - Delegation formally. Each pass is a declaration that, in a deliberation between the two, the passer would accept the successor's proposal. Show what this preserves (no one's weight changes; the bound of the paper's Proposition 4 on shifts of endowment) and state precisely what it does not (the composition of the body may drift), so that the drift becomes a question with a measure. *First piece:* with a common probability of serving, the chance of ending with the seat is a PageRank vector, and a group that passes only within itself gains nothing by it (*When the Refusal of Takeover Is Forced*, Section 6).
 - Order and bracketing of participants. *A Ladder of Lost Properties* conjectures that symmetric continuous rules at five alternatives need an order on the voters and at nine a bracketing of them. A proof or counterexample would connect grouping and delegation to the algebra (*Equivariant Obstructions*, open question 1).
 
@@ -105,15 +106,15 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* The comparison from strategy, aggregation, electorates and the Equality Criterion (*CORE and the Formal Results*, Section 2 and question 4; *The Equality Criterion and Reversal*).
 
-*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases. *Outside:* maximal lottery-lotteries, whose existence is now refuted and which need a rule for ties, and an objection to the random-dictator baseline when some preferences refer to others' losses (`lean-targets.md`, Sections 3.2 and 3.1).
+*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases. *First piece, for the random ballot:* each participant holds a 1/n share of the fallback; on a line a commitment to an exaggerated position widens the acceptable agreements on both sides of the mean and gains nothing on average, a lie that is believed widens them on one side, and without a way to commit there is no threat (*CORE and the Formal Results*, Section 3h). The same for maximal lotteries as the fallback is not done. *Outside:* maximal lottery-lotteries, whose existence is now refuted and which need a rule for ties, and an objection to the random-dictator baseline when some preferences refer to others' losses (`lean-targets.md`, Sections 3.2 and 3.1).
 
 ### T6. Agents that model each other
 
 *Question.* Participants who model one another's reasoning run into the diagonal of T1. Settle where it holds.
 
-*Exists.* Thread D of the main roadmap: the rational diagonal on forms that are not tight and on totally tight forms; its failure on some tight forms with a common veto.
+*Exists.* Thread D of the main roadmap: the rational diagonal on forms that are not tight and on totally tight forms; its failure on some tight forms with a common veto, for every number of outcomes (the form of demands and one concession), and the necessity of a common veto up to five outcomes (*A Tight Form without a Rational Diagonal*, Sections 5a and 5b).
 
-*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3). *Outside:* cooperation between programs that read each other, by Löb's theorem or Payor's lemma, as the fixed-point face of the diagonal (`lean-targets.md`, Sections 2.1 and 3.4).
+*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3), for which there is a benchmark: with ideals drawn uniformly on a line, agreeing on the median before knowing the others' ideals is strategy-proof and accepted by every type (Section 3h there); the game with a proposed outcome is open. *Outside:* cooperation between programs that read each other, by Löb's theorem or Payor's lemma, as the fixed-point face of the diagonal (`lean-targets.md`, Sections 2.1 and 3.4).
 
 ### T7. Measuring misalignment
 
