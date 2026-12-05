@@ -1,6 +1,6 @@
 # Where Strategic Reports Can Rest
 
-*Working note. Under a rule that elects the Condorcet winner of the reported rankings, burial can turn a sincere Condorcet winner into a reported cycle. Does strategic voting bottom out, in a set of candidates that is never left, or can every candidate come in? The note answers for all Condorcet-consistent rules at once, for any numbers of candidates and of voters (odd), by what coalitions of each size can force. Proposition 2 is known (Sertel and Sanver 2004); Propositions 1, 3, 4 and 5 are proved here and are elementary; the examples are proved and confirmed by computation; Section 6 is interpretation. The statements are checked on small cases by `scripts/strategy/majority_rest.py`.*
+*Working note. Under a rule that elects the Condorcet winner of the reported rankings, burial can turn a sincere Condorcet winner into a reported cycle. Does strategic voting bottom out, in a set of candidates that is never left, or can every candidate come in? The note answers for all Condorcet-consistent rules at once, for any numbers of candidates and of voters (odd), by what coalitions of each size can force. Proposition 2 is known (Sertel and Sanver 2004); Propositions 1 and 3 to 8 are proved here and are elementary; Theorem 9, on maximal lotteries, is proved here for three candidates only; the examples are proved and confirmed by computation; Section 7 is interpretation. The statements are checked on small cases by `scripts/strategy/majority_rest.py`.*
 
 ## 1. The setting
 
@@ -52,7 +52,48 @@ Between the two propositions lies a sincere Condorcet winner that some majority 
 
 So with lotteries the answer to the opening question is a region and not a point: reports can rest only on majority-stable lotteries. A Condorcet winner that enough voters value highly is such a lottery and rests. A Condorcet winner that is a lukewarm compromise can be left for a cycle by a majority, and a cycle rests only if the middle candidates are worth little, that is, if the voters would sooner take the draw than settle for their second choice.
 
-## 5. A fallback computed from reports
+### Which lotteries a majority would not leave
+
+Majority-stability is a property of a lottery and the voters' utilities, and does not involve the rule. Two statements bound it, for any number of candidates.
+
+**Proposition 6 (what the rankings decide).** Let p have support S.
+1. p is majority-stable for all utilities that agree with the rankings exactly when p is the sure election of the sincere Condorcet winner.
+2. p is majority-stable for some such utilities exactly when no candidate x is ranked above all of S other than x by more than half of the voters. The utilities can be taken so that each voter values every candidate below their best one in S at less than the chance, under p, of that best one.
+3. The support of the maximal lottery of the sincere profile satisfies the condition of part 2, in every profile.
+
+*(Proved here.)*
+
+*Proof.* A voter prefers x to p for every utility exactly when x is above all of S other than x, and for no utility exactly when x is below all of them. (1) If two candidates x and y are in S, stability for all utilities needs a majority that ranks x below the rest of S and a majority that ranks y below the rest of S; the two share a voter. So S is one candidate, and no majority prefers another. (2) The voters of the condition prefer x whatever their utilities. Conversely, let each voter value the candidates from their best one in S upwards near 1 and the others near 0; then the voter prefers x to p only if x is above their best one in S. (3) Let p be the maximal lottery. If a majority ranks x in S above the rest of S, then x beats every other candidate of S, and the margin of p against x is negative unless S is x alone. If a majority ranks x outside S above all of S, x beats all of S and the margin of p against x is negative. Both contradict maximality. ∎
+
+So the rankings never rule the maximal lottery out, and never rule any lottery in: whether a lottery is majority-stable is a matter of intensities, in the direction the next statement gives.
+
+**Proposition 7 (only long shots are stable).** If p is majority-stable, then, on average over the voters, the probability under p of a candidate that the voter prefers to p itself is less than one half. *(Proved here.)*
+
+*Proof.* Let N(x) be the number of voters who prefer x to p. Stability gives N(x) < n/2 for every x, so the sum of p(x) N(x) over x is less than n/2. This sum is also the sum over the voters of the probability, under p, of the candidates they prefer to p. ∎
+
+For the typical voter a majority-stable lottery is thus a draw that more often than not turns out worse than its own expected value: a small chance of something much better than the rest. Conversely, a lottery of which every voter finds at least half better than its value is not majority-stable. The uniform lottery on a cycle of three is the example of Section 4: a voter finds two thirds of it better than its value when the middle candidate is worth more than the mean of the three, and one third otherwise.
+
+## 5. Maximal lotteries under strategic reports
+
+Is the maximal lottery of the sincere profile what strategic voters end up with when the rule is the maximal lottery? By Proposition 6 the rankings do not exclude it and by Proposition 7 it needs voters who favour long shots. For three candidates more can be said, and the answer is no: what rests is not the maximal lottery of the sincere profile but the uniform lottery.
+
+With three candidates and an odd number of voters the maximal lottery of a reported cycle gives each candidate a weight proportional to the margin between the other two (*Consistency as an Extension Problem*, "The cycle inside a maximal lottery"). Write w(x) for that margin, taken positive along the cycle. A voter's report adds 1 to or takes 1 from each of the three weights, and the six rankings give exactly the six combinations of signs that are not all equal: reporting abc in the cycle of a over b over c over a adds to a and c and takes from b.
+
+**Proposition 8 (sincere reports do not rest).** Let the reports form a cycle and let a voter's report add to the weight of the candidate x that the voter ranks last. If w(x) is at least 3, the voter has another report that is better for every utility. *(Proved here.)*
+
+*Proof.* If the voter's report does not take from both other candidates, the report with the sign at x reversed is a ranking; it lowers w(x) by 2 and leaves the other weights, so probability moves from the voter's last candidate to the other two in proportion. Otherwise the voter reports the ranking that adds to their favourite alone, which moves 2 from w(x) to the favourite. ∎
+
+A sincere voter whose ranking runs along the reported cycle is in this position: abc adds to c. So wherever the margins leave room, a sincere profile with a cycle is not at rest even against single voters, and the change lowers the margin that the voter's own ranking supports.
+
+**Theorem 9 (strategy erases the margins; three candidates).** Let there be three candidates, let the rule be the maximal lottery, and let no voter be indifferent between a candidate and a lottery that the rule can give. If a profile of reports is at rest against single voters and against majorities, its outcome is the sincere Condorcet winner for certain or the uniform lottery. *(Proved here. Confirmed over all profiles of reports for three and five voters. Not found in the literature searched.)*
+
+*Proof.* Let the outcome p not be a sure candidate; then the reports form a cycle, and by Proposition 3 p is majority-stable. Suppose w(x) ≥ 3 for some x. Consider a voter whose report adds to w(x). If the voter ranks x last, Proposition 8 gives a gain. If the voter ranks x in the middle and prefers p to x, then lowering w(x) by 2 is a gain, by a report with the sign at x reversed, or, if that is no ranking, by the report that adds to the favourite alone. So at rest every voter whose report adds to w(x) ranks x first or ranks it in the middle and prefers it to p: each of them prefers x to p. Since w(x) ≥ 3 they are more than half of the voters, against majority-stability. So all three weights are 1. A sure candidate at rest is the sincere Condorcet winner by Proposition 3. ∎
+
+The uniform lottery in turn can rest only if it is majority-stable, which for three candidates says: for every candidate, those who rank it first, together with those who rank it second and value it above the mean of the three, are fewer than half. In the computations it did rest whenever this held and there was no sincere Condorcet winner; that it always does is not proved.
+
+So for three candidates, voters who can act in majorities take from the maximal lottery everything that distinguishes it from the uniform lottery on the reported cycle. The margins, which are what the maximal lottery adds to the Smith set, do not survive: a margin above the least possible is an invitation to the voters who uphold it against their interest.
+
+## 6. A fallback computed from reports
 
 The same two facts bear on the choice between random ballot and a Condorcet-consistent lottery, such as the maximal lottery, as the fallback behind an agreement, where the fallback matters as a threat point.
 
@@ -62,30 +103,32 @@ Under the random ballot the hold of a coalition on the fallback is additive in i
 
 The examples of Section 4 show a second thing. What everyone, or a majority, would agree on in place of the Condorcet winner is there obtained by reporting a cycle. With a fallback computed from reports, part of what an agreement would do can be done inside the reports, by those who can form the needed majority and without the consent of the rest.
 
-## 6. Reading
+## 7. Reading
 
 *Interpretation.* Whether strategic voting under a Condorcet rule bottoms out is decided less by the rule than by who can coordinate. Voters who cannot coordinate in majorities can be stuck anywhere, also on a candidate nobody wants. Voters who can are led to the sincere Condorcet winner, by any deterministic Condorcet rule alike, and have nowhere to rest without one. The reported Smith set is not the protected object in either case: below half it can be any single candidate, and above half the question is whether a majority-stable outcome exists, which the sincere Smith set does not decide.
 
 For lotteries the three examples turn on one comparison, a sure middle candidate against a draw that includes one's favourite and one's last choice, with the threshold at the mean of the two. This is an attitude to risk. Voters who are averse to the draw keep a compromise and have no rest in a cycle; voters who would take the draw can rest in a cycle and will leave a compromise for it.
 
-For the choice of fallback (thread T5 of the alignment roadmap) the comparison of a maximal lottery with the random ballot under truthful rankings is not the relevant one once reports are strategic. What then stands behind an agreement is whatever the reports rest on, if anything, and a majority holds all of it.
+For the choice of fallback (thread T5 of the alignment roadmap) the comparison of a maximal lottery with the random ballot under truthful rankings is not the relevant one once reports are strategic. What then stands behind an agreement is whatever the reports rest on, if anything, and a majority holds all of it. For three candidates that is a sincere Condorcet winner or the uniform lottery on the candidates of a cycle, and the second only among voters who favour long shots; the weights of the maximal lottery play no part in it.
 
-## 7. What is not shown
+## 8. What is not shown
 
 - **Paths.** The statements are about profiles at rest. Whether a sequence of gainful changes from the sincere profile reaches the profile at rest, or can circle, is not examined.
 - **Existence for lottery rules.** When the sincere Condorcet winner fails the condition of Proposition 4, or when there is none, whether anything rests depends on the rule. In the computed samples a Condorcet winner that fails the condition was still elected at rest in a third to two thirds of the cases, and in 62 of the 65 sampled profiles without a Condorcet winner nothing was at rest, under the uniform lottery on the Smith set or the maximal lottery; these counts depend on how utilities are drawn.
-- **The majority-stable lotteries.** No description beyond the definition and the examples. For three candidates and any odd number of voters a criterion like that of the cycle example should be within reach.
+- **More than three candidates under maximal lotteries.** Theorem 9 uses that the weights are the margins themselves. With four candidates the support of a maximal lottery still has one or three members, but a report also moves the fourth candidate; with five, the weights are products of margins. Whether the outcomes at rest are again uniform on their support is open.
+- **That the uniform lottery rests** whenever it is majority-stable and there is no sincere Condorcet winner (three candidates): computed for three and five voters, not proved.
+- **The majority-stable lotteries.** Propositions 6 and 7 bound them; no description beyond that.
 - **Even numbers of voters, ties, weak rankings.**
 - **Private preferences.** Coalitions here know each other's preferences and can commit to joint reports.
 - **Rules that are not Condorcet-consistent.** Sertel and Sanver (2004) treat a wider class with other quotas.
 
-## 8. For Lean
+## 9. For Lean
 
-Not checked. Propositions 1 to 5 are short and would build on `lean/Burial.lean`; see `lean/roadmap.md`.
+Not checked. Propositions 1 to 8 are short; Theorem 9 is a case analysis on six sign vectors. They would build on `lean/Burial.lean`; see `lean/roadmap.md`.
 
 ## Computations
 
-`scripts/strategy/majority_rest.py`: Propositions 1 to 4 for three candidates with three voters (all sincere profiles) and five voters (a sample), and four candidates with three voters (a sample), over all profiles of reports; deterministic rules with three ways of resolving a cycle, the uniform lottery on the Smith set, and maximal lotteries for three candidates.
+`scripts/strategy/majority_rest.py`: Propositions 1 to 4 and 7, and Theorem 9, for three candidates with three voters (all sincere profiles) and five voters (a sample), and four candidates with three voters (a sample), over all profiles of reports; deterministic rules with three ways of resolving a cycle, the uniform lottery on the Smith set, and maximal lotteries for three candidates.
 
 ## References
 

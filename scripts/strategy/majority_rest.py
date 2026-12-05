@@ -15,7 +15,10 @@ Checked, for every sincere profile of a family and every profile of reports:
     winner a is such that no majority has a lottery that all its members prefer to a, then a
     is elected at some profile at rest. Reported besides: how often a sincere Condorcet winner
     fails that condition and whether it is then still elected at rest, and how often nothing
-    is at rest.
+    is at rest;
+ 4. the same setting: at every profile at rest, the probability that the draw is better than
+    its own expected utility is below one half on average over the voters; and under maximal
+    lotteries (three candidates) every outcome at rest is a sure candidate or the uniform lottery.
 Rules. Deterministic: the Condorcet winner, otherwise the first member of the Smith set, the
 Borda winner or the plurality winner (ties to the first candidate). Lotteries: the Condorcet
 winner, otherwise the uniform lottery on the Smith set; maximal lotteries (three candidates).
@@ -136,11 +139,13 @@ def main(sample=150):
             print(f"m = {m}, n = {n}, {name}: {len(profs)} sincere profiles, {cw} with a Condorcet winner; every candidate at rest against "
                   f"coalitions below half: {ok1}; against all coalitions exactly the sincere Condorcet winner, or nothing: {ok2}")
         for name in ("uniform on Smith",) + (("maximal lottery",) if m == 3 else ()):
-            g = Game(name, m, n); ok3 = ok4 = True; cw = unstable = kept = none = none_cycle = cycles = 0
+            g = Game(name, m, n); ok3 = ok4 = ok5 = ok6 = True; cw = unstable = kept = none = none_cycle = cycles = 0
             for prof in profs:
                 U = utilities(rng, prof, m, True); a = condorcet(margins(prof, m), m)
                 strong = g.rest_outcomes(U, n)
                 ok3 &= not any(majority_prefers_candidate(U, g.lots[k]) for k in strong)
+                ok5 &= all(np.mean([g.lots[k][U[i] > U[i] @ g.lots[k] + EPS].sum() for i in range(n)]) < 0.5 for k in strong)
+                ok6 &= all(max(g.lots[k]) == 1 or np.ptp(g.lots[k]) < EPS for k in strong)
                 none += not strong
                 if a is None: cycles += 1; none_cycle += not strong; continue
                 cw += 1
@@ -149,7 +154,9 @@ def main(sample=150):
             print(f"m = {m}, n = {n}, {name}: {len(profs)} sincere profiles with drawn utilities; at rest no majority prefers a candidate: {ok3}; "
                   f"a sincere Condorcet winner that no majority would exchange for a lottery is elected at rest: {ok4}; "
                   f"of {cw} Condorcet winners {unstable} fail that condition, of which {kept} are still elected at rest; "
-                  f"nothing at rest in {none} profiles, {none_cycle} of the {cycles} without a Condorcet winner")
+                  f"nothing at rest in {none} profiles, {none_cycle} of the {cycles} without a Condorcet winner; "
+                  f"at rest the draw beats its expectation with probability below one half on average: {ok5}"
+                  + (f"; every outcome at rest is a sure candidate or uniform: {ok6}" if name == "maximal lottery" else ""))
 
 
 if __name__ == "__main__":
