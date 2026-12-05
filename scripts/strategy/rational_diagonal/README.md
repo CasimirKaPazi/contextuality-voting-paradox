@@ -75,6 +75,14 @@ Note *A tight form without a rational diagonal*.
 - `approval_veto.py` — approval with a veto: sincere approval is a strict Nash
   strategy when ties are settled by a lottery; comparisons with deterministic
   ties and with orders no expected utility allows.
+- `veto_construction.py [4] [print]` — demands and one concession: a form with
+  a common veto and no rational diagonal for any number of outcomes (Theorem C
+  of the note). Checks the strategy of the theorem under every pair of orders,
+  the brute-force test, and that no line can be deleted.
+- `sat_search.py SOLVER n m k veto|noveto` — forms without a rational diagonal
+  as a satisfiability problem; needs a SAT solver that reads DIMACS. With three
+  outcomes 5 × 51 is unsatisfiable, so 6 × 6 is the smallest size; with four
+  and a common veto 12 × 12 is unsatisfiable; without one, 8 × 8.
 - `local_search.cpp n m seed restarts flags k` — local search for tight forms
   without a rational diagonal, with k outcomes.
 

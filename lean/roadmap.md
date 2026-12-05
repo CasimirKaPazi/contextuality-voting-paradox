@@ -14,7 +14,8 @@ Not planned for this draft, by the author's decision: the value spaces of Sectio
 
 ### Small: on the present definitions
 
-None at present.
+- **Demands and one concession** (*A tight form without a rational diagonal*, Section 5a, Theorem C; cited in *Walls and Strategy*, "More outcomes" after Proposition 5‴). For a finite linearly ordered set X of at least two outcomes, with `Option X` as outcomes and `none` as the veto c: strategies are the pairs (Z, y) of a finite set Z of X and y in `Option X` with y not in Z; the outcome is the least element of Z ∩ Z′ if there is one, otherwise the single common element of the acceptable sets if there is exactly one, otherwise `none`. To prove: the line of (∅, none) is constant; steps (a), (b), (c) of the proof; under every pair of strict orders on `Option X` the strategy named in the theorem is a strict Nash strategy, for player 1 and by the symmetry of the form for player 2; so no player has a rational diagonal, the form has a common veto, and nobody forces another outcome. It belongs in the frame of `TwoPlayer.lean` (`not_rd1_iff`, `rd2_iff`), with refutation as in `SummaryAutomaton.lean` (`refuted_iff`), beside `TightCounterexample.lean`. No computation; the proof is one page.
+- **The lemma on subforms** (same note, Section 3): keeping all rows, one strict Nash column per pair of orders, and for each row and each outcome it holds a column showing it, leaves a form without a rational diagonal. Short, in the same frame. The bound it feeds (with three outcomes every example has at least six strategies for each player) rests on a SAT computation, 5 × 51 unsatisfiable in seconds; a checked certificate (LRAT) would be the way to bring it into Lean, and is not needed for any other result.
 
 ### Medium
 

@@ -1,6 +1,6 @@
 # A tight form without a rational diagonal
 
-*Working note on open problem 1 of* Walls and Strategy *(rational diagonal on tight forms). It gives a tight, non-dictatorial two-player game form with three outcomes in which, under every pair of strict preferences, both players have a strict Nash strategy. So the answer to the two-player question with strict preferences is no. The note gives the example, a proof that can be checked by hand, and how it was found. For three outcomes it then gives the complete picture (Section 5): a form without a rational diagonal needs an outcome that both players can force, and with such an outcome there is an exact criterion. Section 6 turns to lotteries: in approval with a veto and a lottery on ties, approving what one prefers to the fallback is always a strict Nash strategy, for any number of players, as long as the fallback does not read declared ideals. Scripts: `scripts/strategy/rational_diagonal/tight_counterexample.py`, `three_outcomes_veto.py`.*
+*Working note on open problem 1 of* Walls and Strategy *(rational diagonal on tight forms). It gives a tight, non-dictatorial two-player game form with three outcomes in which, under every pair of strict preferences, both players have a strict Nash strategy. So the answer to the two-player question with strict preferences is no. The note gives the example, a proof that can be checked by hand, and how it was found. For three outcomes it then gives the complete picture (Section 5): a form without a rational diagonal needs an outcome that both players can force, and with such an outcome there is an exact criterion. For every larger number of outcomes there are examples too, by one construction with a common veto (Section 5a); whether a common veto is needed there is open. Section 6 turns to lotteries: in approval with a veto and a lottery on ties, approving what one prefers to the fallback is always a strict Nash strategy, for any number of players, as long as the fallback does not read declared ideals. Scripts: `scripts/strategy/rational_diagonal/tight_counterexample.py`, `three_outcomes_veto.py`, `veto_construction.py`, `sat_search.py`.*
 
 ## 1. The example
 
@@ -54,7 +54,13 @@ The script checks the table for both players against the matrix, checks tightnes
 - Earlier searches found no counterexample among all tight forms up to 4 × 4 and 3 × 5 with three outcomes (`scan.py`), and none in about 430,000 random tight forms up to 5 × 5 (`randtight.py`).
 - Forms with a c-border, as here, are tight whatever the inside. An exhaustive scan of the inner forms found no example with an inner part of size 4 × 4, 4 × 5, 3 × 5, 3 × 6, 2 × 7 or 2 × 8 (computed; `border_scan.cpp`; 4 × 5 alone has about 3.5 billion inner forms). The property is symmetric under transposing, so 5 × 4 and the other transposed sizes are covered too. In particular, no square form with a c-border smaller than 6 × 6 is an example.
 
-Whether a smaller tight counterexample exists without a c-border is open.
+By Theorem A of Section 5 an example with three outcomes has a common veto, so after reordering it has a c-border. And none has fewer than six strategies for either player, whatever the number of the other's:
+
+**Lemma (subforms).** Let a form have no rational diagonal, and keep all of player 1's strategies. Keep, for player 2, one strict Nash strategy for each pair of orders, and for each row and each outcome it holds one column where it holds it. On the subform neither player has a rational diagonal.
+
+*Proof.* Whether a line is refuted depends on the outcomes it holds, on its cells with the opponent's favourite, and on the outcomes the crossing lines through those cells hold. The rows hold the same outcomes as before, and the kept columns are unchanged. So the kept columns of player 2 are not refuted. A row that was not refuted has the same favourite, fewer cells with it, and unchanged columns through them. ∎
+
+With five rows and three outcomes this leaves at most 36 + 15 columns, and no form of 5 × 51 with a c-border on which all three outcomes occur is an example (computed with a SAT solver, `sat_search.py`; a form with fewer lines is padded by repeating lines). So with three outcomes every example has at least six strategies for each player, and 6 × 6 is the smallest size. *(The lemma is proved; the rest is computed.)*
 
 ## 4. How it was found
 
@@ -101,6 +107,49 @@ So a form with three outcomes has no rational diagonal exactly when it has a com
 
 **How Theorem A was found.** The implication search of Section 4 was rerun with the extra hypothesis that no outcome is forced by both players. It ended after 97 implications; up to renaming outcomes and swapping players, six of them suffice, and each has a short proof. For each pattern of forcing, a search for the fewest configurations of which one must work returned the three configurations of the proof.
 
+## 5a. Any number of outcomes: demands and one concession
+
+Examples exist for every number of outcomes, and one construction gives them all.
+
+**The form.** Let X be a set of at least two outcomes, in some fixed order, and c one further outcome. A strategy is a pair (Z, y): a set Z ⊆ X of *demands*, and one *concession* y in X outside Z, or y = c for no concession. The outcomes *acceptable* to the player are those of Z, and y if y is in X. Both players have the same strategies. For (Z, y) against (Z′, y′):
+- if the players share a demand, the outcome is the first shared demand;
+- otherwise, if exactly one outcome is acceptable to both, it is the outcome;
+- otherwise the outcome is c.
+
+In the second case the outcome is a concession of at least one player. Two outcomes can be acceptable to both without a shared demand only if each player concedes what the other demands, and then the outcome is c. The form is symmetric: exchanging the players transposes it.
+
+**Theorem C.** This form has a common veto c, so it is tight; nobody forces any other outcome, and all outcomes occur. Under every pair of strict preferences P (the player's own) and Q (the opponent's), the following strategy is a strict Nash strategy: let y be the outcome the opponent likes best among c and the outcomes the player prefers to c; demand everything the player prefers to y, and concede y. So neither player admits a rational diagonal, for any number of outcomes from three on.
+
+*Proof.* Read the player's strategies as rows, and write A′ for the set acceptable to the column.
+
+*The veto.* The strategy with no demand and no concession accepts nothing, so its line is constant c. Every line therefore holds c, and no line is constant with another outcome.
+
+*(a) A row (Z, y) holds only outcomes of Z, and y, and c.* A shared demand lies in Z. An outcome acceptable to both is acceptable to the row.
+
+*(b) If a cell of the row (Z, y) holds y, the column accepts no demand of the row: A′ ∩ Z is empty.* Let y be in X. Since y is not a demand of the row, the cell comes from the second case: no demand is shared, and y is the only outcome acceptable to both. An outcome of A′ ∩ Z would be a second one. Let y = c. Then the row accepts only its demands, the cell comes from the third case, and no demand is shared. So at most one outcome is acceptable to both, namely the column's concession if the row demands it; since the cell is c, there is none.
+
+*(c) The row (Z, y) holds y.* For y = c this is the veto. For y in X take the column that demands y alone: no demand is shared, and y is the only outcome acceptable to both.
+
+*The strategy.* Let U be the set of outcomes the player prefers to c, let y be the opponent's favourite in U ∪ {c}, and Z the set of outcomes the player prefers to y. If y = c, then Z = U. If y is in U, then Z lies in U. In both cases the opponent likes y better than every outcome of Z and at least as well as c. By (a) and (c), y is the opponent's favourite in the row. By (b), a column through a y-cell of the row accepts nothing the player prefers to y, and what a column holds besides c it accepts, by (a) read for columns. The player likes y at least as well as c. So no y-cell lies in a column holding an outcome the player prefers to y: the row is not refuted. ∎
+
+*(Proved. Checked by computation: for three and four outcomes the brute-force test finds no rational diagonal, and for three, four and five outcomes the strategy of the theorem is a strict Nash strategy under every pair of orders; `veto_construction.py`.)*
+
+**Size.** The strategy that only concedes y has the same line as the one that only demands y. Without these duplicates there are (m + 2)·2^(m−1) − m strategies for m = |X|: 6, 17 and 44 for three, four and five outcomes. For three and four outcomes no line of the reduced form can be deleted (computed). For three outcomes it is a second 6 × 6 example, symmetric and not isomorphic to the one of Section 1:
+
+```
+           -   a   b   a/b b/a ab
+no demand  c   c   c   c   c   c
+a          c   a   c   a   a   a
+b          c   c   b   b   b   b
+a, then b  c   a   b   a   c   a
+b, then a  c   a   b   c   b   b
+a and b    c   a   b   a   b   a
+```
+
+(Rows and columns in the same order; "a, then b" demands a and concedes b.) For four outcomes the reduced form is 17 × 17, and no form with a common veto and at most twelve strategies for each player is an example (computed with a SAT solver, `sat_search.py`). The searches of Section 8 had looked at 7 × 7 forms.
+
+*Reading.* The veto form of Section 1 was found by search and its six rows answer the opponent's orders one by one. Here the same thing is a procedure: say what you insist on and what you would settle for. A shared demand is met; failing that, a settlement both accept is adopted if it is the only one; failing that, the fallback. The strategy of the theorem is not sincere in general. Its concession is the opponent's favourite among what the player prefers to the fallback, so it uses the opponent's order, and it is a best reply to every best reply only because that order is known. Compare approval with a veto (Section 6): with a lottery on ties the sincere set does the same work and needs no knowledge of the opponent. *(Interpretation.)*
+
 ## 6. Lotteries on ties: approval with a veto
 
 A common veto is the shape of a consensus procedure with a fallback: either participant can refuse everything and so impose the fallback. The simplest such procedure shows what a lottery adds.
@@ -134,14 +183,14 @@ Sincere approval is not dominant: if the opponent approves two proposals that i 
 
 - *Totally tight forms* and *games of perfect information* always admit a rational diagonal, by the reduction and the exact searches of *The rational diagonal on totally tight game forms*. The example is neither. Its 2 × 2 subform on rows r2, r3 and columns s2, s3 is (c, b | a, c), which has no constant line, so it is not totally tight. It also fails the recombination property (R) of that note, which every game tree has.
 - What fails is the step (F3) of the three-outcome proof, for the pair a, b: some row holding b reaches no a from b, and some column holding a reaches no b from a. On totally tight forms and on game trees this cannot happen.
-- The structure is a common veto: each player can impose c, and nobody can impose a or b. With three outcomes this is necessary (Section 5). Every strategy then contains c, so the opponent can always fall back on c, and the constant c lines make that fallback safe against any refutation. With c at the top of P, i keeps the constant c line; with c in the middle, i has a line that holds only its top and c, whose c-cells lie in columns without its top; with c at the bottom, the remaining lines answer the four possible opponent orders one by one. *(Interpretation.)*
+- The structure is a common veto: each player can impose c, and nobody can impose a or b. With three outcomes this is necessary (Section 5); with more outcomes it is sufficient in the same way (Section 5a), and whether it is necessary is open. Every strategy then contains c, so the opponent can always fall back on c, and the constant c lines make that fallback safe against any refutation. With c at the top of P, i keeps the constant c line; with c in the middle, i has a line that holds only its top and c, whose c-cells lie in columns without its top; with c at the bottom, the remaining lines answer the four possible opponent orders one by one. *(Interpretation.)*
 - For the dichotomy of *Walls and Strategy* (Theorem 3) nothing changes: it uses arbitrary opponent programs. What changes is the strengthening to rational opponents. On this form, whatever the strict preferences, each player has a strategy that is right against every rational opponent: a best reply to every best reply.
 
 ## 8. Open
 
 - Whether tight forms with property (R) always admit a rational diagonal. The chain of four configurations fails on some of them with four outcomes, but no form with (R) without a rational diagonal is known.
-- With three outcomes, Section 5 settles the question. With four or more outcomes: whether a form without a rational diagonal still needs a common veto, whether Theorem A extends, and whether there is any counterexample at all. A local search over 7 × 7 forms with four outcomes found none, with or without a common veto; at best 18 of the 1,152 configurations still worked (computed, not exhaustive; `local_search.cpp`). Neither did turning one or two cells of the example into a fourth outcome.
-- The smallest counterexample.
+- With three outcomes, Section 5 settles the question, and 6 × 6 is the smallest size (Section 3). With four or more outcomes there are examples with a common veto (Section 5a). Open: whether a form without a rational diagonal still needs a common veto, that is, whether Theorem A extends. For four outcomes no form without a common veto and with at most eight strategies for each player is an example (computed with a SAT solver, `sat_search.py`); this says little, since with a common veto the examples begin above twelve. Before the construction was found, a local search over 7 × 7 forms with four outcomes had found none, with or without a common veto (`local_search.cpp`).
+- The smallest example with four outcomes: between 13 and 17 strategies for the player with more.
 - More players: the question for three or more players is untouched, except for approval with a veto, where Section 6 covers any number of players.
 - Which consensus procedures with a random fallback admit a rational diagonal. Approval with a veto has none when the fallback is fixed; with a random ballot over declared ideals it has some. In between lie fallbacks from ideals declared before the votes, or call games with simultaneous votes.
 
@@ -152,4 +201,6 @@ In `scripts/strategy/rational_diagonal/`:
 - `border_scan.cpp`: all inner forms of a given size inside a c-border, tested for a rational diagonal; `./border_scan n m [from to]` (4 × 5 takes about an hour on one core);
 - `three_outcomes_veto.py`: Theorems A and B of Section 5 against the brute-force test, on random forms and on all small forms with a c-border;
 - `approval_veto.py`: approval with a veto, Section 6; the ordinal comparisons, random expected utilities for two to four players, and the fallback from declared ideals;
+- `veto_construction.py`: the form of Section 5a for three, four and (with the argument `4`) five outcomes; the strategy of Theorem C under every pair of orders, the brute-force test, and that no line can be deleted;
+- `sat_search.py`: forms without a rational diagonal as a satisfiability problem, with a common veto or without one; needs a SAT solver that reads DIMACS; the sizes of Sections 3, 5a and 8;
 - `local_search.cpp`: local search for tight forms without a rational diagonal, with any number of outcomes and optional constraints; `./local_search n m seed restarts flags k`.

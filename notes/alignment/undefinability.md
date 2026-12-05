@@ -62,7 +62,7 @@ The composite can be dictatorial while no g_j is, for instance when h is decided
 Lemma 2 lets the others' programs be arbitrary. If they are required to be rational, each with a fixed preference and playing a best reply in the play that occurs, the barrier remains on many forms but not all (*Walls and Strategy*, Propositions 4 to 5‴):
 
 - it remains on every two-player form that is not tight, and on every totally tight form and game of perfect information (by computer-assisted search);
-- it can vanish on tight forms with a **common veto**, an outcome that either participant can impose. With three outcomes this is the only way it can vanish (Proposition 5‴); with four or more it is open.
+- it can vanish on tight forms with a **common veto**, an outcome that either participant can impose. With three outcomes this is the only way it can vanish (Proposition 5‴). With four or more it does vanish on some forms with a common veto (*A tight form without a rational diagonal*, Theorem C); whether it can vanish without one is open.
 
 Separately, it can vanish when moves are taken **in visible turns** and rationality is sequential: in the procedure in which one participant vetoes and the other then picks, backward induction gives the first a correct and computable choice in every case (*Walls and Strategy*, "Simultaneity").
 
