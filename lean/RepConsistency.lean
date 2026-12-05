@@ -1,8 +1,9 @@
 /-
-  Sections 4.1, 4.2 (Lemma 3) and 5 of the draft *Representative Consistency with Lotteries*
+  Sections 4.1, 4.2 (Lemma 3), 5 and 6 of the draft *Representative Consistency with Lotteries*
   (`papers/drafts/representative-consistency-with-lotteries.md`; working note *Consistency as an
   Extension Problem*, Section 3g): the rules of the family are representatively consistent, and
-  the equation on three single votes with its case analysis, and dependent draws.
+  the equation on three single votes with its case analysis, dependent draws, and districts
+  that count once.
 
   A profile is a vector of counts `k : X → ℕ`, a rule a map from profiles to vectors over the
   alternatives, and a grouping a finite family `kd : Fin D → X → ℕ` of non-empty profiles whose
@@ -45,11 +46,24 @@
     is the one under independent draws plus cΔ. The example of Section 5 (4/5, 2/3, 13/15) is
     computed.
 
+  Districts that count once (Section 6). `once`: every group contributes one vote for its result;
+  `OnceCons`: consistency with independent draws; `prio`: the priority rule of an order.
+
+  * `prio_onceCons`: **Proposition 5, the priority rules pass**.
+  * `q_certain`: every pair is decided for certain (q = q + (1 − q)q); `no_cycle'`: certain wins
+    form no cycle; `rank`: the number of alternatives that beat x for certain, an injective rank.
+  * `prop5`: **Proposition 5, the converse**: a rule with the support condition that is
+    consistent with groups counted once is the priority rule of that rank. The proof is by
+    induction on the number of voters with two groups only, a pair of voters for the highest
+    alternative and another one, and the rest of the profile, which by induction elects its own
+    highest alternative for certain.
+
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
   Not here: Lemmas 1 and 2 in general (the gambler's ruin) and the conclusion of Theorem 1; in
   Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
-  rests on Theorem 1; districts that count once (Section 5) and districts that count once
+  rests on Theorem 1, and Proposition 5 under dependent draws in the direction
+  from the priority rules (the converse follows, since independent draws are one joint law) (Section 5) and districts that count once
   (Section 6).
 -/
 
@@ -779,5 +793,310 @@ example : phi (1/2) 4 2 = 4/5 ∧
     (2/3 : ℝ) * phi (1/2) 4 4 + 1/3 * phi (1/2) 4 0 = 2/3 ∧
     (1/3 : ℝ) * phi (1/2) 4 4 + 2 * (1/3) * phi (1/2) 4 2 + 0 * phi (1/2) 4 0 = 13/15 := by
   norm_num [phi]
+
+/-! ### Districts that count once (Section 6) -/
+
+/-- The profile after the first stage when every group counts once. -/
+def once {D : ℕ} (y : Fin D → X) (z : X) : ℕ := ∑ d, if y d = z then 1 else 0
+
+/-- Consistency with groups counted once, independent draws. -/
+def OnceCons (f : (X → ℕ) → X → ℝ) : Prop :=
+  ∀ (D : ℕ) (kd : Fin D → X → ℕ), (∀ d, 0 < size (kd d)) → ∀ x,
+    ∑ y : Fin D → X, (∏ d, f (kd d) (y d)) * f (once y) x = f (∑ d, kd d) x
+
+variable (ρ) in
+/-- The priority rule of the order given by the ranks ρ. -/
+noncomputable def prio (k : X → ℕ) (x : X) : ℝ := by
+  classical
+  exact if IsTop ρ k x then 1 else 0
+
+/-- **Proposition 5, the priority rules pass**: the highest alternative with a vote is the
+result of some group, and no group returns a higher one. -/
+theorem prio_onceCons (hρ : Function.Injective ρ) : OnceCons (prio ρ) := by
+  classical
+  intro D kd hkd x
+  have ht : ∀ d, ∃ u, IsTop ρ (kd d) u := fun d => exists_top (by
+    by_contra h
+    push Not at h
+    have : size (kd d) = 0 := sum_eq_zero (fun z _ => by have := h z; omega)
+    exact absurd (hkd d) (by omega))
+  choose top htop using ht
+  have hprod : ∀ y : Fin D → X, (∏ d, prio ρ (kd d) (y d)) = if y = top then 1 else 0 := by
+    intro y
+    split_ifs with hy
+    · subst hy
+      exact prod_eq_one (fun d _ => by simp [prio, htop d])
+    · obtain ⟨d, hd⟩ : ∃ d, y d ≠ top d := by
+        by_contra h
+        push Not at h
+        exact hy (funext h)
+      exact prod_eq_zero (mem_univ d) (by
+        have hn : ¬ IsTop ρ (kd d) (y d) := fun h => hd (top_unique hρ h (htop d))
+        simp only [prio, hn, ↓reduceIte])
+  simp only [hprod, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+  -- the highest alternative with a vote is the top of the once-counted profile
+  by_cases hD : ∃ d : Fin D, True
+  · obtain ⟨u, hu⟩ := exists_top (ρ := ρ) (k := ∑ d, kd d) (by
+      obtain ⟨d, -⟩ := hD
+      exact ⟨top d, pos_sum.mpr ⟨d, (htop d).1⟩⟩)
+    obtain ⟨d0, hd0⟩ := pos_sum.mp hu.1
+    have hd0top : top d0 = u :=
+      top_unique hρ (htop d0) ⟨hd0, fun z hz => hu.2 z (pos_sum.mpr ⟨d0, hz⟩)⟩
+    have hon : IsTop ρ (once top) u := by
+      refine ⟨?_, fun z hz => ?_⟩
+      · exact lt_of_lt_of_le (by simp [hd0top]) (single_le_sum (f := fun d =>
+          if top d = u then 1 else 0) (fun _ _ => by positivity) (mem_univ d0))
+      · obtain ⟨d, -, hd⟩ := Finset.exists_ne_zero_of_sum_ne_zero hz.ne'
+        have hdz : top d = z := by by_contra h; simp [h] at hd
+        rw [← hdz]
+        exact hu.2 _ (pos_sum.mpr ⟨d, (htop d).1⟩)
+    simp only [prio]
+    by_cases hx : IsTop ρ (∑ d, kd d) x
+    · have hx' : IsTop ρ (once top) x := by rw [top_unique hρ hx hu]; exact hon
+      simp only [hx, hx', ↓reduceIte]
+    · have hx' : ¬ IsTop ρ (once top) x := fun h => hx (by rw [top_unique hρ h hon]; exact hu)
+      simp only [hx, hx', ↓reduceIte]
+  · push Not at hD
+    have h0 : ∀ z, (∑ d, kd d) z = 0 := fun z => by
+      simp only [Finset.sum_apply]
+      exact sum_eq_zero (fun i _ => (hD i).elim)
+    have hon : ∀ z, once top z = 0 := fun z => sum_eq_zero (fun i _ => (hD i).elim)
+    have a : ¬ IsTop ρ (once top) x := fun h => by have := h.1; rw [hon] at this; omega
+    have b : ¬ IsTop ρ (∑ d, kd d) x := fun h => by have := h.1; rw [h0] at this; omega
+    simp only [prio, a, b, ↓reduceIte]
+
+/-- A rule for districts that count once: lotteries on non-empty profiles, the support
+condition, consistency with groups counted once. -/
+structure IsOnceRule (f : (X → ℕ) → X → ℝ) : Prop where
+  sum : ∀ k, 0 < size k → ∑ x, f k x = 1
+  supp : ∀ k x, k x = 0 → f k x = 0
+  cons : OnceCons f
+
+/-- The rule elects w for certain on k. -/
+def Sure (f : (X → ℕ) → X → ℝ) (k : X → ℕ) (w : X) : Prop := ∀ a, f k a = if a = w then 1 else 0
+
+section Once
+
+variable {f : (X → ℕ) → X → ℝ} (R : IsOnceRule f)
+include R
+
+/-- A profile with votes for w only elects w. -/
+lemma sure_only {k : X → ℕ} {w : X} (hk : 0 < size k) (hw : ∀ z, z ≠ w → k z = 0) :
+    Sure f k w := by
+  intro a
+  split_ifs with h
+  · have hs := R.sum k hk
+    rw [sum_eq_single w (fun b _ hb => R.supp _ _ (hw b hb)) (by simp)] at hs
+    rw [h, hs]
+  · exact R.supp _ _ (hw a h)
+
+lemma sure_e (w : X) : Sure f (e w) w :=
+  sure_only R (by simp [size_e]) (fun z hz => by simp [e, hz])
+
+lemma sure_ee (w : X) : Sure f (e w + e w) w :=
+  sure_only R (by simp only [size_add, size_e]; norm_num) (fun z hz => by simp [e, hz])
+
+/-- Consistency counted once for a grouping into two groups. -/
+lemma once2 (p p' : X → ℕ) (hp : 0 < size p) (hp' : 0 < size p') (x : X) :
+    f (p + p') x = ∑ a, ∑ b, f p a * f p' b * f (e a + e b) x := by
+  have h := R.cons 2 ![p, p'] (by intro d; fin_cases d <;> simp [hp, hp']) x
+  have hsum : ∑ d, (![p, p'] : Fin 2 → X → ℕ) d = p + p' := by simp [Fin.sum_univ_two]
+  rw [hsum] at h
+  rw [← h, ← Equiv.sum_comp (piFinTwoEquiv (fun _ : Fin 2 => X)).symm, Fintype.sum_prod_type]
+  refine sum_congr rfl (fun a _ => sum_congr rfl (fun b _ => ?_))
+  have hon : once ((piFinTwoEquiv fun _ : Fin 2 => X).symm (a, b)) = e a + e b := by
+    funext z
+    simp only [once, Fin.sum_univ_two, Pi.add_apply, e]
+    simp [piFinTwoEquiv, eq_comm]
+  rw [hon]
+  simp [Fin.prod_univ_two]
+
+/-- Two groups that each elect for certain. -/
+lemma once_sure {p p' : X → ℕ} {w w' : X} (hp : 0 < size p) (hp' : 0 < size p')
+    (h : Sure f p w) (h' : Sure f p' w') (x : X) : f (p + p') x = f (e w + e w') x := by
+  rw [once2 R p p' hp hp' x]
+  unfold Sure at h h'
+  simp [h, h']
+
+lemma q_swap' {x y : X} (hxy : x ≠ y) : q f y x = 1 - q f x y := by
+  have hs := R.sum (e x + e y) (by simp only [size_add, size_e]; norm_num)
+  rw [Fintype.sum_eq_add x y hxy (fun b hb => R.supp _ _ (by simp [e, hb.1, hb.2]))] at hs
+  unfold q
+  rw [add_comm (e y)]
+  linarith
+
+/-- **Every pair is decided for certain**: q = q + (1 − q)q. -/
+lemma q_certain {x y : X} (hxy : x ≠ y) : q f x y = 0 ∨ q f x y = 1 := by
+  -- two voters for x as a group count once
+  have h1 : f (e x + e x + e y) x = q f x y := by
+    rw [once_sure R (by simp only [size_add, size_e]; norm_num) (by simp [size_e]) (sure_ee R x)
+      (sure_e R y)]
+    rfl
+  -- a mixed pair as a group, one voter for x alone
+  have h2 : f (e x + e y + e x) x = q f x y + (1 - q f x y) * q f x y := by
+    rw [once2 R _ _ (by simp only [size_add, size_e]; norm_num) (by simp [size_e])]
+    have hx := sure_e R x
+    unfold Sure at hx
+    simp only [hx, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, sum_ite_eq',
+      mem_univ, ↓reduceIte]
+    rw [Fintype.sum_eq_add x y hxy (fun b hb => by rw [R.supp _ b (by simp [e, hb.1, hb.2]),
+      zero_mul])]
+    rw [(sure_ee R x) x, add_comm (e y) (e x)]
+    have := q_swap' R hxy
+    unfold q at this ⊢
+    rw [add_comm (e y) (e x)] at this
+    rw [this]
+    simp
+  rw [show e x + e y + e x = e x + e x + e y by abel, h1] at h2
+  have : q f x y * (1 - q f x y) = 0 := by linarith
+  rcases mul_eq_zero.mp this with h | h
+  · exact Or.inl h
+  · exact Or.inr (by linarith)
+
+/-- x beats y for certain. -/
+def Beats (f : (X → ℕ) → X → ℝ) (x y : X) : Prop := x ≠ y ∧ q f x y = 1
+
+lemma sure_pair {x y : X} (h : Beats f x y) : Sure f (e x + e y) x := by
+  have hs := q_swap' R h.1
+  intro a
+  by_cases hax : a = x
+  · subst hax; simp only [↓reduceIte]; exact h.2
+  · by_cases hay : a = y
+    · subst hay
+      have h2 := h.2
+      unfold q at hs h2
+      simp only [hax, ↓reduceIte]
+      rw [add_comm, hs, h2]
+      ring
+    · simp only [hax, ↓reduceIte]; exact R.supp _ _ (by simp [e, hax, hay])
+
+lemma beats_total {x y : X} (hxy : x ≠ y) : Beats f x y ∨ Beats f y x := by
+  rcases q_certain R hxy with h | h
+  · right
+    refine ⟨hxy.symm, ?_⟩
+    rw [q_swap' R hxy, h]
+    ring
+  · exact Or.inl ⟨hxy, h⟩
+
+/-- **No cycle of certain wins**: grouping x with y elects z, grouping y with z elects x. -/
+lemma no_cycle' {x y z : X} (h1 : Beats f x y) (h2 : Beats f y z) (h3 : Beats f z x) : False := by
+  have a := once_sure R (by simp only [size_add, size_e]; norm_num) (by simp [size_e])
+    (sure_pair R h1) (sure_e R z) x
+  have b := once_sure R (by simp only [size_add, size_e]; norm_num) (by simp [size_e])
+    (sure_pair R h2) (sure_e R x) x
+  rw [show e y + e z + e x = e x + e y + e z by abel, a, add_comm (e x) (e z),
+    add_comm (e y) (e x), sure_pair R h3 x, sure_pair R h1 x] at b
+  simp [h3.1.symm] at b
+
+lemma beats_trans {x y z : X} (h1 : Beats f x y) (h2 : Beats f y z) : Beats f x z := by
+  have hxz : x ≠ z := by
+    rintro rfl
+    have := q_swap' R h1.1
+    rw [h1.2, h2.2] at this
+    norm_num at this
+  rcases beats_total R hxz with h | h
+  · exact h
+  · exact (no_cycle' R h1 h2 h).elim
+
+variable (f) in
+/-- The rank of x: the number of alternatives that beat it for certain. -/
+noncomputable def rank (x : X) : ℕ := by
+  classical
+  exact (univ.filter fun z => Beats f z x).card
+
+lemma rank_lt {x y : X} (h : Beats f x y) : rank f x < rank f y := by
+  classical
+  unfold rank
+  apply card_lt_card
+  refine ⟨fun z hz => ?_, fun hsub => ?_⟩
+  · simp only [mem_filter, mem_univ, true_and] at hz ⊢
+    exact beats_trans R hz h
+  · have : x ∈ univ.filter fun z => Beats f z x := hsub (by simp [h])
+    simp only [mem_filter, mem_univ, true_and] at this
+    exact this.1 rfl
+
+lemma rank_inj : Function.Injective (rank f) := by
+  intro x y hxy
+  by_contra hne
+  rcases beats_total R hne with h | h
+  · exact absurd hxy (rank_lt R h).ne
+  · exact absurd hxy.symm (rank_lt R h).ne
+
+lemma beats_of_rank {x y : X} (hxy : x ≠ y) (h : rank f x ≤ rank f y) : Beats f x y := by
+  rcases beats_total R hxy with h' | h'
+  · exact h'
+  · exact absurd h (not_le.mpr (rank_lt R h'))
+
+lemma prio_of_sure {k : X → ℕ} {u : X} (hu : IsTop (rank f) k u) (h : Sure f k u) (x : X) :
+    f k x = prio (rank f) k x := by
+  rw [h x]
+  by_cases hx : x = u
+  · subst hx; simp [prio, hu]
+  · have : ¬ IsTop (rank f) k x := fun h' => hx (top_unique (rank_inj R) h' hu)
+    simp [prio, hx, this]
+
+/-- **Proposition 5, the converse**: a rule with the support condition that is consistent with
+groups counted once is the priority rule of the order "beats for certain". -/
+theorem prop5 : ∀ k : X → ℕ, 0 < size k → ∀ x, f k x = prio (rank f) k x := by
+  intro k
+  induction hn : size k using Nat.strong_induction_on generalizing k with
+  | _ n ih =>
+  intro hk0 x
+  have hk : 0 < size k := by omega
+  obtain ⟨u, hu⟩ := exists_top (ρ := rank f) (k := k) (by
+    by_contra h
+    push Not at h
+    have : size k = 0 := sum_eq_zero (fun z _ => by have := h z; omega)
+    omega)
+  by_cases hone : ∀ z, z ≠ u → k z = 0
+  · exact prio_of_sure R hu (sure_only R hk hone) x
+  push Not at hone
+  obtain ⟨v, hvu, hv⟩ := hone
+  have hv : 0 < k v := Nat.pos_of_ne_zero hv
+  have huv : Beats f u v := beats_of_rank R hvu.symm (hu.2 v hv)
+  set rest : X → ℕ := fun z => k z - e u z - e v z with hrest
+  have hsplit : k = (e u + e v) + rest := by
+    funext z
+    simp only [Pi.add_apply, hrest, e]
+    have := hu.1
+    by_cases hzu : z = u
+    · subst hzu; simp [hvu.symm]; omega
+    · by_cases hzv : z = v
+      · subst hzv; simp [hzu]; omega
+      · simp [hzu, hzv]
+  have hsz : size k = 2 + size rest := by
+    rw [hsplit, size_add, size_add, size_e, size_e]
+  by_cases hr : size rest = 0
+  · have hr0 : ∀ z, rest z = 0 := fun z => (sum_eq_zero_iff.mp hr) z (mem_univ z)
+    have hk2 : k = e u + e v := by rw [hsplit]; funext z; simp [hr0]
+    have hs : Sure f k u := by rw [hk2]; exact sure_pair R huv
+    exact prio_of_sure R hu hs x
+  · have hr' : 0 < size rest := Nat.pos_of_ne_zero hr
+    obtain ⟨t, ht⟩ := exists_top (ρ := rank f) (k := rest) (by
+      by_contra h
+      push Not at h
+      exact hr (sum_eq_zero (fun z _ => by have := h z; omega)))
+    have hst : Sure f rest t := fun a => by
+      rw [ih (size rest) (by omega) rest rfl hr' a]
+      by_cases ha : a = t
+      · subst ha; simp [prio, ht]
+      · have : ¬ IsTop (rank f) rest a := fun h' => ha (top_unique (rank_inj R) h' ht)
+        simp [prio, ha, this]
+    have hfk : ∀ a, f k a = f (e u + e t) a := fun a => by
+      rw [hsplit]
+      exact once_sure R (by simp only [size_add, size_e]; norm_num) hr' (sure_pair R huv) hst a
+    have htk : 0 < k t := by
+      have := ht.1
+      simp only [hrest] at this
+      omega
+    have hs : Sure f k u := by
+      intro a
+      rw [hfk a]
+      by_cases htu : t = u
+      · rw [htu]; exact sure_ee R u a
+      · exact sure_pair R (beats_of_rank R (Ne.symm htu) (hu.2 t htk)) a
+    exact prio_of_sure R hu hs x
+
+end Once
 
 end RepConsistency

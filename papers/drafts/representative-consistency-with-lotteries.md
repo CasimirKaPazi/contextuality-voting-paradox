@@ -184,6 +184,8 @@ Conversely, take a profile with votes for $x$ and $y$ only, at least two of them
 
 Every pair is thus decided for certain. Three alternatives cannot beat each other in a cycle, as in Lemma 3(b). So "beats for certain" is a strict order. On any profile with votes for more than one alternative, a group of two voters for different alternatives returns the higher one and counts once, which gives a profile with one voter fewer and the same highest alternative. By induction the result is the highest alternative that received a vote. $\blacksquare$
 
+*(Checked in Lean for independent draws, `lean/RepConsistency.lean` (`prio_onceCons`, `prop5`). The induction there uses two groups only: a voter for the highest alternative with a voter for another, and the rest of the profile as one group, which by induction elects its highest alternative for certain.)*
+
 The deterministic part of this proposition is in line with Bervoets and Merlin (2012), who study federal rules that see only the winners of the districts. The addition is that lotteries do not help.
 
 With districts of equal size the two ways of counting agree for the random ballot, since it depends on shares only. With unequal districts counted once, a voter in a small district weighs more, and Proposition 5 says that no lottery rule absorbs this. Counting a district by its size, or drawing a district with probability proportional to its size, is the condition under which a lottery passes through a hierarchy unchanged.
@@ -234,7 +236,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemma 3, and parts of Theorem 3 and Proposition 4 are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemma 3, parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 
