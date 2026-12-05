@@ -106,6 +106,8 @@ $$\mathbb{E}\, \varphi_n(S) = \frac{1 - \mathbb{E}\, r^S}{1 - r^n} = \varphi_n(s
 
 This holds for every $j$, and the probabilities of the sets of upper alternatives determine the lottery. For $r = 1$ the same follows from $\mathbb{E}\, S = \sum_d n_d \cdot c_d / n_d = s$, by linearity and without independence. $\blacksquare$
 
+*(Checked in Lean, `lean/RepConsistency.lean` (`geo_repCons`, `fam_repCons`); the proof there admits $r = 0$ as well, where the geometric rule is the priority rule.)*
+
 ### 4.2 There are no others
 
 Let $f$ satisfy the support condition and representative consistency. For two alternatives $x \ne y$ let $q_{xy}$ be the probability that $f$ elects $x$ on the profile $e_x + e_y$. So $q_{yx} = 1 - q_{xy}$. Call the pair *mixed* if $0 < q_{xy} < 1$, and say that $x$ *beats $y$ for certain* if $q_{xy} = 1$.
@@ -228,7 +230,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. None of the statements has been checked in Lean yet; the targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, is checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 
