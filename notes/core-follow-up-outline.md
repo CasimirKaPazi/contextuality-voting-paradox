@@ -38,6 +38,7 @@ Section numbers in brackets refer to *CORE and the Formal Results*.
 7. **Information** [3h].
    - Cautious proposers and the mean when only attitudes are private.
    - With private ideals: the average voting rule and its equilibrium, and the theorem that on a line the random ballot is the only strategy-proof rule that harms no one.
+   - What a false position can do: threats against lies that are believed, the 1/n share of the fallback, the ranges of acceptable agreements on a line, and declarations that bind.
 8. **CORE and the impossibility theorems** [4]. The dichotomy of *Walls and Strategy*, the floor that can be computed from inside, and the limit of what the theorems say about open deliberation.
 9. **Open questions** [6].
 
@@ -61,6 +62,7 @@ Appendix: the computations, with scripts and the settings of every table.
 - safe agreements as poolings (parts 1 and 2 also checked in Lean);
 - the call game with complete information (each stage and its individual rationality also checked in Lean);
 - cautious proposers with private attitudes;
+- what a false position can do (Section 3h): the share of the fallback, the ranges on a line and declarations that bind are proved; the comparison of a threat with a believed lie under a drawn proposer is computed, one-shot variant only;
 - the line theorem with private ideals, by a direct proof (`lean/CoreLine.lean`), with the shorter proof from the characterisation of Ehlers, Peters and Storcken by fixed probabilistic ballots as a remark (Theorem 4.1 and Proposition 5.2 of their paper, checked against the original), and with exact grid computations as an independent check;
 - the properties of proposals inside the call, and the veto-kept induction (the induction also checked in Lean).
 
