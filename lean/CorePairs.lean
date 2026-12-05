@@ -21,8 +21,8 @@
     of the class. A pair's subgroups are single participants, so its call is that ballot.
 
   Not here: the criterion itself (linear programming duality), its bound for one layer of
-  groups, the statement for three participants as a statement about the whole process, and the
-  proposition on squared distance.
+  groups, and the statement for three participants as a statement about the whole process. The
+  proposition on squared distance is in `CoreSquared.lean`.
 -/
 module
 
