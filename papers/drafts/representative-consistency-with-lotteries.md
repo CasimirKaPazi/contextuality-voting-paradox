@@ -140,6 +140,8 @@ Hence either $q_{xy}\, q_{xz} = 0$, or $q_{xy}(1 - q_{xy}) = q_{xz}(1 - q_{xz})$
 
 (b) Let $x$ beat $y$ for certain. In $(\ast)$ the right-hand side is $q_{xz}$, so $q_{xz} = 0$ or $q_{xz}(1 - q_{xz}) = 0$: the pair $x, z$ is not mixed. If $x$ beats $z$ for certain, $x$ beats both. Otherwise $z$ beats $x$ for certain, and $(\ast)$ for $z$ in place of $x$ shows that the pair $z, y$ is not mixed. If $z$ beats $y$ for certain, $z$ beats both. Otherwise $y$ beats $z$, $z$ beats $x$ and $x$ beats $y$, all for certain. Then grouping $x$ with $y$ elects $z$, and grouping $y$ with $z$ elects $x$, which contradicts consistency. $\blacksquare$
 
+*(Checked in Lean, `lean/RepConsistency.lean`: Lemma 1 for three voters (`two_one`), the equation $(\ast)$ (`star`), part (a) (`tau_eq`, `no_cycle`) and part (b) (`lemma3b`). In part (b) Lean excludes the cycle of certain wins by the sum of the three probabilities on $e_x + e_y + e_z$, which by $(\ast)$ are all zero.)*
+
 *Proof of Theorem 1, concluded.* Write $x \to y$ if $x$ beats $y$ for certain. By Lemma 3(b), $\to$ is transitive, and if $x \to y$ for some $y$, then for every other $z$ either $x \to z$ or $z \to x$. Let $U$ be the set of alternatives that beat some alternative for certain. Any two members of $U$ are therefore related by $\to$, so $U$ is strictly ordered by it, and every member of $U$ beats every alternative outside $U$ for certain, since an alternative outside $U$ beats nothing for certain. Let $x_1 \to \dots \to x_t$ be the members of $U$.
 
 Among the alternatives outside $U$ every pair is mixed. By Lemma 3(a), applied to all triples, the value $q_{uv}(1 - q_{uv})$ is the same for all these pairs: for two pairs with a common alternative directly, and for disjoint pairs through a third pair. If the common $q$ exceeds $1/2$, the relation "$q_{uv} = q$" is complete and antisymmetric and a strict order on every triple, hence a strict order. If there are only two alternatives outside $U$, order them so that $q_{uv} \ge 1/2$.
@@ -230,7 +232,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, is checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, and Lemma 3 are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 

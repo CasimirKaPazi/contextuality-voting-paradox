@@ -1,7 +1,8 @@
 /-
-  Section 4.1 of the draft *Representative Consistency with Lotteries*
+  Sections 4.1 and 4.2 (Lemma 3) of the draft *Representative Consistency with Lotteries*
   (`papers/drafts/representative-consistency-with-lotteries.md`; working note *Consistency as an
-  Extension Problem*, Section 3g): the rules of the family are representatively consistent.
+  Extension Problem*, Section 3g): the rules of the family are representatively consistent, and
+  the equation on three single votes with its case analysis.
 
   A profile is a vector of counts `k : X → ℕ`, a rule a map from profiles to vectors over the
   alternatives, and a grouping a finite family `kd : Fin D → X → ℕ` of non-empty profiles whose
@@ -20,9 +21,25 @@
     highest alternative of the chain with a vote is the result of every draw of positive weight,
     and the second, where the family is the geometric rule throughout.
 
+  Three single votes (Section 4.2). `IsRule` collects the hypotheses: lotteries on non-empty
+  profiles, the support condition, representative consistency. `e x` is one vote for x and
+  `q f x y` the probability q_xy.
+
+  * `cons2`, `cons_pair`: consistency for the grouping into one group and one single voter, and
+    for a mixed pair as the group; `q_swap`: q_yx = 1 − q_xy.
+  * `two_one`: **Lemma 1 for three voters**: on two votes for x and one for z, x wins with
+    P(q_xz) = q_xz/(1 − q_xz(1 − q_xz)).
+  * `three`, `star`: x wins on three single votes with q_xy P(q_xz), and so **the equation (∗)**
+    q_xy P(q_xz) = q_xz P(q_xy); `three_sum`: the three probabilities add up to one.
+  * `tau_eq`, `no_cycle`: **Lemma 3 (a)**: q(1 − q) agrees on two pairs with a common alternative
+    when both are positive, and if all three pairs are mixed, "q_uv > 1/2" is not a cycle.
+  * `lemma3b`: **Lemma 3 (b)**: if a pair is not mixed, one of the three beats both others for
+    certain.
+
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: the converse (Section 4.2), dependent draws (Section 5) and districts that count once
+  Not here: Lemmas 1 and 2 in general (the gambler's ruin) and the conclusion of Theorem 1,
+  dependent draws (Section 5) and districts that count once
   (Section 6).
 -/
 
@@ -437,5 +454,235 @@ theorem fam_repCons (hρ : Function.Injective ρ) {r : ℝ} (hr0 : 0 ≤ r) (t :
       rw [h0, h0', zero_mul, zero_mul]
     · rw [hg _ (hsec y h0)]
       simp only [hg _ (hgd _)]
+
+/-! ### Three single votes (Section 4.2, Lemma 3) -/
+
+/-- A rule: lotteries on non-empty profiles, with the support condition, representatively
+consistent. -/
+structure IsRule (f : (X → ℕ) → X → ℝ) : Prop where
+  nn : ∀ k x, 0 ≤ f k x
+  sum : ∀ k, 0 < size k → ∑ x, f k x = 1
+  supp : ∀ k x, k x = 0 → f k x = 0
+  cons : RepCons f
+
+/-- The profile of one voter for x. -/
+def e (x : X) : X → ℕ := fun z => if z = x then 1 else 0
+
+omit [Fintype X] in
+lemma e_apply (x z : X) : e x z = if z = x then 1 else 0 := rfl
+
+lemma size_e (x : X) : size (e x) = 1 := by simp [size, e]
+
+omit [DecidableEq X] in
+lemma size_add (k l : X → ℕ) : size (k + l) = size k + size l := by
+  simp [size, sum_add_distrib]
+
+/-- The probability q_xy that x is elected on one vote for x and one for y. -/
+def q (f : (X → ℕ) → X → ℝ) (x y : X) : ℝ := f (e x + e y) x
+
+/-- The probability that x wins on two votes for x and one for z, as a function of q_xz. -/
+noncomputable def P (a : ℝ) : ℝ := a / (1 - a * (1 - a))
+
+lemma P_den (a : ℝ) : 0 < 1 - a * (1 - a) := by nlinarith [sq_nonneg (a - 1/2)]
+
+lemma P_zero : P 0 = 0 := by simp [P]
+
+lemma P_one : P 1 = 1 := by simp [P]
+
+/-- P(a) = a only for a = 0 and a = 1. -/
+lemma P_fix {a : ℝ} (h : P a = a) : a = 0 ∨ a = 1 := by
+  unfold P at h
+  rw [div_eq_iff (P_den a).ne'] at h
+  have : a * (a * (1 - a)) = 0 := by linarith
+  rcases mul_eq_zero.mp this with h0 | h0
+  · exact Or.inl h0
+  · rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact Or.inl h1
+    · right; linarith
+
+section Rule
+
+variable {f : (X → ℕ) → X → ℝ} (R : IsRule f)
+include R
+
+lemma f_single (w z : X) : f (e w) z = if z = w then 1 else 0 := by
+  split_ifs with h
+  · have hs := R.sum (e w) (by simp only [size_e]; norm_num)
+    rw [sum_eq_single w (fun b _ hb => R.supp _ _ (by simp [e, hb])) (by simp)] at hs
+    rw [h, hs]
+  · exact R.supp _ _ (by simp [e, h])
+
+/-- Consistency for the grouping into a group p and one voter for w. -/
+lemma cons2 (p : X → ℕ) (hp : 0 < size p) (w x : X) :
+    f (p + e w) x = ∑ a, f p a * f (size p • e a + e w) x := by
+  have h := R.cons 2 ![p, e w] (by intro d; fin_cases d <;> simp [hp, size_e]) x
+  have hsum : ∑ d, (![p, e w] : Fin 2 → X → ℕ) d = p + e w := by simp [Fin.sum_univ_two]
+  rw [hsum] at h
+  rw [← h]
+  unfold twoStage
+  rw [← Equiv.sum_comp (piFinTwoEquiv (fun _ : Fin 2 => X)).symm, Fintype.sum_prod_type]
+  refine sum_congr rfl (fun a _ => ?_)
+  rw [sum_eq_single w]
+  · have hsec : second ![p, e w] ((piFinTwoEquiv fun _ : Fin 2 => X).symm (a, w)) =
+        size p • e a + e w := by
+      funext z
+      simp [second, Fin.sum_univ_two, e, size_e, eq_comm]
+    rw [hsec]
+    simp [Fin.prod_univ_two, f_single R]
+  · intro b _ hb
+    simp [Fin.prod_univ_two, f_single R, hb]
+  · simp
+
+lemma q_swap {x y : X} (hxy : x ≠ y) : q f y x = 1 - q f x y := by
+  have hs := R.sum (e x + e y) (by simp only [size_add, size_e]; norm_num)
+  rw [Fintype.sum_eq_add x y hxy (fun b hb => R.supp _ _ (by simp [e, hb.1, hb.2]))] at hs
+  unfold q
+  rw [add_comm (e y)]
+  linarith
+
+lemma q_nn (x y : X) : 0 ≤ q f x y := R.nn _ _
+
+lemma q_le {x y : X} (hxy : x ≠ y) : q f x y ≤ 1 := by
+  have := q_swap R hxy
+  have := R.nn (e y + e x) y
+  unfold q at *
+  linarith
+
+/-- The pair as a group: on a pair and one voter for w, x is elected with
+q_xy · f(2e_x + e_w) + q_yx · f(2e_y + e_w). -/
+lemma cons_pair {x y : X} (hxy : x ≠ y) (w z : X) :
+    f (e x + e y + e w) z =
+      q f x y * f (e x + e x + e w) z + q f y x * f (e y + e y + e w) z := by
+  have hsz : size (e x + e y) = 2 := by simp only [size_add, size_e]
+  rw [cons2 R _ (by omega) w z, hsz, Fintype.sum_eq_add x y hxy (fun b hb => by
+    rw [R.supp _ b (by simp [e, hb.1, hb.2]), zero_mul])]
+  rw [q, q, add_comm (e y) (e x), two_nsmul, two_nsmul]
+
+/-- **Lemma 1 for three voters**: on two votes for x and one for z, x wins with P(q_xz). -/
+lemma two_one {x z : X} (hxz : x ≠ z) : f (e x + e x + e z) x = P (q f x z) := by
+  have h1 := cons_pair R hxz x x
+  have h2 := cons_pair R hxz z x
+  have hzx := q_swap R hxz
+  have hxxx : f (e x + e x + e x) x = 1 := by
+    have hs := R.sum (e x + e x + e x) (by simp only [size_add, size_e]; norm_num)
+    rwa [sum_eq_single x (fun b _ hb => R.supp _ _ (by simp [e, hb])) (by simp)] at hs
+  have hzzz : f (e z + e z + e z) x = 0 := R.supp _ _ (by simp [e, hxz])
+  rw [hxxx] at h1
+  rw [hzzz] at h2
+  have hc1 : e x + e x + e z = e x + e z + e x := by abel
+  have hc2 : e z + e z + e x = e x + e z + e z := by abel
+  rw [← hc1] at h1
+  rw [hc2] at h1
+  unfold P
+  have hd := P_den (q f x z)
+  rw [eq_div_iff hd.ne']
+  rw [h2, hzx] at h1
+  nlinarith [h1]
+
+/-- **The equation on three single votes**: x is elected on e_x + e_y + e_z with
+q_xy · P(q_xz). -/
+lemma three {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) :
+    f (e x + e y + e z) x = q f x y * P (q f x z) := by
+  rw [cons_pair R hxy z x, two_one R hxz, R.supp (e y + e y + e z) x (by simp [e, hxy, hxz])]
+  ring
+
+lemma three_sum {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    q f x y * P (q f x z) + q f y z * P (q f y x) + q f z x * P (q f z y) = 1 := by
+  have hs := R.sum (e x + e y + e z) (by simp only [size_add, size_e]; norm_num)
+  have hsub : ({x, y, z} : Finset X) ⊆ univ := subset_univ _
+  rw [← sum_subset hsub (fun b _ hb => R.supp _ _ (by
+    simp only [mem_insert, mem_singleton, not_or] at hb
+    simp [e, hb.1, hb.2.1, hb.2.2]))] at hs
+  rw [sum_insert (by simp [hxy, hxz]), sum_insert (by simp [hyz]), sum_singleton] at hs
+  have t1 := three R hxy hxz
+  have t2 := three R hyz hxy.symm
+  have t3 := three R hxz.symm hyz.symm
+  rw [show e y + e z + e x = e x + e y + e z by abel] at t2
+  rw [show e z + e x + e y = e x + e y + e z by abel] at t3
+  linarith
+
+/-- **The equation (∗)**: grouping x with y and grouping x with z give the same probability
+for x. -/
+lemma star {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) :
+    q f x y * P (q f x z) = q f x z * P (q f x y) := by
+  rw [← three R hxy hxz, ← three R hxz hxy, show e x + e z + e y = e x + e y + e z by abel]
+
+/-- **Lemma 3 (a), first part**: if q_xy and q_xz are positive, q(1 − q) has the same value
+on both pairs. -/
+lemma tau_eq {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (h1 : 0 < q f x y) (h2 : 0 < q f x z) :
+    q f x y * (1 - q f x y) = q f x z * (1 - q f x z) := by
+  have h := star R hxy hxz
+  unfold P at h
+  have d1 := P_den (q f x y)
+  have d2 := P_den (q f x z)
+  rw [mul_div_assoc', mul_div_assoc', div_eq_div_iff d2.ne' d1.ne', mul_comm (q f x z)] at h
+  have hab : 0 < q f x y * q f x z := mul_pos h1 h2
+  have := mul_left_cancel₀ hab.ne' h
+  linarith
+
+/-- **Lemma 3 (a), second part**: if all three pairs are mixed, the relation "q_uv > 1/2" is
+not a cycle. -/
+lemma no_cycle {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (mxy : 0 < q f x y ∧ q f x y < 1) (myz : 0 < q f y z ∧ q f y z < 1)
+    (mzx : 0 < q f z x ∧ q f z x < 1)
+    (h1 : 1/2 < q f x y) (h2 : 1/2 < q f y z) (h3 : 1/2 < q f z x) : False := by
+  have sxy := q_swap R hxy
+  have syz := q_swap R hyz
+  have szx := q_swap R hxz.symm
+  -- the three values of q(1 − q) agree
+  have tx := tau_eq R hxy hxz mxy.1 (by rw [szx]; linarith)
+  have ty := tau_eq R hyz hxy.symm myz.1 (by linarith)
+  have hs := three_sum R hxy hxz hyz
+  rw [szx] at tx hs
+  rw [sxy] at ty hs
+  rw [show q f z y = 1 - q f y z by rw [syz]] at hs
+  set a := q f x y
+  set c := q f y z
+  set d := q f z x
+  -- equal values of q(1 − q) above one half give equal q
+  have had : a = d := by nlinarith
+  have hca : c = a := by nlinarith
+  rw [← had, hca] at hs
+  unfold P at hs
+  have hd := P_den (1 - a)
+  have hP : a * ((1 - a) / (1 - (1 - a) * (1 - (1 - a)))) * 3 = 1 := by linarith
+  rw [mul_div_assoc', div_mul_eq_mul_div, div_eq_iff hd.ne'] at hP
+  nlinarith
+
+/-- **Lemma 3 (b)**, in the case q_xy = 1: one of the three beats both others for certain. -/
+lemma beats_of_one {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (h : q f x y = 1) :
+    (q f x y = 1 ∧ q f x z = 1) ∨ (q f y x = 1 ∧ q f y z = 1) ∨ (q f z x = 1 ∧ q f z y = 1) := by
+  have e1 := star R hxy hxz
+  rw [h, P_one, one_mul, mul_one] at e1
+  rcases P_fix e1 with hb | hb
+  · -- z beats x for certain
+    have hzx : q f z x = 1 := by rw [q_swap R hxz, hb]; ring
+    have e2 := star R hxz.symm hyz.symm
+    rw [hzx, P_one, one_mul, mul_one] at e2
+    rcases P_fix e2 with hc | hc
+    · -- a cycle of certain wins: no alternative is elected on three single votes
+      exfalso
+      have hyz1 : q f y z = 1 := by rw [q_swap R hyz.symm, hc]; ring
+      have hyx : q f y x = 0 := by rw [q_swap R hxy, h]; ring
+      have hs := three_sum R hxy hxz hyz
+      rw [hb, hyx, hc, P_zero] at hs
+      simp at hs
+    · exact Or.inr (Or.inr ⟨hzx, hc⟩)
+  · exact Or.inl ⟨h, hb⟩
+
+/-- **Lemma 3 (b)**: if the pair x, y is not mixed, one of the three beats both others for
+certain. -/
+lemma lemma3b {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (h : q f x y = 0 ∨ q f x y = 1) :
+    (q f x y = 1 ∧ q f x z = 1) ∨ (q f y x = 1 ∧ q f y z = 1) ∨ (q f z x = 1 ∧ q f z y = 1) := by
+  rcases h with h | h
+  · have h' : q f y x = 1 := by rw [q_swap R hxy, h]; ring
+    rcases beats_of_one R hxy.symm hyz hxz h' with h1 | h1 | h1
+    · exact Or.inr (Or.inl h1)
+    · exact Or.inl h1
+    · exact Or.inr (Or.inr ⟨h1.2, h1.1⟩)
+  · exact beats_of_one R hxy hxz hyz h
+
+end Rule
 
 end RepConsistency
