@@ -110,7 +110,7 @@ Three operations on a scenario recur in the notes. The first is stated here; the
 - *Two alternatives, four voters.* The scenario is at level 3 (Section 3.2). Merge two of the voters. The tied profiles are now those in which the composite voter stands against the other two, and no remaining symmetry exchanges the composite voter with the others: the rule that follows the composite voter at a tie is a symmetric section, level 4. The symmetry was not kept; the merging removed the part of it that stood in the way.
 - *Arrow's scenario.* Merging voters gives Arrow's scenario for the smaller number of voters, since it takes no account of how many stand behind a ballot. It remains at level 3 as long as two voters are left, and is at level 4 when all are merged into one: the one composite voter decides. The conflict has then moved inside the composite voter, whose members face the same scenario among themselves (*Where the Symmetry Goes*, Section 3).
 
-*(The lemma and the two cases are elementary. That the conflict reappears inside is the reading of the note cited.)*
+*(The lemma and the two cases are elementary. That the conflict reappears inside is the reading of the note cited. Arrow's case is checked in Lean, `lean/Merging.lean`: merging along a surjection of the voters is a restriction (`merge`), and the level is 3 while two voters are left and 4 with one (`level_left`); the case of two alternatives and four voters is not.)*
 
 So of the three operations only division can lower a level, and only from 3 to 2; restriction and covers raise it, and nothing leads out of level 1 except a change of values or conditions (Section 4).
 
