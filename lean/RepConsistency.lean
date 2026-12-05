@@ -37,6 +37,16 @@
   * `lemma3b`: **Lemma 3 (b)**: if a pair is not mixed, one of the three beats both others for
     certain.
 
+  One group and single voters, the grouping of Lemmas 1 and 2.
+
+  * `repCons_index`: consistency for groups indexed by any finite type; `sum_sure_others`: the
+    draws collapse when every group but one returns a fixed result for certain.
+  * `cons_singles`: **one group p with every voter of r alone**: f(p + r) is the sum over a of
+    f(p)(a) times f(|p| e_a + r). The voters of r are indexed by the pairs (z, j) with j < r z
+    (`sum_singles`).
+  * `cons_mixed`: **the step of the gambler's ruin**: with a mixed pair x, y as the group,
+    f(e_x + e_y + r) = q_xy f(2e_x + r) + q_yx f(2e_y + r).
+
   Dependent draws (Section 5). `DepCons`: consistency for every joint law of the groups' results
   with the given marginals.
 
@@ -60,7 +70,7 @@
 
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: Lemmas 1 and 2 in general (the gambler's ruin) and the conclusion of Theorem 1; in
+  Not here: Lemmas 1 and 2 in general (the solution of the gambler's ruin) and the conclusion of Theorem 1; in
   Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
   rests on Theorem 1, and Proposition 5 under dependent draws in the direction
   from the priority rules (the converse follows, since independent draws are one joint law) (Section 5) and districts that count once
@@ -524,6 +534,71 @@ lemma P_fix {a : ℝ} (h : P a = a) : a = 0 ∨ a = 1 := by
     · exact Or.inl h1
     · right; linarith
 
+/-- The profile after the first stage, for groups indexed by any finite type. -/
+def secondI {ι : Type} [Fintype ι] (kd : ι → X → ℕ) (y : ι → X) (z : X) : ℕ :=
+  ∑ d, if y d = z then size (kd d) else 0
+
+/-- Representative consistency for groups indexed by any finite type. -/
+lemma repCons_index (hf : RepCons f) {ι : Type} [Fintype ι] [DecidableEq ι] (kd : ι → X → ℕ)
+    (hkd : ∀ d, 0 < size (kd d)) (x : X) :
+    ∑ y : ι → X, (∏ d, f (kd d) (y d)) * f (secondI kd y) x = f (∑ d, kd d) x := by
+  let q := Fintype.equivFin ι
+  have h := hf _ (kd ∘ q.symm) (fun d => hkd _) x
+  rw [show ∑ d, (kd ∘ q.symm) d = ∑ d, kd d from Equiv.sum_comp q.symm kd] at h
+  rw [← h]
+  unfold twoStage
+  refine (Fintype.sum_equiv (Equiv.arrowCongr q (Equiv.refl X)) _ _ (fun y => ?_))
+  have hp : ∏ d, f (kd d) (y d) =
+      ∏ d, f ((kd ∘ q.symm) d) ((Equiv.arrowCongr q (Equiv.refl X)) y d) := by
+    rw [← Equiv.prod_comp q.symm]
+    simp [Equiv.arrowCongr_apply]
+  have hs : secondI kd y = second (kd ∘ q.symm) ((Equiv.arrowCongr q (Equiv.refl X)) y) := by
+    funext z
+    unfold secondI second
+    rw [← Equiv.sum_comp q.symm]
+    simp [Equiv.arrowCongr_apply]
+  rw [hp, hs]
+
+/-- Independent draws in which every group but d₀ returns a fixed result for certain. -/
+lemma sum_sure_others {ι : Type} [Fintype ι] [DecidableEq ι] (p : ι → X → ℝ) (d₀ : ι)
+    (c : ι → X) (hp : ∀ d, d ≠ d₀ → ∀ z, p d z = if z = c d then 1 else 0) (G : (ι → X) → ℝ) :
+    ∑ y : ι → X, (∏ d, p d (y d)) * G y = ∑ a, p d₀ a * G (Function.update c d₀ a) := by
+  have hprod : ∀ y : ι → X, ∏ d, p d (y d) =
+      p d₀ (y d₀) * if ∀ d ∈ univ.erase d₀, y d = c d then 1 else 0 := by
+    intro y
+    rw [← mul_prod_erase univ _ (mem_univ d₀)]
+    congr 1
+    rw [prod_congr rfl (fun d hd => hp d (ne_of_mem_erase hd) _), prod_boole]
+    by_cases hc : ∀ d ∈ univ.erase d₀, y d = c d <;> simp
+  simp only [hprod, mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
+  rw [← sum_filter]
+  refine sum_nbij' (fun y => y d₀) (fun a => Function.update c d₀ a) (by simp) (fun a _ => ?_)
+    (fun y hy => ?_) (fun a _ => by simp) (fun y hy => ?_)
+  · simp only [mem_filter, mem_univ, true_and, mem_erase]
+    intro d ⟨hd, _⟩
+    simp [hd]
+  · simp only [mem_filter, mem_univ, true_and, mem_erase] at hy
+    funext d
+    by_cases hd : d = d₀
+    · subst hd; simp
+    · rw [Function.update_of_ne hd]; exact (hy d ⟨hd, trivial⟩).symm
+  · simp only [mem_filter, mem_univ, true_and, mem_erase] at hy
+    have : Function.update c d₀ (y d₀) = y := by
+      funext d
+      by_cases hd : d = d₀
+      · subst hd; simp
+      · rw [Function.update_of_ne hd]; exact (hy d ⟨hd, trivial⟩).symm
+    rw [this]
+
+/-- The profile r as a sum of one vote for each of its voters, indexed by pairs (z, j), j < r z. -/
+lemma sum_singles (r : X → ℕ) :
+    ∑ s : (Σ z : X, Fin (r z)), e s.1 = r := by
+  funext w
+  rw [Finset.sum_apply, Fintype.sum_sigma]
+  simp only [e]
+  rw [Finset.sum_eq_single w (fun b _ hb => by simp [Ne.symm hb]) (by simp)]
+  simp
+
 section Rule
 
 variable {f : (X → ℕ) → X → ℝ} (R : IsRule f)
@@ -706,6 +781,61 @@ lemma lemma3b {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     · exact Or.inl h1
     · exact Or.inr (Or.inr ⟨h1.2, h1.1⟩)
   · exact beats_of_one R hxy hxz hyz h
+
+
+/-! ### One group and single voters (Section 4.2, the grouping of Lemmas 1 and 2) -/
+
+/-- **Consistency for one group and single voters**: group p, every voter of r alone. -/
+lemma cons_singles (p r : X → ℕ) (hp : 0 < size p) (x : X) :
+    f (p + r) x = ∑ a, f p a * f (size p • e a + r) x := by
+  let ι := Option (Σ z : X, Fin (r z))
+  let kd : ι → X → ℕ := fun d => match d with
+    | none => p
+    | some s => e s.1
+  have hkd : ∀ d, 0 < size (kd d) := by
+    intro d
+    cases d with
+    | none => exact hp
+    | some s => simp [kd, size_e]
+  have h := repCons_index R.cons kd hkd x
+  have hsum : ∑ d, kd d = p + r := by
+    rw [Fintype.sum_option]
+    simp only [kd]
+    rw [sum_singles]
+  rw [hsum] at h
+  rw [← h]
+  let c : ι → X := fun d => match d with
+    | none => x
+    | some s => s.1
+  rw [sum_sure_others (fun d => f (kd d)) none c (fun d hd z => by
+    cases d with
+    | none => exact absurd rfl hd
+    | some s => simp only [kd, c]; rw [f_single R s.1 z])]
+  refine sum_congr rfl (fun a _ => ?_)
+  congr 2
+  funext z
+  unfold secondI
+  rw [Fintype.sum_option]
+  simp only [Function.update_self, kd, size_e, Pi.add_apply, Pi.smul_apply, smul_eq_mul, e]
+  have : ∀ s : (Σ z : X, Fin (r z)), Function.update c none a (some s) = s.1 := fun s => by
+    rw [Function.update_of_ne (Option.some_ne_none s)]
+  simp only [this]
+  congr 1
+  · by_cases h : a = z
+    · subst h; simp
+    · simp [h, Ne.symm h]
+  · rw [show (∑ s : (Σ z : X, Fin (r z)), if s.1 = z then 1 else 0) =
+        ∑ s : (Σ z : X, Fin (r z)), e s.1 z from sum_congr rfl (fun s _ => by simp [e, eq_comm]),
+      ← Finset.sum_apply, sum_singles]
+
+/-- **The step of the gambler's ruin**: a mixed pair as a group and every other voter alone.
+On e_x + e_y + r the lottery is q_xy times that on 2e_x + r plus q_yx times that on 2e_y + r. -/
+lemma cons_mixed {x y : X} (hxy : x ≠ y) (r : X → ℕ) (z : X) :
+    f (e x + e y + r) z = q f x y * f (e x + e x + r) z + q f y x * f (e y + e y + r) z := by
+  have hsz : size (e x + e y) = 2 := by simp only [size_add, size_e]
+  rw [cons_singles R _ r (by omega) z, hsz, Fintype.sum_eq_add x y hxy (fun b hb => by
+    rw [R.supp _ b (by simp [e, hb.1, hb.2]), zero_mul])]
+  rw [q, q, add_comm (e y) (e x), two_nsmul, two_nsmul]
 
 end Rule
 
