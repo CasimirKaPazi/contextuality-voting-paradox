@@ -241,6 +241,6 @@ In `scripts/strategy/rational_diagonal/`:
 - `three_outcomes_veto.py`: Theorems A and B of Section 5 against the brute-force test, on random forms and on all small forms with a c-border;
 - `approval_veto.py`: approval with a veto, Section 6; the ordinal comparisons, random expected utilities for two to four players, and the fallback from declared ideals;
 - `veto_construction.py`: the form of Section 5a for three, four and (with the argument `4`) five outcomes; the strategy of Theorem C under every pair of orders, the brute-force test, and that no line can be deleted;
-- `no_veto_witnesses.py`: the check of Section 5b that does not depend on the size, for Theorem A′ and for five outcomes; needs a SAT solver that reads DIMACS;
-- `sat_search.py`: forms without a rational diagonal as a satisfiability problem, with a common veto or without one; needs a SAT solver; the sizes of Sections 3 and 5a;
+- `no_veto_witnesses.py`: the check of Section 5b that does not depend on the size, for Theorem A′ and for five outcomes; needs the Python package `python-sat`;
+- `sat_search.py`: forms without a rational diagonal as a satisfiability problem, with a common veto or without one; needs `python-sat`; the sizes of Sections 3 and 5a;
 - `local_search.cpp`: local search for tight forms without a rational diagonal, with any number of outcomes and optional constraints; `./local_search n m seed restarts flags k`.

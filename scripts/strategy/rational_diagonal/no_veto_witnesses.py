@@ -19,9 +19,9 @@ unchanged, it has fewer cells with it, and the crossing lines hold fewer outcome
 witness column is constant, and no witness row is constant t.  So if the system below,
 on a form of this bounded size, is unsatisfiable, then no such G exists, of any size.
 
-    python3 no_veto_witnesses.py SOLVER [5]
+    python3 no_veto_witnesses.py [5]
 
-SOLVER is a SAT solver that reads DIMACS (CaDiCaL, Kissat).  Checks:
+Needs the package python-sat.  Checks:
   k = 3: the three configurations of Theorem A with the mirror image of the third
          are unsatisfiable together, and satisfiable without the two of player o
          (the system asks only the witness columns not to be constant, which is
@@ -32,8 +32,9 @@ SOLVER is a SAT solver that reads DIMACS (CaDiCaL, Kissat).  Checks:
          reverse; o with any order against the reverse or the rotation" is unsatisfiable
          (54 and 264 configurations; seconds).
 """
-import sys, subprocess, tempfile, os
+import sys
 from itertools import permutations
+from pysat.solvers import Cadical153
 
 
 def reverse(P):
@@ -44,7 +45,7 @@ def rotation(P):          # the order with its top moved to the bottom
     return P[1:] + P[:1]
 
 
-def unsatisfiable(k, configs, solver):
+def unsatisfiable(k, configs):
     """configs: triples (player, P, Q), player 0 = i (rows), 1 = o (columns); t is outcome 0."""
     rows, cols = [], []
     for j, (pl, P, Q) in enumerate(configs):
@@ -101,14 +102,8 @@ def unsatisfiable(k, configs, solver):
                         cl.append([-cell(a, b)[y], -holds[1 - pl][b][o]] + liked_more)
         if pl == 0:
             cl.append([-cell(a, oth)[0]])                                         # the row is not constant t
-    with tempfile.NamedTemporaryFile('w', suffix='.cnf', delete=False) as f:
-        f.write(f"p cnf {count} {len(cl)}\n")
-        for c in cl:
-            f.write(' '.join(map(str, c)) + ' 0\n')
-    out = subprocess.run([solver, '-q', f.name], capture_output=True, text=True).stdout
-    os.unlink(f.name)
-    assert 'SATISFIABLE' in out, out
-    return 'UNSATISFIABLE' in out
+    with Cadical153(bootstrap_with=cl) as sat:
+        return not sat.solve()
 
 
 def family(k):
@@ -129,14 +124,13 @@ THEOREM_A4 = ['i tvuw rev', 'i twuv rev', 'o uwvt rev',
               'o uvtw rot', 'o uwtv rot', 'o vtwu rot', 'o wtvu rot']
 
 if __name__ == '__main__':
-    solver = sys.argv[1]
     a = [named(c) for c in THEOREM_A]
-    assert unsatisfiable(3, a, solver) and not unsatisfiable(3, a[:2], solver)
+    assert unsatisfiable(3, a) and not unsatisfiable(3, a[:2])
     print('three outcomes: one of the configurations of Theorem A, with the mirror image of the third, works')
     a4 = [named(c) for c in THEOREM_A4]
-    assert unsatisfiable(4, a4, solver)
-    assert not any(unsatisfiable(4, a4[:j] + a4[j + 1:], solver) for j in range(len(a4)))
+    assert unsatisfiable(4, a4)
+    assert not any(unsatisfiable(4, a4[:j] + a4[j + 1:]) for j in range(len(a4)))
     print("four outcomes: one of the seven configurations of Theorem A' works, and none can be left out")
     for k in [4] + ([5] if '5' in sys.argv else []):
-        assert unsatisfiable(k, family(k), solver)
+        assert unsatisfiable(k, family(k))
         print(f'{k} outcomes: some configuration of the family works ({len(family(k))} configurations)')

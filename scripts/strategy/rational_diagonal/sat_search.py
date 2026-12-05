@@ -8,24 +8,24 @@ cell of the line holding y lies in a crossing line that holds an outcome the pla
 prefers to y.  All k outcomes must occur.  A form without a rational diagonal is
 tight (Walls and Strategy, Proposition 5), so tightness is not encoded.
 
-    python3 sat_search.py SOLVER n m k veto      first row and first column constant c
-    python3 sat_search.py SOLVER n m k noveto    no constant column, and player 1 does
-                                                 not force every outcome
+    python3 sat_search.py n m k veto      first row and first column constant c
+    python3 sat_search.py n m k noveto    no constant column, and player 1 does
+                                          not force every outcome
 
-SOLVER is a SAT solver that reads DIMACS and prints a model in the usual format
-(CaDiCaL, Kissat, MiniSat-like with `v` lines).  A form with fewer lines can be padded
+Needs the package python-sat (the solver CaDiCaL through it).  A form with fewer lines can be padded
 by repeating lines, so "unsatisfiable" at n x m covers all smaller sizes.  A form
 without a common veto has a player who forces nothing; up to exchanging the players
 this is player 2, which is the case `noveto`.
 
-Results (CaDiCaL):
+Results:
   k = 3, veto:   6 x 6 satisfiable; 5 x 51 unsatisfiable (seconds).
   k = 4, veto:   12 x 12 unsatisfiable (minutes); 20 x 20 satisfiable.
   k = 4, noveto: 12 x 12 unsatisfiable (an hour); superseded by Theorem A' of the
                  note, see no_veto_witnesses.py.
 """
-import sys, subprocess, tempfile, os
+import sys
 from itertools import permutations
+from pysat.solvers import Cadical153
 
 
 def encode(n, m, k, mode):
@@ -90,19 +90,14 @@ def encode(n, m, k, mode):
 
 
 def main():
-    solver, n, m, k, mode = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
+    n, m, k, mode = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     assert mode in ('veto', 'noveto')
     count, cl, x = encode(n, m, k, mode)
-    with tempfile.NamedTemporaryFile('w', suffix='.cnf', delete=False) as f:
-        f.write(f"p cnf {count} {len(cl)}\n")
-        for c in cl:
-            f.write(' '.join(map(str, c)) + ' 0\n')
-    out = subprocess.run([solver, f.name], capture_output=True, text=True).stdout
-    os.unlink(f.name)
-    true = {int(t) for line in out.splitlines() if line.startswith('v') for t in line.split()[1:] if int(t) > 0}
-    if not true:
-        print('unsatisfiable' if 'UNSATISFIABLE' in out else 'no answer')
-        return
+    with Cadical153(bootstrap_with=cl) as sat:
+        if not sat.solve():
+            print('unsatisfiable')
+            return
+        true = {v for v in sat.get_model() if v > 0}
     names = 'cabdefgh'
     for r in range(n):
         print(' '.join(names[o] for s in range(m) for o in range(k) if x[r][s][o] in true))
