@@ -36,7 +36,7 @@
   ranking x last does so. The indifference hypothesis is used only at the outcome of the
   profile, between it and each candidate.
 
-  Not here: Proposition 6; that the uniform lottery rests whenever it is majority-stable, which
+  Proposition 6 is in `RankingsDecide.lean`. Not here: that the uniform lottery rests whenever it is majority-stable, which
   the note leaves open.
 -/
 
