@@ -18,8 +18,17 @@
     symmetric global section, level 4; with two or more left the level stays 3
     (`ArrowScenario.level3`), for at least three alternatives.
 
-  Not here: the case of two alternatives and four voters (the tie in May's theorem), whose
-  scenario is not in Lean.
+  The tie in May's theorem (Section 3.2 of the note), for two alternatives: a variable is a
+  profile, its value the winner, and every winner is admissible (`mayScen`); the symmetry is the
+  permutations of the voters in a subgroup K together with the exchange of the alternatives
+  (`maySym`).
+
+  * `may4_level3`: with four voters and all their permutations, level 3: the exchange of the
+    alternatives with the exchange of the two halves fixes the tied profile.
+  * `mergeMay`: merging the first two voters is a restriction, onto the profiles of three
+    voters.
+  * `may_merged_level4`: with the permutations that keep the composite voter, level 4: the rule
+    that follows the composite voter is a symmetric global section.
 -/
 
 module
@@ -109,5 +118,137 @@ theorem level_left (hα : 3 ≤ Fintype.card α) :
   obtain ⟨k, hk⟩ := Fintype.card_eq_one_iff.mp h
   have : Subsingleton ι' := ⟨fun a b => (hk a).trans (hk b).symm⟩
   exact (Restriction.level_eq_four_iff _).mpr (level4_one k)
+
+/-! ### The tie in May's theorem -/
+
+section May
+
+/-- The scenario of the tie in May's theorem for n voters and two alternatives: a variable is a
+profile (each voter's choice between the alternatives `true` and `false`), its value the winner,
+each profile is a context, and every winner is admissible. -/
+def mayScen (n : ℕ) : Scenario (Fin n → Bool) Bool where
+  ctx := univ.image fun π => {π}
+  adm _ _ := True
+
+variable {n : ℕ} (K : Subgroup (Equiv.Perm (Fin n)))
+
+/-- A permutation of voters in K together with a renaming of the alternatives, acting on
+profiles. -/
+def act (g : K × Equiv.Perm Bool) (π : Fin n → Bool) : Fin n → Bool :=
+  fun i => g.2 (π ((g.1 : Equiv.Perm (Fin n))⁻¹ i))
+
+lemma act_mul (g h : K × Equiv.Perm Bool) (π : Fin n → Bool) :
+    act K (g * h) π = act K g (act K h π) := by
+  funext i
+  simp [act, mul_inv_rev]
+
+lemma act_one (π : Fin n → Bool) : act K 1 π = π := by
+  funext i
+  simp [act]
+
+lemma act_inv_act (g : K × Equiv.Perm Bool) (π : Fin n → Bool) : act K g⁻¹ (act K g π) = π := by
+  rw [← act_mul, inv_mul_cancel, act_one]
+
+lemma act_act_inv (g : K × Equiv.Perm Bool) (π : Fin n → Bool) : act K g (act K g⁻¹ π) = π := by
+  rw [← act_mul, mul_inv_cancel, act_one]
+
+lemma mem_image_act {c : Finset (Fin n → Bool)} {g : K × Equiv.Perm Bool} {π : Fin n → Bool} :
+    π ∈ c.image (act K g) ↔ act K g⁻¹ π ∈ c := by
+  constructor
+  · intro h
+    obtain ⟨σ, hσ, rfl⟩ := mem_image.mp h
+    rwa [act_inv_act]
+  · intro h
+    exact mem_image.mpr ⟨_, h, act_act_inv K g π⟩
+
+/-- The symmetry of May's scenario: permutations of the voters in K and the exchange of the
+alternatives. -/
+noncomputable def maySym : Symmetry (mayScen n) (K × Equiv.Perm Bool) where
+  onC g c := c.image (act K g)
+  onA g f := fun π => g.2 (f (act K g⁻¹ π))
+  onL g ρ := fun π => (ρ (act K g⁻¹ π)).map g.2
+  onC_mul g h c := by
+    rw [image_image]
+    exact congrArg (fun f => c.image f) (funext fun π => act_mul K g h π)
+  onC_one c := by
+    have : act K (1 : K × Equiv.Perm Bool) = id := funext (act_one K)
+    rw [this, image_id]
+  onA_mul g h f := by
+    funext π
+    simp only [mul_inv_rev, act_mul, Prod.snd_mul, Equiv.Perm.coe_mul, Function.comp_apply]
+  onL_inj g ρ ρ' h := by
+    funext π
+    have := congrFun h (act K g π)
+    simp only [act_inv_act] at this
+    exact Option.map_injective g.2.injective this
+  ctx_mem g c hc := by
+    obtain ⟨π, -, rfl⟩ := mem_image.mp hc
+    rw [image_singleton]
+    exact mem_image_of_mem _ (mem_univ _)
+  adm_iff _ _ _ := Iff.rfl
+  res g c f := by
+    funext π
+    simp only [ofGlobal, mem_image_act]
+    split_ifs <;> rfl
+
+/-- The tied profile of four voters: the first two for `true`, the last two for `false`. -/
+def tied : Fin 4 → Bool := ![true, true, false, false]
+
+/-- **Two alternatives, four voters: level 3.** Every assignment of winners is a global section,
+and none is fixed by the exchange of the alternatives together with the exchange of the two
+halves of the voters, which fixes the tied profile. -/
+theorem may4_level3 : Level3 (maySym (n := 4) ⊤) := by
+  refine ⟨⟨fun _ => true, fun _ _ => trivial⟩, ?_⟩
+  rintro ⟨f, -, hsym⟩
+  let σ : Equiv.Perm (Fin 4) := Equiv.swap 0 2 * Equiv.swap 1 3
+  let g : (⊤ : Subgroup (Equiv.Perm (Fin 4))) × Equiv.Perm Bool :=
+    (⟨σ, Subgroup.mem_top σ⟩, Equiv.swap true false)
+  have hfix : act ⊤ g⁻¹ tied = tied := by
+    funext i
+    fin_cases i <;> rfl
+  have := congrFun (hsym g) tied
+  simp only [maySym, hfix] at this
+  have e : Equiv.swap true false (f tied) = f tied := this
+  cases h : f tied <;> rw [h] at e <;> simp at e
+
+/-- Merging the first two voters: a profile of the composite voter and the other two is the
+profile of four voters in which the first two vote alike. -/
+def m3 : Fin 4 → Fin 3 := ![0, 0, 1, 2]
+
+lemma m3_surj : Function.Surjective m3 := by decide
+
+/-- **Merging is a restriction** here as well. -/
+noncomputable def mergeMay : Restriction.Restr (mayScen 3) (mayScen 4) where
+  ι := fun π => π ∘ m3
+  inj := m3_surj.injective_comp_right
+  ctx c hc := by
+    obtain ⟨π, -, rfl⟩ := mem_image.mp hc
+    rw [image_singleton]
+    exact mem_image_of_mem _ (mem_univ _)
+  adm _ _ _ _ := trivial
+
+/-- The permutations of the three voters that keep the composite voter. -/
+abbrev keep0 : Subgroup (Equiv.Perm (Fin 3)) := MulAction.stabilizer (Equiv.Perm (Fin 3)) (0 : Fin 3)
+
+/-- **Two alternatives, four voters, two merged: level 4.** No remaining symmetry exchanges the
+composite voter with the others, and the rule that follows the composite voter is a symmetric
+global section. -/
+theorem may_merged_level4 : Level4 (maySym keep0) := by
+  refine ⟨fun π => π 0, fun _ _ => trivial, fun g => ?_⟩
+  funext π
+  have h0 : ((g.1 : Equiv.Perm (Fin 3)))⁻¹ 0 = 0 := by
+    have := g.1.2
+    rw [MulAction.mem_stabilizer_iff] at this
+    rw [Equiv.Perm.inv_eq_iff_eq]
+    exact this.symm
+  simp only [maySym, act, Prod.snd_inv, Prod.fst_inv]
+  rw [show ((g.1⁻¹ : keep0) : Equiv.Perm (Fin 3))⁻¹ 0 = 0 by
+    rw [Subgroup.coe_inv, inv_inv]
+    have := g.1.2
+    rw [MulAction.mem_stabilizer_iff] at this
+    exact this]
+  simp
+
+end May
 
 end Merging
