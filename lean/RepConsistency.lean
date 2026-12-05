@@ -96,9 +96,15 @@
     computed.
 
   Districts that count once (Section 6). `once`: every group contributes one vote for its result;
-  `OnceCons`: consistency with independent draws; `prio`: the priority rule of an order.
+  `OnceCons`: consistency with independent draws, `OnceDepCons` with every joint law of the
+  groups' results; `prio`: the priority rule of an order.
 
-  * `prio_onceCons`: **Proposition 5, the priority rules pass**.
+  * `prio_once_top`, `prio_onceCons`: **Proposition 5, the priority rules pass**: when every
+    group returns its highest alternative, the profile counted once has the highest alternative
+    of the whole profile.
+  * `prio_onceDepCons`: the same under dependent draws: every group returns its highest
+    alternative for certain, so the only draw of positive weight under a joint law is the tuple
+    of these.
   * `q_certain`: every pair is decided for certain (q = q + (1 − q)q); `no_cycle'`: certain wins
     form no cycle; `rank`: the number of alternatives that beat x for certain, an injective rank.
   * `prop5`: **Proposition 5, the converse**: a rule with the support condition that is
@@ -106,12 +112,13 @@
     induction on the number of voters with two groups only, a pair of voters for the highest
     alternative and another one, and the rest of the profile, which by induction elects its own
     highest alternative for certain.
+  * `onceCons_of_depCons`, `prop5_dep`: **Proposition 5 under dependent draws**, both directions:
+    a rule with the support condition is consistent with groups counted once for every joint law
+    if and only if it is a priority rule.
 
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: Corollary 2 (2), cited from Chambers (2008); and Proposition 5 under dependent draws
-  in the direction from the priority rules (the converse follows, since independent draws are
-  one joint law) (Section 6).
+  Not here: Corollary 2 (2), cited from Chambers (2008).
 -/
 
 module
@@ -2022,31 +2029,20 @@ noncomputable def prio (k : X → ℕ) (x : X) : ℝ := by
   classical
   exact if IsTop ρ k x then 1 else 0
 
-/-- **Proposition 5, the priority rules pass**: the highest alternative with a vote is the
-result of some group, and no group returns a higher one. -/
-theorem prio_onceCons (hρ : Function.Injective ρ) : OnceCons (prio ρ) := by
+omit [DecidableEq X] in
+/-- Every non-empty profile has a highest alternative with a vote. -/
+lemma exists_top_of_size {k : X → ℕ} (hk : 0 < size k) : ∃ u, IsTop ρ k u := exists_top (by
+  by_contra h
+  push Not at h
+  have : size k = 0 := sum_eq_zero (fun z _ => by have := h z; omega)
+  omega)
+
+/-- When every group returns its highest alternative, the profile counted once has the same
+highest alternative as the whole profile. -/
+lemma prio_once_top (hρ : Function.Injective ρ) {D : ℕ} {kd : Fin D → X → ℕ} {top : Fin D → X}
+    (htop : ∀ d, IsTop ρ (kd d) (top d)) (x : X) :
+    prio ρ (once top) x = prio ρ (∑ d, kd d) x := by
   classical
-  intro D kd hkd x
-  have ht : ∀ d, ∃ u, IsTop ρ (kd d) u := fun d => exists_top (by
-    by_contra h
-    push Not at h
-    have : size (kd d) = 0 := sum_eq_zero (fun z _ => by have := h z; omega)
-    exact absurd (hkd d) (by omega))
-  choose top htop using ht
-  have hprod : ∀ y : Fin D → X, (∏ d, prio ρ (kd d) (y d)) = if y = top then 1 else 0 := by
-    intro y
-    split_ifs with hy
-    · subst hy
-      exact prod_eq_one (fun d _ => by simp [prio, htop d])
-    · obtain ⟨d, hd⟩ : ∃ d, y d ≠ top d := by
-        by_contra h
-        push Not at h
-        exact hy (funext h)
-      exact prod_eq_zero (mem_univ d) (by
-        have hn : ¬ IsTop ρ (kd d) (y d) := fun h => hd (top_unique hρ h (htop d))
-        simp only [prio, hn, ↓reduceIte])
-  simp only [hprod, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
-  -- the highest alternative with a vote is the top of the once-counted profile
   by_cases hD : ∃ d : Fin D, True
   · obtain ⟨u, hu⟩ := exists_top (ρ := ρ) (k := ∑ d, kd d) (by
       obtain ⟨d, -⟩ := hD
@@ -2076,6 +2072,82 @@ theorem prio_onceCons (hρ : Function.Injective ρ) : OnceCons (prio ρ) := by
     have a : ¬ IsTop ρ (once top) x := fun h => by have := h.1; rw [hon] at this; omega
     have b : ¬ IsTop ρ (∑ d, kd d) x := fun h => by have := h.1; rw [h0] at this; omega
     simp only [prio, a, b, ↓reduceIte]
+
+/-- **Proposition 5, the priority rules pass**: the highest alternative with a vote is the
+result of some group, and no group returns a higher one. -/
+theorem prio_onceCons (hρ : Function.Injective ρ) : OnceCons (prio ρ) := by
+  classical
+  intro D kd hkd x
+  choose top htop using fun d => exists_top_of_size (ρ := ρ) (hkd d)
+  have hprod : ∀ y : Fin D → X, (∏ d, prio ρ (kd d) (y d)) = if y = top then 1 else 0 := by
+    intro y
+    split_ifs with hy
+    · subst hy
+      exact prod_eq_one (fun d _ => by simp [prio, htop d])
+    · obtain ⟨d, hd⟩ : ∃ d, y d ≠ top d := by
+        by_contra h
+        push Not at h
+        exact hy (funext h)
+      exact prod_eq_zero (mem_univ d) (by
+        have hn : ¬ IsTop ρ (kd d) (y d) := fun h => hd (top_unique hρ h (htop d))
+        simp only [prio, hn, ↓reduceIte])
+  simp only [hprod, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+  exact prio_once_top hρ htop x
+
+/-- Consistency with groups counted once, dependent draws: for every grouping and every joint
+law μ of the results with the given marginals. -/
+def OnceDepCons (f : (X → ℕ) → X → ℝ) : Prop :=
+  ∀ (D : ℕ) (kd : Fin D → X → ℕ), (∀ d, 0 < size (kd d)) → ∀ μ : (Fin D → X) → ℝ,
+    (∀ y, 0 ≤ μ y) → (∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z) → ∀ x,
+      ∑ y, μ y * f (once y) x = f (∑ d, kd d) x
+
+/-- **Proposition 5 under dependent draws, the priority rules pass**: every group returns its
+highest alternative for certain, so the only draw of positive weight is the tuple of these. -/
+theorem prio_onceDepCons (hρ : Function.Injective ρ) : OnceDepCons (prio ρ) := by
+  classical
+  intro D kd hkd μ hμ0 hμ x
+  choose top htop using fun d => exists_top_of_size (ρ := ρ) (hkd d)
+  have hsum : ∀ d, ∑ z, prio ρ (kd d) z = 1 := fun d => by
+    simp only [prio]
+    rw [sum_eq_single (top d) (fun b _ hb => by
+      simp [show ¬ IsTop ρ (kd d) b from fun h => hb (top_unique hρ h (htop d))])
+      (by simp)]
+    simp [htop d]
+  rw [← prio_once_top hρ htop x]
+  calc ∑ y, μ y * prio ρ (once y) x = ∑ y, μ y * prio ρ (once top) x := by
+        refine sum_congr rfl (fun y _ => ?_)
+        by_cases h0 : μ y = 0
+        · rw [h0, zero_mul, zero_mul]
+        · have : y = top := funext fun d => by
+            have h := law_pos hμ0 hμ h0 d
+            by_contra hne
+            exact h (by simp [prio, show ¬ IsTop ρ (kd d) (y d) from
+              fun h' => hne (top_unique hρ h' (htop d))])
+          rw [this]
+    _ = prio ρ (once top) x := by
+        by_cases hD : ∃ d : Fin D, True
+        · obtain ⟨d0, -⟩ := hD
+          rw [← sum_mul, law_total hμ hsum d0, one_mul]
+        · -- no groups: the empty profile on both sides
+          push Not at hD
+          have hy : ∀ y : Fin D → X, y = top := fun y => funext fun d => (hD d).elim
+          have hu : (univ : Finset (Fin D → X)) = {top} := by
+            ext y; simp [hy y]
+          simp only [hu, sum_singleton]
+          have h0 : ∀ z, once top z = 0 := fun z => sum_eq_zero (fun i _ => (hD i).elim)
+          have b : ¬ IsTop ρ (once top) x := fun h => by have := h.1; rw [h0] at this; omega
+          simp [prio, b]
+
+/-- Independent draws are one of the joint laws: consistency with groups counted once under
+dependent draws implies it under independent draws. -/
+lemma onceCons_of_depCons {f : (X → ℕ) → X → ℝ} (hnn : ∀ k x, 0 ≤ f k x)
+    (hsum : ∀ k, 0 < size k → ∑ x, f k x = 1) (h : OnceDepCons f) : OnceCons f := by
+  intro D kd hkd x
+  refine h D kd hkd (fun y => ∏ d, f (kd d) (y d))
+    (fun y => prod_nonneg (fun d _ => hnn _ _)) (fun d z => ?_) x
+  rw [sum_prod_one (fun d => f (kd d)) (fun d => hsum _ (hkd d)) d
+    (fun w => if w = z then 1 else 0)]
+  simp
 
 /-- A rule for districts that count once: lotteries on non-empty profiles, the support
 condition, consistency with groups counted once. -/
@@ -2310,5 +2382,42 @@ theorem prop5 : ∀ k : X → ℕ, 0 < size k → ∀ x, f k x = prio (rank f) k
     exact prio_of_sure R hu hs x
 
 end Once
+
+/-- **Proposition 5 under dependent draws**: a rule with the support condition is consistent
+with groups counted once for every joint law exactly when it is a priority rule. -/
+theorem prop5_dep {f : (X → ℕ) → X → ℝ} (hnn : ∀ k x, 0 ≤ f k x)
+    (hsum : ∀ k, 0 < size k → ∑ x, f k x = 1) (hsupp : ∀ k x, k x = 0 → f k x = 0) :
+    OnceDepCons f ↔ ∃ ρ : X → ℕ, Function.Injective ρ ∧
+      ∀ k : X → ℕ, 0 < size k → ∀ x, f k x = prio ρ k x := by
+  constructor
+  · intro h
+    have R : IsOnceRule f := ⟨hsum, hsupp, onceCons_of_depCons hnn hsum h⟩
+    exact ⟨rank f, rank_inj R, prop5 R⟩
+  · rintro ⟨ρ, hρ, hf⟩ D kd hkd μ hμ0 hμ x
+    have hd : ∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = prio ρ (kd d) z := fun d z => by
+      rw [hμ d z, hf _ (hkd d)]
+    have hon : ∀ y : Fin D → X, 0 < D → 0 < size (once y) := by
+      intro y h
+      have h1 : 1 ≤ once y (y ⟨0, h⟩) := by
+        unfold once
+        exact le_trans (by simp) (single_le_sum (f := fun d => if y d = y ⟨0, h⟩ then 1 else 0)
+          (fun _ _ => by positivity) (mem_univ ⟨0, h⟩))
+      exact lt_of_lt_of_le h1 (single_le_sum (f := fun z => once y z)
+        (fun _ _ => by positivity) (mem_univ _))
+    rcases Nat.eq_zero_or_pos D with hD | hD
+    · -- no groups: the empty profile, on which f vanishes by the support condition
+      subst hD
+      have h0 : ∀ z, (∑ d : Fin 0, kd d) z = 0 := fun z => by simp
+      have hy : ∀ y : Fin 0 → X, once y = 0 := fun y => funext fun z => by simp [once]
+      simp only [hy, hsupp _ x (h0 x), hsupp 0 x rfl, mul_zero, sum_const_zero]
+    · have hsz : 0 < size (∑ d, kd d) := by
+        rw [size_sum]
+        exact lt_of_lt_of_le (hkd ⟨0, hD⟩) (single_le_sum (f := fun d => size (kd d))
+          (fun _ _ => Nat.zero_le _) (mem_univ _))
+      rw [hf _ hsz, ← prio_onceDepCons hρ D kd hkd μ hμ0 hd x]
+      refine sum_congr rfl (fun y _ => ?_)
+      by_cases h0 : μ y = 0
+      · rw [h0, zero_mul, zero_mul]
+      · rw [hf _ (hon y hD)]
 
 end RepConsistency

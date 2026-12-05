@@ -192,7 +192,7 @@ Conversely, take a profile with votes for $x$ and $y$ only, at least two of them
 
 Every pair is thus decided for certain. Three alternatives cannot beat each other in a cycle, as in Lemma 3(b). So "beats for certain" is a strict order. On any profile with votes for more than one alternative, a group of two voters for different alternatives returns the higher one and counts once, which gives a profile with one voter fewer and the same highest alternative. By induction the result is the highest alternative that received a vote. $\blacksquare$
 
-*(Checked in Lean for independent draws, `lean/RepConsistency.lean` (`prio_onceCons`, `prop5`). The induction there uses two groups only: a voter for the highest alternative with a voter for another, and the rest of the profile as one group, which by induction elects its highest alternative for certain.)*
+*(Checked in Lean, `lean/RepConsistency.lean`: for independent draws (`prio_onceCons`, `prop5`), and for dependent draws in both directions (`prio_onceDepCons`, `prop5_dep`), where a priority rule returns every group's highest alternative for certain, so a joint law has only the one draw. The induction there uses two groups only: a voter for the highest alternative with a voter for another, and the rest of the profile as one group, which by induction elects its highest alternative for certain.)*
 
 The deterministic part of this proposition is in line with Bervoets and Merlin (2012), who study federal rules that see only the winners of the districts. The addition is that lotteries do not help.
 
@@ -240,11 +240,11 @@ The three results side by side:
 | Corollary 2, item 2 | cited (Chambers 2008, Corollary 1); also follows from Theorem 1 |
 | Corollary 2, items 1 and 3 | proved here and checked in Lean |
 | Theorem 3, Proposition 4 | proved here and checked in Lean; the sign of $\Delta$ checked for up to ten voters; the example computed exactly |
-| Proposition 5 | proved here; computed for three alternatives and up to six voters that the priority rule passes and the random ballot and a geometric rule fail |
+| Proposition 5 | proved here and checked in Lean; computed for three alternatives and up to six voters that the priority rule passes and the random ballot and a geometric rule fail |
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1) and (3), Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1) and (3), Theorem 3, Proposition 4 and Proposition 5 are checked in Lean (`lean/RepConsistency.lean`). The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 
