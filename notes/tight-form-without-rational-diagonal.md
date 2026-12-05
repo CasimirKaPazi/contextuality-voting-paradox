@@ -60,7 +60,7 @@ By Theorem A of Section 5 an example with three outcomes has a common veto, so a
 
 *Proof.* Whether a line is refuted depends on the outcomes it holds, on its cells with the opponent's favourite, and on the outcomes the crossing lines through those cells hold. The rows hold the same outcomes as before, and the kept columns are unchanged. So the kept columns of player 2 are not refuted. A row that was not refuted has the same favourite, fewer cells with it, and unchanged columns through them. ∎
 
-With five rows and three outcomes this leaves at most 36 + 15 columns, and no form of 5 × 51 with a c-border on which all three outcomes occur is an example (computed with a SAT solver, `sat_search.py`; a form with fewer lines is padded by repeating lines). So with three outcomes every example has at least six strategies for each player, and 6 × 6 is the smallest size. *(The lemma is proved; the rest is computed.)*
+With five rows and three outcomes this leaves at most 36 + 15 columns, and no form of 5 × 51 with a c-border on which all three outcomes occur is an example (computed with a SAT solver, `sat_search.py`; a form with fewer lines is padded by repeating lines). So with three outcomes every example has at least six strategies for each player, and 6 × 6 is the smallest size. *(The lemma is proved, and checked in Lean by best replies, `lean/Subforms.lean`; the rest is computed.)*
 
 ## 4. How it was found
 
