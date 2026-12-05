@@ -96,7 +96,7 @@ In the column "rests on", *repository* means a statement proved or checked in th
 
 Three operations on a scenario recur in the notes. The first is stated here; the other two are in *Four Levels*, Section 2.
 
-**Lemma (restriction).** Let a scenario S with symmetry G be given. Let S′ keep some of the variables and some of the contexts of S that lie within them, with the same admissible values, and let H be a subgroup of G that takes S′ to itself. Then the level of S′ relative to H is at least the level of S relative to G. *(Proved here.)*
+**Lemma (restriction).** Let a scenario S with symmetry G be given. Let S′ keep some of the variables and some of the contexts of S that lie within them, with the same admissible values, and let H be a subgroup of G that takes S′ to itself. Then the level of S′ relative to H is at least the level of S relative to G. *(Proved here; checked in Lean, `lean/Restriction.lean`, for an injection of the variables in place of a subset, with only the direction from S to S′ of the admissible values used, and with the electorate scenario for fewer voters as an instance.)*
 
 *Proof.* An empirical model of S, restricted to the contexts of S′, is an empirical model of S′: the distributions are the same and so are their marginals on shared variables. A global section of S restricts to one of S′, and if G fixes the first, H fixes the second. So each of the three existence statements that define the levels passes from S to S′. ∎
 
