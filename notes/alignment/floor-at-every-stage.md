@@ -1,6 +1,6 @@
 # A Floor at Every Stage of a Decision
 
-*Working note. A voting rule gives a result only at its end. A decision process such as CORE has a definite state at every stage: the agreement in force, or the lottery that a call would lead to. This note describes such processes as trees with a state at every history and asks which of them give every participant a floor at every stage. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`. Section 5 is interpretation. The note concerns a single decision. A series of decisions, each starting anew with all participants, is a different matter and is not treated here.*
+*Working note. A voting rule gives a result only at its end. A decision process such as CORE has a definite state at every stage: the agreement in force, or the lottery that a call would lead to. This note describes such processes as trees with a state at every history and asks which of them give every participant a floor at every stage. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`, and Theorem 1 and Proposition 2 are checked in Lean for finite trees (`lean/FloorStages.lean`). Section 5 is interpretation. The note concerns a single decision. A series of decisions, each starting anew with all participants, is a different matter and is not treated here.*
 
 ## 1. Staged procedures
 
@@ -23,7 +23,7 @@ The floor says: at no stage can a participant be made worse off, in expectation,
 - **Fair chance.** At every chance history the state is the average of the successors' states, weighted by their probabilities. Along chance the state is a martingale.
 - **Safe actions.** At every move history every participant has, for every utility, an action after which the next state is at least as good by that utility as the present one, whatever the others choose.
 
-**Theorem 1.** A staged procedure gives a floor at every stage exactly when chance is fair and every participant has safe actions. *(Proved here. Checked on random finite procedures, built with both conditions, with one of them spoilt at one history, and without structure: the floor holds at every history exactly when both conditions hold at every history, in all of 2,998 cases.)*
+**Theorem 1.** A staged procedure gives a floor at every stage exactly when chance is fair and every participant has safe actions. *(Proved here. Checked on random finite procedures, built with both conditions, with one of them spoilt at one history, and without structure: the floor holds at every history exactly when both conditions hold at every history, in all of 2,998 cases. Checked in Lean for finite trees, `lean/FloorStages.lean`, `theorem1`; the direction from the floor to the two conditions needs at least one participant.)*
 
 *Proof.* Let the floor be given. At a chance history, stopping after one step gives, for every utility u, that the expected utility of the next state is at least that of the present one. Applied to u and to −u, the two are equal for every u, so the state is the average. At a move history, stopping after one step shows that the first action of the participant's strategy is safe.
 
@@ -31,7 +31,7 @@ Conversely, let the participant play a safe action for u at every move history. 
 
 The strategy in the proof is the same at every history and uses nothing about the others. The simplest safe action is one that keeps the state, a veto; the condition asks for no more than that, and allows more.
 
-**Proposition 2 (consent).** If at a move history every participant plays a safe action for their own utility, the next state is weakly preferred to the present one by every participant. *(Immediate.)*
+**Proposition 2 (consent).** If at a move history every participant plays a safe action for their own utility, the next state is weakly preferred to the present one by every participant. *(Immediate; `lean/FloorStages.lean`, `consent`.)*
 
 So in a procedure with a floor at every stage, among participants who use their floor, the state moves in two ways only: by fair chance, and by changes that all accept. This is the form of CORE's two guarantees, the fair call and consent.
 
@@ -74,7 +74,7 @@ The process itself ends. What does not end is the series of decisions that a gro
 
 ## 7. For Lean
 
-Not checked. Theorem 1 for finite trees is a backward induction; the martingale of the CORE draw is in place (`lean/CoreDraw.lean`). See `lean/roadmap.md`.
+Theorem 1 and Proposition 2 are checked for finite trees (`lean/FloorStages.lean`): every play ends, chance has finitely many successors, and action sets may be of any size. The others and the stop are taken together as one adversary that sees the whole history. Proposition 3 needs martingale convergence and is not a target; Proposition 4 would need CORE's variants as staged procedures. The martingale of the CORE draw is in place (`lean/CoreDraw.lean`).
 
 ## Computations
 
