@@ -79,10 +79,14 @@ Note *A tight form without a rational diagonal*.
   a common veto and no rational diagonal for any number of outcomes (Theorem C
   of the note). Checks the strategy of the theorem under every pair of orders,
   the brute-force test, and that no line can be deleted.
+- `no_veto_witnesses.py SOLVER [5]` — without a common veto some player has a
+  rational diagonal, for four outcomes (the seven configurations of Theorem A′)
+  and five: a satisfiability problem on a subform of bounded size, so the
+  result holds for forms of any size.
 - `sat_search.py SOLVER n m k veto|noveto` — forms without a rational diagonal
   as a satisfiability problem; needs a SAT solver that reads DIMACS. With three
   outcomes 5 × 51 is unsatisfiable, so 6 × 6 is the smallest size; with four
-  and a common veto 12 × 12 is unsatisfiable; without one, 8 × 8.
+  and a common veto 12 × 12 is unsatisfiable.
 - `local_search.cpp n m seed restarts flags k` — local search for tight forms
   without a rational diagonal, with k outcomes.
 

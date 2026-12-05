@@ -1,5 +1,5 @@
 """Forms without a rational diagonal as a satisfiability problem.
-(Working note "A tight form without a rational diagonal", Sections 3, 5a and 8.)
+(Working note "A tight form without a rational diagonal", Sections 3 and 5a.)
 
 Variables: the outcome of each cell, and for each line the set of outcomes it holds.
 For each player and each pair of strict orders (P, Q), some line of the player must
@@ -21,7 +21,8 @@ this is player 2, which is the case `noveto`.
 Results (CaDiCaL):
   k = 3, veto:   6 x 6 satisfiable; 5 x 51 unsatisfiable (seconds).
   k = 4, veto:   12 x 12 unsatisfiable (minutes); 20 x 20 satisfiable.
-  k = 4, noveto: 8 x 8 unsatisfiable (minutes).
+  k = 4, noveto: 12 x 12 unsatisfiable (an hour); superseded by Theorem A' of the
+                 note, see no_veto_witnesses.py.
 """
 import sys, subprocess, tempfile, os
 from itertools import permutations
