@@ -168,6 +168,8 @@ Finally, a member of $\mathcal{F}$ with $r < 1$ and at least two alternatives be
 
 *Example.* Let $r = 1/2$, with four voters, two for each alternative, in two mixed pairs. Directly, and with independent draws, the favoured alternative wins with probability $4/5$. If one coin is thrown for both pairs, it wins with $2/3$; if the pairs draw as differently as their laws allow, with $13/15$.
 
+*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example. Not yet the chain on top of the random ballot under dependent draws, nor the converse.)*
+
 So for the geometric rules with $r < 1$ the way in which the districts' draws hang together is a lever, in a known direction, in addition to the districting itself. For the random ballot there is no such lever.
 
 ## 6. Districts that count once
@@ -232,7 +234,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, and Lemma 3 are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemma 3, and parts of Theorem 3 and Proposition 4 are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 

@@ -1,8 +1,8 @@
 /-
-  Sections 4.1 and 4.2 (Lemma 3) of the draft *Representative Consistency with Lotteries*
+  Sections 4.1, 4.2 (Lemma 3) and 5 of the draft *Representative Consistency with Lotteries*
   (`papers/drafts/representative-consistency-with-lotteries.md`; working note *Consistency as an
   Extension Problem*, Section 3g): the rules of the family are representatively consistent, and
-  the equation on three single votes with its case analysis.
+  the equation on three single votes with its case analysis, and dependent draws.
 
   A profile is a vector of counts `k : X → ℕ`, a rule a map from profiles to vectors over the
   alternatives, and a grouping a finite family `kd : Fin D → X → ℕ` of non-empty profiles whose
@@ -36,10 +36,20 @@
   * `lemma3b`: **Lemma 3 (b)**: if a pair is not mixed, one of the three beats both others for
     certain.
 
+  Dependent draws (Section 5). `DepCons`: consistency for every joint law of the groups' results
+  with the given marginals.
+
+  * `ballot_depCons`: **Theorem 3, the random ballot**: it is consistent under dependent draws.
+  * `Δ_neg`: **Proposition 4, the sign**: Δ = −r^s(1 − r^g₁)(1 − r^g₂)/(1 − r^n) < 0 for
+    0 < r < 1; `expect_two`: the expectation of a function of two indicators with covariance c
+    is the one under independent draws plus cΔ. The example of Section 5 (4/5, 2/3, 13/15) is
+    computed.
+
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: Lemmas 1 and 2 in general (the gambler's ruin) and the conclusion of Theorem 1,
-  dependent draws (Section 5) and districts that count once
+  Not here: Lemmas 1 and 2 in general (the gambler's ruin) and the conclusion of Theorem 1; in
+  Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
+  rests on Theorem 1; districts that count once (Section 5) and districts that count once
   (Section 6).
 -/
 
@@ -684,5 +694,90 @@ lemma lemma3b {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
   · exact beats_of_one R hxy hxz hyz h
 
 end Rule
+
+/-! ### Dependent draws (Section 5) -/
+
+/-- Consistency under dependent draws: for every grouping and every joint law μ of the
+results in which group d returns z with probability `f (kd d) z`. -/
+def DepCons (f : (X → ℕ) → X → ℝ) : Prop :=
+  ∀ (D : ℕ) (kd : Fin D → X → ℕ), (∀ d, 0 < size (kd d)) → ∀ μ : (Fin D → X) → ℝ,
+    (∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z) → ∀ x,
+      ∑ y, μ y * f (second kd y) x = f (∑ d, kd d) x
+
+/-- The geometric rule with r = 1 is the random ballot. -/
+lemma geo_one (hρ : Function.Injective ρ) (k : X → ℕ) (x : X) :
+    geo ρ 1 k x = k x / size k := by
+  simp only [geo, phi, ↓reduceIte, mass_le hρ, Nat.cast_add]
+  ring
+
+/-- **Theorem 3, the random ballot**: it is consistent under dependent draws, by linearity of
+expectation. -/
+theorem ballot_depCons (hρ : Function.Injective ρ) : DepCons (geo ρ 1) := by
+  intro D kd hkd μ hμ x
+  simp only [geo_one hρ, size_second, size_sum, second, Finset.sum_apply]
+  simp only [mul_div_assoc']
+  rw [← sum_div]
+  congr 1
+  simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_zero, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl (fun d _ => ?_)
+  have h := hμ d x
+  rw [geo_one hρ] at h
+  have hs : (size (kd d) : ℝ) ≠ 0 := by exact_mod_cast (hkd d).ne'
+  calc ∑ y, μ y * (if y d = x then (size (kd d) : ℝ) else 0)
+      = (size (kd d) : ℝ) * ∑ y, μ y * (if y d = x then 1 else 0) := by
+        rw [mul_sum]
+        exact sum_congr rfl (fun y _ => by split_ifs <;> ring)
+    _ = kd d x := by rw [h]; field_simp
+
+/-- The second difference Δ of Proposition 4, for the probability φ_n(k) = (1 − r^k)/(1 − r^n)
+that the favoured alternative wins with k of n votes. -/
+noncomputable def Δ (r : ℝ) (n s g₁ g₂ : ℕ) : ℝ :=
+  phi r n (s + g₁ + g₂) - phi r n (s + g₁) - phi r n (s + g₂) + phi r n s
+
+/-- **Proposition 4, the sign**: for 0 < r < 1 and groups of positive size, Δ < 0; it equals
+−r^s(1 − r^g₁)(1 − r^g₂)/(1 − r^n). -/
+lemma Δ_neg {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {n s g₁ g₂ : ℕ} (hn : 0 < n) (h1 : 0 < g₁)
+    (h2 : 0 < g₂) : Δ r n s g₁ g₂ < 0 := by
+  have hne : r ≠ 1 := hr1.ne
+  have hpow : ∀ m, 0 < m → r ^ m < 1 := fun m hm => pow_lt_one₀ hr0.le hr1 hm.ne'
+  have hd : 0 < 1 - r ^ n := by linarith [hpow n hn]
+  have eq : Δ r n s g₁ g₂ = -(r ^ s * (1 - r ^ g₁) * (1 - r ^ g₂)) / (1 - r ^ n) := by
+    simp only [Δ, phi, hne, ↓reduceIte, pow_add]
+    field_simp
+    ring
+  rw [eq]
+  apply div_neg_of_neg_of_pos _ hd
+  have := hpow g₁ h1
+  have := hpow g₂ h2
+  have : 0 < r ^ s := pow_pos hr0 s
+  have : 0 < r ^ s * (1 - r ^ g₁) * (1 - r ^ g₂) := by positivity
+  linarith
+
+/-- **Proposition 4, the formula**: let two groups return the favoured alternative with
+probabilities p₁, p₂ and jointly with p₁p₂ + c. A function F of the two indicators then has
+expectation F(0,0) + p₁(F(1,0) − F(0,0)) + p₂(F(0,1) − F(0,0)) + (p₁p₂ + c)Δ_F, which is the
+expectation under independent draws plus cΔ_F. -/
+lemma expect_two (F : Bool → Bool → ℝ) (p₁ p₂ c : ℝ) :
+    let p11 := p₁ * p₂ + c
+    let law : Bool → Bool → ℝ := fun a b => match a, b with
+      | true, true => p11
+      | true, false => p₁ - p11
+      | false, true => p₂ - p11
+      | false, false => 1 - p₁ - p₂ + p11
+    (∑ a, ∑ b, law a b * F a b) =
+      (∑ a, ∑ b, (if a then p₁ else 1 - p₁) * (if b then p₂ else 1 - p₂) * F a b) +
+        c * (F true true - F true false - F false true + F false false) := by
+  simp only [Fintype.univ_bool, mem_singleton, Bool.true_eq_false, not_false_eq_true,
+    sum_insert, sum_singleton, ↓reduceIte, Bool.false_eq_true]
+  ring
+
+/-- The example of Section 5: r = 1/2, four voters in two mixed pairs. Directly the favoured
+alternative wins with 4/5; with one coin for both pairs with 2/3; with the pairs drawing as
+differently as their laws allow, with 13/15. -/
+example : phi (1/2) 4 2 = 4/5 ∧
+    (2/3 : ℝ) * phi (1/2) 4 4 + 1/3 * phi (1/2) 4 0 = 2/3 ∧
+    (1/3 : ℝ) * phi (1/2) 4 4 + 2 * (1/3) * phi (1/2) 4 2 + 0 * phi (1/2) 4 0 = 13/15 := by
+  norm_num [phi]
 
 end RepConsistency
