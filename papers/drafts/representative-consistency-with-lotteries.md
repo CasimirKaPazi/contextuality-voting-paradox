@@ -90,7 +90,7 @@ The priority rules are in $\mathcal{F}$, with $t \ge m - 1$. The geometric rules
 
 *Proof of Corollary 2 from Theorem 1.* A neutral rule gives probability one half to each vote of a mixed pair, so no alternative wins for certain against another, $t = 0$, and exchanging the two alternatives of a pair forces $r = 1$. A deterministic member of $\mathcal{F}$ has no pair that is decided by chance, so at most one alternative lies below the chain. For the third item, $\varphi_{2n}(2k) = \varphi_n(k)$ for $0 < k < n$ only if $r = 1$. $\blacksquare$
 
-*(Item 1 checked in Lean, `lean/RepConsistency.lean` (`cor2_neutral`), with neutrality as invariance under every renaming of the alternatives; the proof there compares the pairs and applies Lemma 2 directly.)*
+*(Items 1 and 3 checked in Lean, `lean/RepConsistency.lean` (`cor2_neutral`, `cor2_copies`), with neutrality as invariance under every renaming of the alternatives; for item 1 the proof there compares the pairs and applies Lemma 2 directly, and item 3 needs only the double of a profile, $\varphi_4(2) = \varphi_2(1)$ forcing $r = 1$, as $r = 0$ would decide a pair below the chain for certain.)*
 
 ### 4.1 The rules of the family are consistent
 
@@ -176,7 +176,7 @@ Finally, a member of $\mathcal{F}$ with $r < 1$ and at least two alternatives be
 
 *Example.* Let $r = 1/2$, with four voters, two for each alternative, in two mixed pairs. Directly, and with independent draws, the favoured alternative wins with probability $4/5$. If one coin is thrown for both pairs, it wins with $2/3$; if the pairs draw as differently as their laws allow, with $13/15$.
 
-*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example. Not yet the chain on top of the random ballot under dependent draws, nor the converse.)*
+*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example; the chain on top of the random ballot under dependent draws (`fam_depCons`), and the converse (`thm3`), with joint laws as non-negative weights with the given marginals.)*
 
 So for the geometric rules with $r < 1$ the way in which the districts' draws hang together is a lever, in a known direction, in addition to the districting itself. For the random ballot there is no such lever.
 
@@ -238,13 +238,13 @@ The three results side by side:
 |---|---|
 | Theorem 1, both directions | proved here and checked in Lean; for three alternatives confirmed by an exact search over the values on pairs with every partition of up to five voters; the closed form checked for four alternatives and up to six voters |
 | Corollary 2, item 2 | cited (Chambers 2008, Corollary 1); also follows from Theorem 1 |
-| Corollary 2, items 1 and 3 | proved here; item 1 checked in Lean |
-| Theorem 3, Proposition 4 | proved here; the sign of $\Delta$ checked for up to ten voters; the example computed exactly |
+| Corollary 2, items 1 and 3 | proved here and checked in Lean |
+| Theorem 3, Proposition 4 | proved here and checked in Lean; the sign of $\Delta$ checked for up to ten voters; the example computed exactly |
 | Proposition 5 | proved here; computed for three alternatives and up to six voters that the priority rule passes and the random ballot and a geometric rule fail |
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1), parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1) and (3), Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 

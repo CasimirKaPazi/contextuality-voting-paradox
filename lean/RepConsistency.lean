@@ -76,11 +76,20 @@
   * `fam_pair`, `thm1`: **Theorem 1, the converse**: the member of the family with this order,
     this chain and r = (1 − q)/q agrees with f on the pairs, hence by Lemma 2 on every profile.
   * `cor2_neutral`: **Corollary 2 (1)**: a neutral rule is the random ballot.
+  * `cor2_copies`: **Corollary 2 (3)**: a rule that gives a profile and its double the same
+    lottery is a chain on top of the random ballot (φ₄(2) = φ₂(1) only for r = 0 or 1,
+    `phi_42`; `qOut_half_of`, `fam_one_of`).
 
   Dependent draws (Section 5). `DepCons`: consistency for every joint law of the groups' results
   with the given marginals.
 
   * `ballot_depCons`: **Theorem 3, the random ballot**: it is consistent under dependent draws.
+  * `fam_depCons`: **Theorem 3, the chain on top of the random ballot**: every member of the
+    family with r = 1 is; under a joint law a draw of positive weight takes from every group a
+    result of positive probability (`law_pos`), so the case of a voted chain is as in 4.1.
+  * `repCons_of_depCons`: independent draws are one joint law.
+  * `qOut_half`, `thm3_converse`, `thm3`: **Theorem 3, the converse**: two mixed pairs of the
+    same two alternatives below the chain, coupled to draw the same result, force q = 1/2.
   * `Δ_neg`: **Proposition 4, the sign**: Δ = −r^s(1 − r^g₁)(1 − r^g₂)/(1 − r^n) < 0 for
     0 < r < 1; `expect_two`: the expectation of a function of two indicators with covariance c
     is the one under independent draws plus cΔ. The example of Section 5 (4/5, 2/3, 13/15) is
@@ -100,11 +109,9 @@
 
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: Corollary 2 (2) and (3); in
-  Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
-  rests on Theorem 1, and Proposition 5 under dependent draws in the direction
-  from the priority rules (the converse follows, since independent draws are one joint law) (Section 5) and districts that count once
-  (Section 6).
+  Not here: Corollary 2 (2), cited from Chambers (2008); and Proposition 5 under dependent draws
+  in the direction from the priority rules (the converse follows, since independent draws are
+  one joint law) (Section 6).
 -/
 
 module
@@ -439,6 +446,48 @@ lemma fam_sum (hρ : Function.Injective ρ) {r : ℝ} (hr0 : 0 ≤ r) (t : ℕ) 
     simp [hu]
   · exact sum_geo_univ hρ hr0 hk
 
+/-- When the chain received a vote, a draw in which every group returns an alternative of
+positive probability elects what the whole profile elects. -/
+lemma fam_same (hρ : Function.Injective ρ) {t : ℕ} {r : ℝ} {D : ℕ} {kd : Fin D → X → ℕ}
+    (hkd : ∀ d, 0 < size (kd d)) (hc : ChainVoted ρ t (∑ d, kd d)) {y : Fin D → X}
+    (hy : ∀ d, fam ρ t r (kd d) (y d) ≠ 0) (x : X) :
+    fam ρ t r (second kd y) x = fam ρ t r (∑ d, kd d) x := by
+  classical
+  obtain ⟨u, hu⟩ := exists_top (ρ := ρ) (k := ∑ d, kd d)
+    (by obtain ⟨y, -, hy⟩ := hc; exact ⟨y, hy⟩)
+  have hv : ∀ d, 0 < kd d (y d) := fun d => fam_support hρ t r _ (hy d)
+  have above : ∀ d, ρ u ≤ ρ (y d) := fun d => hu.2 _ (pos_sum.mpr ⟨d, hv d⟩)
+  obtain ⟨d0, hd0⟩ := pos_sum.mp hu.1
+  have hut : ρ u < t := by
+    obtain ⟨w, hwt, hw⟩ := hc
+    exact lt_of_le_of_lt (hu.2 w hw) hwt
+  -- group d0 returns u
+  have hyd0 : y d0 = u := by
+    have hne : fam ρ t r (kd d0) (y d0) ≠ 0 := hy d0
+    have htop0 : IsTop ρ (kd d0) u := ⟨hd0, fun z hz => hu.2 z (pos_sum.mpr ⟨d0, hz⟩)⟩
+    have hcv : ChainVoted ρ t (kd d0) := ⟨u, hut, hd0⟩
+    unfold fam at hne
+    simp only [hcv, ↓reduceIte] at hne
+    by_cases htop : IsTop ρ (kd d0) (y d0)
+    · exact top_unique hρ htop htop0
+    · simp [htop] at hne
+  have hsec : IsTop ρ (second kd y) u := by
+    refine ⟨?_, fun z hz => ?_⟩
+    · unfold second
+      refine lt_of_lt_of_le ?_ (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ d0))
+      simp only [hyd0, ↓reduceIte]
+      exact hkd d0
+    · obtain ⟨d, rfl⟩ := pos_second hz
+      exact above d
+  have hcs : ChainVoted ρ t (second kd y) := ⟨u, hut, hsec.1⟩
+  unfold fam
+  simp only [hcs, hc, ↓reduceIte]
+  by_cases hx : IsTop ρ (∑ d, kd d) x
+  · have hx' : IsTop ρ (second kd y) x := by rw [top_unique hρ hx hu]; exact hsec
+    simp only [hx, hx', ↓reduceIte]
+  · have hx' : ¬ IsTop ρ (second kd y) x := fun h => hx (by rw [top_unique hρ h hsec]; exact hu)
+    simp only [hx, hx', ↓reduceIte]
+
 /-- **The rules of the family are representatively consistent** (Section 4.1). -/
 theorem fam_repCons (hρ : Function.Injective ρ) {r : ℝ} (hr0 : 0 ≤ r) (t : ℕ) :
     RepCons (fam ρ t r) := by
@@ -451,44 +500,10 @@ theorem fam_repCons (hρ : Function.Injective ρ) {r : ℝ} (hr0 : 0 ≤ r) (t :
   have total : ∑ y : Fin D → X, ∏ d, fam ρ t r (kd d) (y d) = 1 := by
     rw [← Fintype.prod_sum, prod_congr rfl (fun d _ => hp d), prod_const_one]
   by_cases hc : ChainVoted ρ t (∑ d, kd d)
-  · -- the highest alternative u of the chain with a vote is the result of every draw
-    obtain ⟨u, hu⟩ := exists_top (ρ := ρ) (k := ∑ d, kd d)
-      (by obtain ⟨y, -, hy⟩ := hc; exact ⟨y, hy⟩)
+  · -- the highest alternative of the chain with a vote is the result of every draw
     have same : ∀ y : Fin D → X, (∏ d, fam ρ t r (kd d) (y d)) ≠ 0 →
-        fam ρ t r (second kd y) x = fam ρ t r (∑ d, kd d) x := by
-      intro y hy
-      have hv := voted y hy
-      have above : ∀ d, ρ u ≤ ρ (y d) := fun d => hu.2 _ (pos_sum.mpr ⟨d, hv d⟩)
-      obtain ⟨d0, hd0⟩ := pos_sum.mp hu.1
-      have hut : ρ u < t := by
-        obtain ⟨w, hwt, hw⟩ := hc
-        exact lt_of_le_of_lt (hu.2 w hw) hwt
-      -- group d0 returns u
-      have hyd0 : y d0 = u := by
-        have hne : fam ρ t r (kd d0) (y d0) ≠ 0 := fun h0 => hy (prod_eq_zero (mem_univ d0) h0)
-        have htop0 : IsTop ρ (kd d0) u := ⟨hd0, fun z hz => hu.2 z (pos_sum.mpr ⟨d0, hz⟩)⟩
-        have hcv : ChainVoted ρ t (kd d0) := ⟨u, hut, hd0⟩
-        unfold fam at hne
-        simp only [hcv, ↓reduceIte] at hne
-        by_cases htop : IsTop ρ (kd d0) (y d0)
-        · exact top_unique hρ htop htop0
-        · simp [htop] at hne
-      have hsec : IsTop ρ (second kd y) u := by
-        refine ⟨?_, fun z hz => ?_⟩
-        · unfold second
-          refine lt_of_lt_of_le ?_ (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ d0))
-          simp only [hyd0, ↓reduceIte]
-          exact hkd d0
-        · obtain ⟨d, rfl⟩ := pos_second hz
-          exact above d
-      have hcs : ChainVoted ρ t (second kd y) := ⟨u, hut, hsec.1⟩
-      unfold fam
-      simp only [hcs, hc, ↓reduceIte]
-      by_cases hx : IsTop ρ (∑ d, kd d) x
-      · have hx' : IsTop ρ (second kd y) x := by rw [top_unique hρ hx hu]; exact hsec
-        simp only [hx, hx', ↓reduceIte]
-      · have hx' : ¬ IsTop ρ (second kd y) x := fun h => hx (by rw [top_unique hρ h hsec]; exact hu)
-        simp only [hx, hx', ↓reduceIte]
+        fam ρ t r (second kd y) x = fam ρ t r (∑ d, kd d) x := fun y hy =>
+      fam_same hρ hkd hc (fun d h0 => hy (prod_eq_zero (mem_univ d) h0)) x
     unfold twoStage
     rw [sum_congr rfl (fun y _ => show (∏ d, fam ρ t r (kd d) (y d)) * fam ρ t r (second kd y) x =
         (∏ d, fam ρ t r (kd d) (y d)) * fam ρ t r (∑ d, kd d) x by
@@ -1581,18 +1596,18 @@ lemma fam_pair {x y : X} (hxy : x ≠ y) :
       rw [q_out R hc.2 hc.1 hab] at sxy
       linarith
 
-/-- **Theorem 1, the converse**: a rule with the support condition and representative
-consistency belongs to the family: there are an order (the ranks ρ), a chain length t and a
-ratio 0 ≤ r ≤ 1 with f equal to the member of the family on every profile. -/
-theorem thm1 : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ (t : ℕ) (r : ℝ), 0 ≤ r ∧ r ≤ 1 ∧
-    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t r k z := by
-  classical
+lemma qOut_ratio : 0 ≤ (1 - qOut f) / qOut f ∧ (1 - qOut f) / qOut f ≤ 1 := by
   obtain ⟨hq1, hq2⟩ := qOut_bounds R
-  have hr0 : 0 ≤ (1 - qOut f) / qOut f := div_nonneg (by linarith) (by linarith)
-  have hr1 : (1 - qOut f) / qOut f ≤ 1 := by
-    rw [div_le_one (by linarith)]
-    linarith
-  refine ⟨place f, place_inj R, chainLen f, (1 - qOut f) / qOut f, hr0, hr1, ?_⟩
+  refine ⟨div_nonneg (by linarith) (by linarith), ?_⟩
+  rw [div_le_one (by linarith)]
+  linarith
+
+/-- **Theorem 1, the converse**, with the member of the family named: f is the member with the
+order `place f`, the chain of length `chainLen f` and the ratio r = (1 − q)/q. -/
+theorem thm1_eq : ∀ k : X → ℕ, 0 < size k → ∀ z,
+    f k z = fam (place f) (chainLen f) ((1 - qOut f) / qOut f) k z := by
+  classical
+  obtain ⟨hr0, hr1⟩ := qOut_ratio R
   have F := fam_isRule (place_inj R) hr0 hr1 (chainLen f)
   refine lemma2 R F (fun x y hxy z => ?_)
   by_cases hzx : z = x
@@ -1602,6 +1617,13 @@ theorem thm1 : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ (t : ℕ) (r : 
       rw [add_comm]
       exact fam_pair R hxy.symm
     · rw [R.supp _ _ (by simp [e, hzx, hzy]), F.supp _ _ (by simp [e, hzx, hzy])]
+
+/-- **Theorem 1, the converse**: a rule with the support condition and representative
+consistency belongs to the family: there are an order (the ranks ρ), a chain length t and a
+ratio 0 ≤ r ≤ 1 with f equal to the member of the family on every profile. -/
+theorem thm1 : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ (t : ℕ) (r : ℝ), 0 ≤ r ∧ r ≤ 1 ∧
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t r k z :=
+  ⟨place f, place_inj R, chainLen f, _, (qOut_ratio R).1, (qOut_ratio R).2, thm1_eq R⟩
 
 omit R in
 variable (f) in
@@ -1661,10 +1683,11 @@ end Classify
 /-! ### Dependent draws (Section 5) -/
 
 /-- Consistency under dependent draws: for every grouping and every joint law μ of the
-results in which group d returns z with probability `f (kd d) z`. -/
+results (non-negative weights on the tuples of results) in which group d returns z with
+probability `f (kd d) z`. -/
 def DepCons (f : (X → ℕ) → X → ℝ) : Prop :=
   ∀ (D : ℕ) (kd : Fin D → X → ℕ), (∀ d, 0 < size (kd d)) → ∀ μ : (Fin D → X) → ℝ,
-    (∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z) → ∀ x,
+    (∀ y, 0 ≤ μ y) → (∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z) → ∀ x,
       ∑ y, μ y * f (second kd y) x = f (∑ d, kd d) x
 
 /-- The geometric rule with r = 1 is the random ballot. -/
@@ -1676,7 +1699,7 @@ lemma geo_one (hρ : Function.Injective ρ) (k : X → ℕ) (x : X) :
 /-- **Theorem 3, the random ballot**: it is consistent under dependent draws, by linearity of
 expectation. -/
 theorem ballot_depCons (hρ : Function.Injective ρ) : DepCons (geo ρ 1) := by
-  intro D kd hkd μ hμ x
+  intro D kd hkd μ _ hμ x
   simp only [geo_one hρ, size_second, size_sum, second, Finset.sum_apply]
   simp only [mul_div_assoc']
   rw [← sum_div]
@@ -1692,6 +1715,246 @@ theorem ballot_depCons (hρ : Function.Injective ρ) : DepCons (geo ρ 1) := by
         rw [mul_sum]
         exact sum_congr rfl (fun y _ => by split_ifs <;> ring)
     _ = kd d x := by rw [h]; field_simp
+
+/-- Under a joint law with the given marginals, a draw of positive weight takes from every group
+a result of positive probability. -/
+lemma law_pos {f : (X → ℕ) → X → ℝ} {D : ℕ} {kd : Fin D → X → ℕ} {μ : (Fin D → X) → ℝ}
+    (hμ0 : ∀ y, 0 ≤ μ y) (hμ : ∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z)
+    {y : Fin D → X} (hy : μ y ≠ 0) (d : Fin D) : f (kd d) (y d) ≠ 0 := by
+  intro h0
+  rw [← hμ d (y d)] at h0
+  have := (sum_eq_zero_iff_of_nonneg (fun y' _ => mul_nonneg (hμ0 y')
+    (by split_ifs <;> norm_num))).mp h0 y (mem_univ _)
+  simp only [↓reduceIte, mul_one] at this
+  exact hy this
+
+/-- The weights of a joint law add up to one. -/
+lemma law_total {f : (X → ℕ) → X → ℝ} {D : ℕ} {kd : Fin D → X → ℕ} {μ : (Fin D → X) → ℝ}
+    (hμ : ∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z)
+    (hp : ∀ d, ∑ z, f (kd d) z = 1) (d : Fin D) : ∑ y, μ y = 1 := by
+  rw [← hp d]
+  simp only [← hμ d]
+  rw [sum_comm]
+  refine sum_congr rfl (fun y _ => ?_)
+  rw [← mul_sum]
+  simp
+
+/-- **Theorem 3, the chain on top of the random ballot**: every member of the family with r = 1
+is consistent under dependent draws. -/
+theorem fam_depCons (hρ : Function.Injective ρ) (t : ℕ) : DepCons (fam ρ t 1) := by
+  classical
+  intro D kd hkd μ hμ0 hμ x
+  have nz : ∀ y, μ y ≠ 0 → ∀ d, fam ρ t 1 (kd d) (y d) ≠ 0 := fun y hy d => law_pos hμ0 hμ hy d
+  by_cases hc : ChainVoted ρ t (∑ d, kd d)
+  · -- the highest alternative of the chain with a vote is the result of every draw
+    obtain ⟨d0, -⟩ : ∃ d0 : Fin D, True := by
+      obtain ⟨w, -, hw⟩ := hc
+      obtain ⟨d, -⟩ := pos_sum.mp hw
+      exact ⟨d, trivial⟩
+    rw [sum_congr rfl (fun y _ => show μ y * fam ρ t 1 (second kd y) x =
+        μ y * fam ρ t 1 (∑ d, kd d) x by
+      by_cases h0 : μ y = 0
+      · rw [h0, zero_mul, zero_mul]
+      · rw [fam_same hρ hkd hc (nz y h0) x]), ← sum_mul,
+      law_total hμ (fun d => fam_sum hρ zero_le_one t (hkd d)) d0, one_mul]
+  · -- no vote for the chain: the random ballot throughout
+    have hg : ∀ k : X → ℕ, ¬ ChainVoted ρ t k → fam ρ t 1 k = geo ρ 1 k := by
+      intro k hk
+      funext z
+      unfold fam
+      simp only [hk, ↓reduceIte]
+    have hgd : ∀ d, ¬ ChainVoted ρ t (kd d) := by
+      rintro d ⟨z, hzt, hz⟩
+      exact hc ⟨z, hzt, pos_sum.mpr ⟨d, hz⟩⟩
+    rw [hg _ hc, ← ballot_depCons hρ D kd hkd μ hμ0 (fun d z => by rw [hμ d z, hg _ (hgd d)]) x]
+    refine sum_congr rfl (fun y _ => ?_)
+    by_cases h0 : μ y = 0
+    · rw [h0, zero_mul, zero_mul]
+    · have : ¬ ChainVoted ρ t (second kd y) := by
+        rintro ⟨z, hzt, hz⟩
+        obtain ⟨d, rfl⟩ := pos_second hz
+        exact hgd d ⟨y d, hzt, fam_support hρ t 1 _ (nz y h0 d)⟩
+      rw [hg _ this]
+
+/-- Independent draws are one of the joint laws: consistency under dependent draws implies
+representative consistency. -/
+lemma repCons_of_depCons {f : (X → ℕ) → X → ℝ} (hnn : ∀ k x, 0 ≤ f k x)
+    (hsum : ∀ k, 0 < size k → ∑ x, f k x = 1) (h : DepCons f) : RepCons f := by
+  intro D kd hkd x
+  unfold twoStage
+  refine h D kd hkd (fun y => ∏ d, f (kd d) (y d))
+    (fun y => prod_nonneg (fun d _ => hnn _ _)) (fun d z => ?_) x
+  rw [sum_prod_one (fun d => f (kd d)) (fun d => hsum _ (hkd d)) d
+    (fun w => if w = z then 1 else 0)]
+  simp
+
+/-- φ₄(2) = φ₂(1) only for r = 0 or r = 1. -/
+lemma phi_42 {r : ℝ} (hr0 : 0 ≤ r) (h : phi r 4 2 = phi r 2 1) : r = 0 ∨ r = 1 := by
+  by_cases h1 : r = 1
+  · exact Or.inr h1
+  left
+  simp only [phi, h1, ↓reduceIte] at h
+  have d2 : (1 : ℝ) - r ^ 2 ≠ 0 := sub_ne_zero.mpr (pow_ne_one hr0 h1 (by norm_num)).symm
+  have d4 : (1 : ℝ) - r ^ 4 ≠ 0 := sub_ne_zero.mpr (pow_ne_one hr0 h1 (by norm_num)).symm
+  rw [div_eq_div_iff d4 d2] at h
+  have : (1 - r) ^ 3 * (1 + r) * r = 0 := by linear_combination h
+  rcases mul_eq_zero.mp this with h' | h'
+  · rcases mul_eq_zero.mp h' with h'' | h''
+    · exact absurd (by linarith [pow_eq_zero_iff (n := 3) (by norm_num) |>.mp h'']) h1
+    · linarith
+  · exact h'
+
+section DepConverse
+
+variable {f : (X → ℕ) → X → ℝ} (R : IsRule f)
+include R
+
+/-- If the rule gives the higher of two alternatives outside the chain the same probability on
+two votes each as on one vote each, the common q is one half: φ₄(2) = φ₂(1) forces r = 1. -/
+lemma qOut_half_of {a b : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b) (h : Above f a b)
+    (hE : f (line 0 a b 4 2) a = q f a b) : qOut f = 1/2 := by
+  have hab := h.1
+  have hQ : q f a b = qOut f := q_out R ha hb h
+  obtain ⟨hq1, hq2⟩ := qOut_bounds R
+  obtain ⟨m0, m1⟩ := mixed_out R ha hb hab
+  have l1 := lemma1 R hab (n := 4) (by norm_num) (i := 2) (by norm_num)
+  rw [hE] at l1
+  simp only [m1.ne, m0.ne', ↓reduceIte] at l1
+  rw [hQ] at l1
+  rcases phi_42 (qOut_ratio R).1 (by rw [phi21 hq1 hq2]; exact l1.symm) with h0 | h1
+  · rw [div_eq_zero_iff] at h0
+    rcases h0 with h0 | h0
+    · linarith [hQ ▸ m1]
+    · linarith
+  · rw [div_eq_one_iff_eq (by linarith)] at h1
+    linarith
+
+/-- Two mixed pairs of the same two alternatives, both drawing the same result: the two-stage
+procedure elects the higher with the probability q of the pair, the rule with φ₄(2). So
+consistency under dependent draws forces q = 1/2 outside the chain. -/
+lemma qOut_half (hD : DepCons f) {a b : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b)
+    (h : Above f a b) : qOut f = 1/2 := by
+  classical
+  have hab := h.1
+  have m1 := (mixed_out R ha hb hab).2
+  let ca : Fin 2 → X := fun _ => a
+  let cb : Fin 2 → X := fun _ => b
+  let kd : Fin 2 → X → ℕ := fun _ => e a + e b
+  let μ : (Fin 2 → X) → ℝ := fun y =>
+    q f a b * (if y = ca then 1 else 0) + (1 - q f a b) * (if y = cb then 1 else 0)
+  have sumμ : ∀ g : (Fin 2 → X) → ℝ, ∑ y, μ y * g y = q f a b * g ca + (1 - q f a b) * g cb := by
+    intro g
+    simp [μ, add_mul, sum_add_distrib]
+  have hm : ∀ d z, ∑ y, μ y * (if y d = z then 1 else 0) = f (kd d) z := by
+    intro d z
+    rw [sumμ]
+    simp only [ca, cb, kd]
+    rcases eq_or_ne z a with rfl | hza
+    · simp [Ne.symm hab]
+      rfl
+    · rcases eq_or_ne z b with rfl | hzb
+      · simp [hab]
+        rw [← q_swap R hab, q, add_comm]
+      · simp [Ne.symm hza, Ne.symm hzb]
+        exact (R.supp _ _ (by simp [e, hza, hzb])).symm
+  have hpos : ∀ d, 0 < size (kd d) := fun d => by simp [kd, size_pair]
+  have hμ0 : ∀ y, 0 ≤ μ y := fun y => by
+    simp only [μ]
+    have h0 : 0 ≤ q f a b := q_nn R a b
+    have h1 : 0 ≤ 1 - q f a b := by linarith
+    exact add_nonneg (mul_nonneg h0 (by split_ifs <;> norm_num))
+      (mul_nonneg h1 (by split_ifs <;> norm_num))
+  have hE := hD 2 kd hpos μ hμ0 hm a
+  rw [sumμ] at hE
+  have s1 : f (second kd ca) a = 1 := by
+    rw [sure_of_only R (w := a) (by rw [size_second]; simp [kd, size_pair])
+      (fun v hv => by simp [second, ca, Ne.symm hv])]
+    simp
+  have s2 : f (second kd cb) a = 0 := R.supp _ _ (by simp [second, cb, Ne.symm hab])
+  rw [s1, s2, mul_one, mul_zero, add_zero] at hE
+  have hsum : (∑ d, kd d) = line 0 a b 4 2 := by
+    funext v
+    simp only [Finset.sum_apply, Fin.sum_univ_two, kd, Pi.add_apply, line_apply, e,
+      Pi.zero_apply]
+    rcases eq_or_ne v a with rfl | hva
+    · simp [hab]
+    · rcases eq_or_ne v b with rfl | hvb
+      · simp [hva]
+      · simp [hva, hvb]
+  rw [hsum] at hE
+  exact qOut_half_of R ha hb h hE.symm
+
+/-- With fewer than two alternatives outside the chain the ratio plays no role. -/
+lemma fam_eq_one_of_few (hfew : ¬ ∃ a b : X, a ≠ b ∧ ¬ InChain f a ∧ ¬ InChain f b) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : ∀ k : X → ℕ, 0 < size k → ∀ z,
+      fam (place f) (chainLen f) r k z = fam (place f) (chainLen f) 1 k z := by
+  classical
+  intro k hk z
+  by_cases hc : ChainVoted (place f) (chainLen f) k
+  · unfold fam
+    simp only [hc, ↓reduceIte]
+  · obtain ⟨w, hw⟩ : ∃ w, 0 < k w := by
+      by_contra h
+      push Not at h
+      have : size k = 0 := sum_eq_zero (fun v _ => by have := h v; omega)
+      omega
+    have hout : ∀ v, 0 < k v → ¬ InChain f v := fun v hv hin =>
+      hc ⟨v, (chain_iff R v).mp hin, hv⟩
+    have honly : ∀ v, v ≠ w → k v = 0 := by
+      intro v hvw
+      by_contra hv
+      exact hfew ⟨v, w, hvw, hout v (by omega), hout w hw⟩
+    rw [sure_of_only (fam_isRule (place_inj R) hr0 hr1 _) hk honly,
+      sure_of_only (fam_isRule (place_inj R) zero_le_one le_rfl _) hk honly]
+
+/-- If the common q is one half whenever two alternatives lie outside the chain, f is the member
+of the family with r = 1. -/
+lemma fam_one_of (hh : ∀ a b : X, ¬ InChain f a → ¬ InChain f b → Above f a b → qOut f = 1/2) :
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam (place f) (chainLen f) 1 k z := by
+  classical
+  intro k hk z
+  rw [thm1_eq R k hk z]
+  by_cases hfew : ∃ a b : X, a ≠ b ∧ ¬ InChain f a ∧ ¬ InChain f b
+  · obtain ⟨a, b, hab, ha, hb⟩ := hfew
+    have hhalf : qOut f = 1/2 := by
+      rcases above_total R hab with h | h
+      · exact hh a b ha hb h
+      · exact hh b a hb ha h
+    rw [show (1 - qOut f) / qOut f = 1 by rw [hhalf]; norm_num]
+  · exact fam_eq_one_of_few R hfew (qOut_ratio R).1 (qOut_ratio R).2 k hk z
+
+/-- **Theorem 3, the converse**: a rule with the support condition that is consistent under
+dependent draws is a chain on top of the random ballot, a member of the family with r = 1. -/
+theorem thm3_converse (hD : DepCons f) : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ t : ℕ,
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t 1 k z :=
+  ⟨place f, place_inj R, chainLen f, fam_one_of R (fun _ _ ha hb h => qOut_half R hD ha hb h)⟩
+
+/-- **Corollary 2 (3)**: a rule with the support condition and representative consistency that
+gives the same lottery to a profile and to its double is a chain on top of the random ballot. -/
+theorem cor2_copies (hcopy : ∀ k : X → ℕ, f (2 • k) = f k) : ∃ ρ : X → ℕ,
+    Function.Injective ρ ∧ ∃ t : ℕ, ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t 1 k z := by
+  refine ⟨place f, place_inj R, chainLen f, fam_one_of R (fun a b ha hb h => ?_)⟩
+  refine qOut_half_of R ha hb h ?_
+  have : line 0 a b 4 2 = 2 • (e a + e b) := by
+    funext v
+    simp only [line_apply, Pi.smul_apply, Pi.add_apply, e, Pi.zero_apply, smul_eq_mul]
+    rcases eq_or_ne v a with rfl | hva
+    · simp [h.1]
+    · rcases eq_or_ne v b with rfl | hvb
+      · simp [hva]
+      · simp [hva, hvb]
+  rw [this, hcopy]
+  rfl
+
+end DepConverse
+
+/-- **Theorem 3, the converse**, from the support condition alone: representative consistency
+follows from consistency under dependent draws, as independent draws are one joint law. -/
+theorem thm3 {f : (X → ℕ) → X → ℝ} (hnn : ∀ k x, 0 ≤ f k x)
+    (hsum : ∀ k, 0 < size k → ∑ x, f k x = 1) (hsupp : ∀ k x, k x = 0 → f k x = 0)
+    (hD : DepCons f) : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ t : ℕ,
+      ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t 1 k z :=
+  thm3_converse ⟨hnn, hsum, hsupp, repCons_of_depCons hnn hsum hD⟩ hD
 
 /-- The second difference Δ of Proposition 4, for the probability φ_n(k) = (1 − r^k)/(1 − r^n)
 that the favoured alternative wins with k of n votes. -/
