@@ -1,6 +1,6 @@
 # A Ladder of Lost Properties
 
-*Exploratory note. It records an analogy between the normed division algebras and successive breakdowns in collective choice, and the questions it raises. Part of it is now precise: the dimensions of the algebras appear in the sphere of rankings, and Adams' theorem decides there which continuous rules exist (Section "The dimensions in the sphere of rankings", from* Equivariant Obstructions*, Section 6). The rest is offered as a guide to where structure might be found. Cited facts, proved statements and interpretation are marked.*
+*Exploratory note. It records an analogy between the normed division algebras and successive breakdowns in collective choice, and the questions it raises. Part of it is now precise: the dimensions of the algebras appear in the sphere of rankings, and Adams' theorem decides there which continuous rules exist (Section "The dimensions in the sphere of rankings", from* Equivariant Obstructions*, Section 6). A second part is a theorem of its own: the rules that give the same lottery under every grouping of the voters are classified (Section "Grouping dependence in more detail"). The rest is offered as a guide to where structure might be found. Cited facts, proved statements and interpretation are marked.*
 
 ## The algebraic ladder
 
@@ -81,6 +81,39 @@ The mechanism is the one behind the Condorcet cycle. A cycle appears when a dete
 
 Randomisation repairs it in the same way. A lottery that selects a district with probability proportional to its size and then a voter uniformly within it selects every voter with equal probability, whatever the districting. Proportional lotteries compose associatively, by the law of total probability. This bears on sortition and delegation: drawing at random through any hierarchy of groups is equivalent to drawing directly, which no deterministic majority hierarchy achieves.
 
+**Which rules are independent of the grouping.** The last paragraph can be made exact, and the answer is a short list. A *rule* assigns to every finite profile of votes for alternatives from a fixed set a lottery over the alternatives. Assume it depends only on how many votes each alternative has, and gives positive probability only to alternatives that were voted for. Call it *independent of the grouping* if for every partition of the voters into groups the following gives the same lottery as the rule applied directly: a result is drawn in every group by the rule, independently between the groups; every member of a group is then counted as voting for the result of the group; and the rule is applied to these votes. The second step is the hierarchy weighted by size, as in an electoral college. Independence for all partitions gives independence for every hierarchy of groups within groups, by induction.
+
+Two kinds of rule have the property.
+- A **priority rule**: the alternatives are in a fixed strict order, and the highest one that received a vote wins.
+- A **geometric rule**: the alternatives are in a fixed strict order and 0 < r ≤ 1 is a number. Line up the n voters by the order of their alternatives, the favoured alternatives first, and draw the voter in position i with probability proportional to r^i. That voter's alternative wins. For r = 1 the order plays no role and the rule is the random ballot. For two alternatives with k of n votes for the favoured one, it wins with probability (1 − r^k)/(1 − r^n).
+
+**Theorem (independence of the grouping).** A rule is independent of the grouping exactly when there are a strict order of the alternatives, a number t and a number 0 < r ≤ 1 such that: if one of the first t alternatives received a vote, the highest of them wins; otherwise the geometric rule with ratio r is applied, in the given order. In particular:
+1. the random ballot is the only such rule that treats the alternatives alike;
+2. the priority rules are the only deterministic ones, so no deterministic rule that depends on the size of a majority is independent of the grouping;
+3. a rule that treats two alternatives alike wherever these are the only ones voted for is the random ballot on them.
+
+*(Proved here. The classification for three alternatives is confirmed by a search over the values on pairs, with every partition of up to five voters, and the closed form for four alternatives and up to six voters:* `scripts/consistency/grouping_independence.py`*. Not found in the literature in a short search; the two-alternative formula is the fixation probability of the Moran process with selection, and the hierarchies of majority councils studied by Murakami and Fishburn are the deterministic objects it is to be compared with.)*
+
+*Proof that the rules listed have the property.* Suppose first that one of the first t alternatives received a vote, and let u be the highest. Every group with a vote for u returns u, no group returns anything higher, and so u wins after any grouping. Otherwise all votes are for the remaining alternatives, and so are all results of groups. Let S_j be the number of voters, after the groups have drawn, who count for one of the j most favoured alternatives, and s_j the number who voted for one of them. The geometric rule puts probability (1 − r^{s_j})/(1 − r^n) on these j alternatives. A group of size g with c such votes returns one of them with probability (1 − r^c)/(1 − r^g), so the expectation of r raised to its contribution to S_j is 1 − (1 − r^c)/(1 − r^g) · (1 − r^g) = r^c. The groups draw independently, so the expectation of r^{S_j} is r^{s_j}, and the expectation of (1 − r^{S_j})/(1 − r^n) is (1 − r^{s_j})/(1 − r^n). This holds for every j, which determines the lottery. For r = 1 the same holds by linearity, without independence. ∎
+
+*Proof that there are no others.* Let q_xy be the probability that x wins when one voter votes x and one votes y.
+
+*Pairs.* Take a profile with votes for x and y only, at least one each. Making one mixed pair a group shows that the probability f(i) that x wins with i votes satisfies f(i) = q_xy f(i + 1) + (1 − q_xy) f(i − 1), with f = 0 and f = 1 at the two ends. This is the gambler's ruin, with the unique solution above for 0 < q_xy < 1, r = (1 − q_xy)/q_xy, and with x or y winning for certain when q_xy is 1 or 0. In the same way, on any profile a mixed pair as a group reduces the lottery to profiles with fewer alternatives voted for, so the numbers q_xy determine the rule.
+
+*Triples.* Take one vote each for x, y and z. With two votes for x and one for z, x wins with probability q_xz/(1 − q_xz(1 − q_xz)), by the previous step. Grouping {x, y} gives for x the probability q_xy q_xz/(1 − q_xz(1 − q_xz)), and grouping {x, z} gives q_xz q_xy/(1 − q_xy(1 − q_xy)). So either q_xy q_xz = 0, or the two pairs are equally mixed: q_xy(1 − q_xy) = q_xz(1 − q_xz).
+
+If all three pairs are mixed, then all three are equally mixed: each has the value q or 1 − q for one q ≥ 1/2. If q > 1/2, say that x beats y when q_xy = q. If the three beat each other in a cycle, each wins with probability q(1 − q)/(1 − q(1 − q)), and three times this is 1 only for q = 1/2. So they are in a strict order, with one ratio.
+
+If some pair is not mixed, say x beats y for certain, then the equation for x gives that the pair x, z is not mixed either. If x beats z for certain, x beats both. If z beats x for certain, the equation for z gives that the pair z, y is not mixed; either z beats both, or y beats z for certain. The last case is a cycle: grouping {x, y} then elects z and grouping {y, z} elects x. So in every triple with a pair that is not mixed, one alternative beats both others for certain.
+
+*The whole set.* Write x → y when x beats y for certain. By the last step, → is transitive, and an alternative x that beats some y for certain beats for certain every z that does not beat x for certain. So the alternatives that beat something for certain are strictly ordered by → and beat every other alternative for certain: these are the first t. Among the others every pair is mixed, every triple is in a strict order with one ratio, and so they all are. By the step on pairs the rule is the one described. ∎
+
+**Remarks.**
+- *Without the condition on the support.* If the result may be an alternative that nobody voted for, there are more deterministic rules: any operation ∨ on the alternatives that is idempotent, commutative and associative, a semilattice, with the join of the votes cast as the result. These are all the deterministic ones that respect unanimity, by the same reduction to pairs. A priority rule is the case of a chain.
+- *What is conserved.* For a geometric rule the quantities r^{S_j} keep their expectation under every grouping; for the random ballot, the numbers of votes themselves do. This is an answer to question 1 below for lottery rules: independence of the grouping holds exactly where such a conserved quantity exists, and the invariant of a rule is the exponential scale r on which its votes add. For majority there is none. With three districts of three voters, the majority of district majorities differs from the overall majority in 10.5 percent of all profiles of votes for two alternatives, and with five districts of five in 15.3 percent (part 3 of the script). *(The percentages are computed.)*
+- *The ladder.* On the side of the voters, associativity can be kept with a lottery, and then the property that the first rung lost returns in another place: either the alternatives are treated alike and the result is the random ballot, or they are put in an order. *(Interpretation.)*
+- *Elsewhere in the project.* The case r = 1 is the fact behind the draw in *CORE and the Formal Results*, Section 3: uniform exclusions in any sequence leave every participant last with the same probability.
+
 Two qualifications. First, grouping dependence does not require a cycle: it occurs with two alternatives. The social choice ladder on the side of the alternatives is therefore not a strict sequence in which each step presupposes the previous one, unlike the algebraic ladder. Agenda dependence (step 2), by contrast, arises only where majority has a cycle, since with a Condorcet winner every pairwise agenda selects it. Second, the octonions are not associative but *alternative*: any two elements generate an associative subalgebra (Artin's theorem). A sharper test of the analogy is whether some aggregation rule fails associativity in general while satisfying an analogue of this law, for example being insensitive to regrouping whenever only two distinct kinds of group are involved. On the octonionic rung of the ladder on the side of the voters the law holds literally: a product of ballots from only two distinct voters does not depend on the bracketing.
 
 ## Symmetry: S₃ and triality
@@ -97,7 +130,7 @@ A test that would make the link substantial: find an aggregation setting in whic
 
 ## Questions
 
-1. Is there a topological invariant of grouping dependence? The natural candidate is a measure of how far a two-stage aggregation fails to commute with regrouping, by analogy with the associator of the octonions.
+1. *Answered in part.* The lottery rules that are independent of the grouping are classified (Section "Grouping dependence in more detail"): they are the rules with a conserved exponential scale. Still open for deterministic rules: is there a topological invariant of grouping dependence? The natural candidate is a measure of how far a two-stage aggregation fails to commute with regrouping, by analogy with the associator of the octonions.
 2. Does agenda dependence (step 2) have an exact counterpart of the double cover — a situation in which reversing an agenda twice, but not once, restores the outcome?
 3. Is there a setting with an S₃ symmetry among levels of aggregation, as asked above?
 4. *Answered in part.* The dimensions 1, 2, 4, 8 are those of the space of ballots at two, three, five and nine alternatives, and Adams' theorem decides there which continuous rules exist. Still open: which degree vectors occur for odd numbers of alternatives other than three, five and nine.
@@ -111,8 +144,11 @@ A test that would make the link substantial: find an aggregation setting in whic
 - Baez, J. C. (2002). The octonions. *Bulletin of the AMS* 39, 145–205.
 - Baryshnikov, Y. (1993). Unifying impossibility theorems: a topological approach. *Advances in Applied Mathematics* 14, 404–415.
 - Chichilnisky, G. (1980). Social choice and the topology of spaces of preferences. *Advances in Mathematics* 37, 165–176.
+- Fishburn, P. C. (1971). The theory of representative majority decision. *Econometrica* 39, 273–284.†
 - Hopf, H. (1931). Über die Abbildungen der dreidimensionalen Sphäre auf die Kugelfläche. *Mathematische Annalen* 104, 637–665.†
 - Hurwitz, A. (1898). Über die Composition der quadratischen Formen von beliebig vielen Variablen. *Nachr. Ges. Wiss. Göttingen*, 309–316.
 - May, K. O. (1952). A set of independent necessary and sufficient conditions for simple majority decision. *Econometrica* 20, 680–684.
+- Moran, P. A. P. (1958). Random processes in genetics. *Mathematical Proceedings of the Cambridge Philosophical Society* 54, 60–71.†
+- Murakami, Y. (1968). *Logic and Social Choice*. Routledge and Kegan Paul.†
 - Ostrogorski, M. (1902). *La démocratie et l'organisation des partis politiques*. Calmann-Lévy.
 - Rae, D. W. and Daudt, H. (1976). The Ostrogorski paradox: a peculiarity of compound majority decision. *European Journal of Political Research* 4, 391–398.
