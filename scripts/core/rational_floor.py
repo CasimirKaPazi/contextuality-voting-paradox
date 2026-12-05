@@ -9,8 +9,14 @@ of S (mixed-integer program, support of L_S inside the maximisers of a positive 
 Compared with the endowment e_i and the paper's floor f_i against arbitrary others.
 Part 5: under strictly concave loss on a line, the weights w = A^-1 1 with A = [h(|q_k - q_m|)]
 are positive (the criterion for the random ballot to be Pareto-efficient for the members).
+Part 6: when the floor is the endowment. A group S "can harm j at one step" if some lottery that
+every member weakly prefers to the random ballot over S is worse for j than that ballot. Checked:
+some participant has G_i < e_i exactly when some group can harm some outsider at one step; the
+bound G_j <= e_j - (sum of the one-step harms of the groups of one size) / C(n, size); with
+squared distance a group can harm j exactly when j's peak lies outside the convex hull of the
+members' peaks; with distance in the plane a pair never harms, so three participants are safe.
 """
-import itertools, sys
+import itertools, math, sys
 import numpy as np
 from scipy.optimize import linprog, milp, LinearConstraint, Bounds
 
@@ -134,7 +140,69 @@ def line_instance(rng, n, K, kind):
     if kind == "square-root loss": return -np.sqrt(d)
     return -d
 
+def one_step_harm(U, S, j, E=None):
+    """u_j(random ballot over S) minus the least u_j(L) over lotteries L that every member of S
+    weakly prefers to that ballot (zero if S cannot harm j at one step)."""
+    S = list(S); K = U.shape[1]
+    if E is None:
+        E = np.zeros(K)
+        for m in S: E[U[m].argmax()] += 1 / len(S)
+    res = linprog(U[j], A_ub=-U[S], b_ub=-(U[S] @ E), A_eq=np.ones((1, K)), b_eq=[1], bounds=(0, 1), method="highs")
+    return U[j] @ E - res.fun
+
+def in_hull(Q, p):
+    res = linprog(np.zeros(len(Q)), A_eq=np.vstack([Q.T, np.ones(len(Q))]), b_eq=np.append(p, 1),
+                  bounds=(0, 1), method="highs")
+    return res.status == 0
+
+def part6(rng):
+    print("Part 6, when the floor is the endowment")
+    kinds = ["independent", "line, distance", "line, squared", "plane, distance", "plane, squared"]
+    for kind in kinds:
+        both = neither = mismatch = 0; bound_ok = True
+        for _ in range(40):
+            n = int(rng.integers(3, 6))
+            if kind == "independent":
+                U = rng.uniform(0, 1, (n, int(rng.integers(3, 7))))
+            else:
+                d = 1 if kind.startswith("line") else 2
+                pos = rng.uniform(0, 1, (n, d)); out = np.concatenate([pos, rng.uniform(0, 1, (int(rng.integers(0, 5)), d))])
+                U = -np.linalg.norm(pos[:, None, :] - out[None, :, :], axis=2)
+                if kind.endswith("squared"): U = -U**2
+            span = U.max(1) - U.min(1)
+            harm = {(S, j): one_step_harm(U, S, j) for r in range(2, n) for S in itertools.combinations(range(n), r)
+                    for j in range(n) if j not in S}
+            gap = [floors(U, i)[1] - rational_floor(U, i)[0] for i in range(n)]
+            a = any(h > 1e-7 * span[j] for (S, j), h in harm.items()); b = any(g > 1e-7 * span[i] for i, g in enumerate(gap))
+            both += a and b; neither += (not a) and (not b); mismatch += a != b
+            for j in range(n):
+                for r in range(2, n):
+                    layer = sum(h for (S, k), h in harm.items() if k == j and len(S) == r) / math.comb(n, r)
+                    bound_ok &= gap[j] >= layer - 1e-7
+        print(f"  {kind:16s} harm at one step and G < e: {both}, neither: {neither}, only one of them: {mismatch}; "
+              f"one-layer bound holds: {bound_ok}")
+    grid = np.linspace(-0.5, 1.5, 41); G = np.array([(x, y) for x in grid for y in grid])
+    count = {}
+    for power, label in [(2, "squared distance"), (1, "distance")]:
+        for s in (2, 3, 4):
+            for _ in range(30):
+                Q = rng.uniform(0, 1, (s, 2)); p = rng.uniform(0, 1, 2); X = np.vstack([Q, G])
+                U = -np.linalg.norm(np.vstack([Q, p])[:, None, :] - X[None, :, :], axis=2)**power
+                E = np.zeros(len(X)); E[:s] = 1 / s
+                key = (label, s, "inside the hull" if in_hull(Q, p) else "outside the hull")
+                c = count.setdefault(key, [0, 0]); c[0] += 1; c[1] += int(one_step_harm(U, range(s), s, E) > 1e-6)
+    print("  one group in the plane, outcomes on a grid: (cases, cases with harm at one step)")
+    for key in sorted(count): print(f"    {key[0]:16s} {key[1]} members, outsider {key[2]:16s} {tuple(count[key])}")
+    worst = 0
+    for _ in range(100):
+        pos = rng.uniform(0, 1, (3, 2)); out = np.concatenate([pos, rng.uniform(0, 1, (6, 2))])
+        U = -np.linalg.norm(pos[:, None, :] - out[None, :, :], axis=2)
+        worst = max(worst, max(floors(U, i)[1] - rational_floor(U, i)[0] for i in range(3)))
+    print(f"  three participants in the plane, distance: largest e - G over 100 instances {worst:.1e}")
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "6":
+        part6(np.random.default_rng(6)); sys.exit()
     rng = np.random.default_rng(1)
     U = np.array([[10, 5, 5, -100], [0, 10, 0, 9], [0, 0, 10, 9]], float)
     f, e = floors(U, 0); g, _ = rational_floor(U, 0)
@@ -193,3 +261,4 @@ if __name__ == "__main__":
             A = h(np.abs(q[:, None] - q[None, :]))
             w = np.linalg.solve(A, np.ones(m)); worst = min(worst, w.min() / np.abs(w).max())
         print(f"  {name:34s} {worst:.2e}")
+    part6(np.random.default_rng(6))

@@ -23,6 +23,7 @@ Section numbers in brackets refer to *CORE and the Formal Results*.
 4. **What rational groups can do to others** [3b, 3c].
    - The rational floor as a linear program between the paper's floor and the endowment.
    - The theorem for one dimension with losses proportional to distance.
+   - The criterion: the floor is the endowment for everyone exactly when no single group, facing its own random ballot, can harm an outsider. Squared distance (the convex hull) and distance (pairs are harmless) as examples.
    - Strictly concave loss: nothing to agree on.
    - Mixed curvature: the members at the edges decide.
 5. **Safe agreements** [3d, 3e, 3f].
@@ -54,6 +55,7 @@ Appendix: the computations, with scripts and the settings of every table.
 - the martingale and the decomposition of holdings (both also checked in Lean);
 - the rational floor as a linear program;
 - the theorem for one dimension (also checked in Lean) and the proposition on concave loss;
+- the criterion for the floor to equal the endowment, by linear programming duality, with the bound of a single layer of groups, and the two propositions on squared distance and on pairs under distance;
 - the mean of the peaks on a line (also checked in Lean, for the members; corrected for participants outside a group whose peak lies between the members' peaks next to its mean);
 - the mean rule beyond the line (also checked in Lean);
 - safe agreements as poolings (parts 1 and 2 also checked in Lean);
@@ -75,7 +77,7 @@ Beyond eight participants, nothing has been computed, and larger groups are not 
 - *Agreement and Width* (`notes/agreement-and-width.md`): utilities that are concave only within a width. Proved: the Nash product from zero is deterministic annealing and a safe agreement, with an exact condition for when it is the mean alone. Computed on a few instances, one-shot variant only: with the endowment as floor the group splits earlier, the mean moves, and a smaller stated width pays up to a threshold. It would belong with safe agreements (5) and with information (7), where it qualifies the statement that private attitudes cost nothing, which is for concave utilities.
 
 **Open:**
-- a closed form of the rational floor beyond the line;
+- a closed form of the rational floor where it falls below the endowment (when it does is settled by the criterion);
 - the call game with private ideals;
 - how deliberation can make stated positions credible;
 - the sizes of proposer groups;
