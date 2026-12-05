@@ -15,7 +15,7 @@ The paper would develop this in three movements.
 
 Section numbers in brackets refer to *CORE and the Formal Results*.
 
-1. **Introduction.** CORE in brief, and the three movements above.
+1. **Introduction.** CORE in brief, and the three movements above. The theorem that on a line only the random ballot is strategy-proof and harmless at every profile is announced together with its positive counterpart: behind a veil over the others' ideals, the median is strategy-proof and accepted by every type under a uniform prior.
 2. **The fallback** [2]. Random ballot from strategy-proofness (Gibbard, Hylland) and from full independence with unanimity and anonymity (*Four Levels*, Theorems 5 and 5′). The negative result: consistency and participation for joint draws do not single it out, since every scoring rule satisfies them.
 3. **The draw** [3, 3a].
    - The martingale proposition, with the paper's fair-call results, the caller in the draw and sortition as corollaries.
@@ -49,6 +49,7 @@ Appendix: the computations, with scripts and the settings of every table.
 
 - **Kept out of the follow-up.** The reading of bargaining in terms of fixed points and cycles [5] and the contextuality framing of Section 2 of the working note stay in the repository's other notes. The follow-up would point to them in one paragraph. Its readers are likely to come from mechanism design and bargaining, for whom the obstruction language is a detour.
 - **Interpretation kept short and marked.** The reading of the veil as the unrevealed draw, the advice to put averages on the table, and the separation of ideals from attitudes in deliberation appear as remarks, not as results.
+- **Proposer groups.** *Decided (2026-12-05):* the size of the proposer group is a design choice, not an open problem. The follow-up presents size one, the random proposer with one Raiffa step per group, and remarks that larger proposer groups change the computed gains only in the third or fourth digit and harm no one through their internal exclusions (Section 3i of the working note).
 - **The sequential variant.** The follow-up would present the paper's sequential variant as it is. The one-shot, veto-kept and floor-veto variants would be treated as variants, with the trade-off stated, without choosing among them. Choosing is a design decision for the CORE method, not a result.
 
 ## 4. Status of the material
@@ -84,7 +85,6 @@ Beyond eight participants, nothing has been computed, and larger groups are not 
 - a closed form of the rational floor where it falls below the endowment (when it does is settled by the criterion);
 - the call game with private ideals, where one member proposes an outcome (a benchmark is the agreement on the median, Section 3h);
 - how deliberation can make stated positions credible;
-- the sizes of proposer groups;
 - a rule that protects excluded members and is robust against a stubborn member when floors cannot be checked.
 
 ## 5. Before drafting
