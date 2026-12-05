@@ -122,7 +122,7 @@ $$g(i) = q_{xy}\, g(i + 1) + (1 - q_{xy})\, g(i - 1), \qquad 0 < i < n.$$
 
 This is the equation of the gambler's ruin. For $0 < q_{xy} < 1$ its solution with the given values at the ends is unique and is the one stated. For $q_{xy} = 1$ it gives $g(i) = g(i+1)$, so $g = 1$ for $i \ge 1$; for $q_{xy} = 0$, $g = 0$ for $i < n$. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean` (`lemma1`), with uniqueness proved from the differences, which form a geometric sequence; the grouping is `cons_singles`.)*
+*(Checked in Lean, `lean/RepConsistency.lean` (`lemma1`), with uniqueness proved from the differences, which form a geometric sequence; the grouping is `cons_singles`. Lean states the lemma for $0 \le i \le n$, the ends included, with the cases $q_{xy} = 1$ and $q_{xy} = 0$ read as "one if $i > 0$" and "zero if $i < n$".)*
 
 **Lemma 2 (the pairs determine the rule).** Two rules with the support condition and representative consistency that agree on all profiles of two voters are equal.
 
@@ -176,7 +176,7 @@ Finally, a member of $\mathcal{F}$ with $r < 1$ and at least two alternatives be
 
 *Example.* Let $r = 1/2$, with four voters, two for each alternative, in two mixed pairs. Directly, and with independent draws, the favoured alternative wins with probability $4/5$. If one coin is thrown for both pairs, it wins with $2/3$; if the pairs draw as differently as their laws allow, with $13/15$.
 
-*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example; the chain on top of the random ballot under dependent draws (`fam_depCons`), and the converse (`thm3`), with joint laws as non-negative weights with the given marginals.)*
+*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example; the chain on top of the random ballot under dependent draws (`fam_depCons`), and the converse (`thm3`), with joint laws as non-negative weights with the given marginals. The last step of the proof leaves implicit that $c > 0$ changes the result. Lean computes it directly (`qOut_half`): if both pairs draw the same result, the favoured alternative is elected with $q$, while the rule elects it with $\varphi_4(2)$, and $\varphi_4(2) = \varphi_2(1)$ only for $r = 0$ or $r = 1$ (`phi_42`); $r = 0$ cannot occur below the chain, where the pairs are mixed. The step could say so in one sentence.)*
 
 So for the geometric rules with $r < 1$ the way in which the districts' draws hang together is a lever, in a known direction, in addition to the districting itself. For the random ballot there is no such lever.
 
