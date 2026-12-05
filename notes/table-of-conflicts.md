@@ -1,6 +1,6 @@
 # A Table of Conflicts by Level and Exit
 
-*Working note. It collects the known incompatibilities of social choice that the other notes treat, places each at one of the four levels of* Four Levels of Obstruction in Social Choice, *and names the exits that the level admits and what each costs. It adds no theorem. For every row it says on what the placement rests: a result of this repository, a cited theorem read in the frame of the levels, or a short argument given here. Three rows could not be placed, and the table says so. Section 4 is interpretation.*
+*Working note. It collects the known incompatibilities of social choice that the other notes treat, places each at one of the four levels of* Four Levels of Obstruction in Social Choice, *and names the exits that the level admits and what each costs. It adds no theorem. For every row it says on what the placement rests: a result of this repository, a cited theorem read in the frame of the levels, or a short argument given here. Three rows could not be placed, and the table says so. Section 4 is interpretation; Section 5 states how the level changes under restriction, division and covers.*
 
 ## 1. What a placement is
 
@@ -91,10 +91,32 @@ In the column "rests on", *repository* means a statement proved or checked in th
 
 **The same conditions change level with size.** The electorate scenario appears at levels 4, 3, 2 and 1 as the number of voters grows, and Moulin's row appears or not with the arithmetic of m and n. A conflict between two conditions is thus not at one level once and for all; the table gives the level of a scenario.
 
-## 5. What is not done
+## 5. How the level changes when the scenario is changed
+
+Three operations on a scenario recur in the notes. The first is stated here; the other two are in *Four Levels*, Section 2.
+
+**Lemma (restriction).** Let a scenario S with symmetry G be given. Let S′ keep some of the variables and some of the contexts of S that lie within them, with the same admissible values, and let H be a subgroup of G that takes S′ to itself. Then the level of S′ relative to H is at least the level of S relative to G. *(Proved here.)*
+
+*Proof.* An empirical model of S, restricted to the contexts of S′, is an empirical model of S′: the distributions are the same and so are their marginals on shared variables. A global section of S restricts to one of S′, and if G fixes the first, H fixes the second. So each of the three existence statements that define the levels passes from S to S′. ∎
+
+| Operation | What it does to the level | Example |
+|---|---|---|
+| Restriction: fewer variables and contexts, a smaller group | the level stays or rises (the lemma) | the electorate scenario for fewer voters is a restriction of the one for more, and its level falls as voters are added (row at levels 1, 3 and 4) |
+| Division by the symmetry: only symmetric objects count | level 3 becomes level 2; the other levels stay (*Four Levels*, Proposition 1 and the corollary after it) | Arrow's rows at levels 3 and 2 |
+| Passage to a finite cover: copies of the contexts are told apart | above level 1, some finite cover is at level 4; level 1 stays (*Four Levels*, Section 2; *Covers and Division*) | the double cover at eight voters |
+
+**Merging participants is a restriction.** Let some voters be merged into one composite voter. The profiles in which the merged voters cast the same ballot, with the contexts among them, form a restriction, and the permutations of voters that take the merged set to itself form the subgroup. So merging never lowers the level. Two cases show both outcomes.
+- *Two alternatives, four voters.* The scenario is at level 3 (Section 3.2). Merge two of the voters. The tied profiles are now those in which the composite voter stands against the other two, and no remaining symmetry exchanges the composite voter with the others: the rule that follows the composite voter at a tie is a symmetric section, level 4. The symmetry was not kept; the merging removed the part of it that stood in the way.
+- *Arrow's scenario.* Merging voters gives Arrow's scenario for the smaller number of voters, since it takes no account of how many stand behind a ballot. It remains at level 3 as long as two voters are left, and is at level 4 when all are merged into one: the one composite voter decides. The conflict has then moved inside the composite voter, whose members face the same scenario among themselves (*Where the Symmetry Goes*, Section 3).
+
+*(The lemma and the two cases are elementary. That the conflict reappears inside is the reading of the note cited.)*
+
+So of the three operations only division can lower a level, and only from 3 to 2; restriction and covers raise it, and nothing leads out of level 1 except a change of values or conditions (Section 4).
+
+## 6. What is not done
 
 - The three rows that are not placed.
-- How levels behave when participants are merged into composite participants, or a symmetry is divided out beyond Proposition 1 (alignment roadmap, T2, on resolution).
+- For merging, Section 5 gives the direction only. Which part of the symmetry a merging removes, and when that suffices for level 4, is the question of the strata in *Equivariant Obstructions* and is not treated here.
 - Conflicts outside the notes of this repository (fair division, matching, mechanism design with transfers) are not in the table.
 
 ## References
