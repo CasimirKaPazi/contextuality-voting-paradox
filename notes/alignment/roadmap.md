@@ -9,7 +9,7 @@ Alignment is usually posed as the choice of a goal: which goal should an agent b
 This has the form of a local-to-global problem, and social choice is the part of mathematics in which it can be stated exactly. Perspectives become participants, goals become their preferences or ballots, a shared goal becomes an aggregation rule, and a local agreement becomes an agreement within a group. In this language the repository can say three kinds of thing:
 
 1. **Negative statements**: no rule that combines given perspectives into one outcome satisfies given conditions, and which way it fails (Section 3, the four levels).
-2. **Constructive statements**: mechanisms that place the unavoidable obstruction where it does least harm, in a fair lottery or in a series of decisions that has no last one, with guarantees that hold regardless of what the participants want.
+2. **Constructive statements**: mechanisms that place the unavoidable obstruction where it does least harm, in a fair lottery or in a process without fixed end, with guarantees that hold regardless of what the participants want.
 3. **Statements about scale and time**: how agreements behave when groups are joined, extended or nested, and when the process runs on.
 
 A mathematics of alignment in this sense is not a theorem that states the right goal. It consists of theorems of the first two kinds, and success means that both are sharp: the negative ones say exactly what cannot be had, the constructive ones exactly what can.
