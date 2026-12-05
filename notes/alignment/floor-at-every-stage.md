@@ -1,6 +1,6 @@
-# Procedures without a Fixed End
+# A Floor at Every Stage of a Decision
 
-*Working note. A voting rule ends by construction, with one outcome. This note defines procedures that need not end but have a definite state at every stage, and asks which of them give every participant a floor at every stage, as CORE does for its one-shot variant. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`. Section 5 is interpretation. The note is the first step of thread T3 of the alignment roadmap.*
+*Working note. A voting rule gives a result only at its end. A decision process such as CORE has a definite state at every stage: the agreement in force, or the lottery that a call would lead to. This note describes such processes as trees with a state at every history and asks which of them give every participant a floor at every stage. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`. Section 5 is interpretation. The note concerns a single decision. A series of decisions, each starting anew with all participants, is a different question, stated in the alignment roadmap under T3 and not treated here.*
 
 ## 1. Staged procedures
 
@@ -10,9 +10,9 @@ There are finitely many participants and finitely many alternatives. A **staged 
 - **Chance:** the successor is drawn from a given distribution.
 - **Move:** every participant chooses an action, and the actions together give the successor.
 
-Plays may be infinite. A participant has a utility on the alternatives and values a state by its expectation. A *stop* is a rule that decides at every history, from what has happened, whether to stop there, and that stops after a bounded number of steps or at a final history.
+Plays may be infinite, since nothing in the definition limits how long deliberation goes on. A participant has a utility on the alternatives and values a state by its expectation. A *stop* is a rule that decides at every history, from what has happened, whether to stop there, and that stops after a bounded number of steps or at a final history.
 
-A voting rule is the case of one move history followed by final ones. What is new is that the state is defined along the way.
+A voting rule is the case of one move history followed by final ones. What is added is that the state is defined along the way.
 
 **The floor.** A participant i with utility u **has the floor at h** if i has a strategy from h on such that, whatever the others do and for every stop, the expected utility of the state at the stop is at least u(x(h)). The procedure **gives a floor at every stage** if every participant has the floor at every history, for every utility.
 
@@ -35,15 +35,15 @@ The strategy in the proof is the same at every history and uses nothing about th
 
 So in a procedure with a floor at every stage, among participants who use their floor, the state moves in two ways only: by fair chance, and by changes that all accept. This is the form of CORE's two guarantees, the fair call and consent.
 
-**Proposition 3 (the values settle without an end).** Let chance be fair, and let every participant play safe actions for their own utility. Then along almost every play the utility of the state converges for every participant, whether or not the play ends. For every ε > 0 the expected number of stages at which the expected gain of some participant at the next step, given the history, is at least ε, is at most the sum over the participants of the difference between their best alternative and the first state, divided by ε. *(Proved here.)*
+**Proposition 3 (why deliberation comes to an end).** Let chance be fair, and let every participant play safe actions for their own utility. Then along almost every play the utility of the state converges for every participant, whether or not the play ends. For every ε > 0 the expected number of stages at which the expected gain of some participant at the next step, given the history, is at least ε, is at most the sum over the participants of the difference between their best alternative and the first state, divided by ε. *(Proved here.)*
 
 *Proof.* Each participant's utility of the state is a bounded submartingale and converges almost surely. Its expected one-step gains, given the history, are not negative and add up along the play to the expected total gain, which is at most the room above the first state. ∎
 
-A procedure of this kind does not need a last stage in order to have a result. It has a state at every stage, the states converge in value, and only boundedly many stages, in expectation, can bring a gain of a given size. That agreements by interim steps reach an efficient point only in the limit is known for bargaining solutions (Samet 2009); here the statement is about any procedure with fair chance and safe play, and says that what is approached exists.
+So among participants who use their floor, deliberation cannot go on bringing gains that anyone would notice: if ε is the least gain a participant cares about, the expected number of stages that still offer some participant such a gain is bounded. This is the formal side of the remark in the CORE paper (Section 9.4) that agreements by interim steps approach their limit without reaching it (Samet 2009) and that a group stops when nobody can gain more than they care about. Nothing in the definition makes the process stop; what stops it is that the participants find no further progress, and in CORE the move that then ends it is the call (Section 9.5 of the paper).
 
-## 3. CORE as an instance, and where it leaves the class
+## 3. CORE's two variants
 
-In CORE the state is the agreement in force, or, where there is none, the random ballot among the participants present. A call is a chance history, and it is fair: this is the martingale of the draw (*CORE and the Formal Results*, Section 3).
+In CORE the state is the agreement in force, or, where there is none, the random ballot among the participants present. A call is a chance history, and it is fair: this is the martingale of the draw (*CORE and the Formal Results*, Section 3). A CORE process is not without end: deliberation may go on as long as the participants wish, but every call removes someone or, after an interim agreement, ends the search, so that at most as many calls as there are participants bring it to a close.
 
 **Proposition 4.**
 1. *One-shot variant.* An agreement needs every participant, and without one the random ballot is drawn. Every participant has a safe action at every move history, to refuse. The procedure gives a floor at every stage, and the floor at the root is the endowment.
@@ -51,7 +51,7 @@ In CORE the state is the agreement in force, or, where there is none, the random
 
 *(Part 1 and the first sentences of part 2 are Theorem 1 applied; the last sentence is the criterion of* CORE and the Formal Results, *Section 3b.)*
 
-Theorem 1 thus explains the difference between the two variants that the CORE paper states as two floors. The sequential variant gives up safe actions for the removed, which is why its guarantee against arbitrary others falls below the endowment, and why the endowment returns exactly when groups cannot or do not harm outsiders. A sequential variant with a floor at every stage for everyone would have to let the removed refuse what harms them.
+Theorem 1 thus explains the difference between the two variants that the CORE paper states as two floors. The sequential variant gives up safe actions for the removed, which is why its guarantee against arbitrary others falls below the endowment, and why the endowment returns exactly when groups cannot or do not harm outsiders. A sequential variant with a floor at every stage for everyone would have to let the removed refuse what harms them, and would lose what removal is for (the paper's Section 7.3). The loss of voice lasts for the one decision: a later decision is a new process with everyone present (the paper's Section 2).
 
 ## 4. What the class is not
 
@@ -61,11 +61,13 @@ Theorem 1 thus explains the difference between the two variants that the CORE pa
 
 ## 5. Reading
 
-*Interpretation.* The two classical options for a rule that must end with an outcome are a dictator, or chance with a loss of efficiency before the draw (*Walls and Strategy*, Theorems 3 and 6). A staged procedure with a floor at every stage is a third thing, and Theorem 1 says exactly what it consists of. It always has an answer to "what holds now": the state. Nobody can be made worse off than that answer without their own doing. And it is never obliged to stop, so the question that has no computable answer, what the best final outcome would be, is never put to it; what is put, at each stage, is only whether a proposed change is acceptable to each. The obstruction is not removed. It is the open-endedness itself: by Proposition 3 the values settle, and by the remark after Theorem 1 the conditions do not say on what.
+*Interpretation.* A rule that computes an outcome from ballots answers one question at one moment. A process with a state at every stage answers a different one at every moment: what holds now, and is this change acceptable to each. Theorem 1 says what it takes for nobody to be pushed below what holds now, and it is what CORE's one-shot variant has: a fair draw and consent. The question without a computable answer, which final outcome would be best, is never put to the procedure. It is left to deliberation, which has no rules, and Proposition 3 says only that deliberation among participants who use their floor runs out of noticeable gains. The obstruction of *Walls and Strategy* is not removed by this; it is in the choice of what to propose and accept.
+
+The process itself ends. What does not end is the series of decisions that a group takes, each one a new process, and it is there, not within one process, that the question of a paradox placed in time belongs.
 
 ## 6. What is not shown
 
-- The second step of the thread: whether in such a procedure the barrier of *Walls and Strategy*, Theorem 3, is a property of the course (no stage at which a best continuation can be computed) and not of a table of strategies.
+- A series of decisions. Within one process the floor is against the state then standing. Across processes the earlier agreement is not protected (the CORE paper, Sections 2 and 8.3), each process starts with all participants, and what a participant can secure is that process's endowment. What holds over the series is the question of thread T3.
 - Private information. The floor is stated for a participant who knows their own utility and observes the state; nothing is said about what the state reveals.
 - Whether the state itself, and not only its values, converges. It does when the participants' utilities separate the lotteries.
 - Stops that are not bounded. For these the floor holds under the usual conditions of optional stopping, since utilities are bounded; the theorem is stated for bounded stops to keep the proof elementary.

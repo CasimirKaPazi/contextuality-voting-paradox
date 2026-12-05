@@ -9,7 +9,7 @@ Alignment is usually posed as the choice of a goal: which goal should an agent b
 This has the form of a local-to-global problem, and social choice is the part of mathematics in which it can be stated exactly. Perspectives become participants, goals become their preferences or ballots, a shared goal becomes an aggregation rule, and a local agreement becomes an agreement within a group. In this language the repository can say three kinds of thing:
 
 1. **Negative statements**: no rule that combines given perspectives into one outcome satisfies given conditions, and which way it fails (Section 3, the four levels).
-2. **Constructive statements**: mechanisms that place the unavoidable obstruction where it does least harm, in a fair lottery or in a process without fixed end, with guarantees that hold regardless of what the participants want.
+2. **Constructive statements**: mechanisms that place the unavoidable obstruction where it does least harm, in a fair lottery or in a series of decisions that has no last one, with guarantees that hold regardless of what the participants want.
 3. **Statements about scale and time**: how agreements behave when groups are joined, extended or nested, and when the process runs on.
 
 A mathematics of alignment in this sense is not a theorem that states the right goal. It consists of theorems of the first two kinds, and success means that both are sharp: the negative ones say exactly what cannot be had, the constructive ones exactly what can.
@@ -79,13 +79,19 @@ The threads are theory building and formalisation that can be done here. Each na
 
 ### T3. The paradox placed in time
 
-*Question.* A voting rule halts by construction, and the barrier of T1 then appears as strategy. A procedure without a fixed end can carry the barrier in its course instead, with a definite state at every moment. Make this a third option beside "dictatorship" and "inefficient lottery".
+*Question.* A voting rule gives its result at one moment, and the barrier of T1 then appears as strategy. A single decision under CORE also comes to an end: deliberation is open and may last as long as the participants wish, but a call cuts it off, and removals run out. What has no last stage is the series of decisions that a group takes. Each decision is a new process that starts with all participants, from the situation the earlier decisions have created; a removal takes away a voice for one decision only; and an agreement reached earlier is not protected in a later process (CORE paper, Sections 2 and 8.3). The question is what holds over such a series that does not hold in a single decision: whether the symmetry that each draw breaks is restored over time, what a participant can secure over the series and not only in each decision, and where the barrier of T1 lies when the same participants meet again.
 
-*Exists.* The martingale of the CORE draw, which gives every intermediate state an expected outcome; the call structure solved by backward induction under complete information, and its split under private information (*CORE and the Formal Results*, Sections 3, 3g, 3h); sections of a contextual loop on a cover, where the Liar becomes an alternation in time (*Loops of Relations*); on loops every model is the average over rounds of consistent histories on a finite cover (*Covers and Division*, Proposition 2).
+*Exists.*
+- *Within one decision.* The martingale of the CORE draw; the call structure solved by backward induction under complete information, and its split under private information (*CORE and the Formal Results*, Sections 3, 3g, 3h). A process with a state at every stage gives every participant a floor at every stage exactly when chance is fair and everyone has an action that keeps the state from getting worse; among such participants deliberation runs out of noticeable gains; the one-shot variant has the floor, and the sequential variant gives it up for those removed (*A Floor at Every Stage of a Decision*, `floor-at-every-stage.md`).
+- *For a series.* Over a series of two-sided issues whose positions are still open, every voter does better under majority rule than under the random ballot, so that majority rule is reached from the proportional share by agreement; once positions are known, or where blocs stand fixed, this fails (*When the Refusal of Takeover Is Forced*, Propositions 1, 2 and 7). The veil over many decisions as a reason to adopt the procedure at all (CORE paper, Section 11.4).
+- *Rounds.* Sections of a contextual loop on a cover, where the Liar becomes an alternation in time (*Loops of Relations*); on loops every model is the average over rounds of consistent histories on a finite cover (*Covers and Division*, Proposition 2).
+- *Revision.* Revising the rule by a fixed procedure, to any finite depth, does not escape the dichotomy; a process without a bound on the depth is not covered (*What Cannot Be Defined from Inside*, the corollary).
 
-*First steps.*
-- Define a class of procedures that need not terminate but assign a value to every finite stage, and ask which guarantees of CORE characterise it. *Done* (*Procedures without a Fixed End*, `staged-procedures.md`): a staged procedure carries a state at every history; it gives every participant a floor at every stage, against any others and any time of stopping, exactly when chance is fair and every participant has an action that keeps the state from getting worse. Among participants who use the floor the state then changes only by fair chance and by consent, the values converge whether or not the play ends, and only boundedly many stages can bring a gain of a given size. CORE's one-shot variant is in the class; the sequential variant leaves it for those removed, which is the source of its lower floor.
-- Relate the regress of Theorem 3 to such procedures: is the barrier then a property of the process (no stage at which a best continuation is computable) rather than of a table?
+*First steps, for the series.*
+- The series as rounds. Each decision that ends in the draw names one participant; over the series each is named equally often. State what is thereby realised in fact and not only in expectation, at what rate, and what is not: every single decision still carries a break. This would be the time form of the division of *Four Levels*, Proposition 1.
+- What repetition does to the two variants. In one decision the sequential variant lets a group harm those removed, and the one-shot variant lets one refusal lose the agreement. When the participants meet again with all present and the draw made anew, does a group have reason not to harm those removed, and is a refusal answered in later decisions? In the terms of repeated games: which of the two variants' defects are defects of the single decision only.
+- Agreements across decisions. Majority rule on open issues is one (Proposition 7 above). Which others can be reached from the proportional share, and which need the future to be open.
+- The barrier. A series with a fixed number of decisions is one game form, and the corollary on revision applies to it. What can be said of a series without a last decision.
 - Sequential voting in random order with private preferences (*Where the Symmetry Goes*, Section 5; main roadmap, thread D): is the best reply computable given a prior, and what replaces the diagonal?
 
 ### T4. Composition across scales
@@ -138,7 +144,7 @@ Earlier informal texts stated some points more strongly than the formal work sup
 
 1. T1, written up; its open points are small.
 2. T2, the classification table and the question about level 2, which builds on the main roadmap's threads A and B.
-3. T3, starting from the martingale and the class of non-terminating procedures.
+3. T3, starting from the series of decisions as rounds and from what repetition does to the two variants.
 4. T5, a computation on small cases.
 5. T4 and T6 run alongside thread A and thread D of the main roadmap, where their open questions already sit.
 6. T7 once T2 has its table.

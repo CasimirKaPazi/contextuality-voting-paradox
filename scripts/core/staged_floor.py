@@ -1,4 +1,4 @@
-"""Procedures without a fixed end: the floor at every stage, checked on random finite trees.
+"""A floor at every stage of a decision process, checked on random finite trees.
 
 A staged procedure is a tree of histories. Every history carries a state, a lottery over the
 alternatives, which is what would be enacted if the procedure stopped there. A history is
@@ -19,7 +19,7 @@ unfair, with the safe action taken away from one participant at one history, and
 structure. Reported: that the floor holds at every history exactly when both local conditions
 hold at every history, and, for the trees with both conditions, that when every participant
 plays a safe action the state changes only to what all weakly prefer.
-Used in notes/alignment/staged-procedures.md. Needs numpy. Seconds.
+Used in notes/alignment/floor-at-every-stage.md. Needs numpy. Seconds.
 """
 import itertools
 import sys
