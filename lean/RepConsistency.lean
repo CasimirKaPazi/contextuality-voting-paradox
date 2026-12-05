@@ -62,6 +62,21 @@
     alternatives with votes, along the line through the profile on which the votes for two of
     them are redistributed.
 
+  The classification (Theorem 1).
+
+  * `fam_isRule`: the rules of the family, for 0 ≤ r ≤ 1, are rules (the geometric rule is
+    non-negative, `geo_nn`, as φ is monotone).
+  * `half_trans`: Lemma 3 in one statement: q_xy ≥ 1/2 and q_yz ≥ 1/2 give q_xz ≥ 1/2, with
+    equality only if both are one half.
+  * `Above`, `place`: the order, x above y if q_xy > 1/2, ties at one half broken by a fixed
+    enumeration; `place` counts the alternatives above.
+  * `InChain`, `chain_iff`: the alternatives that beat some other for certain are the
+    `chainLen f` highest; `qOut`, `q_out`: outside the chain the higher of two wins their pair
+    with one common q ≥ 1/2.
+  * `fam_pair`, `thm1`: **Theorem 1, the converse**: the member of the family with this order,
+    this chain and r = (1 − q)/q agrees with f on the pairs, hence by Lemma 2 on every profile.
+  * `cor2_neutral`: **Corollary 2 (1)**: a neutral rule is the random ballot.
+
   Dependent draws (Section 5). `DepCons`: consistency for every joint law of the groups' results
   with the given marginals.
 
@@ -85,7 +100,7 @@
 
   Remark. The proof admits r = 0, where the geometric rule (with 0⁰ = 1) is the priority rule
   of its order; the draft takes 0 < r ≤ 1 and obtains the priority rules through t ≥ m − 1.
-  Not here: the conclusion of Theorem 1; in
+  Not here: Corollary 2 (2) and (3); in
   Theorem 3 the chain on top of the random ballot under dependent draws, and the converse, which
   rests on Theorem 1, and Proposition 5 under dependent draws in the direction
   from the priority rules (the converse follows, since independent draws are one joint law) (Section 5) and districts that count once
@@ -1121,6 +1136,527 @@ theorem lemma2 {f f' : (X → ℕ) → X → ℝ} (R : IsRule f) (R' : IsRule f'
   rw [hkl]
   exact ruin_eq (q_nn R x y) (q_le R hxy) (end0 z) (endm z) (line_rec R hxy k' (k x + k y) z)
     hrec' (k x) (by omega)
+
+/-! ### The classification (Section 4.2, Theorem 1) -/
+
+lemma phi_mono {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (n : ℕ) {s s' : ℕ} (h : s ≤ s') :
+    phi r n s ≤ phi r n s' := by
+  unfold phi
+  split_ifs
+  · exact div_le_div_of_nonneg_right (by exact_mod_cast h) (by positivity)
+  · exact div_le_div_of_nonneg_right (by linarith [pow_le_pow_of_le_one hr0 hr1 h])
+      (by linarith [pow_le_one₀ hr0 hr1 (n := n)])
+
+omit [Fintype X] [DecidableEq X] in
+lemma mass_mono (k : X → ℕ) {S T : Finset X} (h : S ⊆ T) : mass k S ≤ mass k T :=
+  sum_le_sum_of_subset h
+
+omit [DecidableEq X] in
+lemma lt_sub_le (x : X) : lt ρ x ⊆ le ρ x := by
+  intro y
+  simp only [lt, le, mem_filter, mem_univ, true_and]
+  exact le_of_lt
+
+omit [DecidableEq X] in
+lemma geo_nn {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (k : X → ℕ) (x : X) : 0 ≤ geo ρ r k x := by
+  unfold geo
+  linarith [phi_mono hr0 hr1 (size k) (mass_mono k (lt_sub_le (ρ := ρ) x))]
+
+/-- **The rules of the family are rules**: lotteries with the support condition, and
+representatively consistent. -/
+theorem fam_isRule (hρ : Function.Injective ρ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (t : ℕ) :
+    IsRule (fam ρ t r) where
+  nn k x := by
+    unfold fam
+    split_ifs
+    · norm_num
+    · norm_num
+    · exact geo_nn hr0 hr1 k x
+  sum k hk := fam_sum hρ hr0 t hk
+  supp k x hx := by
+    by_contra h
+    have := fam_support hρ t r k h
+    omega
+  cons := fam_repCons hρ hr0 t
+
+omit [Fintype X] in
+lemma mass_pair (x y : X) (S : Finset X) :
+    mass (e x + e y) S = (if x ∈ S then 1 else 0) + (if y ∈ S then 1 else 0) := by
+  simp [mass, e, sum_add_distrib, sum_ite_eq']
+
+lemma size_pair (x y : X) : size (e x + e y) = 2 := by simp only [size_add, size_e]
+
+/-- The geometric rule on one vote each for x and y, x the higher. -/
+lemma geo_pair_hi (r : ℝ) {x y : X} (h : ρ x < ρ y) :
+    geo ρ r (e x + e y) x = phi r 2 1 := by
+  have h1 : x ∈ le ρ x := by simp [le]
+  have h2 : y ∉ le ρ x := by simp [le]; omega
+  have h3 : x ∉ lt ρ x := by simp [lt]
+  have h4 : y ∉ lt ρ x := by simp [lt]; omega
+  simp [geo, size_pair, mass_pair, h1, h2, h3, h4, phi_zero]
+
+/-- The geometric rule on one vote each for x and y, x the lower. -/
+lemma geo_pair_lo (r : ℝ) {x y : X} (h : ρ y < ρ x) :
+    geo ρ r (e x + e y) x = phi r 2 2 - phi r 2 1 := by
+  have h1 : x ∈ le ρ x := by simp [le]
+  have h2 : y ∈ le ρ x := by simp [le]; omega
+  have h3 : x ∉ lt ρ x := by simp [lt]
+  have h4 : y ∈ lt ρ x := by simp [lt]; omega
+  simp [geo, size_pair, mass_pair, h1, h2, h3, h4]
+
+/-- With r = (1 − q)/q, φ₂(1) = q. -/
+lemma phi21 {q : ℝ} (hq : 1/2 ≤ q) (hq1 : q ≤ 1) : phi ((1 - q) / q) 2 1 = q := by
+  have hq0 : 0 < q := by linarith
+  unfold phi
+  split_ifs with h
+  · have : q = 1/2 := by field_simp at h; linarith
+    subst this; norm_num
+  · have hne : (1 : ℝ) - ((1 - q) / q) ^ 2 ≠ 0 := by
+      intro h0
+      have : ((1 - q) / q) ^ 2 = 1 := by linarith
+      have h' : (1 - q) / q = 1 := by
+        have hnn : 0 ≤ (1 - q) / q := div_nonneg (by linarith) hq0.le
+        nlinarith
+      exact h h'
+    rw [div_eq_iff hne]
+    field_simp
+    ring
+
+section Classify
+
+variable {f : (X → ℕ) → X → ℝ} (R : IsRule f)
+include R
+
+/-- Lemma 3 in one statement: "q ≥ 1/2" is transitive, and one half on x, z only if one half on
+both steps. -/
+lemma half_trans {x y z : X} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (h1 : 1/2 ≤ q f x y) (h2 : 1/2 ≤ q f y z) :
+    1/2 ≤ q f x z ∧ (q f x z = 1/2 → q f x y = 1/2 ∧ q f y z = 1/2) := by
+  have sxy := q_swap R hxy
+  have syz := q_swap R hyz
+  have sxz := q_swap R hxz
+  have bxy := q_le R hxy
+  have byz := q_le R hyz
+  have bxz := q_le R hxz
+  have nxz := q_nn R x z
+  have nxy := q_nn R x y
+  have nyz := q_nn R y z
+  have bin : ∀ {a : ℝ}, 0 ≤ a → a ≤ 1 → ¬ (0 < a ∧ a < 1) → a = 0 ∨ a = 1 := by
+    intro a h0 h1 h
+    by_contra h'
+    push Not at h'
+    exact h ⟨lt_of_le_of_ne h0 (Ne.symm h'.1), lt_of_le_of_ne h1 h'.2⟩
+  -- the case of a pair that is not mixed, by Lemma 3 (b)
+  have fin : (q f x y = 1 ∧ q f x z = 1) ∨ (q f y x = 1 ∧ q f y z = 1) ∨
+      (q f z x = 1 ∧ q f z y = 1) →
+      1/2 ≤ q f x z ∧ (q f x z = 1/2 → q f x y = 1/2 ∧ q f y z = 1/2) := by
+    rintro (h | h | h)
+    · exact ⟨by linarith [h.2], fun h' => by linarith [h.2]⟩
+    · linarith [h.1]
+    · have := q_swap R hyz
+      linarith [h.2]
+  by_cases mxy : 0 < q f x y ∧ q f x y < 1
+  · by_cases myz : 0 < q f y z ∧ q f y z < 1
+    · by_cases mxz : 0 < q f x z ∧ q f x z < 1
+      · -- all three pairs mixed: one value of q(1 − q), by Lemma 3 (a)
+        have tx := tau_eq R hxy hxz mxy.1 mxz.1
+        have ty := tau_eq R hyz hxy.symm myz.1 (by rw [sxy]; linarith)
+        rw [sxy] at ty
+        have hac : q f x y = q f y z := by
+          have : (q f x y - q f y z) * (q f x y + q f y z - 1) = 0 := by linear_combination ty
+          rcases mul_eq_zero.mp this with h | h
+          · linarith
+          · linarith
+        have hd : (q f x z - q f x y) * (q f x z - (1 - q f x y)) = 0 := by
+          linear_combination tx
+        rcases mul_eq_zero.mp hd with h | h
+        · exact ⟨by linarith, fun h' => ⟨by linarith, by linarith⟩⟩
+        · rcases eq_or_lt_of_le h1 with h1' | h1'
+          · exact ⟨by linarith, fun _ => ⟨h1'.symm, by linarith⟩⟩
+          · -- a cycle above one half, excluded by Lemma 3 (a)
+            exfalso
+            refine no_cycle R hxy hxz hyz mxy myz ⟨by linarith, by linarith⟩ h1' (by linarith)
+              (by linarith)
+      · rcases lemma3b R hxz hxy hyz.symm (bin nxz bxz mxz) with h | h | h
+        · exact fin (Or.inl ⟨h.2, h.1⟩)
+        · exact fin (Or.inr (Or.inr h))
+        · exact fin (Or.inr (Or.inl ⟨h.1, h.2⟩))
+    · rcases lemma3b R hyz hxy.symm hxz.symm (bin nyz byz myz) with h | h | h
+      · exact fin (Or.inr (Or.inl ⟨h.2, h.1⟩))
+      · exact fin (Or.inr (Or.inr ⟨h.2, h.1⟩))
+      · exact fin (Or.inl h)
+  · exact fin (lemma3b R hxy hxz hyz (bin nxy bxy mxy))
+
+omit R in
+variable (f) in
+/-- The order of Theorem 1: x is above y if q_xy exceeds one half, ties at one half being broken
+by a fixed enumeration of the alternatives. -/
+def Above (x y : X) : Prop :=
+  x ≠ y ∧ (1/2 < q f x y ∨ (q f x y = 1/2 ∧ Fintype.equivFin X x < Fintype.equivFin X y))
+
+omit R in
+lemma above_half {x y : X} (h : Above f x y) : 1/2 ≤ q f x y := by
+  rcases h.2 with h | h
+  · exact h.le
+  · exact h.1.ge
+
+lemma above_trans {x y z : X} (h1 : Above f x y) (h2 : Above f y z) : Above f x z := by
+  have hxz : x ≠ z := by
+    rintro rfl
+    have s := q_swap R h1.1
+    have a1 := above_half h1
+    have a2 := above_half h2
+    have hx : q f x y = 1/2 := by linarith
+    rcases h1.2 with h | h
+    · linarith
+    rcases h2.2 with h' | h'
+    · linarith
+    exact absurd (h.2.trans h'.2) (lt_irrefl _)
+  obtain ⟨t1, t2⟩ := half_trans R h1.1 hxz h2.1 (above_half h1) (above_half h2)
+  refine ⟨hxz, ?_⟩
+  rcases eq_or_lt_of_le t1 with h | h
+  · obtain ⟨e1, e2⟩ := t2 h.symm
+    rcases h1.2 with h1' | h1'
+    · linarith
+    rcases h2.2 with h2' | h2'
+    · linarith
+    exact Or.inr ⟨h.symm, h1'.2.trans h2'.2⟩
+  · exact Or.inl h
+
+lemma above_total {x y : X} (hxy : x ≠ y) : Above f x y ∨ Above f y x := by
+  have s := q_swap R hxy
+  rcases lt_trichotomy (q f x y) (1/2) with h | h | h
+  · exact Or.inr ⟨hxy.symm, Or.inl (by linarith)⟩
+  · rcases lt_or_gt_of_ne ((Fintype.equivFin X).injective.ne hxy) with h' | h'
+    · exact Or.inl ⟨hxy, Or.inr ⟨h, h'⟩⟩
+    · exact Or.inr ⟨hxy.symm, Or.inr ⟨by linarith, h'⟩⟩
+  · exact Or.inl ⟨hxy, Or.inl h⟩
+
+omit R in
+variable (f) in
+/-- The place of x in the order of Theorem 1: the number of alternatives above it. -/
+noncomputable def place (x : X) : ℕ := by
+  classical
+  exact (univ.filter fun z => Above f z x).card
+
+lemma place_lt {x y : X} (h : Above f x y) : place f x < place f y := by
+  classical
+  unfold place
+  apply card_lt_card
+  refine ⟨fun z hz => ?_, fun hsub => ?_⟩
+  · simp only [mem_filter, mem_univ, true_and] at hz ⊢
+    exact above_trans R hz h
+  · have : x ∈ univ.filter fun z => Above f z x := hsub (by simp [h])
+    simp only [mem_filter, mem_univ, true_and] at this
+    exact this.1 rfl
+
+lemma place_inj : Function.Injective (place f) := by
+  intro x y hxy
+  by_contra hne
+  rcases above_total R hne with h | h
+  · exact absurd hxy (place_lt R h).ne
+  · exact absurd hxy.symm (place_lt R h).ne
+
+lemma above_of_place {x y : X} (h : place f x < place f y) : Above f x y := by
+  have hxy : x ≠ y := by rintro rfl; exact lt_irrefl _ h
+  rcases above_total R hxy with h' | h'
+  · exact h'
+  · exact absurd h (not_lt.mpr (place_lt R h').le)
+
+omit R in
+variable (f) in
+/-- x beats some alternative for certain: x belongs to the chain. -/
+def InChain (x : X) : Prop := ∃ y, x ≠ y ∧ q f x y = 1
+
+/-- A member of the chain and any other alternative: one beats the other for certain. -/
+lemma chain_rel {x z : X} (hx : InChain f x) (hzx : z ≠ x) : q f x z = 1 ∨ q f z x = 1 := by
+  obtain ⟨y, hxy, h⟩ := hx
+  by_cases hzy : z = y
+  · subst hzy; exact Or.inl h
+  rcases lemma3b R hxy (Ne.symm hzx) (Ne.symm hzy) (Or.inr h) with h' | h' | h'
+  · exact Or.inl h'.2
+  · have := q_swap R hxy
+    linarith [h'.1]
+  · exact Or.inr h'.1
+
+lemma chain_down {x w : X} (hx : InChain f x) (h : Above f w x) : InChain f w := by
+  rcases chain_rel R hx h.1 with h' | h'
+  · have := q_swap R h.1.symm
+    have := above_half h
+    linarith
+  · exact ⟨x, h.1, h'⟩
+
+lemma chain_beats {x z : X} (hx : InChain f x) (hz : ¬ InChain f z) (hxz : x ≠ z) :
+    q f x z = 1 := by
+  rcases chain_rel R hx (Ne.symm hxz) with h | h
+  · exact h
+  · exact absurd ⟨x, Ne.symm hxz, h⟩ hz
+
+omit R in
+variable (f) in
+/-- The length t of the chain. -/
+noncomputable def chainLen : ℕ := by
+  classical
+  exact (univ.filter fun x => InChain f x).card
+
+/-- The chain is the set of the t highest alternatives. -/
+lemma chain_iff (x : X) : InChain f x ↔ place f x < chainLen f := by
+  classical
+  constructor
+  · intro hx
+    unfold place chainLen
+    apply card_lt_card
+    refine ⟨fun z hz => ?_, fun hsub => ?_⟩
+    · simp only [mem_filter, mem_univ, true_and] at hz ⊢
+      exact chain_down R hx hz
+    · have : x ∈ univ.filter fun z => Above f z x := hsub (by simp [hx])
+      simp only [mem_filter, mem_univ, true_and] at this
+      exact this.1 rfl
+  · intro h
+    by_contra hx
+    have : chainLen f ≤ place f x := by
+      unfold place chainLen
+      apply card_le_card
+      intro z hz
+      simp only [mem_filter, mem_univ, true_and] at hz ⊢
+      have hzx : z ≠ x := fun e => hx (e ▸ hz)
+      exact ⟨hzx, Or.inl (by rw [chain_beats R hz hx hzx]; norm_num)⟩
+    omega
+
+/-- Outside the chain every pair is mixed. -/
+lemma mixed_out {a b : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b) (hab : a ≠ b) :
+    0 < q f a b ∧ q f a b < 1 := by
+  have s := q_swap R hab
+  have n := q_nn R a b
+  have l := q_le R hab
+  refine ⟨lt_of_le_of_ne n (fun h => hb ⟨a, hab.symm, by linarith⟩),
+    lt_of_le_of_ne l (fun h => ha ⟨b, hab, h⟩)⟩
+
+lemma tau_symm {a b : X} (hab : a ≠ b) : q f b a * (1 - q f b a) = q f a b * (1 - q f a b) := by
+  rw [q_swap R hab]; ring
+
+/-- Outside the chain q(1 − q) has one value, by Lemma 3 (a). -/
+lemma tau_out {a b c d : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b) (hc : ¬ InChain f c)
+    (hd : ¬ InChain f d) (hab : a ≠ b) (hcd : c ≠ d) :
+    q f a b * (1 - q f a b) = q f c d * (1 - q f c d) := by
+  have share : ∀ {u v w : X}, ¬ InChain f u → ¬ InChain f v → ¬ InChain f w → u ≠ v → u ≠ w →
+      q f u v * (1 - q f u v) = q f u w * (1 - q f u w) := fun hu hv hw huv huw =>
+    tau_eq R huv huw (mixed_out R hu hv huv).1 (mixed_out R hu hw huw).1
+  by_cases hca : c = a
+  · subst hca
+    by_cases hdb : d = b
+    · subst hdb; rfl
+    · by_cases hbd : b = d
+      · exact absurd hbd.symm hdb
+      exact share ha hb hd hab hcd
+  · by_cases hcb : c = b
+    · subst hcb
+      rw [← tau_symm R hab]
+      by_cases hda : d = a
+      · subst hda; rfl
+      · exact share hc ha hd (Ne.symm hab) hcd
+    · rw [share ha hb hc hab (Ne.symm hca), ← tau_symm R (Ne.symm hca)]
+      by_cases hda : d = a
+      · subst hda; rfl
+      · exact share hc ha hd hca hcd
+
+omit R in
+variable (f) in
+/-- The common value q ≥ 1/2 outside the chain; one if fewer than two alternatives lie outside. -/
+noncomputable def qOut : ℝ := by
+  classical
+  exact if h : ∃ p : X × X, p.1 ≠ p.2 ∧ ¬ InChain f p.1 ∧ ¬ InChain f p.2 then
+    max (q f h.choose.1 h.choose.2) (q f h.choose.2 h.choose.1) else 1
+
+lemma qOut_bounds : 1/2 ≤ qOut f ∧ qOut f ≤ 1 := by
+  classical
+  unfold qOut
+  split_ifs with h
+  · have hp := h.choose_spec
+    have s := q_swap R hp.1
+    have l := q_le R hp.1
+    have l' := q_le R hp.1.symm
+    constructor
+    · rcases le_total (q f h.choose.1 h.choose.2) (1/2) with h' | h'
+      · exact le_max_of_le_right (by linarith)
+      · exact le_max_of_le_left h'
+    · exact max_le l l'
+  · norm_num
+
+lemma tau_qOut {a b : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b) (hab : a ≠ b) :
+    q f a b * (1 - q f a b) = qOut f * (1 - qOut f) := by
+  classical
+  have h : ∃ p : X × X, p.1 ≠ p.2 ∧ ¬ InChain f p.1 ∧ ¬ InChain f p.2 := ⟨(a, b), hab, ha, hb⟩
+  unfold qOut
+  simp only [h, ↓reduceDIte]
+  have hp := h.choose_spec
+  rw [tau_out R ha hb hp.2.1 hp.2.2 hab hp.1]
+  rcases le_total (q f h.choose.1 h.choose.2) (q f h.choose.2 h.choose.1) with h' | h'
+  · rw [max_eq_right h', tau_symm R hp.1]
+  · rw [max_eq_left h']
+
+/-- Outside the chain, the higher of two alternatives wins their pair with the common q. -/
+lemma q_out {a b : X} (ha : ¬ InChain f a) (hb : ¬ InChain f b) (h : Above f a b) :
+    q f a b = qOut f := by
+  have t := tau_qOut R ha hb h.1
+  have hh := above_half h
+  have hq := (qOut_bounds R).1
+  have : (q f a b - qOut f) * (q f a b + qOut f - 1) = 0 := by linear_combination -t
+  rcases mul_eq_zero.mp this with h' | h'
+  · linarith
+  · linarith
+
+/-- The member of the family with the order, the chain and the ratio of f agrees with f on every
+profile of two voters for different alternatives. -/
+lemma fam_pair {x y : X} (hxy : x ≠ y) :
+    f (e x + e y) x = fam (place f) (chainLen f) ((1 - qOut f) / qOut f) (e x + e y) x := by
+  classical
+  obtain ⟨hq1, hq2⟩ := qOut_bounds R
+  have pos : ∀ v, 0 < (e x + e y) v ↔ v = x ∨ v = y := by
+    intro v
+    by_cases hvx : v = x
+    · subst hvx; simp [e]
+    · by_cases hvy : v = y
+      · subst hvy; simp [e]
+      · simp [e, hvx, hvy]
+  have hcv : ChainVoted (place f) (chainLen f) (e x + e y) ↔ InChain f x ∨ InChain f y := by
+    unfold ChainVoted
+    simp only [pos, ← chain_iff R]
+    constructor
+    · rintro ⟨v, hv, rfl | rfl⟩
+      · exact Or.inl hv
+      · exact Or.inr hv
+    · rintro (h | h)
+      · exact ⟨x, h, Or.inl rfl⟩
+      · exact ⟨y, h, Or.inr rfl⟩
+  have htop : IsTop (place f) (e x + e y) x ↔ Above f x y := by
+    unfold IsTop
+    simp only [pos]
+    constructor
+    · rintro ⟨-, h⟩
+      exact above_of_place R (lt_of_le_of_ne (h y (Or.inr rfl)) ((place_inj R).ne hxy))
+    · intro h
+      refine ⟨by simp, fun v hv => ?_⟩
+      rcases hv with rfl | rfl
+      · exact le_rfl
+      · exact (place_lt R h).le
+  have sxy := q_swap R hxy
+  show q f x y = _
+  unfold fam
+  rcases above_total R hxy with hab | hab
+  · -- x above y
+    by_cases hc : InChain f x ∨ InChain f y
+    · have hx : InChain f x := hc.elim id (fun hy => chain_down R hy hab)
+      simp only [hcv.mpr hc, htop.mpr hab, ↓reduceIte]
+      rcases chain_rel R hx hxy.symm with h | h
+      · exact h
+      · have := above_half hab
+        linarith
+    · push Not at hc
+      have hnc : ¬ ChainVoted (place f) (chainLen f) (e x + e y) := fun h => by
+        rcases hcv.mp h with h | h
+        · exact hc.1 h
+        · exact hc.2 h
+      simp only [hnc, ↓reduceIte]
+      rw [geo_pair_hi _ (place_lt R hab), phi21 hq1 hq2]
+      exact q_out R hc.1 hc.2 hab
+  · -- y above x
+    have hnt : ¬ IsTop (place f) (e x + e y) x := fun h =>
+      absurd (place_lt R (htop.mp h)) (not_lt.mpr (place_lt R hab).le)
+    by_cases hc : InChain f x ∨ InChain f y
+    · have hy : InChain f y := hc.elim (fun hx => chain_down R hx hab) id
+      simp only [hcv.mpr hc, hnt, ↓reduceIte]
+      rcases chain_rel R hy hxy with h | h
+      · linarith
+      · have := above_half hab
+        linarith
+    · push Not at hc
+      have hnc : ¬ ChainVoted (place f) (chainLen f) (e x + e y) := fun h => by
+        rcases hcv.mp h with h | h
+        · exact hc.1 h
+        · exact hc.2 h
+      simp only [hnc, ↓reduceIte]
+      rw [geo_pair_lo _ (place_lt R hab), phi21 hq1 hq2,
+        phi_self (div_nonneg (by linarith) (by linarith)) (by norm_num : 0 < 2)]
+      rw [q_out R hc.2 hc.1 hab] at sxy
+      linarith
+
+/-- **Theorem 1, the converse**: a rule with the support condition and representative
+consistency belongs to the family: there are an order (the ranks ρ), a chain length t and a
+ratio 0 ≤ r ≤ 1 with f equal to the member of the family on every profile. -/
+theorem thm1 : ∃ ρ : X → ℕ, Function.Injective ρ ∧ ∃ (t : ℕ) (r : ℝ), 0 ≤ r ∧ r ≤ 1 ∧
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = fam ρ t r k z := by
+  classical
+  obtain ⟨hq1, hq2⟩ := qOut_bounds R
+  have hr0 : 0 ≤ (1 - qOut f) / qOut f := div_nonneg (by linarith) (by linarith)
+  have hr1 : (1 - qOut f) / qOut f ≤ 1 := by
+    rw [div_le_one (by linarith)]
+    linarith
+  refine ⟨place f, place_inj R, chainLen f, (1 - qOut f) / qOut f, hr0, hr1, ?_⟩
+  have F := fam_isRule (place_inj R) hr0 hr1 (chainLen f)
+  refine lemma2 R F (fun x y hxy z => ?_)
+  by_cases hzx : z = x
+  · subst hzx; exact fam_pair R hxy
+  · by_cases hzy : z = y
+    · subst hzy
+      rw [add_comm]
+      exact fam_pair R hxy.symm
+    · rw [R.supp _ _ (by simp [e, hzx, hzy]), F.supp _ _ (by simp [e, hzx, hzy])]
+
+omit R in
+variable (f) in
+/-- The rule treats the alternatives alike: renaming the alternatives in the profile renames
+them in the lottery. -/
+def Neutral : Prop := ∀ (σ : Equiv.Perm X) (k : X → ℕ) (x : X), f (k ∘ σ) x = f k (σ x)
+
+lemma q_half (hN : Neutral f) {x y : X} (hxy : x ≠ y) : q f x y = 1/2 := by
+  have hk : (e x + e y) ∘ Equiv.swap x y = e x + e y := by
+    funext v
+    simp only [Function.comp_apply, Pi.add_apply, e, Equiv.swap_apply_eq_iff,
+      Equiv.swap_apply_left, Equiv.swap_apply_right]
+    ring
+  have h := hN (Equiv.swap x y) (e x + e y) x
+  rw [hk, Equiv.swap_apply_left] at h
+  have s := q_swap R hxy
+  unfold q at s ⊢
+  rw [add_comm (e y)] at s
+  linarith
+
+/-- **Corollary 2 (1)**: a neutral rule with the support condition and representative
+consistency is the random ballot, the geometric rule with ratio one. -/
+theorem cor2_neutral (hN : Neutral f) :
+    ∀ k : X → ℕ, 0 < size k → ∀ z, f k z = geo (fun x => (Fintype.equivFin X x : ℕ)) 1 k z := by
+  classical
+  set ρ : X → ℕ := fun x => (Fintype.equivFin X x : ℕ) with hρ
+  have hinj : Function.Injective ρ := fun a b h => (Fintype.equivFin X).injective (Fin.ext h)
+  have F := fam_isRule hinj zero_le_one le_rfl 0
+  have hfam : ∀ k, fam ρ 0 1 k = geo ρ 1 k := by
+    intro k
+    funext z
+    have : ¬ ChainVoted ρ 0 k := fun ⟨_, h, _⟩ => Nat.not_lt_zero _ h
+    simp [fam, this]
+  have half : phi 1 2 1 = 1/2 := by norm_num [phi]
+  have pairx : ∀ x y : X, x ≠ y → f (e x + e y) x = fam ρ 0 1 (e x + e y) x := by
+    intro x y hxy
+    rw [hfam]
+    show q f x y = _
+    rw [q_half R hN hxy]
+    rcases lt_or_gt_of_ne (hinj.ne hxy) with h | h
+    · rw [geo_pair_hi 1 h, half]
+    · rw [geo_pair_lo 1 h, phi_self zero_le_one (by norm_num : 0 < 2), half]
+      norm_num
+  intro k hk z
+  rw [← hfam]
+  refine lemma2 R F (fun x y hxy z => ?_) k hk z
+  by_cases hzx : z = x
+  · subst hzx; exact pairx z y hxy
+  · by_cases hzy : z = y
+    · subst hzy
+      rw [add_comm]
+      exact pairx z x hxy.symm
+    · rw [R.supp _ _ (by simp [e, hzx, hzy]), F.supp _ _ (by simp [e, hzx, hzy])]
+
+end Classify
 
 /-! ### Dependent draws (Section 5) -/
 

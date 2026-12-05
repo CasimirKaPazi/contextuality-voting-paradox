@@ -90,6 +90,8 @@ The priority rules are in $\mathcal{F}$, with $t \ge m - 1$. The geometric rules
 
 *Proof of Corollary 2 from Theorem 1.* A neutral rule gives probability one half to each vote of a mixed pair, so no alternative wins for certain against another, $t = 0$, and exchanging the two alternatives of a pair forces $r = 1$. A deterministic member of $\mathcal{F}$ has no pair that is decided by chance, so at most one alternative lies below the chain. For the third item, $\varphi_{2n}(2k) = \varphi_n(k)$ for $0 < k < n$ only if $r = 1$. $\blacksquare$
 
+*(Item 1 checked in Lean, `lean/RepConsistency.lean` (`cor2_neutral`), with neutrality as invariance under every renaming of the alternatives; the proof there compares the pairs and applies Lemma 2 directly.)*
+
 ### 4.1 The rules of the family are consistent
 
 Let $f \in \mathcal{F}$ and take a profile and a grouping.
@@ -151,6 +153,8 @@ Hence either $q_{xy}\, q_{xz} = 0$, or $q_{xy}(1 - q_{xy}) = q_{xz}(1 - q_{xz})$
 Among the alternatives outside $U$ every pair is mixed. By Lemma 3(a), applied to all triples, the value $q_{uv}(1 - q_{uv})$ is the same for all these pairs: for two pairs with a common alternative directly, and for disjoint pairs through a third pair. If the common $q$ exceeds $1/2$, the relation "$q_{uv} = q$" is complete and antisymmetric and a strict order on every triple, hence a strict order. If there are only two alternatives outside $U$, order them so that $q_{uv} \ge 1/2$.
 
 The member of $\mathcal{F}$ with this order, this $t$ and $r = (1 - q)/q$ has the same values on all pairs as $f$, and it is consistent by Section 4.1. By Lemma 2 it equals $f$. $\blacksquare$
+
+*(Checked in Lean, `lean/RepConsistency.lean` (`thm1`, and `fam_isRule` for the direction of Section 4.1). The order there is "$q_{uv} > 1/2$, ties at one half broken by a fixed enumeration", which covers the cases $q = 1/2$ and of two alternatives outside the chain at once; that it is transitive is Lemma 3 in one statement (`half_trans`). With fewer than two alternatives outside the chain $r$ plays no role, and Lean takes $r = 0$.)*
 
 ## 5. Dependent draws
 
@@ -232,15 +236,15 @@ The three results side by side:
 
 | Statement | Status |
 |---|---|
-| Theorem 1, both directions | proved here; for three alternatives confirmed by an exact search over the values on pairs with every partition of up to five voters; the closed form checked for four alternatives and up to six voters |
+| Theorem 1, both directions | proved here and checked in Lean; for three alternatives confirmed by an exact search over the values on pairs with every partition of up to five voters; the closed form checked for four alternatives and up to six voters |
 | Corollary 2, item 2 | cited (Chambers 2008, Corollary 1); also follows from Theorem 1 |
-| Corollary 2, items 1 and 3 | proved here |
+| Corollary 2, items 1 and 3 | proved here; item 1 checked in Lean |
 | Theorem 3, Proposition 4 | proved here; the sign of $\Delta$ checked for up to ten voters; the example computed exactly |
 | Proposition 5 | proved here; computed for three alternatives and up to six voters that the priority rule passes and the random ballot and a geometric rule fail |
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Section 4.1, the consistency of the rules of the family, Lemmas 1 to 3, parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1), parts of Theorem 3, Proposition 4, and Proposition 5 for independent draws are checked in Lean (`lean/RepConsistency.lean`); the other targets are listed in `lean/roadmap.md`. The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 
