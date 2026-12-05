@@ -1,6 +1,6 @@
 # A Floor at Every Stage of a Decision
 
-*Working note. A voting rule gives a result only at its end. A decision process such as CORE has a definite state at every stage: the agreement in force, or the lottery that a call would lead to. This note describes such processes as trees with a state at every history and asks which of them give every participant a floor at every stage. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`. Section 5 is interpretation. The note concerns a single decision. A series of decisions, each starting anew with all participants, is a different question, stated in the alignment roadmap under T3 and not treated here.*
+*Working note. A voting rule gives a result only at its end. A decision process such as CORE has a definite state at every stage: the agreement in force, or the lottery that a call would lead to. This note describes such processes as trees with a state at every history and asks which of them give every participant a floor at every stage. The answer is two local conditions: chance is fair, and every participant can keep the state from getting worse. Theorem 1 and Propositions 2 to 4 are proved here and are elementary; Theorem 1 is checked on random finite procedures by `scripts/core/staged_floor.py`. Section 5 is interpretation. The note concerns a single decision. A series of decisions, each starting anew with all participants, is a different matter and is not treated here.*
 
 ## 1. Staged procedures
 
@@ -63,11 +63,11 @@ Theorem 1 thus explains the difference between the two variants that the CORE pa
 
 *Interpretation.* A rule that computes an outcome from ballots answers one question at one moment. A process with a state at every stage answers a different one at every moment: what holds now, and is this change acceptable to each. Theorem 1 says what it takes for nobody to be pushed below what holds now, and it is what CORE's one-shot variant has: a fair draw and consent. The question without a computable answer, which final outcome would be best, is never put to the procedure. It is left to deliberation, which has no rules, and Proposition 3 says only that deliberation among participants who use their floor runs out of noticeable gains. The obstruction of *Walls and Strategy* is not removed by this; it is in the choice of what to propose and accept.
 
-The process itself ends. What does not end is the series of decisions that a group takes, each one a new process, and it is there, not within one process, that the question of a paradox placed in time belongs.
+The process itself ends. What does not end is the series of decisions that a group takes, each one a new process.
 
 ## 6. What is not shown
 
-- A series of decisions. Within one process the floor is against the state then standing. Across processes the earlier agreement is not protected (the CORE paper, Sections 2 and 8.3), each process starts with all participants, and what a participant can secure is that process's endowment. What holds over the series is the question of thread T3.
+- A series of decisions. Within one process the floor is against the state then standing. Across processes the earlier agreement is not protected (the CORE paper, Sections 2 and 8.3), each process starts with all participants, and what a participant can secure is that process's endowment. What holds over the series is not examined.
 - Private information. The floor is stated for a participant who knows their own utility and observes the state; nothing is said about what the state reveals.
 - Whether the state itself, and not only its values, converges. It does when the participants' utilities separate the lotteries.
 - Stops that are not bounded. For these the floor holds under the usual conditions of optional stopping, since utilities are bounded; the theorem is stated for bounded stops to keep the proof elementary.

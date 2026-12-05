@@ -79,19 +79,14 @@ The threads are theory building and formalisation that can be done here. Each na
 
 ### T3. The paradox placed in time
 
-*Question.* A voting rule gives its result at one moment, and the barrier of T1 then appears as strategy. A single decision under CORE also comes to an end: deliberation is open and may last as long as the participants wish, but a call cuts it off, and removals run out. What has no last stage is the series of decisions that a group takes. Each decision is a new process that starts with all participants, from the situation the earlier decisions have created; a removal takes away a voice for one decision only; and an agreement reached earlier is not protected in a later process (CORE paper, Sections 2 and 8.3). The question is what holds over such a series that does not hold in a single decision: whether the symmetry that each draw breaks is restored over time, what a participant can secure over the series and not only in each decision, and where the barrier of T1 lies when the same participants meet again.
+*Question.* A voting rule halts by construction, and the barrier of T1 then appears as strategy. A procedure without a fixed end can carry the barrier in its course instead, with a definite state at every moment. Make this a third option beside "dictatorship" and "inefficient lottery".
 
-*Exists.*
-- *Within one decision.* The martingale of the CORE draw; the call structure solved by backward induction under complete information, and its split under private information (*CORE and the Formal Results*, Sections 3, 3g, 3h). A process with a state at every stage gives every participant a floor at every stage exactly when chance is fair and everyone has an action that keeps the state from getting worse; among such participants deliberation runs out of noticeable gains; the one-shot variant has the floor, and the sequential variant gives it up for those removed (*A Floor at Every Stage of a Decision*, `floor-at-every-stage.md`).
-- *For a series.* Over a series of two-sided issues whose positions are still open, every voter does better under majority rule than under the random ballot, so that majority rule is reached from the proportional share by agreement; once positions are known, or where blocs stand fixed, this fails (*When the Refusal of Takeover Is Forced*, Propositions 1, 2 and 7). The veil over many decisions as a reason to adopt the procedure at all (CORE paper, Section 11.4).
-- *Rounds.* Sections of a contextual loop on a cover, where the Liar becomes an alternation in time (*Loops of Relations*); on loops every model is the average over rounds of consistent histories on a finite cover (*Covers and Division*, Proposition 2).
-- *Revision.* Revising the rule by a fixed procedure, to any finite depth, does not escape the dichotomy; a process without a bound on the depth is not covered (*What Cannot Be Defined from Inside*, the corollary).
+*Exists.* The martingale of the CORE draw, which gives every intermediate state an expected outcome; the call structure solved by backward induction under complete information, and its split under private information (*CORE and the Formal Results*, Sections 3, 3g, 3h); sections of a contextual loop on a cover, where the Liar becomes an alternation in time (*Loops of Relations*); on loops every model is the average over rounds of consistent histories on a finite cover (*Covers and Division*, Proposition 2). For a single decision: a process with a state at every stage gives every participant a floor at every stage exactly when chance is fair and everyone has an action that keeps the state from getting worse (*A Floor at Every Stage of a Decision*, `floor-at-every-stage.md`).
 
-*First steps, for the series.*
-- The series as rounds. Each decision that ends in the draw names one participant; over the series each is named equally often. State what is thereby realised in fact and not only in expectation, at what rate, and what is not: every single decision still carries a break. This would be the time form of the division of *Four Levels*, Proposition 1.
-- What repetition does to the two variants. In one decision the sequential variant lets a group harm those removed, and the one-shot variant lets one refusal lose the agreement. When the participants meet again with all present and the draw made anew, does a group have reason not to harm those removed, and is a refusal answered in later decisions? In the terms of repeated games: which of the two variants' defects are defects of the single decision only.
-- Agreements across decisions. Majority rule on open issues is one (Proposition 7 above). Which others can be reached from the proportional share, and which need the future to be open.
-- The barrier. A series with a fixed number of decisions is one game form, and the corollary on revision applies to it. What can be said of a series without a last decision.
+*Status.* Set aside. A decision under CORE comes to an end, by agreement or by the call, so it is not itself a procedure without a fixed end, and the statement above concerns one decision only. A well-posed question about time has not been formulated.
+
+*First steps, as far as they stand.*
+- Relate the regress of Theorem 3 to such procedures: is the barrier then a property of the process (no stage at which a best continuation is computable) rather than of a table?
 - Sequential voting in random order with private preferences (*Where the Symmetry Goes*, Section 5; main roadmap, thread D): is the best reply computable given a prior, and what replaces the diagonal?
 
 ### T4. Composition across scales
@@ -144,7 +139,7 @@ Earlier informal texts stated some points more strongly than the formal work sup
 
 1. T1, written up; its open points are small.
 2. T2, the classification table and the question about level 2, which builds on the main roadmap's threads A and B.
-3. T3, starting from the series of decisions as rounds and from what repetition does to the two variants.
+3. T3, set aside until its question is formulated.
 4. T5, a computation on small cases.
 5. T4 and T6 run alongside thread A and thread D of the main roadmap, where their open questions already sit.
 6. T7 once T2 has its table.
