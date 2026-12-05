@@ -1,6 +1,6 @@
 # Where Strategic Reports Can Rest
 
-*Working note. Under a rule that elects the Condorcet winner of the reported rankings, burial can turn a sincere Condorcet winner into a reported cycle. Does strategic voting bottom out, in a set of candidates that is never left, or can every candidate come in? The note answers for all Condorcet-consistent rules at once, for any numbers of candidates and of voters (odd), by what coalitions of each size can force. Proposition 2 is known (Sertel and Sanver 2004); Propositions 1 and 3 to 8 are proved here and are elementary; Theorem 9, on maximal lotteries, is proved here for three candidates only; the examples are proved and confirmed by computation; Section 7 is interpretation. The statements are checked on small cases by `scripts/strategy/majority_rest.py`.*
+*Working note. Under a rule that elects the Condorcet winner of the reported rankings, burial can turn a sincere Condorcet winner into a reported cycle. Does strategic voting bottom out, in a set of candidates that is never left, or can every candidate come in? The note answers for all Condorcet-consistent rules at once, for any numbers of candidates and of voters (odd), by what coalitions of each size can force. Proposition 2 is known (Sertel and Sanver 2004); Propositions 1 and 3 to 8 are proved here and are elementary; Theorem 9, on maximal lotteries, is proved here for three candidates only; the examples are proved and confirmed by computation; Section 7 is interpretation. The statements are checked on small cases by `scripts/strategy/majority_rest.py`; the lemma and Propositions 1 to 5 and 7 are checked in Lean (`lean/ReportsRest.lean`).*
 
 ## 1. The setting
 
@@ -10,13 +10,13 @@ Voters compare outcomes by their sincere preferences: candidates by the ranking,
 
 Two facts hold for every such rule.
 
-**Lemma (what a majority can force).** A set of more than half of the voters who all report x first makes x the Condorcet winner of the reports, whatever the others report. *(Immediate.)*
+**Lemma (what a majority can force).** A set of more than half of the voters who all report x first makes x the Condorcet winner of the reports, whatever the others report. *(Immediate; `lean/ReportsRest.lean`, `majority_forces`.)*
 
 **Burial** (*Walls and Strategy*, Proposition 1, in general form). If a candidate a beats y in one profile of reports and not in another, some voter who reported a above y now reports y above a. So an outcome can change from the sure election of a reported Condorcet winner only if more than half of the voters report some other candidate above it.
 
 ## 2. Coalitions smaller than half: everything can rest
 
-**Proposition 1.** Let n ≥ 3 and let d be any candidate. The profile in which every voter reports d first is at rest against all coalitions of fewer than half of the voters, and elects d. This includes a d that every voter ranks last. *(Proved here.)*
+**Proposition 1.** Let n ≥ 3 and let d be any candidate. The profile in which every voter reports d first is at rest against all coalitions of fewer than half of the voters, and elects d. This includes a d that every voter ranks last. *(Proved here; checked in Lean, `prop1`, for every n.)*
 
 *Proof.* After a change by fewer than half of the voters, more than half still report d first, so d is still elected. ∎
 
@@ -24,7 +24,7 @@ So without coordination by majorities there is no protected set: every candidate
 
 ## 3. All coalitions, deterministic rules: the sincere Condorcet winner or nothing
 
-**Proposition 2.** Let the rule be deterministic. If the sincere profile has a Condorcet winner a, the outcomes at rest against all coalitions are exactly a. If it has none, no profile of reports is at rest. *(Known: Sertel and Sanver 2004 show this for a class of rules that contains the Condorcet-consistent ones. Proved here in three lines.)*
+**Proposition 2.** Let the rule be deterministic. If the sincere profile has a Condorcet winner a, the outcomes at rest against all coalitions are exactly a. If it has none, no profile of reports is at rest. *(Known: Sertel and Sanver 2004 show this for a class of rules that contains the Condorcet-consistent ones. Proved here in three lines; checked in Lean, `prop2_rest`, `prop2_winner`, `prop2_none`.)*
 
 *Proof.* Let a profile of reports elect z, and let x beat z in the sincere profile. The voters who prefer x to z are more than half, and by reporting x first they elect x: the profile is not at rest. So only a sincere Condorcet winner can be elected at rest. If a is one, let everyone report a first. By burial a change of outcome needs more than half of the voters to move, and if the new outcome is z, all of them prefer z to a, against a beating z. ∎
 
@@ -36,11 +36,11 @@ The threshold is sharp. Against coalitions below half any candidate can rest; on
 
 With lotteries as outcomes, intensities enter, and both halves of Proposition 2 change.
 
-**Proposition 3 (what cannot rest).** If more than half of the voters prefer some candidate x to the lottery p, no profile of reports with outcome p is at rest against all coalitions. *(Proved here: those voters report x first.)*
+**Proposition 3 (what cannot rest).** If more than half of the voters prefer some candidate x to the lottery p, no profile of reports with outcome p is at rest against all coalitions. *(Proved here: those voters report x first. Checked in Lean for outcomes of any kind, `prop3`, `atRest_stable`.)*
 
 Call a lottery **majority-stable** if no candidate is preferred to it by more than half of the voters. A sure candidate is majority-stable exactly when it is the sincere Condorcet winner. Outcomes at rest are majority-stable, for every Condorcet-consistent rule.
 
-**Proposition 4 (what does rest).** Let a be the sincere Condorcet winner, and suppose that no set of more than half of the voters has a lottery that all its members prefer to a. Then the profile in which everyone reports a first is at rest against all coalitions, under every Condorcet-consistent rule. *(Proved here.)*
+**Proposition 4 (what does rest).** Let a be the sincere Condorcet winner, and suppose that no set of more than half of the voters has a lottery that all its members prefer to a. Then the profile in which everyone reports a first is at rest against all coalitions, under every Condorcet-consistent rule. *(Proved here; checked in Lean for outcomes of any kind, `prop4`.)*
 
 *Proof.* As for Proposition 2: a change of outcome needs more than half of the voters to move, and all of them would have to prefer the new lottery to a. ∎
 
@@ -67,7 +67,7 @@ Majority-stability is a property of a lottery and the voters' utilities, and doe
 
 So the rankings never rule the maximal lottery out, and never rule any lottery in: whether a lottery is majority-stable is a matter of intensities, in the direction the next statement gives.
 
-**Proposition 7 (only long shots are stable).** If p is majority-stable, then, on average over the voters, the probability under p of a candidate that the voter prefers to p itself is less than one half. *(Proved here.)*
+**Proposition 7 (only long shots are stable).** If p is majority-stable, then, on average over the voters, the probability under p of a candidate that the voter prefers to p itself is less than one half. *(Proved here; checked in Lean, `prop7`.)*
 
 *Proof.* Let N(x) be the number of voters who prefer x to p. Stability gives N(x) < n/2 for every x, so the sum of p(x) N(x) over x is less than n/2. This sum is also the sum over the voters of the probability, under p, of the candidates they prefer to p. ∎
 
@@ -97,7 +97,7 @@ So for three candidates, voters who can act in majorities take from the maximal 
 
 The same two facts bear on the choice between random ballot and a Condorcet-consistent lottery, such as the maximal lottery, as the fallback behind an agreement, where the fallback matters as a threat point.
 
-**Proposition 5 (who holds the fallback).** Under the random ballot on reported favourites, a set of k voters gives probability k/n to candidates of its choice, whatever the others report, and has no influence on the remaining probability. Under a Condorcet-consistent rule a set of more than half of the voters determines the whole outcome, and a set of fewer than half can secure no probability for any candidate against the others. *(Proved here: the first is the definition, the second is the lemma.)*
+**Proposition 5 (who holds the fallback).** Under the random ballot on reported favourites, a set of k voters gives probability k/n to candidates of its choice, whatever the others report, and has no influence on the remaining probability. Under a Condorcet-consistent rule a set of more than half of the voters determines the whole outcome, and a set of fewer than half can secure no probability for any candidate against the others. *(Proved here: the first is the definition, the second is the lemma. The second is checked in Lean, `prop5_majority`, `prop5_minority`, `prop5_lottery`.)*
 
 Under the random ballot the hold of a coalition on the fallback is additive in its size, as in the proportionality statements of *Contextuality and Symmetry*, Section 2a. Under a Condorcet-consistent fallback it is all or nothing, with the threshold at half. A participant outside a majority that acts together has, from the fallback, no floor at all.
 
@@ -124,7 +124,7 @@ For the choice of fallback (thread T5 of the alignment roadmap) the comparison o
 
 ## 9. For Lean
 
-Not checked. Propositions 1 to 8 are short; Theorem 9 is a case analysis on six sign vectors. They would build on `lean/Burial.lean`; see `lean/roadmap.md`.
+The lemma and Propositions 1 to 5 and 7 are checked (`lean/ReportsRest.lean`), for any Condorcet-consistent rule into outcomes of any kind with strict preferences between them; Propositions 3 and 4 are stated there in that generality, so that Proposition 2 is their case for deterministic rules. Proposition 6, Proposition 8 and Theorem 9 are not checked: the last two need the maximal lottery of a cycle of three as a function of the margins. See `lean/roadmap.md`.
 
 ## Computations
 
