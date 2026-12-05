@@ -24,8 +24,9 @@
   * `prop1`: **Proposition 1**: the profile in which everyone reports d first elects d and is at
     rest against all coalitions of fewer than half of the voters.
   * `prop3`: **Proposition 3**, for any outcomes: if more than half of the voters prefer some
-    candidate to the outcome, the profile is not at rest against all coalitions; for lotteries,
-    outcomes at rest are majority-stable (`atRest_stable`).
+    candidate to the outcome, the profile is not at rest against all coalitions, nor against
+    majorities alone (`prop3_maj`, with `AtRestMaj`); for lotteries, outcomes at rest are
+    majority-stable (`atRest_stable`, `stable_of_maj`).
   * `prop4`: **Proposition 4**, for any outcomes: if no set of more than half of the voters has an
     outcome all its members prefer to a, the profile in which everyone reports a first is at rest
     against all coalitions. The hypothesis alone suffices; that a is the sincere Condorcet winner
@@ -40,9 +41,9 @@
   * `prop7`: **Proposition 7**: for a majority-stable lottery, the probability of the candidates
     a voter prefers to it, summed over the voters, is less than half the number of voters.
 
+  Proposition 8 and Theorem 9 (maximal lotteries of three candidates) are in `MaximalRest.lean`.
   Not here: Proposition 6 (what the rankings decide, with the support of the maximal lottery),
-  Proposition 8 and Theorem 9 (maximal lotteries of three candidates), and the three examples of
-  Section 4. Odd n is used only where a majority is read off from a pairwise comparison (`burial`,
+  and the three examples of Section 4. Odd n is used only where a majority is read off from a pairwise comparison (`burial`,
   and with it Propositions 2 and 4, and Proposition 7); Propositions 1, 3 and 5 hold for any n.
   Proposition 1 asks for n ≥ 3 in the note; it holds for every n, trivially when no coalition is
   smaller than half.
@@ -97,6 +98,17 @@ its members' reports so that every member strictly gains. -/
 def AtRest (better : V → Ω → Ω → Prop) (F : (V → Rk A) → Ω) (k : ℕ) (R : V → Rk A) : Prop :=
   ∀ C : Finset V, C.Nonempty → C.card ≤ k → ∀ R' : V → Rk A, (∀ i ∉ C, R' i = R i) →
     ¬ ∀ i ∈ C, better i (F R') (F R)
+
+/-- At rest against majorities: no set of more than half of the voters can change its members'
+reports so that every member strictly gains. -/
+def AtRestMaj (better : V → Ω → Ω → Prop) (F : (V → Rk A) → Ω) (R : V → Rk A) : Prop :=
+  ∀ C : Finset V, Fintype.card V < 2 * C.card → ∀ R' : V → Rk A, (∀ i ∉ C, R' i = R i) →
+    ¬ ∀ i ∈ C, better i (F R') (F R)
+
+omit [DecidableEq V] [Fintype A] [DecidableEq A] in
+lemma AtRest.maj {better : V → Ω → Ω → Prop} {F : (V → Rk A) → Ω} {R : V → Rk A}
+    (h : AtRest better F (Fintype.card V) R) : AtRestMaj better F R :=
+  fun C hC R' hR' => h C (card_pos.mp (by omega)) (card_le_univ C) R' hR'
 
 /-! ### The lemma and burial -/
 
@@ -178,21 +190,29 @@ theorem prop1 {δ : A → Ω} {F : (V → Rk A) → Ω} (hF : CondCons δ F)
 
 /-! ### Propositions 3 and 4, for any outcomes -/
 
-/-- **Proposition 3**: if more than half of the voters prefer the sure election of x to the
-outcome, the profile is not at rest against all coalitions: they report x first. -/
-theorem prop3 {δ : A → Ω} {F : (V → Rk A) → Ω} (hF : CondCons δ F)
+/-- **Proposition 3**, against majorities: if more than half of the voters prefer the sure
+election of x to the outcome, the profile is not at rest against majorities: they report x
+first. -/
+theorem prop3_maj {δ : A → Ω} {F : (V → Rk A) → Ω} (hF : CondCons δ F)
     {better : V → Ω → Ω → Prop} (R : V → Rk A) (x : A) (S : Finset V)
     (hS : Fintype.card V < 2 * S.card) (hpref : ∀ i ∈ S, better i (δ x) (F R)) :
-    ¬ AtRest better F (Fintype.card V) R := by
+    ¬ AtRestMaj better F R := by
   intro hrest
   classical
   let R' : V → Rk A := fun i => if i ∈ S then top x else R i
-  have hne : S.Nonempty := card_pos.mp (show 0 < S.card by omega)
   have hout : F R' = δ x := hF R' x (majority_forces R' x S hS (fun i hi => by
     simp only [R', hi, ↓reduceIte]; exact top_first x))
-  refine hrest S hne (card_le_univ S) R' (fun i hi => by simp [R', hi]) (fun i hi => ?_)
+  refine hrest S hS R' (fun i hi => by simp [R', hi]) (fun i hi => ?_)
   rw [hout]
   exact hpref i hi
+
+/-- **Proposition 3**: if more than half of the voters prefer the sure election of x to the
+outcome, the profile is not at rest against all coalitions. -/
+theorem prop3 {δ : A → Ω} {F : (V → Rk A) → Ω} (hF : CondCons δ F)
+    {better : V → Ω → Ω → Prop} (R : V → Rk A) (x : A) (S : Finset V)
+    (hS : Fintype.card V < 2 * S.card) (hpref : ∀ i ∈ S, better i (δ x) (F R)) :
+    ¬ AtRest better F (Fintype.card V) R :=
+  fun h => prop3_maj hF R x S hS hpref h.maj
 
 omit [Fintype A] [DecidableEq A] in
 /-- **Proposition 4**: if no set of more than half of the voters has an outcome that all its
@@ -288,15 +308,20 @@ noncomputable def above (u : V → A → ℝ) (p : A → ℝ) (x : A) : Finset V
 def Stable (u : V → A → ℝ) (p : A → ℝ) : Prop :=
   ∀ x, ¬ Fintype.card V < 2 * (above u p x).card
 
-/-- **Proposition 3** for lotteries: outcomes at rest against all coalitions are majority-stable,
+/-- **Proposition 3** for lotteries: outcomes at rest against majorities are majority-stable,
 under every Condorcet-consistent lottery rule. -/
-theorem atRest_stable {F : (V → Rk A) → A → ℝ} (hF : CondCons sure F) (u : V → A → ℝ)
-    {R : V → Rk A} (hR : AtRest (lotBetter u) F (Fintype.card V) R) : Stable u (F R) := by
+theorem stable_of_maj {F : (V → Rk A) → A → ℝ} (hF : CondCons sure F) (u : V → A → ℝ)
+    {R : V → Rk A} (hR : AtRestMaj (lotBetter u) F R) : Stable u (F R) := by
   intro x hx
-  refine prop3 hF R x _ hx (fun i hi => ?_) hR
+  refine prop3_maj hF R x _ hx (fun i hi => ?_) hR
   unfold lotBetter
   rw [eu_sure]
   exact (mem_filter.mp hi).2
+
+/-- Outcomes at rest against all coalitions are majority-stable. -/
+theorem atRest_stable {F : (V → Rk A) → A → ℝ} (hF : CondCons sure F) (u : V → A → ℝ)
+    {R : V → Rk A} (hR : AtRest (lotBetter u) F (Fintype.card V) R) : Stable u (F R) :=
+  stable_of_maj hF u hR.maj
 
 /-! ### Proposition 5: who holds the fallback -/
 
