@@ -23,6 +23,8 @@ Part 4: dependent draws, two alternatives. Two mixed groups whose results are co
         other voters fixed: the probability of the favoured alternative changes by the
         covariance of the two results times a second difference of the rule, which is negative
         for every r < 1 and zero for r = 1. The example of four voters in two mixed pairs.
+Part 5: groups that count once each, whatever their size. The priority rule passes for every
+        partition of up to six voters; the random ballot and a geometric rule fail.
 Used in notes/consistency-as-extension.md, Section 3g.
 A few seconds.
 """
@@ -80,6 +82,26 @@ def solve(m, q, N):
                 res = [sum(pr * get(kk)[z] for kk, pr in dist.items()) for z in range(m)]
                 if tuple(res) != direct: return False, (prof, part)
     return True, p
+
+
+def passes_equal_count(rule, m, N):
+    """rule(k) -> lottery; every group counts as one vote for its result."""
+    for n in range(2, N + 1):
+        for prof in itertools.combinations_with_replacement(range(m), n):
+            direct = rule(tuple(prof.count(x) for x in range(m)))
+            for part in partitions(list(range(n))):
+                if len(part) in (1, n): continue
+                dist = {tuple([0] * m): F(1)}
+                for g in part:
+                    pg = rule(tuple(sum(1 for v in g if prof[v] == x) for x in range(m))); nd = {}
+                    for kk, pr in dist.items():
+                        for x in range(m):
+                            if pg[x]:
+                                k2 = list(kk); k2[x] += 1; k2 = tuple(k2); nd[k2] = nd.get(k2, 0) + pr * pg[x]
+                    dist = nd
+                res = tuple(sum(pr * rule(kk)[z] for kk, pr in dist.items()) for z in range(m))
+                if res != direct: return False
+    return True
 
 
 def predicted(qa, qb, qc):
@@ -145,6 +167,12 @@ def main():
         q = 1 / (1 + r)
         print(f"        two mixed pairs, r = {r}: favoured alternative wins with {phi(r, 2, 4)} directly and with independent draws, "
               f"with {q} when the two pairs draw the same, with {2 * (1 - q) * 0 + (2 * q - 1) * 1 + 2 * (1 - q) * phi(r, 2, 4)} when they draw as differently as possible")
+
+    def priority(k):
+        top = min(x for x in range(len(k)) if k[x]); return tuple(F(int(x == top)) for x in range(len(k)))
+    print(f"Part 5: groups counted once each, three alternatives, up to six voters: priority rule passes: {passes_equal_count(priority, 3, 6)}; "
+          f"random ballot passes: {passes_equal_count(lambda k: geometric(range(3), F(1), k), 3, 4)}; "
+          f"geometric rule with r = 1/2 passes: {passes_equal_count(lambda k: geometric(range(3), F(1, 2), k), 3, 4)}")
 
 
 if __name__ == "__main__":
