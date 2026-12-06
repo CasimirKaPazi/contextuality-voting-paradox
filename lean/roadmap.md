@@ -14,7 +14,7 @@ Not planned for this draft: the value spaces of Section 3 as levels (the frame a
 
 ### Small: on the present definitions
 
-None at present.
+- **Consent across levels** (*Consent across Levels of Delegation*, `notes/consent-across-levels.md`). None of it is formalised. Smallest first. Proposition 3: mandates are intersections, and for every choice function two single voters lose an agreement; no encoding needed beyond finite sets. Proposition 2 (2): unanimity with a fixed lottery as default is consistent only for a point mass, by the profile of two votes for x and one for y with one pair as a group; a rule without the support condition, so `RepConsistency.lean` gives the two-stage lottery but not the rule. Proposition 1: unanimity with a default is consistent (by size and counted once), and it is the only deterministic anonymous unanimous consistent rule unchanged by the renamings that fix the default, for three or more alternatives; the proof uses the groupings of `RepConsistency.lean` (`cons_singles`, and two groups as in its Proposition 5), for a deterministic rule that need not satisfy the support condition. Propositions 4 and 6: the identity for holdings over a division or a tree of groups, on the endowments of `CoreDraw.lean`; the content is that the random ballot of the whole is the mixture by size of the groups' random ballots. Proposition 5 (1) and (4) are counts; (2) and (3) use the harm at one step, which is a minimum over lotteries and exists in Lean only through `random_ballot_floor`, so they are best stated with the least value as a hypothesis or after the criterion for the floor (below, under Medium).
 
 ### Medium
 

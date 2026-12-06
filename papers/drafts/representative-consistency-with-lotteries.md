@@ -250,7 +250,7 @@ A search of the literature in several rounds found no classification of lottery 
 
 **Open problems.**
 
-1. *Without the support condition.* Classify the lottery rules that satisfy unanimity and representative consistency when the result may be an alternative nobody voted for. The deterministic ones are Chambers' semilattice rules.
+1. *Without the support condition.* Classify the lottery rules that satisfy unanimity and representative consistency when the result may be an alternative nobody voted for. The deterministic ones are Chambers' semilattice rules. One case is settled: the rule that returns a unanimous vote and otherwise a fixed lottery, drawn anew in every group, is consistent only if the lottery is a point mass (working note *Consent across Levels of Delegation*, Proposition 2).
 2. *Districts of equal size.* If consistency is asked only for partitions into groups of equal size, are there further lottery rules? For deterministic rules Chambers shows there are none. The reduction used in every proof here, one mixed pair as a group with all other voters alone, is not available.
 3. *A fixed electorate.* The proofs use profiles of every size. Chambers conjectures his theorem for a fixed set of at least three voters; the same question arises here.
 4. *Rankings.* If voters submit rankings and the rule returns a ranking or a winner, the rule that enacts the ballot of a random voter is consistent. Is it the only neutral one?
