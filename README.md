@@ -8,6 +8,7 @@ The guiding observation is that all of these have the same form: local pieces th
 
 ## Where to start
 
+- [`OVERVIEW.md`](OVERVIEW.md) — a few pages on what has been found, how the parts hang together and where the work is heading. Read this first.
 - [`notes/roadmap.md`](notes/roadmap.md) — overview of all threads, what is in hand and what is missing.
 - [`notes/map-of-voting-paradoxes.md`](notes/map-of-voting-paradoxes.md) — the known voting paradoxes, grouped by what is varied, with the theorems that connect them.
 - [`notes/where-the-symmetry-goes.md`](notes/where-the-symmetry-goes.md) — aggregation into a ranking must dispose of a symmetry; it ends up in the output (a paradox), in the rule (a dictator or tie-breaker), or in a fixed point (a lottery).
