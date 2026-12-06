@@ -1,6 +1,6 @@
 # Towards a Mathematics of Alignment: Roadmap
 
-*Working note. It states which part of the alignment question this repository can make precise, what is already in hand, and which threads of theory and formalisation are realistic next steps. It refers to the other notes for every result and adds none of its own. The essays that first set out the picture (Hiveism 2025a, 2025b) were written to point in a direction, not as claims for a paper; where the formal work has since corrected them, Section 5 says so.*
+*Working note. It states which part of the alignment question this repository can make precise, what is already in hand, and which threads of theory and formalisation are realistic next steps. It refers to the other notes for every result and adds none of its own. The essays that first set out the picture (Hiveism 2025a, 2025b) were written to point in a direction, not as claims for a paper; where the formal work has since corrected them, Section 7 says so. The note follows the outline of the overview (`OVERVIEW.md`): the argument step by step (Section 3), what matters most now and what can be finished soon (Section 4), then the threads under the two halves of the thesis (Section 5).*
 
 ## 1. The question, and what the social-choice side can say about it
 
@@ -8,7 +8,7 @@ Alignment is usually posed as the choice of a goal: which goal should an agent b
 
 This has the form of a local-to-global problem, and social choice is the part of mathematics in which it can be stated exactly. Perspectives become participants, goals become their preferences or ballots, a shared goal becomes an aggregation rule, and a local agreement becomes an agreement within a group. In this language the repository can say three kinds of thing:
 
-1. **Negative statements**: no rule that combines given perspectives into one outcome satisfies given conditions, and which way it fails (Section 3, the four levels).
+1. **Negative statements**: no rule that combines given perspectives into one outcome satisfies given conditions, and which way it fails (Section 6, the four levels).
 2. **Constructive statements**: mechanisms that place the unavoidable obstruction where it does least harm, in a fair lottery or in a process without fixed end, with guarantees that hold regardless of what the participants want.
 3. **Statements about scale and time**: how agreements behave when groups are joined, extended or nested, and when the process runs on.
 
@@ -24,21 +24,9 @@ Three parts of the wider picture are not questions of social choice, and the wor
 
 **Grounding and application.** That value is grounded in experience, how the mechanisms would be used by or among AI systems, and whether a network of agents acting this way prevails over others are matters for other work. They are mentioned only as context.
 
-## 3. What is in hand
+## 3. The argument, step by step
 
-*Pointers only; each result is stated, with its status, in the note named.*
-
-- **Undefinability for mechanisms.** Every game form with at least three outcomes is dictatorial or has a participant at some preference for whom no program always computes a best reply (*Walls and Strategy*, Theorem 3, from Gibbard 1973 and a diagonal lemma, checked in Lean). With lotteries as outcomes, a non-dictatorial procedure either keeps this barrier or is straightforward and inefficient ex ante (Theorem 6, from Gibbard 1978). Any fixed definition of a shared goal as a rule over reports is therefore either a dictatorship or open to exploitation by someone.
-- **Four levels of obstruction** (*Four Levels of Obstruction*; *Contextuality and Symmetry*, Section 3a): no locally consistent model; local models without a global one (contextuality); global solutions none of which is symmetric; a symmetric global solution. Agreement-type conflicts, such as Young–Levenglick read for joint draws, fail at the first level for every rule, fair or not. Symmetry-breaking conflicts, such as Arrow and Gibbard–Satterthwaite, have coherent solutions that each privilege someone, and drop to the second level when the participants can no longer be named (*Contextuality and Symmetry*, Section 2b). The level depends on scale: the electorate scenario for three alternatives passes through all four as the electorate grows (*Consistency as an Extension Problem*, Section 3d).
-- **Where the symmetry goes.** An unavoidable symmetry ends up in the output, in the rule or in a lottery, at a single profile by the isotropy lemma and along loops as a degree (*Where the Symmetry Goes*; *The Global Form*; *Equivariant Obstructions*).
-- **The fair fallback.** Uniform random ballot is singled out by strategy-proofness with unanimity (Gibbard 1977; checked in Lean for unanimous rules, `lean/RandomDictatorship.lean`) and by full independence with unanimity and anonymity (*Four Levels*, Theorems 5 and 5′); electorate conditions alone do not single it out (*CORE and the Formal Results*, Section 2).
-- **Proportionality.** Mixtures of dictatorships have additive power, and full compatibility forces additivity; the coin rule shows that pairwise independence alone allows subadditive power, through signalling (*Contextuality and Symmetry*, Section 2a). Proportional lotteries compose associatively across any grouping, which no deterministic majority hierarchy does (*A Ladder of Lost Properties*).
-- **CORE's guarantees.** The draw is a martingale, which yields the fair-call results; against individually rational groups a participant's guarantee is a linear program between the paper's floor and the endowment, equal to the endowment on a line with losses proportional to distance; under strictly concave loss on a line no group has anything to agree on (*CORE and the Formal Results*, Sections 3 to 3b; the statements on the line checked in Lean, `lean/CoreDraw.lean` and `lean/CoreConcave.lean`). CORE's place relative to Gibbard: the fallback is the straightforward part, deliberation carries the barrier, and the theorems bound every formalisation of deliberation as a finite game form, not open deliberation itself (ibid., Section 4).
-- **Measures.** For strategy-proof lotteries with three alternatives, negative degrees measure contextuality exactly: the contextual fraction is twice their sum (*The Global Form*, Proposition 5).
-
-### The argument of *The Floor and the Open Question*, step by step
-
-Where each step of that essay stands. "By hand" means proved in a note and not yet checked in Lean.
+The essay *The Floor and the Open Question* states the argument in eight steps, and the overview (`OVERVIEW.md`) follows the same line. Where each step stands; "by hand" means proved in a note and not yet checked in Lean. Steps 1 to 3 are the negative half of the thesis, steps 4 to 8 the constructive half.
 
 | Step | Claim | Status |
 |---|---|---|
@@ -53,11 +41,49 @@ Where each step of that essay stands. "By hand" means proved in a note and not y
 
 The weakest links are 4 (holds only for an idealised behaviour), 6 (it needs majorities that form anew on each issue) and 7 (mixed decisions once there is uncertainty).
 
-## 4. Threads
+## 4. What matters now
 
-The threads are theory building and formalisation that can be done here. Each names its question, what exists, and a first step. Results and open problems from outside the repository that bear on them are collected in *Outside work and possible Lean targets* (`lean-targets.md`); the threads below point to its sections.
+### Key questions
 
-### T1. Undefinability as one statement
+The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K1 and K2), which states them in full with what is in hand. Here they are placed in the argument.
+
+**1. Does a strategic attractor exist, and under which conditions?** (step 4; T5, T6) The argument descends from the ideal of honest utilities to a level that strategy cannot undercut. Whether there is such a level depends on whether strategic play comes to rest at all, and where. So far: it rests on the maximal lottery only for an idealised way of voting; with exact best replies under approval it stays about level with the maximal lottery and cannot run away to a candidate nobody wants; strategic reports under the maximal lottery itself rest on the sincere Condorcet winner or the uniform lottery (*Strategy and the Maximal Lottery*; *Where Strategic Reports Can Rest*). Missing are existence in general, the conditions that decide between resting, cycling and locking on one candidate, and a bound on the loss that does not come from a search. If no attractor exists in general, step 4 has to be restated as a bound and not as a resting point.
+
+**2. Delegation across levels, for unanimous agreement and for CORE.** (steps 5 and 7; T4) Step 5 says that majority cannot be delegated upward, and step 7 builds on consent above a proportional share. That the proportional share composes across levels is proved (the random ballot is the only neutral lottery that does). That consent composes is not checked: first for unanimity with a default, then for CORE, where the question is what happens to a participant's holdings and to the floors when groups decide among themselves and send delegates. If consent did not compose, the constructive half would hold only for assemblies of the whole.
+
+**3. Decisions that mix a common aim with a conflict of interests, under uncertainty.** (steps 7 and 8) With everything known, consent separates the two. Once interests or competence are uncertain, a conflict can be presented as a question of competence, and the weight that step 8 allows on common-aim questions could be used to take what the refusal of takeover denies. Missing is a model with both components in one decision and private information about which is which, and what the floors become in it. In hand: what evidence can add to a claim of soundness, for any observer (*When the Refusal of Takeover Is Forced*, Lemma 3 and Corollary 4); weight computed from a standpoint (Section 6 there); the call game with private ideals (*CORE and the Formal Results*, Section 3h). First step: the smallest such model, one binary decision with a common and a private component and an adviser of uncertain soundness.
+
+**4. A formal statement of "a process without a fixed end".** (T3) The thesis calls alignment an open-ended process, and nothing here states what that means. T3 is set aside until the question is well posed; it is listed here because the constructive half is incomplete without it.
+
+### Can be finished soon
+
+- **T1.** Its two open points: a precedent for the reading in Tarski's sense, and whether the barrier against rational others survives composition.
+- **Key question 2, first part.** Unanimity with a fixed default across levels, which should follow from a known classification (main roadmap, K2).
+- **T2.** Placing Balinski and Young, where a linear program on their counterexample would decide between levels 1 and 2; Mongin's case with the strong Pareto condition, which needs a finite set of acts written as a scenario.
+- **T5.** The remaining computation on small cases of how manipulable each fallback is.
+- **T7.** The first step: the existing measures compared on common examples.
+- **Lean.** Proposition 7 of *When the Refusal of Takeover Is Forced* (majority as an agreement) is small and not formalised; the tables on blocs could be checked as decidable statements.
+
+### Longer, or open-ended
+
+- **Key questions 1 and 3**, and the second part of 2.
+- **T2.** Level-2 obstructions beyond loops; which part of a symmetry a merging removes.
+- **T4.** Order and bracketing of participants (the conjecture of *A Ladder of Lost Properties*); the drift of an assembly under delegation, as a quantity.
+- **T6.** The remaining tight forms; randomised strategists; the call game with a proposed outcome.
+
+### Set aside
+
+- **T3**, until its question is formulated (key question 4).
+
+## 5. Threads
+
+The threads are theory building and formalisation that can be done here. Each names its question, what exists, and a first step. Results and open problems from outside the repository that bear on them are collected in *Outside work and possible Lean targets* (`lean-targets.md`); the threads below point to its sections. They are grouped by the half of the thesis they serve, and keep their numbers. T2 builds on threads A and B of the main roadmap; T4 and T6 run alongside its threads A and D, where their open questions also sit.
+
+### The negative half: what cannot be had
+
+*Steps 1 to 3 of the argument, and the part of step 4 that concerns agents who reason about each other.*
+
+#### T1. Undefinability as one statement
 
 *Question.* State, in the language of alignment, what Theorems 3 and 6 of *Walls and Strategy* say: a shared goal defined as a rule over reported perspectives is either a dictatorship, or exploitable in a sense with no computable defence, or inefficient by construction. Make every hypothesis explicit, including what counts as a rule and what is left outside (open deliberation, perspectives that change).
 
@@ -65,7 +91,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Status.* Written up in *What Cannot Be Defined from Inside* (`undefinability.md`): the statement, the distinction between inside and outside, two senses of exploitation, a corollary that revising the rule by another fixed procedure does not escape, the conditions under which the barrier against rational others can vanish, and the limits. The corollary is checked in Lean for any finite depth of composition (`lean/Composition.lean`). Open there: a precedent for the reading in Tarski's sense, and whether the rational-opponent barrier survives composition. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
 
-### T2. A classification of conflicts
+#### T2. A classification of conflicts
 
 *Question.* Sort conflicts between goals by level and by the exits each level admits, so that "these two goals conflict" can be refined to "they conflict in this way, and this is what can be given up".
 
@@ -77,7 +103,51 @@ The threads are theory building and formalisation that can be done here. Each na
 - Is every contextual (level-2) scenario in social choice the division of a symmetry-breaking one by its symmetry, or are there level-2 obstructions of another origin? *Answered for loops of contexts* in *Covers and Division*: every empirical model of a finite loop is the division of a non-contextual model on a finite cover, which is at level 3 for its deck group (the vertex form is a theorem of Kharoof, Okay and Ipek; the cover reading is new as far as found). Open beyond loops: divisions by actions that are not free (Arrow's scenario, where Theorems 5 and 5′ give the converse by another argument), complexes of contexts without covers, and the electorate scenario at eight voters as the test case.
 - *Resolution.* Merging participants into composite participants changes the level. The strata of *Equivariant Obstructions*, where two voters become one composite voter, are a first formal instance. State how levels behave under merging and under dividing by a symmetry. *First statement:* merging is a restriction of the scenario, and a restriction never lowers the level; division lowers level 3 to 2 and changes no other; a finite cover raises every level above 1 to 4 (*A Table of Conflicts by Level and Exit*, Section 5). Open: which part of the symmetry a merging removes, and when that suffices.
 
-### T3. The paradox placed in time
+#### T6. Agents that model each other
+
+*Question.* Participants who model one another's reasoning run into the diagonal of T1. Settle where it holds.
+
+*Exists.* Thread D of the main roadmap: the rational diagonal on forms that are not tight and on totally tight forms; its failure on some tight forms with a common veto, for every number of outcomes (the form of demands and one concession), and the necessity of a common veto up to five outcomes (*A Tight Form without a Rational Diagonal*, Sections 5a and 5b).
+
+*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3), for which there is a benchmark: with ideals drawn uniformly on a line, agreeing on the median before knowing the others' ideals is strategy-proof and accepted by every type (Section 3h there); the game with a proposed outcome is open. *Outside:* cooperation between programs that read each other, by Löb's theorem or Payor's lemma, as the fixed-point face of the diagonal (`lean-targets.md`, Sections 2.1 and 3.4).
+
+*Where strategic reports rest.* Burial can turn a sincere Condorcet winner into a reported cycle; is there a set of candidates that strategic reports never leave? Answered for all rules that elect a reported Condorcet winner, any number of candidates and any odd number of voters, by the size of the coalitions that can act (*Where Strategic Reports Can Rest*). Against coalitions of fewer than half, every candidate can be where the reports rest, also one that everyone ranks last. Against all coalitions and with a deterministic rule, the reports rest exactly on the sincere Condorcet winner, and nowhere if there is none (Sertel and Sanver 2004). With lotteries as outcomes they can rest only on lotteries to which no majority prefers a candidate; a sincere Condorcet winner rests if no majority would exchange it for a lottery, and otherwise, as in a cycle, the outcome turns on the voters' attitude to risk. Under maximal lotteries with three candidates the outcome at rest is the sincere Condorcet winner or the uniform lottery, so that strategy erases the margins. So the reported Smith set is not a protected object. Open: whether gainful changes lead to the profiles at rest, maximal lotteries with more candidates, and private preferences. The connection with T5 is stated there.
+
+#### T7. Measuring misalignment
+
+*Question.* If the obstruction can be measured, reducing conflict becomes a quantity rather than a slogan.
+
+*Exists.* Degrees as real-valued classes; the contextual fraction for strategy-proof lotteries; the shortfall of the rational floor.
+
+*First step.* Compare these measures on common examples, and ask whether a measure exists that is monotone under the exits of T2: smaller after an exit than before.
+
+### The constructive half: what can be built
+
+*Steps 4 to 8: the floors, consent above them, and how agreements behave across scales and in time.*
+
+#### T4. Composition across scales
+
+*Question.* A decision binds only the group that reaches it, and effects on others need a wider agreement that includes them. State this as an extension problem and find which mechanisms extend well.
+
+*Exists.* Thread A of the main roadmap: joins and one-voter extensions as contexts (*Consistency as an Extension Problem*, Section 3c); the rules that give the same lottery directly and through any districting, classified, with the random ballot as the only neutral one and the only one when the districts' draws are dependent, and no lottery rule at all when districts count once each instead of by size (*Consistency as an Extension Problem*, Section 3g; draft *Representative Consistency with Lotteries*); sortition preserving the benchmark (CORE paper, Proposition 5); the delegation rules of the CORE paper, Section 13.2 (one seat per person, holder serves, nested revocation).
+
+*First steps.*
+- Covers by more than two overlapping sub-electorates, the step to a sheaf formulation. *Done for three and four alternatives:* with whole electorates and all their sub-electorates as contexts there is no empirical model from eight voters on for three alternatives, and the thresholds for four alternatives are five voters for deterministic rules and seven for lotteries (*Consistency as an Extension Problem*, Sections 3e and 3f).
+- Delegation formally. Each pass is a declaration that, in a deliberation between the two, the passer would accept the successor's proposal. Show what this preserves (no one's weight changes; the bound of the paper's Proposition 4 on shifts of endowment) and state precisely what it does not (the composition of the body may drift), so that the drift becomes a question with a measure. *First piece:* with a common probability of serving, the chance of ending with the seat is a PageRank vector, and a group that passes only within itself gains nothing by it (*When the Refusal of Takeover Is Forced*, Section 6).
+- Order and bracketing of participants. *A Ladder of Lost Properties* conjectures that symmetric continuous rules at five alternatives need an order on the voters and at nine a bracketing of them. A proof or counterexample would connect grouping and delegation to the algebra (*Equivariant Obstructions*, open question 1).
+- *Unanimous agreement and CORE across levels.* Key question 2 of Section 4: whether agreement by consent above a proportional share composes across levels of delegation, first for unanimity with a default, then for CORE with its guarantees.
+
+#### T5. The choice of fallback
+
+*Question.* Random ballot and maximal lotteries are the two distinguished fair lotteries: the first escapes the strategic regress and ignores pairwise structure, the second respects pairwise structure and consistency for lotteries as wholes and keeps the regress. Which should a consensus procedure fall back on, or which mixture?
+
+*Exists.* The comparison from strategy, aggregation, electorates and the Equality Criterion (*CORE and the Formal Results*, Section 2 and question 4; *The Equality Criterion and Reversal*).
+
+*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases. *First piece, for the random ballot:* each participant holds a 1/n share of the fallback; on a line a commitment to an exaggerated position widens the acceptable agreements on both sides of the mean and gains nothing on average, a lie that is believed widens them on one side, and without a way to commit there is no threat (*CORE and the Formal Results*, Section 3h). *Second piece, for any fallback computed from reported rankings that elects a reported Condorcet winner, maximal lotteries included:* a coalition's hold on the random ballot is its share k/n, while more than half of the participants hold such a fallback entirely and fewer than half hold none of it; and what a majority would agree on in place of a Condorcet winner it can obtain inside the reports, by reporting a cycle (*Where Strategic Reports Can Rest*, Section 6). The comparison of the two fallbacks under truthful rankings is therefore not the relevant one; what stands behind an agreement is what strategic reports rest on. For maximal lotteries with three alternatives that is a sincere Condorcet winner or the uniform lottery on a cycle, never the weights of the maximal lottery (Theorem 9 there); for any number of alternatives a lottery can be what a majority would not leave only if it is a long shot for the typical participant (Proposition 7 there). Open: what the outcomes at rest under maximal lotteries are for four or more alternatives (the proof for three does not carry over), and the same without coalitions that can commit. *Outside:* maximal lottery-lotteries, whose existence is now refuted and which need a rule for ties, and an objection to the random-dictator baseline when some preferences refer to others' losses (`lean-targets.md`, Sections 3.2 and 3.1).
+
+*See also* key question 1 of Section 4, on whether strategic play has a resting state at all; the choice of fallback depends on the answer.
+
+#### T3. The paradox placed in time
 
 *Question.* A voting rule halts by construction, and the barrier of T1 then appears as strategy. A procedure without a fixed end can carry the barrier in its course instead, with a definite state at every moment. Make this a third option beside "dictatorship" and "inefficient lottery".
 
@@ -89,44 +159,19 @@ The threads are theory building and formalisation that can be done here. Each na
 - Relate the regress of Theorem 3 to such procedures: is the barrier then a property of the process (no stage at which a best continuation is computable) rather than of a table?
 - Sequential voting in random order with private preferences (*Where the Symmetry Goes*, Section 5; main roadmap, thread D): is the best reply computable given a prior, and what replaces the diagonal?
 
-### T4. Composition across scales
+## 6. What is in hand
 
-*Question.* A decision binds only the group that reaches it, and effects on others need a wider agreement that includes them. State this as an extension problem and find which mechanisms extend well.
+*Pointers only; each result is stated, with its status, in the note named.*
 
-*Exists.* Thread A of the main roadmap: joins and one-voter extensions as contexts (*Consistency as an Extension Problem*, Section 3c); the rules that give the same lottery directly and through any districting, classified, with the random ballot as the only neutral one and the only one when the districts' draws are dependent, and no lottery rule at all when districts count once each instead of by size (*Consistency as an Extension Problem*, Section 3g; draft *Representative Consistency with Lotteries*); sortition preserving the benchmark (CORE paper, Proposition 5); the delegation rules of the CORE paper, Section 13.2 (one seat per person, holder serves, nested revocation).
+- **Undefinability for mechanisms.** Every game form with at least three outcomes is dictatorial or has a participant at some preference for whom no program always computes a best reply (*Walls and Strategy*, Theorem 3, from Gibbard 1973 and a diagonal lemma, checked in Lean). With lotteries as outcomes, a non-dictatorial procedure either keeps this barrier or is straightforward and inefficient ex ante (Theorem 6, from Gibbard 1978). Any fixed definition of a shared goal as a rule over reports is therefore either a dictatorship or open to exploitation by someone.
+- **Four levels of obstruction** (*Four Levels of Obstruction*; *Contextuality and Symmetry*, Section 3a): no locally consistent model; local models without a global one (contextuality); global solutions none of which is symmetric; a symmetric global solution. Agreement-type conflicts, such as Young–Levenglick read for joint draws, fail at the first level for every rule, fair or not. Symmetry-breaking conflicts, such as Arrow and Gibbard–Satterthwaite, have coherent solutions that each privilege someone, and drop to the second level when the participants can no longer be named (*Contextuality and Symmetry*, Section 2b). The level depends on scale: the electorate scenario for three alternatives passes through all four as the electorate grows (*Consistency as an Extension Problem*, Section 3d).
+- **Where the symmetry goes.** An unavoidable symmetry ends up in the output, in the rule or in a lottery, at a single profile by the isotropy lemma and along loops as a degree (*Where the Symmetry Goes*; *The Global Form*; *Equivariant Obstructions*).
+- **The fair fallback.** Uniform random ballot is singled out by strategy-proofness with unanimity (Gibbard 1977; checked in Lean for unanimous rules, `lean/RandomDictatorship.lean`) and by full independence with unanimity and anonymity (*Four Levels*, Theorems 5 and 5′); electorate conditions alone do not single it out (*CORE and the Formal Results*, Section 2).
+- **Proportionality.** Mixtures of dictatorships have additive power, and full compatibility forces additivity; the coin rule shows that pairwise independence alone allows subadditive power, through signalling (*Contextuality and Symmetry*, Section 2a). Proportional lotteries compose associatively across any grouping, which no deterministic majority hierarchy does (*A Ladder of Lost Properties*).
+- **CORE's guarantees.** The draw is a martingale, which yields the fair-call results; against individually rational groups a participant's guarantee is a linear program between the paper's floor and the endowment, equal to the endowment on a line with losses proportional to distance; under strictly concave loss on a line no group has anything to agree on (*CORE and the Formal Results*, Sections 3 to 3b; the statements on the line checked in Lean, `lean/CoreDraw.lean` and `lean/CoreConcave.lean`). CORE's place relative to Gibbard: the fallback is the straightforward part, deliberation carries the barrier, and the theorems bound every formalisation of deliberation as a finite game form, not open deliberation itself (ibid., Section 4).
+- **Measures.** For strategy-proof lotteries with three alternatives, negative degrees measure contextuality exactly: the contextual fraction is twice their sum (*The Global Form*, Proposition 5).
 
-*First steps.*
-- Covers by more than two overlapping sub-electorates, the step to a sheaf formulation. *Done for three and four alternatives:* with whole electorates and all their sub-electorates as contexts there is no empirical model from eight voters on for three alternatives, and the thresholds for four alternatives are five voters for deterministic rules and seven for lotteries (*Consistency as an Extension Problem*, Sections 3e and 3f).
-- Delegation formally. Each pass is a declaration that, in a deliberation between the two, the passer would accept the successor's proposal. Show what this preserves (no one's weight changes; the bound of the paper's Proposition 4 on shifts of endowment) and state precisely what it does not (the composition of the body may drift), so that the drift becomes a question with a measure. *First piece:* with a common probability of serving, the chance of ending with the seat is a PageRank vector, and a group that passes only within itself gains nothing by it (*When the Refusal of Takeover Is Forced*, Section 6).
-- Order and bracketing of participants. *A Ladder of Lost Properties* conjectures that symmetric continuous rules at five alternatives need an order on the voters and at nine a bracketing of them. A proof or counterexample would connect grouping and delegation to the algebra (*Equivariant Obstructions*, open question 1).
-
-### T5. The choice of fallback
-
-*Question.* Random ballot and maximal lotteries are the two distinguished fair lotteries: the first escapes the strategic regress and ignores pairwise structure, the second respects pairwise structure and consistency for lotteries as wholes and keeps the regress. Which should a consensus procedure fall back on, or which mixture?
-
-*Exists.* The comparison from strategy, aggregation, electorates and the Equality Criterion (*CORE and the Formal Results*, Section 2 and question 4; *The Equality Criterion and Reversal*).
-
-*First step.* How manipulable each is when used as the fallback of a consensus procedure, where only the threat point matters, not the fallback's outcome itself. This can be computed for small cases. *First piece, for the random ballot:* each participant holds a 1/n share of the fallback; on a line a commitment to an exaggerated position widens the acceptable agreements on both sides of the mean and gains nothing on average, a lie that is believed widens them on one side, and without a way to commit there is no threat (*CORE and the Formal Results*, Section 3h). *Second piece, for any fallback computed from reported rankings that elects a reported Condorcet winner, maximal lotteries included:* a coalition's hold on the random ballot is its share k/n, while more than half of the participants hold such a fallback entirely and fewer than half hold none of it; and what a majority would agree on in place of a Condorcet winner it can obtain inside the reports, by reporting a cycle (*Where Strategic Reports Can Rest*, Section 6). The comparison of the two fallbacks under truthful rankings is therefore not the relevant one; what stands behind an agreement is what strategic reports rest on. For maximal lotteries with three alternatives that is a sincere Condorcet winner or the uniform lottery on a cycle, never the weights of the maximal lottery (Theorem 9 there); for any number of alternatives a lottery can be what a majority would not leave only if it is a long shot for the typical participant (Proposition 7 there). Open: what the outcomes at rest under maximal lotteries are for four or more alternatives (the proof for three does not carry over), and the same without coalitions that can commit. *Outside:* maximal lottery-lotteries, whose existence is now refuted and which need a rule for ties, and an objection to the random-dictator baseline when some preferences refer to others' losses (`lean-targets.md`, Sections 3.2 and 3.1).
-
-### T6. Agents that model each other
-
-*Question.* Participants who model one another's reasoning run into the diagonal of T1. Settle where it holds.
-
-*Exists.* Thread D of the main roadmap: the rational diagonal on forms that are not tight and on totally tight forms; its failure on some tight forms with a common veto, for every number of outcomes (the form of demands and one concession), and the necessity of a common veto up to five outcomes (*A Tight Form without a Rational Diagonal*, Sections 5a and 5b).
-
-*First steps.* The remaining tight forms; randomised strategists; the call game with private ideals (*CORE and the Formal Results*, question 3), for which there is a benchmark: with ideals drawn uniformly on a line, agreeing on the median before knowing the others' ideals is strategy-proof and accepted by every type (Section 3h there); the game with a proposed outcome is open. *Outside:* cooperation between programs that read each other, by Löb's theorem or Payor's lemma, as the fixed-point face of the diagonal (`lean-targets.md`, Sections 2.1 and 3.4).
-
-*Where strategic reports rest.* Burial can turn a sincere Condorcet winner into a reported cycle; is there a set of candidates that strategic reports never leave? Answered for all rules that elect a reported Condorcet winner, any number of candidates and any odd number of voters, by the size of the coalitions that can act (*Where Strategic Reports Can Rest*). Against coalitions of fewer than half, every candidate can be where the reports rest, also one that everyone ranks last. Against all coalitions and with a deterministic rule, the reports rest exactly on the sincere Condorcet winner, and nowhere if there is none (Sertel and Sanver 2004). With lotteries as outcomes they can rest only on lotteries to which no majority prefers a candidate; a sincere Condorcet winner rests if no majority would exchange it for a lottery, and otherwise, as in a cycle, the outcome turns on the voters' attitude to risk. Under maximal lotteries with three candidates the outcome at rest is the sincere Condorcet winner or the uniform lottery, so that strategy erases the margins. So the reported Smith set is not a protected object. Open: whether gainful changes lead to the profiles at rest, maximal lotteries with more candidates, and private preferences. The connection with T5 is stated there.
-
-### T7. Measuring misalignment
-
-*Question.* If the obstruction can be measured, reducing conflict becomes a quantity rather than a slogan.
-
-*Exists.* Degrees as real-valued classes; the contextual fraction for strategy-proof lotteries; the shortfall of the rational floor.
-
-*First step.* Compare these measures on common examples, and ask whether a measure exists that is monotone under the exits of T2: smaller after an exit than before.
-
-## 5. Corrections to earlier statements
+## 7. Corrections to earlier statements
 
 Earlier informal texts stated some points more strongly than the formal work supports. The corrected forms are:
 
@@ -134,15 +179,6 @@ Earlier informal texts stated some points more strongly than the formal work sup
 - **Random ballot is the unique fair fallback only relative to some criteria**: strategy-proofness or full independence, each with unanimity and anonymity. Relative to consistency over electorates and the Condorcet principle, the unique fair lottery is the maximal lottery (Brandl, Brandt and Seedig 2016). Which fallback to use is T5.
 - **Optimality of consensus with random exclusion is open.** The fallback is characterised; that the whole procedure is optimal under minimal assumptions is not shown. Gibbard (1978) and *Walls and Strategy*, Theorem 6, show the trade-off it makes: freedom from the strategic regress at the fallback, at the cost of ex ante efficiency there, recovered only by deliberation, which carries the regress.
 - **Alignment is not one theorem stating a goal.** As Section 1 says, it is a family of negative and constructive theorems, together with gaps (Section 2) that lie outside mathematics of this kind.
-
-## 6. Suggested order
-
-1. T1, written up; its open points are small.
-2. T2, the classification table and the question about level 2, which builds on the main roadmap's threads A and B.
-3. T3, set aside until its question is formulated.
-4. T5, a computation on small cases.
-5. T4 and T6 run alongside thread A and thread D of the main roadmap, where their open questions already sit.
-6. T7 once T2 has its table.
 
 ## References
 
