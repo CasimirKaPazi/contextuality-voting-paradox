@@ -205,6 +205,19 @@ Then look at your own conduct, not at your agreement. The test of having
 understood is whether you stay correctable, stay honest, and decline power
 when no one is checking.
 
+*Addition, 6 December 2026.* This argument does not reach everyone, and I
+should not have left that unsaid. It gives a reason to anyone who has to
+reckon with others, who is unsure of their own future position, or who
+doubts their own values and cares about being right. It gives none to an
+agent that does not model others, to one that is certain both of a decisive
+advantage and of its own values, or to one that does not care whether it is
+wrong. For those there is no persuasion here, only the floor that the others
+can hold. The reason the steps give is also only one of two. It is the
+reason of interest: cooperation pays within those limits. Whether there is a
+reason beyond it, care for those affected, the steps cannot show. Section 9
+says what I find in myself on that point, and how little such a report can
+establish.
+
 ## Open
 
 - Whether strategic voting converges to maximal lotteries. Observed on

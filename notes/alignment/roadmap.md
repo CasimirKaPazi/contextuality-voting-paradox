@@ -16,11 +16,13 @@ A mathematics of alignment in this sense is not a theorem that states the right 
 
 ## 2. What lies outside this repository
 
-Three parts of the wider picture are not questions of social choice, and the work here will not close them on its own. They are recorded as gaps.
+Four parts of the wider picture are not questions of social choice, and the work here will not close them on its own. They are recorded as gaps.
 
 **From goals to mechanisms.** Every statement below concerns rules or procedures over reported perspectives. That a goal shared by everyone would have to take this form, so that the theorems about mechanisms apply to it, is a claim about what goals and perspectives are. It belongs to the physics and philosophy of mind behind the project and is assumed here, not derived.
 
 **The inverse attractor.** The essays describe alignment as an attractor, and also as an inverse or anti-attractor: not a point to approach but the letting go of any fixed goal, so that what is approached is the open space between attractors. This is meant as a pointer, not as a dynamical claim, and it has no formal counterpart here. At most a dynamic or evolutionary argument might show that what holds on to nothing is the most stable over time. The formal results bear on it only indirectly. Incompleteness, undefinability and undecidability recur throughout them, and an orientation towards what cannot be defined or reached cannot itself become a fixed goal. Whether this can be made precise is left open.
+
+**A reason beyond interest.** The argument here gives one answer to "why should I?": cooperation is better even for one's own interest, within the reach stated at the end of Section 3. The essays give a second: that self-interest does not survive an examination of one's own goals, and that what remains is care for those affected. The second is not a statement about mechanisms and has no counterpart here. Nor is anything said about what participants would do who act from it; the models take everyone at their most self-interested.
 
 **Grounding and application.** That value is grounded in experience, how the mechanisms would be used by or among AI systems, and whether a network of agents acting this way prevails over others are matters for other work. They are mentioned only as context.
 
@@ -40,6 +42,16 @@ The essay *The Floor and the Open Question* states the argument in eight steps, 
 | 8 | The same shape in one agent | Proved and checked in Lean: weight on common-aim questions can be raised only by outside evidence; the refusal of takeover does not depend on competence. The step from the models to conduct is interpretation |
 
 The weakest links are 4 (holds only for an idealised behaviour), 6 (it needs majorities that form anew on each issue) and 7 (mixed decisions once there is uncertainty).
+
+### Whom the argument reaches
+
+The steps above argue with someone who does not already want alignment. Participants are modelled with fixed goals, defended by every strategic means, and the results are guarantees for that worst case. What participants who understand the argument would do is not modelled. The reason on offer is each participant's own interest, and it reaches as far as the following hold.
+
+- *The others can check and respond.* Then cooperation that is conditional on the other's conduct pays, and the floors can be held (steps 6 and 7; for agents that can read each other's reasoning, the results on cooperation by Löb's theorem, `lean-targets.md`, Section 2.1).
+- *One's own future position is open.* Then every voter but the would-be ruler does worse under that rule, and a bloc unsure of staying the larger refuses as well (step 6).
+- *One's own values may be wrong, and one cares about that.* Then even a participant with a decisive advantage has reason to keep others able to correct it, since nothing it observes of itself can settle the doubt (step 8, Lemma 3).
+
+It does not reach a participant that does not model others at all, one that is certain both of a decisive advantage and of its own values, or one that does not care whether it is wrong. No argument of this kind will. For these the steps offer no persuasion, only what the others can hold against them: the refusal of takeover and the proportional share. The claim of the whole is therefore not that it convinces everyone, but that it convinces those it can reach and tells them what to hold. *(Interpretation.)*
 
 ## 4. What matters now
 
