@@ -40,7 +40,7 @@ Let X be a finite set of alternatives with at least two elements and d one of th
 
 *(Proved here. Checked by an exhaustive search over the rules on all profiles of up to five voters for two and three alternatives and up to four voters for four alternatives: exactly one rule in 2 and two in 3; `scripts/core/consent_levels.py`, part 1.)*
 
-*Relation to Chambers (2008).* His Theorem 1 says that the deterministic rules with unanimity, anonymity and representative consistency are the meets of a semilattice on the alternatives. U_d is the meet of the semilattice in which d lies below every other alternative and no two others are comparable. Item 2 says that this is the only semilattice whose order does not distinguish among the alternatives other than d; the proof above does not use his theorem. No such rule treats all alternatives alike, which is his remark that the rules violate neutrality. That U_d is also consistent with groups counted once agrees with Bervoets and Merlin (2012), who find the unanimity rules for two candidates in that setting. *(Cited.)*
+*Relation to Chambers (2008).* His Theorem 1 says that the deterministic rules with unanimity, anonymity and representative consistency are the meets of a semilattice on the alternatives. U_d is the meet of the semilattice in which d lies below every other alternative and no two others are comparable. Item 2 says that this is the only semilattice whose order does not distinguish among the alternatives other than d; the proof above does not use his theorem. His own illustration is of this kind: a jury with the verdicts guilty and innocent and a third result, the hung jury, which stands whenever the jurors are not unanimous or one of them abstains. That is U_d for three alternatives, with the hung jury as d. No such rule treats all alternatives alike, which is his remark that the rules violate neutrality. Mori (2026), for the aggregation of rankings, finds the same rule for two alternatives as the only one with representative consistency, weak Pareto, anonymity and neutrality: the common preference if all agree, indifference otherwise. That U_d is also consistent with groups counted once agrees with Bervoets and Merlin (2012), who find the unanimity rules for two candidates in that setting. *(Cited.)*
 
 So unanimity with a fixed default passes through any hierarchy unchanged, and it is the one deterministic rule that does so while singling out nothing but the default. In this it is the opposite of majority: it responds to no number of votes at all.
 
@@ -76,7 +76,7 @@ Let Y be a finite set of alternatives and d a default outside Y. Every participa
 
 *(Proved here; checked for two and three alternatives on all profiles of up to four voters, and for all choice functions, same script, part 3.)*
 
-Item 1 is again a case of Chambers' theorem, with the sets as the alternatives: the subsets of Y form a semilattice under intersection, a participant's vote is a set, and the result is the meet. Item 3 is what the vote model of Section 2 hides. A group that has settled on one outcome has thrown away what else its members would have accepted, and a delegate who is bound to that outcome cannot find the agreement that exists. The loss goes one way only: delegation by decisions never produces a result that someone has not accepted.
+Item 1 is Chambers' Example 2, the rule that returns the alternatives voted for by all, read for acceptance: the subsets of Y form a semilattice under intersection, a participant's vote is a set, and the result is the meet. *(Cited.)* Items 2 and 3 are the comparison with a group that decides. Item 3 is what the vote model of Section 2 hides. A group that has settled on one outcome has thrown away what else its members would have accepted, and a delegate who is bound to that outcome cannot find the agreement that exists. The loss goes one way only: delegation by decisions never produces a result that someone has not accepted.
 
 So consent composes across levels when what passes upward is the room for agreement and not its use.
 
@@ -186,4 +186,5 @@ Not formalised. Proposition 1 would build on `lean/RepConsistency.lean`, whose g
 
 - Bervoets, S. and Merlin, V. (2012). Gerrymander-proof representative democracies. *International Journal of Game Theory* 41, 473–488.
 - Chambers, C. P. (2008). Consistent representative democracy. *Games and Economic Behavior* 62, 348–363.
+- Mori, J. (2026). The impossibility of a gerrymander-proof representative democracy. arXiv:2607.05660.
 - *CORE and the Formal Results* (`notes/core-connection.md`); *Representative Consistency with Lotteries* (`papers/drafts/`); the CORE paper (`papers/CORE.md`).

@@ -222,6 +222,8 @@ The three results side by side:
 
 **Chambers (2008).** The axiom is his, and so is the deterministic baseline. His Theorem 1 characterises the rules with unanimity, anonymity and representative consistency as the meets of a semilattice on the alternatives, and his Corollary 1 adds positive vote-share and obtains the priority rules, which is item 2 of our Corollary 2. He shows that restricting to districts of equal size gives no further deterministic rules, and that two different rules for the districts and for the top must coincide under unanimity. On lotteries he has the one sentence quoted in the introduction. Our Theorem 1 keeps his positive vote-share condition; the lottery counterpart of his Theorem 1, without that condition, is open (Section 9).
 
+**Mori (2026)** takes representative consistency to the aggregation of preferences. A social welfare function maps the rankings of any finite set of individuals, ties allowed, to a ranking, and a block's ranking enters the second stage as the ranking of each of its members. With weak Pareto, anonymity and neutrality no such function exists for four or more alternatives, and for up to three the only ones are two *rank priority rules*; for expected-utility preferences there is none from three alternatives on. The rules are deterministic, and lotteries appear only as objects of preference. The proof uses Chambers' Theorem 1 with the rankings as the alternatives. This is the deterministic side of open problem 4 below.
+
 **Bervoets and Merlin (2012)** study gerrymander-proof federal constitutions in which the federal rule sees only the district winners, for deterministic rules that may differ between districts. They find the constant rules and rules in which each voter can overrule the unanimous vote of the others, and for two candidates the unanimity rules and, under a weaker condition, parity rules. Proposition 5 is the corresponding statement for lottery rules with the support condition.
 
 **Hierarchies of councils.** Murakami (1968) and Fishburn (1971) study which rules arise from majority voting in a fixed hierarchy of councils, without asking for consistency between direct and indirect voting.
@@ -253,7 +255,7 @@ A search of the literature in several rounds found no classification of lottery 
 1. *Without the support condition.* Classify the lottery rules that satisfy unanimity and representative consistency when the result may be an alternative nobody voted for. The deterministic ones are Chambers' semilattice rules. One case is settled: the rule that returns a unanimous vote and otherwise a fixed lottery, drawn anew in every group, is consistent only if the lottery is a point mass (working note *Consent across Levels of Delegation*, Proposition 2).
 2. *Districts of equal size.* If consistency is asked only for partitions into groups of equal size, are there further lottery rules? For deterministic rules Chambers shows there are none. The reduction used in every proof here, one mixed pair as a group with all other voters alone, is not available.
 3. *A fixed electorate.* The proofs use profiles of every size. Chambers conjectures his theorem for a fixed set of at least three voters; the same question arises here.
-4. *Rankings.* If voters submit rankings and the rule returns a ranking or a winner, the rule that enacts the ballot of a random voter is consistent. Is it the only neutral one?
+4. *Rankings.* If voters submit rankings and the rule returns a ranking or a winner, the rule that enacts the ballot of a random voter is consistent. Is it the only neutral one? For deterministic rules that return a ranking, Mori (2026) shows that neutrality, anonymity and weak Pareto cannot be had together from four alternatives on.
 5. *Different rules at the two stages.* With the support condition the rule of the districts and the rule of the top should coincide, as in Chambers' deterministic argument; this is not written out.
 
 ## References
@@ -266,6 +268,7 @@ A search of the literature in several rounds found no classification of lottery 
 - Chambers, C. P. (2008). Consistent representative democracy. *Games and Economic Behavior* 62, 348–363.
 - Fishburn, P. C. (1971). The theory of representative majority decision. *Econometrica* 39, 273–284.
 - Gibbard, A. (1977). Manipulation of schemes that mix voting with chance. *Econometrica* 45, 665–681.
+- Mori, J. (2026). The impossibility of a gerrymander-proof representative democracy. arXiv:2607.05660.
 - Moran, P. A. P. (1958). Random processes in genetics. *Mathematical Proceedings of the Cambridge Philosophical Society* 54, 60–71.
 - Murakami, Y. (1968). *Logic and Social Choice*. Routledge and Kegan Paul.
 - Ostrogorski, M. (1902). *La démocratie et l'organisation des partis politiques*. Calmann-Lévy.
