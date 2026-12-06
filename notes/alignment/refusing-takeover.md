@@ -1,6 +1,6 @@
 # When the Refusal of Takeover Is Forced
 
-*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6, Lemma 3 and Corollary 4 are proved here and checked in Lean; Proposition 7 is proved here and not yet checked (`lean/Takeover.lean`, `lean/PassedWeight.lean`), and so are the statements on blocs that are marked so (`lean/Blocs.lean`); those on consent among candidates are not; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out.*
+*Working note. It tries to make precise two steps of* The Floor and the Open Question *(sections 6 and 8): that a majority must refuse every takeover, and that an agent unsure of its own soundness should stay correctable. Two elementary models are used, one for conflicting interests and one for a common aim. Sections 5 and 6 ask who can judge reliability, and what weight a claim can carry for someone who cannot judge it directly. The theorems on majority rule, on optimal weights and on reputation functions are cited; Propositions 1, 2, 5 and 6, Lemma 3 and Corollary 4 are proved here and checked in Lean; Proposition 7 is proved here and not yet checked (`lean/Takeover.lean`, `lean/PassedWeight.lean`), and so are the statements on blocs that are marked so (`lean/Blocs.lean`); those on consent among candidates are not; the tables are computed, the one on blocs exactly; the readings in Sections 4 to 6 are interpretation, and one rule in Section 5 is a proposal. The models are deliberately small, and Section 7 lists what they leave out. Proposition 8, on the prisoner's dilemma as a vote, is proved here and checked on random cases, not in Lean.*
 
 ## 1. The question
 
@@ -171,6 +171,29 @@ The smaller and the more outnumbered a group that votes together, the earlier it
 
 *Interpretation.* The two floors are thereby ordered by one condition. Where majorities form anew on each issue, everyone agrees to majority rule, the refusal of takeover is nearly unanimous (Proposition 1), and the proportional share is the fallback that is never needed. Where a group expects to be outvoted persistently, it has no reason to agree, and the proportional share is what it can still insist on. Majority rule imposed on such a group is not an agreement; in the terms of this note it is closer to a takeover by the larger bloc.
 
+**Why majority cannot go further.** A comparison by majority records, for every voter, only which of two options she prefers. The margins it produces are antisymmetric: what one option gains against another, the other loses. The maximal lottery is accordingly the solution of a symmetric zero-sum game on the margins. How much each side gains or loses does not enter, so a majority comparison cannot tell an exchange in which both sides win much from one in which one side takes what the other loses. The simplest case shows what follows.
+
+Let there be two sides, a larger with share p > 1/2 of the voters and a smaller, each acting as one. Each side cooperates or defects. For a member, T is the payoff for defecting on a cooperating side, R for mutual cooperation, P for mutual defection and S for being defected on, with T > R > P > S and 2R > T + S, the conditions of the prisoner's dilemma. The four outcomes are put to a vote.
+
+**Proposition 8 (the dilemma as a vote).**
+1. Under majority the outcome is that the larger side defects on the smaller, whatever the four payoffs are. The smaller side receives S, its worst.
+2. Under the random ballot each side's favourite is drawn with the side's share, so the smaller side receives pS + (1 − p)T, which is more than S. For every p this lottery can be improved for both sides at once.
+3. Mutual cooperation for certain is acceptable to both sides, that is, at least as good for each as the random ballot, exactly when p ≤ (R − S)/(T − S). For sides of equal size this is the condition 2R ≥ T + S itself.
+4. For larger p there are still lotteries that both sides prefer to the random ballot; they mix mutual cooperation with the larger side's defection. No acceptable lottery that cannot itself be improved gives any weight to mutual defection.
+
+*(Proved here. Checked on 20,000 random cases by `scripts/takeover/dilemma.py`.)*
+
+*Proof.* (1) The larger side ranks its own defection first, and it is a majority. (2) and (4) In the plane of the two sides' payoffs, the random ballot lies on the segment between (T, S) and (S, T). The point (R, R) of mutual cooperation lies strictly above that segment because 2R > T + S, so every point of the segment other than its ends is strictly below one of the two segments from (R, R) to the ends, which consist of mixtures of mutual cooperation with one side's defection. The point (P, P) lies below (R, R) in both coordinates, so a lottery with weight on it is improved by moving that weight to mutual cooperation. (3) The larger side accepts R instead of pT + (1 − p)S exactly when p ≤ (R − S)/(T − S); the smaller side's condition, with p and 1 − p exchanged, is weaker. ∎
+
+Three remarks *(interpretation)*.
+
+- *Majority makes defection pay and removes what would deter it.* Mutual defection, the threat that keeps either side from defecting when they face each other alone, loses to mutual cooperation unanimously and is never elected. The vote takes the threat away and hands the larger side its favourite.
+- *Consent reaches the cooperative outcome from a fair threat.* What each side holds if no agreement is found is the random ballot, a lottery in which each is sometimes the one defected on. Both prefer cooperation to it under the very condition that defines the dilemma. Mutual destruction is not needed as a threat, and it appears in no agreement.
+- *The larger the majority, the more it can ask for.* Above the threshold the larger side does better under the random ballot than under cooperation for certain, and the agreements then let it defect with some probability. The smaller side still never falls below its share.
+
+So the strategic level of majoritarian methods, where it exists, is not a foundation to build on: majority comparison is blind to the gains that agreement is about. In this picture its use is the refusal of Section 2, and improvement is the business of consent.
+
+
 ## 6. Weight from where one stands
 
 The loss just named, of understanding that only those who share it can recognise, has a long history in contemplative traditions, where attainment is claimed and cannot be verified from below; Hamilton (1995) is a treatment of it. The following rule comes from the practice of lineages.
@@ -228,11 +251,11 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 
 ## 8. For Lean
 
-In place: Propositions 1 and 2 with the example for n = 7, Lemma 3 and Corollary 4 (`lean/Takeover.lean`); Propositions 5 and 6 (`lean/PassedWeight.lean`); on blocs, how often two voters agree, the value of the random ballot and that the threshold exceeds one half (`lean/Blocs.lean`). Not formalised: the profiles for n = 9 of Proposition 2, and the tables on blocs, which could be checked as decidable statements for given sizes and rational r. The decomposition used in Section 5 is in `lean/CoreDraw.lean`. Proposition 7 is small and not formalised: the comparison of the middle binomial coefficient with the average.
+In place: Propositions 1 and 2 with the example for n = 7, Lemma 3 and Corollary 4 (`lean/Takeover.lean`); Propositions 5 and 6 (`lean/PassedWeight.lean`); on blocs, how often two voters agree, the value of the random ballot and that the threshold exceeds one half (`lean/Blocs.lean`). Not formalised: the profiles for n = 9 of Proposition 2, and the tables on blocs, which could be checked as decidable statements for given sizes and rational r. The decomposition used in Section 5 is in `lean/CoreDraw.lean`. Proposition 7 is small and not formalised: the comparison of the middle binomial coefficient with the average. Proposition 8 is not formalised; it is a statement about four points in the plane.
 
 ## Computations
 
-`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3), `scripts/core/candidates_consent.py` (Section 5) and `scripts/takeover/passed_weight.py` (Section 6).
+`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3), `scripts/takeover/dilemma.py` and `scripts/core/candidates_consent.py` (Section 5) and `scripts/takeover/passed_weight.py` (Section 6).
 
 ## References
 
