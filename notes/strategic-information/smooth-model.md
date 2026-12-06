@@ -94,7 +94,7 @@ Plurality reads one of the winner's two pairs and almost nothing of the pair wit
 
 ## 7. Open questions
 
-1. More profiles and more starting polls, to turn the counts of Section 2 into frequencies with a known error; and exact fixed points in place of resting polls.
+1. More profiles and more starting polls, to turn the counts of Section 2 into frequencies with a known error; and exact fixed points in place of resting polls, which *Self-Confirming Polls as Fixed Points* computes for approval in a version of the model without sampling.
 2. Four and more candidates. The supplementary vote and BTR-IRV differ from instant runoff and BTR-plurality only there, and the dark horses of Borda's corner need a fourth candidate.
 3. The corners. As s grows approval's resting polls do not approach the corner's (Section 6). Which polls with a clear leader can be at rest, and under which beliefs (T) holds?
 4. The graded reading of Section 6 and its relation to the tolerance of *Limits from Statistics and Coding*: is there a number per comparison that bounds the error of every rule reading the count?
