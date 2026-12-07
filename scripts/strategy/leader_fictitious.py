@@ -23,8 +23,12 @@ margin game would maximise, and r is the sum of the two highest scores.
    candidates with small margins and small starting scores, with two orders
    for breaking ties.  For each one found: whether r still rises, and the
    frequencies of the leaders against the maximal lottery (Proposition 4).
+5. Rounds, three candidates in a cycle: every step of the proof of
+   Proposition 6 at every round and in windows from every seventh round, with
+   ties by a fixed order or at random, and the margins against the lottery of
+   past leaders times the square root of the number of rounds.
 
-Needs numpy and scipy (for the maximal lottery in part 3).  About three minutes.
+Needs numpy and scipy (for the maximal lottery in part 3).  About four minutes.
 """
 from fractions import Fraction as F
 import itertools
@@ -250,8 +254,87 @@ def part4():
     print('   of these, leaders\' frequencies exactly the maximal lottery: %d; r rising: %d' % (exact, rising))
 
 
+# ---------------------------------------------------------------- part 5
+def three_rounds(al, be, ga, Z0, T, rng=None):
+    """Rounds on the cycle A > B > C > A, ties broken at random if rng is given,
+    else by the order of the candidates.  Checks the steps of Proposition 6:
+    the weighted deficit w = sum P_x d_x with P = (be, ga, al) never falls and
+    does not move when the poll stays; the lead passes only to the candidate
+    that beats the leader; while the leader stays, the challenger passes only
+    from the candidate the leader beats to the one that beats it; in the
+    window of floor(w/(2 S mu)) rounds from any round there are at most three
+    changes of poll and w rises by at most 6 S mu.  Returns the checks, the
+    largest w/sqrt(t) and the largest sqrt(t) g_x(t) over t >= 100."""
+    M = cycle(al, be, ga)
+    P = (be, ga, al)
+    S = sum(P)
+    mu = max(al, be, ga)
+    Z = list(Z0)
+    U = [0] * 3
+    ok = True
+    ws, polls = [], []
+    wmax = gmax = 0.0
+    for t in range(T + 1):
+        if rng is None:
+            L, R = top_two(Z)
+        else:
+            key = [rng.random() for _ in range(3)]
+            idx = sorted(range(3), key=lambda y: (-Z[y], key[y]))
+            L, R = idx[0], idx[1]
+        r = Z[L] + Z[R]
+        w2 = sum(P[y] * (0 if y == L else r - 2 * Z[y]) for y in range(3))   # 2w
+        if polls:
+            Lp, Rp = polls[-1]
+            ok &= (w2 >= ws[-1])
+            if (L, R) == (Lp, Rp):
+                ok &= (w2 == ws[-1])
+            if L != Lp:
+                ok &= (M[L][Lp] > 0)                     # the lead passes to the beater
+            elif R != Rp:
+                ok &= (M[Rp][L] < 0 < M[R][L])           # loser -> beater, never back
+        ws.append(w2)
+        polls.append((L, R))
+        if t >= 100:
+            wmax = max(wmax, w2 / 2 / t ** 0.5)
+            gmax = max(gmax, max(U) / t ** 0.5)
+        if t == T:
+            break
+        for y in range(3):
+            if y != L:
+                U[y] += M[y][L]
+        Z = [Z[y] + (M[L][R] if y == L else M[y][L]) for y in range(3)]
+    for s in range(0, T, 7):
+        n = int(ws[s] / 2 // (2 * S * mu))
+        e = min(T, s + n)
+        ch = sum(polls[u + 1] != polls[u] for u in range(s, e))
+        ok &= (ch <= 3) and (ws[e] - ws[s] <= 12 * S * mu)
+    return ok, wmax, gmax
+
+
+def part5():
+    rng = random.Random(13)
+    allok = True
+    done = 0
+    worst = 0.0
+    for al, be, ga in itertools.product((1, 2, 3, 5, 8), repeat=3):
+        for k in range(4):
+            Z0 = [rng.randint(-30, 30) for _ in range(3)]
+            ok, wmax, gmax = three_rounds(al, be, ga, Z0, 20000, rng if k % 2 else None)
+            allok &= ok
+            done += 1
+            worst = max(worst, gmax)
+    print('5. three candidates, Proposition 6: %d plays of 20000 rounds, margins in {1,2,3,5,8},' % done)
+    print('   ties by order or at random; every step of the proof holds:', allok)
+    print('   largest sqrt(t) times the largest margin against the leaders\' lottery (t >= 100): %.2f' % worst)
+    for al, be, ga in ((3, 5, 1), (1, 1, 1)):
+        for T in (10**4, 10**5, 10**6):
+            ok, wmax, gmax = three_rounds(al, be, ga, [0, 0, 0], T)
+            print('   cycle %d,%d,%d  T=%7d  max w/sqrt(t)=%.2f  max sqrt(t) g=%.2f  checks %s'
+                  % (al, be, ga, T, wmax, gmax, ok))
+
 if __name__ == '__main__':
     part1()
     part2()
     part3()
     part4()
+    part5()
