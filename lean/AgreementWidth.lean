@@ -8,7 +8,7 @@ public import PowerLotteries
 /-!
 # Agreement and width: the zero lottery as a safe agreement, and when the mean alone is it
 
-*Agreement and Width* (`notes/agreement-and-width.md`), Propositions 2 and 3. Outcomes are the points of
+*Agreement and Width* (`notes/agreement-and-width.md`), Propositions 2 and 3 and the Corollary. Outcomes are the points of
 a real inner product space, participant j has the ideal `p j` and all have the width `s`, with the
 utility `u s (p j) x = exp(−‖x − p_j‖²/(2s²))`. The zero lottery maximises the sum of the
 logarithms of the expected utilities; here lotteries are finitely supported, given by weights `w`
@@ -40,9 +40,18 @@ Proposition 2, for a finitely supported zero lottery q with weights `w` on point
   the direction of Strassen's theorem that the note uses; Strassen's theorem itself is not needed
   for finitely many points, since the rule is the coupling.
 
+The Corollary:
+
+* `tangent`, `jensen_u`: within distance s of its ideal the utility lies below its tangents (on
+  a segment g'' ≤ 0, so g' is antitone, and the mean value theorem), hence Jensen's inequality
+  for convex combinations of points within s of the ideal.
+* `no_harm`: **Corollary.** If no two ideals are farther apart than s, a zero lottery gives every
+  participant at least the endowment, by Jensen's inequality at each support point for the
+  conditional distribution of the rule.
+
 Differences from the note. Lotteries are finitely supported, as in the note's computations; the
 note's zero lottery ranges over all lotteries. The note cites Hoeffding's lemma from memory; it
-is in Mathlib. Not here: Proposition 1 and the corollary of Section 2, which needs the Gaussian to be concave within one width of its centre.
+is in Mathlib. Not here: Proposition 1.
 -/
 
 open Finset Real
@@ -522,5 +531,167 @@ theorem zero_mean_and_convex [DecidableEq V] [Nonempty V] {s : ℝ} (hs : 0 < s)
       _ = n⁻¹ * ∑ j, f (p j) := by
         rw [← mul_sum, sum_comm]
         simp only [← sum_mul, hr1, one_mul]
+
+/-! ### The corollary: no harm when the ideals are within one width -/
+
+/-- **The tangent inequality within the width.** If t and t + v lie within s of q, the utility at
+t + v is at most its tangent at t: the Gaussian is concave on the ball of radius s. -/
+lemma tangent (s : ℝ) (hs : 0 < s) (q t v : E) (h0 : ‖t - q‖ ≤ s) (h1 : ‖t + v - q‖ ≤ s) :
+    u s q (t + v) ≤ u s q t + u s q t * (-(inner ℝ (t - q) v) / s ^ 2) := by
+  set A := ‖t - q‖ ^ 2
+  set B := inner ℝ (t - q) v
+  set C := ‖v‖ ^ 2
+  set k := 2 * s ^ 2
+  have hk : 0 < k := by positivity
+  let g : ℝ → ℝ := fun τ => exp (-(A + 2 * B * τ + C * τ ^ 2) / k)
+  let g1 : ℝ → ℝ := fun τ => g τ * (-(2 * B + 2 * C * τ) / k)
+  have hg : ∀ τ, g τ = u s q (t + τ • v) := fun τ => by
+    simp only [g, u]
+    have : t + τ • v - q = (t - q) + τ • v := by abel
+    rw [this, norm_add_sq_real, norm_smul, inner_smul_right, Real.norm_eq_abs, mul_pow, sq_abs]
+    congr 1; simp only [A, B, C, k]; ring
+  have hd1 : ∀ τ, HasDerivAt g (g1 τ) τ := fun τ => by
+    have hin : HasDerivAt (fun τ : ℝ => -(A + 2 * B * τ + C * τ ^ 2) / k)
+        (-(2 * B + 2 * C * τ) / k) τ := by
+      have := ((((hasDerivAt_id τ).const_mul (2 * B)).const_add A).add
+        (((hasDerivAt_id τ).pow 2).const_mul C)).neg.div_const k
+      convert this using 1
+      · funext x; simp
+      · simp; ring
+    exact (Real.hasDerivAt_exp _).comp τ hin
+  have hd2 : ∀ τ, HasDerivAt g1 (g τ * ((2 * B + 2 * C * τ) / k) ^ 2 + g τ * (-(2 * C) / k)) τ :=
+    fun τ => by
+    have h2 : HasDerivAt (fun τ : ℝ => -(2 * B + 2 * C * τ) / k) (-(2 * C) / k) τ := by
+      have := (((hasDerivAt_id τ).const_mul (2 * C)).const_add (2 * B)).neg.div_const k
+      convert this using 1
+      · funext x; simp
+      · ring
+    convert (hd1 τ).mul h2 using 1
+    simp only [g1]; ring
+  -- the point t + τ v stays within s of q
+  have hball : ∀ τ ∈ Set.Icc (0 : ℝ) 1, ‖t - q + τ • v‖ ≤ s := fun τ hτ => by
+    have e : t - q + τ • v = (1 - τ) • (t - q) + τ • (t + v - q) := by
+      rw [smul_sub, smul_sub, smul_add, sub_smul, one_smul]; abel_nf; module
+    rw [e]
+    calc ‖(1 - τ) • (t - q) + τ • (t + v - q)‖
+        ≤ ‖(1 - τ) • (t - q)‖ + ‖τ • (t + v - q)‖ := norm_add_le _ _
+      _ = (1 - τ) * ‖t - q‖ + τ * ‖t + v - q‖ := by
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith [hτ.2]),
+          Real.norm_of_nonneg hτ.1]
+      _ ≤ (1 - τ) * s + τ * s := by
+        gcongr
+        · linarith [hτ.2]
+        · exact hτ.1
+      _ = s := by ring
+  -- g'' ≤ 0 on [0, 1]
+  have hneg : ∀ τ ∈ Set.Icc (0 : ℝ) 1,
+      g τ * ((2 * B + 2 * C * τ) / k) ^ 2 + g τ * (-(2 * C) / k) ≤ 0 := fun τ hτ => by
+    have hBC : (B + C * τ) ^ 2 ≤ s ^ 2 * C := by
+      have : B + C * τ = inner ℝ (t - q + τ • v) v := by
+        rw [inner_add_left, inner_smul_left, real_inner_self_eq_norm_sq]; simp [B, C]; ring
+      rw [this]
+      have h := abs_real_inner_le_norm (t - q + τ • v) v
+      have h' : |inner ℝ (t - q + τ • v) v| ≤ s * ‖v‖ :=
+        h.trans (mul_le_mul_of_nonneg_right (hball τ hτ) (norm_nonneg _))
+      rw [← sq_abs]
+      calc |inner ℝ (t - q + τ • v) v| ^ 2 ≤ (s * ‖v‖) ^ 2 :=
+            pow_le_pow_left₀ (abs_nonneg _) h' 2
+        _ = s ^ 2 * C := by simp only [C]; ring
+    rw [← mul_add]
+    refine mul_nonpos_of_nonneg_of_nonpos (exp_pos _).le ?_
+    have e : ((2 * B + 2 * C * τ) / k) ^ 2 + -(2 * C) / k = ((B + C * τ) ^ 2 - s ^ 2 * C) / s ^ 4 := by
+      simp only [k]; field_simp; ring
+    rw [e]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
+  -- g' is antitone on [0, 1], and the mean value theorem
+  have hanti : AntitoneOn g1 (Set.Icc 0 1) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
+      (fun τ _ => (hd1 τ).continuousAt.continuousWithinAt.mul (by fun_prop)) ?_ ?_
+    · exact fun τ _ => (hd2 τ).differentiableAt.differentiableWithinAt
+    · intro τ hτ
+      rw [(hd2 τ).deriv]
+      exact hneg τ (interior_subset hτ)
+  obtain ⟨ξ, hξ, hξe⟩ := exists_hasDerivAt_eq_slope g g1 zero_lt_one
+    (fun τ _ => (hd1 τ).continuousAt.continuousWithinAt) (fun τ _ => hd1 τ)
+  have hle : g1 ξ ≤ g1 0 := hanti ⟨le_refl 0, zero_le_one⟩
+    ⟨hξ.1.le, hξ.2.le⟩ hξ.1.le
+  rw [sub_zero, div_one] at hξe
+  have hg0 : g 0 = u s q t := by rw [hg]; simp
+  have hg1 : g 1 = u s q (t + v) := by rw [hg]; simp
+  have hg10 : g1 0 = u s q t * (-B / s ^ 2) := by
+    simp only [g1, hg0]; congr 1; simp only [k]; field_simp; ring
+  calc u s q (t + v) = g 1 := hg1.symm
+    _ = g 0 + g1 ξ := by linarith
+    _ ≤ g 0 + g1 0 := by linarith
+    _ = u s q t + u s q t * (-B / s ^ 2) := by rw [hg0, hg10]
+    _ = u s q t + u s q t * (-(inner ℝ (t - q) v) / s ^ 2) := rfl
+
+omit [Fintype V] in
+/-- **Jensen's inequality within the width.** For a convex combination of points all within s
+of q, the average utility is at most the utility at the combination. -/
+lemma jensen_u {s : ℝ} (hs : 0 < s) (q : E) (S : Finset V) (lam : V → ℝ) (x : V → E)
+    (h0 : ∀ j ∈ S, 0 ≤ lam j) (h1 : ∑ j ∈ S, lam j = 1) (hx : ∀ j ∈ S, ‖x j - q‖ ≤ s) :
+    ∑ j ∈ S, lam j * u s q (x j) ≤ u s q (∑ j ∈ S, lam j • x j) := by
+  set t := ∑ j ∈ S, lam j • x j
+  have ht : ‖t - q‖ ≤ s := by
+    have : t - q = ∑ j ∈ S, lam j • (x j - q) := by
+      simp only [smul_sub, sum_sub_distrib, t, ← sum_smul, h1, one_smul]
+    rw [this]
+    calc ‖∑ j ∈ S, lam j • (x j - q)‖ ≤ ∑ j ∈ S, ‖lam j • (x j - q)‖ := norm_sum_le _ _
+      _ ≤ ∑ j ∈ S, lam j * s := sum_le_sum fun j hj => by
+          rw [norm_smul, Real.norm_of_nonneg (h0 j hj)]
+          exact mul_le_mul_of_nonneg_left (hx j hj) (h0 j hj)
+      _ = s := by rw [← sum_mul, h1, one_mul]
+  have htan : ∀ j ∈ S, u s q (x j) ≤ u s q t + u s q t * (-(inner ℝ (t - q) (x j - t)) / s ^ 2) :=
+    fun j hj => by
+    have := tangent s hs q t (x j - t) ht (by simpa using hx j hj)
+    simpa using this
+  calc ∑ j ∈ S, lam j * u s q (x j)
+      ≤ ∑ j ∈ S, lam j * (u s q t + u s q t * (-(inner ℝ (t - q) (x j - t)) / s ^ 2)) :=
+        sum_le_sum fun j hj => mul_le_mul_of_nonneg_left (htan j hj) (h0 j hj)
+    _ = u s q t * ∑ j ∈ S, lam j
+          + (-(u s q t / s ^ 2)) * ∑ j ∈ S, lam j * inner ℝ (t - q) (x j - t) := by
+        rw [mul_sum, mul_sum, ← sum_add_distrib]
+        exact sum_congr rfl fun j _ => by ring
+    _ = u s q t := by
+        have h0' : ∑ j ∈ S, lam j • (x j - t) = 0 := by
+          simp only [smul_sub, sum_sub_distrib, ← sum_smul, h1, one_smul, t, sub_self]
+        have ha : ∑ j ∈ S, lam j * inner ℝ (t - q) (x j - t) = 0 := by
+          have := congrArg (inner ℝ (t - q)) h0'
+          simpa [inner_sum, inner_smul_right] using this
+        rw [h1, ha]; ring
+
+/-- **Corollary (no harm when the ideals are within one width).** If no two ideals are farther
+apart than s, a zero lottery gives every participant at least the endowment, the expected
+utility under the random ballot. -/
+theorem no_harm [DecidableEq V] [Nonempty V] {s : ℝ} (hs : 0 < s) {p : V → E} {m : ℕ}
+    {w : Fin m → ℝ} {t : Fin m → E} (hq : IsZero s p w t) (hd : ∀ j k, ‖p j - p k‖ ≤ s) (k : V) :
+    (Fintype.card V : ℝ)⁻¹ * ∑ j, u s (p k) (p j) ≤ eu s (p k) w t := by
+  obtain ⟨hr0, hr1, hrw⟩ := rule_spec hq
+  set n : ℝ := (Fintype.card V : ℝ)
+  have hn : 0 < n := Nat.cast_pos.2 Fintype.card_pos
+  set r := rule s p w t
+  have hj : ∀ i, n⁻¹ * ∑ j, r j i * u s (p k) (p j) ≤ w i * u s (p k) (t i) := fun i => by
+    rcases eq_or_lt_of_le (hq.1 i) with h | h
+    · have hz : ∀ j, r j i = 0 := fun j => by simp [r, rule, ← h]
+      simp [← h, hz]
+    · have hsum : ∑ j, r j i = n * w i := by rw [← hrw i]; field_simp
+      have hpos : 0 < ∑ j, r j i := by rw [hsum]; positivity
+      set c := ∑ j, r j i
+      have hJ := jensen_u hs (p k) univ (fun j => r j i / c) p
+        (fun j _ => div_nonneg (hr0 j i) hpos.le) (by rw [← sum_div]; exact div_self hpos.ne')
+        (fun j _ => hd j k)
+      have ht : ∑ j, (r j i / c) • p j = t i := by
+        simp only [div_eq_inv_mul, ← smul_smul, ← smul_sum]
+        rw [rule_mean hs hq i h, smul_smul, inv_mul_cancel₀ hpos.ne', one_smul]
+      rw [ht] at hJ
+      simp only [div_mul_eq_mul_div, ← sum_div] at hJ
+      rw [div_le_iff₀ hpos, hsum] at hJ
+      rw [inv_mul_le_iff₀ hn]; linarith
+  calc n⁻¹ * ∑ j, u s (p k) (p j) = ∑ i, n⁻¹ * ∑ j, r j i * u s (p k) (p j) := by
+        rw [← mul_sum, sum_comm]
+        simp only [← sum_mul, hr1, one_mul]
+    _ ≤ ∑ i, w i * u s (p k) (t i) := sum_le_sum fun i _ => hj i
+    _ = eu s (p k) w t := rfl
 
 end AgreementWidth
