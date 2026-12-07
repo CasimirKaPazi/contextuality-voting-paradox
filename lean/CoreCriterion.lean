@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import CoreDraw
 public import Farkas
+public import CorePairs
 
 @[expose] public section
 
@@ -65,6 +66,10 @@ Differences from the note.
   note defines `G_i` (i refuses every proposal and calls); (b) is over all individually rational
   behaviours. Since (c) implies (a), the two readings of `G_i = e_i` agree.
 * *Part 3* needs `s ≥ 2`, for the reason of part 2 (a).
+
+Three participants under distance (`three_distance`): with outcomes at points of a Euclidean space
+and losses proportional to distance, from part 2 and the proposition on pairs
+(`CorePairs.pair_no_harm`): a group with an outsider is a pair, and a pair cannot harm.
 
 Not here: the formula for the floor itself (the linear program over all sizes at once), which the
 note leaves open, and the computations.
@@ -536,5 +541,33 @@ theorem part2 (U : V → X → ℝ) (ideal : V → X) :
       div_pos (by linarith) hC
     linarith
   tfae_finish
+
+/-! ### Three participants under distance -/
+
+/-- **Three participants under distance** (Section 3b, after the proposition on pairs). With three
+participants, outcomes at points of a Euclidean space and losses proportional to distance, under
+every individually rational behaviour every participant values the outcome from every group at
+least as much as the random ballot over it; in particular `G_i = e_i`. By part 2: a group with an
+outsider has at most two members, and a pair cannot harm anyone (`CorePairs.pair_no_harm`). -/
+theorem three_distance {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (hV : Fintype.card V = 3) (pos : X → E) (ideal : V → X) (α β : V → ℝ) (hα : ∀ m, 0 < α m)
+    (R : Finset V → X → ℝ)
+    (hR : IR (fun m => CorePairs.distUtil (β m) (α m) (pos (ideal m)) pos) ideal R)
+    (S : Finset V) (hS : S.Nonempty) (j : V) :
+    avg S (fun k => CorePairs.distUtil (β j) (α j) (pos (ideal j)) pos (ideal k))
+      ≤ eu (R S) (CorePairs.distUtil (β j) (α j) (pos (ideal j)) pos) := by
+  set U : V → X → ℝ := fun m => CorePairs.distUtil (β m) (α m) (pos (ideal m)) pos
+  have ha : ∀ S : Finset V, 2 ≤ S.card → ∀ j ∉ S, CannotHarm U ideal S (U j) := by
+    intro S hS2 j hj L hL0 hL1 hpref
+    have hle : S.card ≤ 2 := by
+      have := Finset.card_le_card (show S ⊆ univ.erase j from fun x hx =>
+        Finset.mem_erase.2 ⟨fun h => hj (h ▸ hx), Finset.mem_univ x⟩)
+      rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, hV] at this
+      exact this
+    obtain ⟨m₁, m₂, hm, rfl⟩ := Finset.card_eq_two.1 (show S.card = 2 by omega)
+    exact CorePairs.pair_no_harm pos ideal α β hα m₁ m₂ hm L hL0 hL1 hpref
+      (β j) (α j) (pos (ideal j)) (hα j).le
+  have h12 := (part2 U ideal).out 1 2
+  exact h12.1 ha R hR S hS j
 
 end CoreCriterion

@@ -20,8 +20,8 @@
     call to both members, it is worth at least the random ballot over the pair to every utility
     of the class. A pair's subgroups are single participants, so its call is that ballot.
 
-  Not here: the criterion itself (linear programming duality), its bound for one layer of
-  groups, and the statement for three participants as a statement about the whole process. The
+  The criterion itself, its bound for one layer of groups, and the statement for three
+  participants about the whole process (`three_distance`) are in `CoreCriterion.lean`. The
   proposition on squared distance is in `CoreSquared.lean`.
 -/
 module
