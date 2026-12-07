@@ -57,12 +57,10 @@
   Proposition 3 (1) also holds with empty groups. In Proposition 6 the sum is over all inner
   nodes; a node with a single child can have a surplus as well.
 
-  Not here: Proposition 2 (1), which is Theorem 1 of the draft (`RepConsistency.lean`); the value
-  a participant can secure in Proposition 5 (1); that the loss δ of Proposition 5 (2) is the
-  least value over the lotteries which a group's members weakly prefer to their random ballot
-  (a minimum of a linear function, taken as given), and the division into one group and single
-  participants of Proposition 5 (3); Proposition 5 (4), a count over divisions; the remarks of
-  Section 5 after Proposition 6.
+  Not here: Proposition 2 (1), which is Theorem 1 of the draft (`RepConsistency.lean`);
+  Proposition 5, items 1 to 3, with lotteries, the losses δ as minima and the division into one
+  group and single participants, which are in `ConsentFloors.lean`; Proposition 5 (4), a count
+  over divisions; the remarks of Section 5 after Proposition 6.
 -/
 module
 
