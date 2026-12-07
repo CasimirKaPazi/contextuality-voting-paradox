@@ -9,8 +9,7 @@ public import CoreCriterion
 /-!
 # The floors of Proposition 5 with lotteries
 
-*Consent across Levels of Delegation* (`notes/consent-across-levels.md`), Proposition 5, items 1
-to 3, with lotteries over finitely many outcomes. `ConsentLevels.lean` states the proposition for
+*Consent across Levels of Delegation* (`notes/consent-across-levels.md`), Proposition 5, with lotteries over finitely many outcomes. `ConsentLevels.lean` states the proposition for
 values under one utility, with the losses of the groups as given numbers; here the groups' results
 are lotteries, and the losses are the largest losses of *CORE and the Formal Results*, Section 3b,
 attained by `CoreCriterion.exists_worst`.
@@ -47,8 +46,14 @@ Differences from the note.
   nobody" holds in this sense; with the note's definition of δ read literally, a single
   participant indifferent between the ideal and another outcome would have a loss (as in
   `CoreCriterion.lean`, part 2 (a)).
-
-Not here: Proposition 5 (4), the average over divisions.
+* `floor_average` (**Proposition 5 (4)**): averaged over the divisions into groups of size
+  `s ≥ 2`, the floor is the endowment less `Σ δ(S, i) / C(n, s)` over the sets `S` of size `s`
+  without `i`. The count is `avg_divisions`, for any function of the groups: a permutation of the
+  participants carries the divisions in which one set is a given group onto those in which another
+  set of the same size is (`card_fiber_eq`, with `Finset.exists_equiv_extend_of_card_eq`), so each
+  set of size `s` is that group in a share `1 / C(n, s)` of the divisions. Divisions are labelled
+  (`divisions`, maps to `Fin q`); since each unlabelled division has the same number of labellings,
+  the uniform draw is the same.
 -/
 
 open Finset
@@ -256,5 +261,163 @@ theorem endowment_iff (U : V → X → ℝ) (ideal : V → X) :
       obtain ⟨hL0, hL1, hp⟩ := hL c hg.1 hg.2
       exact h _ hg.2 i hg.1 (L c) hL0 hL1 hp
     · rw [eu_result_other ideal g i L c hg]
+
+/-! ### Proposition 5 (4): a division drawn at random -/
+
+section Divisions
+
+omit [Fintype G] [DecidableEq G] [Fintype X] [DecidableEq X]
+
+/-- The divisions into `q` labelled groups of size `s`. Drawing one uniformly is drawing an
+unlabelled division uniformly, since each has the same number `q!` of labellings. -/
+noncomputable def divisions (q s : ℕ) : Finset (V → Fin q) :=
+  univ.filter fun g => ∀ c, (members g c).card = s
+
+/-- A permutation carrying one set onto another of the same size. -/
+lemma exists_perm_image (S S' : Finset V) (h : S.card = S'.card) :
+    ∃ π : Equiv.Perm V, S.image π = S' := by
+  classical
+  obtain ⟨e⟩ : Nonempty (S ≃ S') := by
+    rw [← Fintype.card_eq, Fintype.card_coe, Fintype.card_coe, h]
+  let f : V → V := fun v => if hv : v ∈ S then (e ⟨v, hv⟩ : V) else v
+  have hinj : Set.InjOn f S := fun a ha b hb hab => by
+    simp only [f, Finset.mem_coe.1 ha, Finset.mem_coe.1 hb, dite_true] at hab
+    exact congrArg Subtype.val (e.injective (Subtype.ext hab))
+  obtain ⟨g, hg⟩ := Finset.exists_equiv_extend_of_card_eq (t := univ) (by simp)
+    (Finset.subset_univ _) hinj
+  let π : Equiv.Perm V := g.trans (Equiv.subtypeUnivEquiv fun _ => Finset.mem_univ _)
+  have hπ : ∀ v ∈ S, π v ∈ S' := fun v hv => by
+    simp only [π, Equiv.trans_apply, Equiv.subtypeUnivEquiv_apply, hg v hv, f, hv, dite_true]
+    exact (e ⟨v, hv⟩).2
+  refine ⟨π, Finset.eq_of_subset_of_card_le (fun w hw => ?_) ?_⟩
+  · obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hw
+    exact hπ v hv
+  · rw [Finset.card_image_of_injective _ π.injective, h]
+
+lemma members_comp {q : ℕ} (g : V → Fin q) (π : Equiv.Perm V) (c : Fin q) :
+    members (g ∘ π.symm) c = (members g c).image π := by
+  ext v
+  simp only [members, Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply,
+    Finset.mem_image]
+  exact ⟨fun h => ⟨π.symm v, h, by simp⟩, fun ⟨w, hw, hwv⟩ => by rw [← hwv]; simpa using hw⟩
+
+/-- Every set of size `s` is the group labelled `c` in the same number of divisions. -/
+lemma card_fiber_eq {q s : ℕ} (c : Fin q) (S S' : Finset V) (hS : S.card = S'.card) :
+    ((divisions (V := V) q s).filter fun g => members g c = S).card
+      = ((divisions (V := V) q s).filter fun g => members g c = S').card := by
+  obtain ⟨π, hπ⟩ := exists_perm_image S S' hS
+  refine Finset.card_nbij' (fun g => g ∘ π.symm) (fun g => g ∘ π) ?_ ?_ ?_ ?_
+  · intro g hg
+    simp only [divisions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
+    refine ⟨fun d => ?_, ?_⟩
+    · rw [members_comp, Finset.card_image_of_injective _ π.injective, hg.1 d]
+    · rw [members_comp, hg.2, hπ]
+  · intro g hg
+    simp only [divisions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
+    have e : g ∘ π = g ∘ π.symm.symm := rfl
+    refine ⟨fun d => ?_, ?_⟩
+    · rw [e, members_comp, Finset.card_image_of_injective _ π.symm.injective, hg.1 d]
+    · rw [e, members_comp, hg.2, ← hπ, Finset.image_image]
+      simp
+  · intro g _; funext v; simp
+  · intro g _; funext v; simp
+
+/-- In a division drawn uniformly, the group labelled `c` is each set of size `s` with probability
+`1 / C(n, s)`. -/
+lemma card_fiber {q s : ℕ} (c : Fin q) (S : Finset V) (hS : S.card = s) :
+    (((divisions (V := V) q s).filter fun g => members g c = S).card : ℝ)
+      = ((divisions (V := V) q s).card : ℝ) / ((Fintype.card V).choose s : ℝ) := by
+  have hsum : ∑ T ∈ (univ : Finset V).powersetCard s,
+      ((divisions (V := V) q s).filter fun g => members g c = T).card
+        = (divisions (V := V) q s).card := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun g => members g c)
+      (t := (univ : Finset V).powersetCard s)]
+    intro g hg
+    simp only [divisions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hg
+    exact Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, hg c⟩
+  have hconst : ∀ T ∈ (univ : Finset V).powersetCard s,
+      ((divisions (V := V) q s).filter fun g => members g c = T).card
+        = ((divisions (V := V) q s).filter fun g => members g c = S).card := fun T hT =>
+    card_fiber_eq c T S (by rw [(Finset.mem_powersetCard.1 hT).2, hS])
+  rw [Finset.sum_congr rfl hconst, Finset.sum_const, Finset.card_powersetCard,
+    Finset.card_univ, smul_eq_mul] at hsum
+  have hC : 0 < (Fintype.card V).choose s := by
+    rcases Nat.eq_zero_or_pos ((Fintype.card V).choose s) with h0 | h0
+    · rw [h0, zero_mul] at hsum
+      have : (Fintype.card V).choose s ≠ 0 := by
+        rw [Nat.choose_ne_zero_iff, ← Finset.card_univ, ← hS]
+        exact Finset.card_le_univ S
+      exact absurd h0 this
+    · exact h0
+  rw [eq_div_iff (by exact_mod_cast hC.ne'), mul_comm]
+  exact_mod_cast hsum
+
+/-- **Proposition 5 (4), the count.** Averaged over the divisions into `q` groups of size `s`, the
+sum over the groups without `i`, each weighted by its share, of any function `δ` of the group is
+the sum of `δ` over the sets of size `s` without `i`, divided by `C(n, s)`. -/
+theorem avg_divisions {q s : ℕ} (hn : Fintype.card V = q * s) (hB : (divisions (V := V) q s).Nonempty)
+    (δ : Finset V → ℝ) (i : V) :
+    ((divisions (V := V) q s).card : ℝ)⁻¹ * ∑ g ∈ divisions q s,
+        ∑ c, (if i ∉ members g c then share g c * δ (members g c) else 0)
+      = (∑ S ∈ (univ.powersetCard s).filter (fun S => i ∉ S), δ S)
+          / ((Fintype.card V).choose s : ℝ) := by
+  classical
+  set B := divisions (V := V) q s
+  have hBpos : (0 : ℝ) < B.card := by exact_mod_cast hB.card_pos
+  have hn0 : (0 : ℝ) < Fintype.card V := by
+    obtain ⟨g, -⟩ := hB
+    exact_mod_cast Fintype.card_pos_iff.2 ⟨i⟩
+  -- the share of every group of a division is `s / n`
+  let F : Finset V → ℝ := fun S => if i ∉ S then (s : ℝ) / Fintype.card V * δ S else 0
+  have hterm : ∀ g ∈ B, ∀ c, (if i ∉ members g c then share g c * δ (members g c) else 0)
+      = F (members g c) := fun g hg c => by
+    simp only [B, divisions, Finset.mem_filter, Finset.mem_univ, true_and] at hg
+    simp only [F, share, hg c]
+  rw [Finset.sum_congr rfl fun g hg => Finset.sum_congr rfl fun c _ => hterm g hg c,
+    Finset.sum_comm]
+  have hc : ∀ c : Fin q, ∑ g ∈ B, F (members g c)
+      = (B.card : ℝ) / (Fintype.card V).choose s * ∑ S ∈ (univ : Finset V).powersetCard s, F S := by
+    intro c
+    rw [← Finset.sum_fiberwise_of_maps_to (g := fun g => members g c)
+      (t := (univ : Finset V).powersetCard s) (fun g hg => by
+        simp only [B, divisions, Finset.mem_filter, Finset.mem_univ, true_and] at hg
+        exact Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, hg c⟩), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun S hS => ?_
+    rw [Finset.sum_congr rfl fun g hg => by rw [(Finset.mem_filter.1 hg).2], Finset.sum_const,
+      nsmul_eq_mul, card_fiber c S (Finset.mem_powersetCard.1 hS).2]
+  rw [Finset.sum_congr rfl fun c _ => hc c, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul]
+  have hF : ∑ S ∈ (univ : Finset V).powersetCard s, F S
+      = (s : ℝ) / Fintype.card V * ∑ S ∈ (univ.powersetCard s).filter (fun S => i ∉ S), δ S := by
+    rw [Finset.sum_filter, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun S _ => by simp only [F]; split_ifs <;> simp
+  rw [hF]
+  have hqs : (q : ℝ) * s = Fintype.card V := by exact_mod_cast hn.symm
+  field_simp
+  rw [← hqs]
+
+end Divisions
+
+/-- **Proposition 5 (4).** For groups of size `s ≥ 2`, the floor of `floor_rational` averaged over
+the divisions into groups of size `s` is the endowment less the largest losses `δ(S, i)` of the
+sets of size `s` without `i`, summed and divided by `C(n, s)`. -/
+theorem floor_average {q s : ℕ} (hs : 2 ≤ s) (hn : Fintype.card V = q * s)
+    (hB : (divisions (V := V) q s).Nonempty) (U : V → X → ℝ) (ideal : V → X) (i : V) :
+    ((divisions (V := V) q s).card : ℝ)⁻¹ * ∑ g ∈ divisions q s,
+        (avg univ (fun k => U i (ideal k))
+          - ∑ c, share g c * (if i ∉ members g c ∧ 2 ≤ (members g c).card
+              then delta U ideal (members g c) (U i) else 0))
+      = avg univ (fun k => U i (ideal k))
+        - (∑ S ∈ (univ.powersetCard s).filter (fun S => i ∉ S), delta U ideal S (U i))
+          / ((Fintype.card V).choose s : ℝ) := by
+  rw [← avg_divisions hn hB (fun S => delta U ideal S (U i)) i, Finset.sum_sub_distrib,
+    Finset.sum_const, nsmul_eq_mul, mul_sub, ← mul_assoc,
+    inv_mul_cancel₀ (by exact_mod_cast hB.card_pos.ne'), one_mul]
+  congr 2
+  refine Finset.sum_congr rfl fun g hg => Finset.sum_congr rfl fun c _ => ?_
+  simp only [divisions, Finset.mem_filter, Finset.mem_univ, true_and] at hg
+  by_cases hi : i ∈ members g c
+  · simp [hi]
+  · simp [hi, hg c, hs]
 
 end ConsentFloors

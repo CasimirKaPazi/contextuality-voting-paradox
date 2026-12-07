@@ -58,9 +58,9 @@
   nodes; a node with a single child can have a surplus as well.
 
   Not here: Proposition 2 (1), which is Theorem 1 of the draft (`RepConsistency.lean`);
-  Proposition 5, items 1 to 3, with lotteries, the losses δ as minima and the division into one
-  group and single participants, which are in `ConsentFloors.lean`; Proposition 5 (4), a count
-  over divisions; the remarks of Section 5 after Proposition 6.
+  Proposition 5 with lotteries, the losses δ as minima, the division into one group and single
+  participants and the average over divisions (item 4), which are in `ConsentFloors.lean`; the
+  remarks of Section 5 after Proposition 6.
 -/
 module
 
