@@ -304,7 +304,7 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 |---|---|---|
 | Proposition 1 (division) | proved here, elementary | `lean/Scenarios.lean` |
 | Converse on loops: every empirical model of a loop is the division of a non-contextual model on a finite cover | proved (*Covers and Division*); the vertex form is Kharoof, Okay and Ipek's | `lean/Covers.lean`, `lean/CoversDecomp.lean`, `lean/LoopScenario.lean` (the levels in the frame of Section 2); `scripts/contextuality/loop_covers.py` |
-| Converse in general: the same for any finite scenario, with covers of its graph of overlaps; the weak form with the factor graph | proved (*Covers and Division*, Section 3); the weak form is Vontobel's graph-cover characterisation | `scripts/contextuality/overlap_covers.py` (the construction on examples); `lean/OverlapCovers.lean` (models in k-ths as descents and conversely) |
+| Converse in general: the same for any finite scenario, with covers of its graph of overlaps; the weak form with the factor graph | proved (*Covers and Division*, Section 3); the weak form is Vontobel's graph-cover characterisation | `scripts/contextuality/overlap_covers.py` (the construction on examples); `lean/OverlapCovers.lean` (models in k-ths as descents and conversely), `lean/OverlapMixtures.lean` (every model a mixture of descents; existence of a model and of a cover with a section) |
 | Corollary (no further levels) | proved here, elementary | `lean/Scenarios.lean` |
 | Lemma (restriction): a smaller scenario with a subgroup is at the same level or a higher one; merging voters as a restriction | proved here, elementary | not checked |
 | Value spaces at levels 1, 2, 4 | proved (*Cycles and Twists*) | `lean/ValueSpaces.lean` |
@@ -334,7 +334,7 @@ The hierarchy below the new level is that of Abramsky and Brandenburger, and the
 
 1. The levels of the value spaces. Arrow's scenario, the Gibbard–Satterthwaite scenario, the loops with their covers and the electorate scenario are stated in Lean as levels in the frame of Section 2. For the value spaces of Section 3, Lean checks the facts that make up the level (no model, a model and no section, sections of which none is symmetric) in their own encoding.
 2. The coin rule has no degree: its expected winding along one voter's loop depends on the rankings of the other two. That it is weakly and not fully compatible is checked.
-3. The converse of division beyond loops in part: that every model is a mixture of descents, the group acting freely, and the form for symmetric models. That the models in k-ths are the descents from k copies is checked.
+3. The converse of division beyond loops in part: the group acting freely, and the form for symmetric models. That the models in k-ths are the descents from k copies, that every model is a mixture of descents and that a model exists exactly when a cover has a section are checked.
 4. Electing nobody as a level: that the rule electing the Condorcet winner or nobody is anonymous and neutral, and that with "nobody" admitted the scenario is at level 4.
 5. The lemma on restriction and the two examples of merging (Section 2). The lemma is a few lines in the frame of `Scenarios.lean`.
 

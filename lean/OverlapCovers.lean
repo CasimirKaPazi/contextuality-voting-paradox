@@ -23,11 +23,10 @@
     denominator of the probabilities).
   * `model_of_section`: the direction "if" of part 1 of the corollary.
 
-  Not here: Proposition 3 (3), that every empirical model is a mixture of such descents, and with
-  it the direction "only if" of part 1 of the corollary and part 3. They rest on the vertices of the
-  polytope of models having rational coordinates, which is not formalised. Part 2 of the corollary
-  (a group acting freely on a cover) uses coverings of graphs and is not here either; for loops it
-  is `LoopScenario.cover_level3`. The lemma on the presentation by overlaps is not restated: the
+  Proposition 3 (3), that every empirical model is a mixture of such descents, and with it the
+  direction "only if" of part 1 of the corollary and part 3, are in `OverlapMixtures.lean`. Part 2
+  of the corollary (a group acting freely on a cover) uses coverings of graphs and is not checked;
+  for loops it is `LoopScenario.cover_level3`. The lemma on the presentation by overlaps is not restated: the
   sections here are stated directly on the contexts and overlaps of the scenario.
 -/
 
