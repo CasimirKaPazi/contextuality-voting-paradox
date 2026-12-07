@@ -23,8 +23,14 @@ less her threshold `q_x / (q_x + q_z)`. The tallies `Ta`, `Tb`, `Tc` and the mar
 * `weighted_zero`: **Corollary 2 (1)**, `Σ q_x (1 − q_x)(T_x − 1/2) = 0`.
 * `margin_bound`: **Corollary 2 (2)**, if the tallies lie within `Δ` of each other, every margin
   against `q` is at most `2Δ` in absolute value.
+* `tie_order`, `pivot_order`: **Proposition 3**, with noise of the same shape and a reverse hazard
+  that does not increase, the candidate with the higher tally ties the third candidate at least as
+  often, and so has at least the pivot weight.
+* `variance_split`, `separate`: the beliefs of the model, for ties, as independent noise with the
+  variances `β_x − (T_x − T_y)(T_x − T_z)`, `β_x` the share of ballots that separate `x`.
 
-Not here: Corollary 2 (3) and (4), which are limits, and the model of beliefs that gives the
+Not here: Corollary 2 (3) and (4) and Corollary 4, which are limits, that log-concave densities have
+a reverse hazard that does not increase, and the model of beliefs that gives the
 probabilities of ties.
 -/
 
@@ -191,5 +197,46 @@ theorem margin_bound (hw : wabc + wacb + wbac + wbca + wcab + wcba = 1) (ha : 0 
   have q3 : 1 - qc ≤ 1 := by linarith
   refine ⟨?_, ?_, ?_⟩ <;> nlinarith [abs_nonneg (A - 1 / 2), abs_nonneg (B - 1 / 2),
     abs_nonneg (C - 1 / 2)]
+
+/-! ### The order of the pivot lottery (Proposition 3) -/
+
+/-- The pivot weights are ordered as the probabilities of the ties with the third candidate:
+if `P(b ties c) ≤ P(a ties c)` then `q_b ≤ q_a`. -/
+theorem pivot_order {k qa qb qc : ℝ} (hk : 0 < k) (hc : 0 < qc)
+    (h : k * qb * qc ≤ k * qc * qa) : qb ≤ qa := by
+  have : 0 < k * qc := mul_pos hk hc
+  nlinarith
+
+/-- **Proposition 3**: let the tallies of `a` and `b` carry noise of the same shape, with density
+`f` and distribution function `F > 0` whose reverse hazard `f / F` does not increase, and let `g ≥ 0`
+be the density of the third candidate `c`. If `T_b ≤ T_a`, then `a` ties `c` on top at least as
+often as `b` does: `∫ g f_b F_a ≤ ∫ g f_a F_b`, with `f_x (t) = f (t − T_x)`. -/
+theorem tie_order {f F g : ℝ → ℝ} (hF : ∀ t, 0 < F t) (hr : Antitone fun t => f t / F t)
+    (hg : ∀ t, 0 ≤ g t) {Ta Tb : ℝ} (hab : Tb ≤ Ta)
+    (i1 : MeasureTheory.Integrable fun t => g t * f (t - Tb) * F (t - Ta))
+    (i2 : MeasureTheory.Integrable fun t => g t * f (t - Ta) * F (t - Tb)) :
+    ∫ t, g t * f (t - Tb) * F (t - Ta) ≤ ∫ t, g t * f (t - Ta) * F (t - Tb) := by
+  refine MeasureTheory.integral_mono i1 i2 fun t => ?_
+  have h1 := hF (t - Ta)
+  have h2 := hF (t - Tb)
+  have hle : f (t - Tb) / F (t - Tb) ≤ f (t - Ta) / F (t - Ta) := hr (by linarith)
+  rw [div_le_div_iff₀ h2 h1] at hle
+  have := mul_le_mul_of_nonneg_left hle (hg t)
+  simp only at this ⊢
+  nlinarith [this]
+
+/-- The beliefs of the model as independent noise: if the variance of each difference of tallies
+is the share of ballots that separate the two, `β_x + β_y`, less the square of the difference, then
+it is `σ_x + σ_y` with `σ_x = β_x − (T_x − T_y)(T_x − T_z)`. -/
+theorem variance_split (bx by' bz Tx Ty Tz : ℝ) :
+    (bx + by' - (Tx - Ty) ^ 2 = (bx - (Tx - Ty) * (Tx - Tz)) + (by' - (Ty - Tx) * (Ty - Tz))) ∧
+    (by' + bz - (Ty - Tz) ^ 2 = (by' - (Ty - Tx) * (Ty - Tz)) + (bz - (Tz - Tx) * (Tz - Ty))) ∧
+    (bz + bx - (Tz - Tx) ^ 2 = (bz - (Tz - Tx) * (Tz - Ty)) + (bx - (Tx - Ty) * (Tx - Tz))) := by
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- The ballots that approve exactly one of `x` and `y` are those that separate `x` from the other
+two, or `y` from the other two (shares of the ballots `{x}`, `{y}`, `{y,z}`, `{x,z}`). -/
+theorem separate (sx sy syz sxz : ℝ) :
+    sx + sy + sxz + syz = (sx + syz) + (sy + sxz) := by ring
 
 end PivotLottery
