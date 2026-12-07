@@ -1,0 +1,72 @@
+# Bounds on the Loss from Rankings
+
+*Working note. The first key question of the roadmap asks for a bound on the utility that strategic play loses which does not come from a search. So far every figure was a search result: the maximal lottery loses up to 0.23 per voter in the electorates found (*Strategy and the Maximal Lottery*, Section 6), and the variants of the leader rule up to 0.24 where the maximal lottery loses nothing (*The Leader Rule without Its Assumptions*, Section 4). This note proves three bounds for outcomes that depend on rankings alone. The worst loss of a lottery over all utilities that fit given rankings is an exact quantity, the defeat share (Lemma 1). For every maximal lottery it is at most one half, and the half is reached (Proposition 2). The base play of the leader rule therefore loses at most half in the limit, and for three candidates at most half plus a term of order 1/√t (Corollary 3). Without memory the play loses up to the whole scale, by a family of electorates in which the maximal lottery loses nothing (Proposition 4). Exact play and the self-confirming polls of the smooth model depend on intensities, and nothing here bounds them. Lemma 1, Proposition 2 and Proposition 4 are proved here and checked by `scripts/strategy/loss_bounds.py`; Corollary 3 is proved from them and from* The Leader Rule with Memory as Fictitious Play*, Proposition 6; Section 5 is interpretation. Proposition 2, the upper half of Lemma 1, Corollary 3 in rounds and Proposition 4 are checked in Lean (`lean/LossBounds.lean`).*
+
+## 1. The measure
+
+There are n voters with utilities between 0 and 1 for the candidates. The *loss* of a lottery p is the utility per voter of the candidate with the largest total less the expected utility per voter under p, as in the earlier notes. For candidates b and x, s(b ≻ x) is the share of voters who strictly prefer b to x, with s(b ≻ b) = 0. The *defeat share* of p is
+
+  D(p) = max_b Σ_x p_x s(b ≻ x),
+
+the largest expected share of voters who prefer some fixed candidate b to the candidate drawn from p.
+
+## 2. The worst case given rankings
+
+**Lemma 1.** For given rankings, ties allowed, and a lottery p, the loss of p is at most D(p) for all utilities between 0 and 1 that fit the rankings, and it comes arbitrarily close to D(p) for some of them. *(Proved here; checked on 3000 random profiles and lotteries: the loss never exceeds D(p), and the utilities of the proof come within 10⁻⁸ of it.)*
+
+*Proof.* Let b have the largest total. A voter's utility for b less her utility for x is at most 1 if she prefers b to x and at most 0 otherwise. Averaged over voters and over x drawn from p, the loss is at most Σ_x p_x s(b ≻ x) ≤ D(p). For the other direction let b attain D(p), and give each voter utilities just below 1 to the candidates she ranks at least as high as b and just above 0 to the others, in the order of her ranking. The loss against b is then as close to Σ_x p_x s(b ≻ x) as wanted, and the loss against the best candidate is at least that. ∎
+
+So for an outcome that depends on rankings alone, the worst case over utilities is a question about rankings: how large a share of voters can prefer one fixed candidate to the drawn one. A candidate whom nobody ranks below another (Proposition 3 of *The Leader Rule without Its Assumptions*) is preferred by at least one voter to every other, so every play considered there loses at most 1 − 1/n, and a sure candidate preferred to b by a single voter reaches it. For large electorates this is no bound.
+
+## 3. Maximal lotteries
+
+Write G_b(p) = Σ_x p_x (s(b ≻ x) − s(x ≻ b)), the margin of b against p as a share of the electorate. A lottery is maximal exactly when G_b(p) ≤ 0 for every b.
+
+**Proposition 2 (half the scale).** For every lottery p and every candidate b, Σ_x p_x s(b ≻ x) ≤ (1 − p_b + G_b(p))/2. So every lottery loses at most (1 + max_b G_b(p))/2, and every maximal lottery loses at most one half: for any number of candidates, any electorate and any utilities between 0 and 1. The bound is sharp: with two candidates, k + 1 voters who prefer c to b by a margin of ε in utility and k who value b at 1 and c at 0, the maximal lottery is the sure c, and it loses (k − (k + 1)ε)/(2k + 1), which tends to one half. *(Proved here; checked on 3000 random profiles, half of them with ties, where the largest D of a maximal lottery is 0.5000 and the inequality holds at every b to within rounding; the family computed for n = 5, 21 and 201.)*
+
+*Proof.* For x other than b, s(b ≻ x) + s(x ≻ b) ≤ 1, so s(b ≻ x) ≤ (1 + s(b ≻ x) − s(x ≻ b))/2. Weighting with p_x and summing over x ≠ b gives the inequality, and Lemma 1 turns it into the bound on the loss. In the family, c beats b, and b's loss is k/(2k + 1) − (k + 1)ε/(2k + 1). ∎
+
+The half is what a majority can take from a minority: a candidate that just over half of the voters prefer slightly, against one that the rest value fully. The searches had found 0.23 with three candidates and 0.13 with four; they drew utilities at random, and the extreme needs a minority that values the outvoted candidate fully and a majority that hardly cares. That a Condorcet winner loses less than half is the case p = sure candidate of the proposition. I have not found the proposition stated, though it is elementary; the nearest work bounds the additive distortion of voting rules (Kahng and Kehne 2022†, cited from the abstract), which normalises utilities differently.
+
+**Corollary 3 (the base play).** Under the leader rule with remembered polls, the lottery q(t) of the leaders up to round t loses at most 1/2 + G/2, where G is the largest margin of a candidate against q(t) as a share of the electorate. So in continuous time it loses at most 1/2 + C/t, and in rounds with three candidates in a cycle at most 1/2 + C(√t + 1)/t, for a constant C that depends on the electorate and the starting scores. *(From Proposition 2 and* The Leader Rule with Memory as Fictitious Play*, Propositions 2 and 6.)*
+
+So the idealised play has a guarantee that depends on no search: in the limit it loses no more than half the scale, the same as the maximal lottery, because it approaches it.
+
+## 4. The play without memory
+
+Let k ≥ 5. There are k voters and k + 1 candidates, x_j for j modulo k and S. Voter i ranks
+
+  x_i, x_{i−1}, S, x_{i−2}, x_{i−3}, …, x_{i+1},
+
+and has utility 1 for x_i and x_{i−1}, 1 − η for S, and 0 for the rest, with 0 ≤ η ≤ 1 − 2/k.
+
+**Proposition 4 (no bound without memory).** In this electorate S is the Condorcet winner, beating every x_j by k − 4, and has the largest total utility, so the maximal lottery, the sure S, loses nothing. Under the leader rule, at every poll led by x_j, S has k − 2 approvals and x_{j+1} has k − 1. So if every voter answers the latest poll only, a play that starts from a poll led by some x_j never elects S, whatever the rule for ties, and every lottery of its leaders loses exactly 1 − η − 2/k. As k grows and η falls this approaches the whole scale. *(Proved here; checked for k = 5, 7, 10, 20 and 40 at every poll, and by playing 400 rounds, where S never leads and the loss is 1 − 2/k less a term of order η.)*
+
+*Proof.* Voter i prefers x_j to S exactly when x_j is one of her first two, that is for i = j and i = j + 1. So S beats x_j by (k − 2) − 2, and has the total k(1 − η), while every x_j has the total 2. At the poll (x_j, R) a candidate other than the leader is approved by the voters who prefer it to x_j: S by the k − 2 voters other than j and j + 1, and x_{j+1} by every voter but j, since voter i reaches x_{j+1} before x_j in her ranking unless i = j. So the highest tally is never S's, and the next leader is again some x. The utility per voter of any x is 2/k. ∎
+
+The family is fitted to the absence of memory. Under every other variant of *The Leader Rule without Its Assumptions* (last ten polls, fading memory, half of the voters looking at the latest poll, an independent challenger, a weight of 0.05 or 0.25 on the challenger, the less liked front-runner) S leads in all the rounds of the second half for k = 7, 15 and 31 with S at the third to eighth place, and loses nothing. When S is fifteenth of 32, so that it is still the Condorcet winner, by three, it is not elected under half memory either, and the loss is 0.54. *(Computed, 2000 rounds.)* For those variants no family is known that goes beyond the losses of the searches, and no bound is proved.
+
+## 5. What this means for step 4
+
+*Interpretation.* Step 4 of the alignment argument looked for a state of strategic play that strategy cannot undercut, and *The Leader Rule without Its Assumptions* concluded that the play gives no such level. Lemma 1 and Proposition 2 give the level a form that does not depend on where the play rests: a lottery that no candidate beats loses at most half the utility scale per voter, whatever the electorate. That is the guarantee of majority over intensity: a Condorcet winner can always be the candidate a bare majority prefers slightly, and then the half is reached. It is not the least that a rule on rankings could promise: lotteries that give the minority a share do better in this worst case, which is a question of the proportional floor and not of strategy, and is not followed here. The base play inherits it (Corollary 3). Without memory it is lost entirely (Proposition 4): the play can circle among candidates each of whom only a few voters like, while a candidate all of them value nearly fully and a majority prefers is never elected. So step 4 can be stated as a bound: where strategic play approaches a maximal lottery, the loss is at most half; where it does not, the bound must come from elsewhere, and for the memoryless play there is none beyond the trivial 1 − 1/n.
+
+## 6. What is not shown
+
+- **Exact play and the self-confirming polls of the smooth model.** Their outcomes depend on intensities, so the worst case over utilities is not the defeat share of a fixed lottery. Lemma 1 bounds the loss of any outcome once computed, but gives no bound in advance. The conjecture of *Strategy and the Maximal Lottery* that exact play under approval never loses much more than the maximal lottery is untouched. On the family of Proposition 4 approval voters who weigh intensities would approve S, so the family says nothing against it.
+- **The other variants of the leader rule.** Whether any of them can lose more than one half is open. Only the memoryless one is shown to have no bound.
+- **More than three candidates in rounds** for Corollary 3, which waits on the convergence there.
+- **Lotteries that are not maximal but are reached by the plays.** Proposition 2 gives (1 + G)/2 for each, with G their largest margin. For the plays whose frequencies do not converge this G is not known.
+
+## For Lean
+
+`lean/LossBounds.lean` checks the upper half of Lemma 1 (`lemma1`), Proposition 2 and its family (`prop2`, `prop2_maximal`, `sharp`), Corollary 3 in rounds for three candidates in a cycle, on the walk of `LeaderFictitious.lean` with the margins of the utilities (`base_three`, from `LeaderThree.three`), and Proposition 4 for every k ≥ 5: the tallies at every poll led by some x_j, that a play in which each leader has the highest tally at the previous poll never reaches S, with any rule for ties, that S is the Condorcet winner, that the utilities fit the rankings, and the loss of every lottery on the x_j (`tally_S`, `tally_next`, `never_S`, `S_condorcet`, `uf_fits`, `loss_latest`). Not checked: the lower half of Lemma 1, and Corollary 3 in continuous time, which is not formalised.
+
+## Computations
+
+`scripts/strategy/loss_bounds.py`: Lemma 1 on random profiles and lotteries, with the utilities of its proof; Proposition 2 on random profiles with and without ties, and its family; Proposition 4 for several k, at every poll and by play; the family under the other variants (uses `leader_ablation.py`).
+
+## References
+
+Entries marked † are cited from the abstract and not checked against the full text.
+
+- Kahng, A. and Kehne, G. (2022). Worst-case voting when the stakes are high. *Proceedings of the AAAI Conference on Artificial Intelligence* 36(5), 5100–5107. †

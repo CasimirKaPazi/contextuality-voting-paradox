@@ -122,7 +122,7 @@ The variants are those that were at hand, and all of them keep approval ballots,
 
 ## 7. What is not shown
 
-- **Worst cases.** The searches are short, from one start, with 31 voters. No bound on the loss of any variant is proved beyond Proposition 3.
+- **Worst cases.** The searches are short, from one start, with 31 voters. For the variant that answers the latest poll only, a family of electorates with k candidates loses 1 − 2/k per voter where the maximal lottery loses nothing, so it has no bound beyond the 1 − 1/n that Proposition 3 gives; the maximal lottery itself loses at most one half (*Bounds on the Loss from Rankings*, Propositions 2 and 4). For the other variants no bound is proved beyond Proposition 3.
 - **The size of the electorate** in the sampled play, and noise of other kinds.
 - **Why the weights lock.** Proposition 2 explains the lock for an independent challenger. For voters who weigh a candidate against a mixture the lock is computed and not explained.
 - **The limits of the cycling plays.** For the latest poll they are the cycles of the map that sends a leader to the candidate beating it by most; for the other variants that neither converge nor lock, what the frequencies are was not examined.
