@@ -55,7 +55,20 @@ Whether any of these already exists elsewhere was not searched.
   (Barasz et al. 2014†). A bounded version holds for proofs up to a length
   bound (Critch†). Simulation-based variants:
   [Oesterheld et al.](https://arxiv.org/abs/2412.14570).
-- **Status.** Lean proof [not found]. Löb, Critch and this literature are not
+- **Further sources** (read as abstracts only). The ε-grounded Fair Bot
+  cooperates with probability ε and otherwise runs the other program and copies
+  it; paired with a proof-based Fair Bot it is still a cooperative equilibrium
+  ([Oesterheld 2022](https://arxiv.org/abs/2211.05057)). Designs expected to
+  cooperate can defect and the reverse, with ten open problems
+  ([Critch, Dennis and Russell 2022](https://arxiv.org/abs/2208.07006)). Payor's
+  lemma read for a group, with x as "everyone cooperates"
+  ([post](https://www.lesswrong.com/posts/iCDBQtby4L2fZ7yns/payor-s-lemma-in-natural-language)).
+  An invitation to mathematicians with open problems by field, cooperation
+  among them ([Levine 2026](https://arxiv.org/abs/2609.15289)).
+- **Status.** A Lean 4 model of the prisoner's dilemma with bots and proofs
+  exists as a thesis project
+  ([repository](https://github.com/ColombanD/open-source-game-theory); what it
+  proves was not checked). No Lean proof was found before that. Löb, Critch and this literature are not
   cited here; *Walls and Strategy* cites Tennenholtz only.
 - **Connection (interpretation).** *Walls and Strategy*, Lemma 2, is the
   diagonal: no strategist is right against every opponent that can run it.
@@ -69,6 +82,17 @@ Whether any of these already exists elsewhere was not searched.
   argues, without proof, that with several cooperative outcomes the equilibrium
   selected depends on the proof-length budget. That is a statement about game
   forms with three or more outcomes, the setting of thread D.
+- **Two questions of our own.** (a) *The default when computation runs out.*
+  Every participant is bounded, so each needs a default. Cooperating whenever
+  the other is too costly to model rewards being costly to model. The
+  alternative to examine: cooperate by default only with a small probability
+  of one's own choosing, defect when the bound is reached because of the
+  other, and accept a proof, which a weaker party can check without being able
+  to find it. (b) *Voting.* Sincerity cannot be read off a ballot, but it can
+  be a checkable property of the rule that produces the ballot: the rule does
+  not look at polls or at others' ballots. "I vote sincerely if I can verify
+  that your rule does" would then be the conditional cooperator of an
+  election. (Both are interpretation; neither is worked out.)
 
 ### 2.2 Aggregation under disagreeing beliefs, placed by level (T2)
 
