@@ -27,8 +27,17 @@ margin game would maximise, and r is the sum of the two highest scores.
    Proposition 6 at every round and in windows from every seventh round, with
    ties by a fixed order or at random, and the margins against the lottery of
    past leaders times the square root of the number of rounds.
+6. Rounds, any number of candidates in strong components of one and three
+   (Proposition 7): margins with the components in order, the higher beating
+   the lower, odd margins up to 9; ties at random.  At every round: the lead
+   passes only to a candidate that beats the leader and never to a lower
+   component; r rises by at most 2 mu during one lead; every candidate's
+   deficit is at most 2 mu times the rounds since it last led; the deficits
+   of a component of three weighted by its maximal lottery do not fall in a
+   round led within it.  The largest total rise of the handicaps and the
+   largest t g_x(t), both over sqrt(t).
 
-Needs numpy and scipy (for the maximal lottery in part 3).  About four minutes.
+Needs numpy and scipy (for the maximal lottery in parts 3 and 6).  About six minutes.
 """
 from fractions import Fraction as F
 import itertools
@@ -332,9 +341,117 @@ def part5():
             print('   cycle %d,%d,%d  T=%7d  max w/sqrt(t)=%.2f  max sqrt(t) g=%.2f  checks %s'
                   % (al, be, ga, T, wmax, gmax, ok))
 
+
+def layered(sizes, rng, mu=9):
+    """Odd margins up to mu on components of the given sizes (1 or 3, a cycle), in order:
+    every member of an earlier component beats every member of a later one."""
+    m = sum(sizes)
+    M = [[0] * m for _ in range(m)]
+    comp = []
+    start = 0
+    for c, k in enumerate(sizes):
+        idx = list(range(start, start + k))
+        comp += [c] * k
+        start += k
+        if k == 3:
+            for x, y in ((idx[0], idx[1]), (idx[1], idx[2]), (idx[2], idx[0])):
+                v = rng.randrange(1, mu + 1, 2)
+                M[x][y], M[y][x] = v, -v
+    for x in range(m):
+        for y in range(m):
+            if comp[x] < comp[y]:
+                v = rng.randrange(1, mu + 1, 2)
+                M[x][y], M[y][x] = v, -v
+    return M, comp
+
+
+def layered_rounds(M, comp, Z0, T, rng):
+    """Checks the steps of Proposition 7 at every round; returns the checks and the largest
+    total rise of the handicaps and largest t g_x(t), over sqrt(t), for t >= 100."""
+    m = len(M)
+    mu = max(abs(v) for row in M for v in row)
+    P = {}
+    for c in set(comp):
+        idx = [x for x in range(m) if comp[x] == c]
+        if len(idx) == 3:
+            P[c] = dict(zip(idx, maximal_lottery([[M[x][y] for y in idx] for x in idx])))
+    Z = list(Z0)
+    U = [0] * m
+    rho = [0] * m
+    lam = [0] * m
+    last = [None] * m
+    ok = True
+    r_prev = L_prev = r_lead = psi_prev = a0 = None
+    worst = 0.0
+    for t in range(T + 1):
+        key = [rng.random() for _ in range(m)]
+        idx = sorted(range(m), key=lambda y: (-Z[y], key[y]))
+        L, R = idx[0], idx[1]
+        r = Z[L] + Z[R]
+        if r_prev is not None:
+            ok &= r >= r_prev
+            rho[L_prev] += r - r_prev
+            if L != L_prev:
+                ok &= M[L][L_prev] > 0 and comp[L] <= comp[L_prev]
+        if L != L_prev:
+            if L_prev is not None:
+                lam[L_prev] += r - 2 * Z[L_prev]
+            lam[L] += 2 * Z[L] - r
+            r_lead = r
+        ok &= r - r_lead <= 2 * mu
+        last[L] = t
+        for x in range(m):
+            if last[x] is not None and x != L:
+                ok &= r - 2 * Z[x] <= 4 * mu * (t - last[x])
+        c = comp[L]
+        if c in P:
+            psi = sum(p * (0 if x == L else r - 2 * Z[x]) for x, p in P[c].items())
+            if psi_prev is not None and psi_prev[0] == c and comp[L_prev] == c:
+                ok &= psi >= psi_prev[1] - 1e-9
+            psi_prev = (c, psi)
+        a2 = [(r - rho[x]) + lam[x] for x in range(m)]
+        if a0 is None:
+            a0 = a2
+        if t >= 100:
+            grow = sum(a2[x] - a0[x] for x in range(m)) / 2
+            worst = max(worst, grow / t ** 0.5, max(U) / t ** 0.5)
+        if t == T:
+            break
+        for x in range(m):
+            if x != L:
+                U[x] += M[x][L]
+        Z = [Z[x] + (M[L][R] if x == L else M[x][L]) for x in range(m)]
+        r_prev, L_prev = r, L
+    return ok, worst
+
+
+def part6():
+    rng = random.Random(7)
+    allok = True
+    worst = 0.0
+    n = 0
+    shapes = [(3, 1), (1, 3), (3, 3), (3, 1, 3), (1, 3, 1, 3), (3, 3, 3), (3, 1, 1, 3, 1)]
+    for sizes in shapes:
+        for _ in range(6):
+            M, comp = layered(sizes, rng)
+            Z0 = [rng.randint(-40, 40) for _ in M]
+            ok, w = layered_rounds(M, comp, Z0, 20000, rng)
+            allok &= ok
+            worst = max(worst, w)
+            n += 1
+    print('6. components of one and three, Proposition 7: %d plays of 20000 rounds with 4 to 9' % n)
+    print('   candidates, ties at random; every step holds:', allok)
+    print('   largest total rise of the handicaps or t g_x(t), over sqrt(t) (t >= 100): %.1f' % worst)
+    M, comp = layered((3, 3, 3), random.Random(1))
+    for T in (10**4, 10**5, 10**6):
+        ok, w = layered_rounds(M, comp, [0] * len(M), T, random.Random(2))
+        print('   nine candidates in three cycles, T=%7d: largest over sqrt(t) %.1f, checks %s' % (T, w, ok))
+
+
 if __name__ == '__main__':
     part1()
     part2()
     part3()
     part4()
     part5()
+    part6()
