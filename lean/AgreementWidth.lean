@@ -6,9 +6,9 @@ public import PowerLotteries
 @[expose] public section
 
 /-!
-# Agreement and width: when the mean alone is the zero lottery
+# Agreement and width: the zero lottery as a safe agreement, and when the mean alone is it
 
-*Agreement and Width* (`notes/agreement-and-width.md`), Proposition 3. Outcomes are the points of
+*Agreement and Width* (`notes/agreement-and-width.md`), Propositions 2 and 3. Outcomes are the points of
 a real inner product space, participant j has the ideal `p j` and all have the width `s`, with the
 utility `u s (p j) x = exp(−‖x − p_j‖²/(2s²))`. The zero lottery maximises the sum of the
 logarithms of the expected utilities; here lotteries are finitely supported, given by weights `w`
@@ -26,9 +26,23 @@ on points `t` (`nash`), and `MeanIsZero` says that the mean of the ideals is suc
   by Hoeffding's lemma (`ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero`) for
   the uniform draw of a participant.
 
+Proposition 2, for a finitely supported zero lottery q with weights `w` on points `t` (`IsZero`):
+
+* `zero_cond`, `zero_cond_eq`: the optimality condition `c(x) = (1/n) Σ_j u_j(x)/E_q u_j ≤ 1`
+  at every x, with equality on the support.
+* `centroid`: at a support point t, with `ω_j = u_j(t)/E_q u_j`, `Σ_j ω_j (t − p_j) = 0`, since
+  t maximises c and the derivative along the direction of that sum is minus its squared norm.
+* `rule_spec`, `rule_mean`: the rule `r(i | j) = w_i u_j(t_i)/E_q u_j` is a conditional
+  distribution for each participant, a uniformly drawn participant then draws `t i` with
+  probability `w i`, and the conditional mean of the ideal given `t i` is `t i`.
+* `zero_mean_and_convex`: so q has the mean μ, and for every convex f its expectation of f is at
+  most the average of f over the ideals, by Jensen's inequality at each support point. This is
+  the direction of Strassen's theorem that the note uses; Strassen's theorem itself is not needed
+  for finitely many points, since the rule is the coupling.
+
 Differences from the note. Lotteries are finitely supported, as in the note's computations; the
 note's zero lottery ranges over all lotteries. The note cites Hoeffding's lemma from memory; it
-is in Mathlib. Not here: Propositions 1 and 2 and the corollary of Section 2.
+is in Mathlib. Not here: Proposition 1 and the corollary of Section 2, which needs the Gaussian to be concave within one width of its centre.
 -/
 
 open Finset Real
@@ -288,5 +302,225 @@ theorem cov_le [DecidableEq V] [Nonempty V] {s : ℝ} (hs : 0 < s) (p : V → E)
     simpa using (hct.tendsto 0).mono_left nhdsWithin_le_nhds
   have := ge_of_tendsto hlim hev
   linarith
+
+/-! ### Proposition 2: the zero lottery is a safe agreement -/
+
+/-- A finite lottery is a zero lottery: no finite lottery has a larger sum of logarithms. -/
+def IsZero (s : ℝ) (p : V → E) {m : ℕ} (w : Fin m → ℝ) (t : Fin m → E) : Prop :=
+  (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ ∀ (m' : ℕ) (w' : Fin m' → ℝ) (t' : Fin m' → E),
+    (∀ i, 0 ≤ w' i) → ∑ i, w' i = 1 → nash s p w' t' ≤ nash s p w t
+
+/-- The expected utility of participant j under the lottery. -/
+noncomputable def eu (s : ℝ) (q : E) {m : ℕ} (w : Fin m → ℝ) (t : Fin m → E) : ℝ :=
+  ∑ i, w i * u s q (t i)
+
+omit [InnerProductSpace ℝ E] in
+lemma eu_pos (s : ℝ) (q : E) {m : ℕ} {w : Fin m → ℝ} {t : Fin m → E} (hw0 : ∀ i, 0 ≤ w i)
+    (hw1 : ∑ i, w i = 1) : 0 < eu s q w t := by
+  obtain ⟨i, hi⟩ : ∃ i, 0 < w i := by
+    by_contra hc; push Not at hc
+    have : ∑ i, w i ≤ 0 := sum_nonpos fun i _ => hc i
+    linarith
+  exact lt_of_lt_of_le (mul_pos hi (u_pos _ _ _))
+    (single_le_sum (fun k _ => mul_nonneg (hw0 k) (u_pos _ _ _).le) (mem_univ i))
+
+omit [InnerProductSpace ℝ E] in
+/-- **The optimality condition** for a zero lottery: `c(x) = (1/n) Σ_j u_j(x)/E_q u_j ≤ 1` at
+every outcome x. -/
+theorem zero_cond [DecidableEq V] {s : ℝ} {p : V → E} {m : ℕ} {w : Fin m → ℝ} {t : Fin m → E}
+    (hq : IsZero s p w t) (x : E) :
+    ∑ j, u s (p j) x / eu s (p j) w t ≤ Fintype.card V := by
+  obtain ⟨hw0, hw1, hmax⟩ := hq
+  set a : V → ℝ := fun j => eu s (p j) w t
+  have hapos : ∀ j, 0 < a j := fun j => eu_pos s (p j) hw0 hw1
+  let b : V → ℝ := fun j => u s (p j) x
+  have hfoc := PowerLotteries.foc a b hapos (fun ε hε => by
+    have hb : ∀ j, 0 < b j := fun j => u_pos s (p j) x
+    have hc : ∀ j, 0 < a j + ε * (b j - a j) := fun j => by
+      have e : a j + ε * (b j - a j) = (1 - ε) * a j + ε * b j := by ring
+      rw [e]
+      rcases eq_or_lt_of_le hε.2 with h1 | h1
+      · rw [h1]; simpa using hb j
+      · exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) (hapos j)) (mul_nonneg hε.1 (hb j).le)
+    have hmix := hmax (m + 1) (Fin.cons ε fun i => (1 - ε) * w i) (Fin.cons x t)
+      (fun i => by
+        refine Fin.cases ?_ (fun i => ?_) i
+        · simpa using hε.1
+        · simpa using mul_nonneg (by linarith [hε.2] : (0 : ℝ) ≤ 1 - ε) (hw0 i))
+      (by rw [Fin.sum_univ_succ]; simp [← mul_sum, hw1])
+    have e : nash s p (Fin.cons ε fun i => (1 - ε) * w i) (Fin.cons x t)
+        = ∑ j, log (a j + ε * (b j - a j)) := by
+      simp only [nash, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
+      refine sum_congr rfl fun j _ => ?_
+      congr 1; simp only [a, b, eu, mul_assoc, ← mul_sum]; ring
+    have e' : nash s p w t = ∑ j, log (a j) := rfl
+    rw [e, e'] at hmix
+    rw [← log_prod (fun j _ => (hc j).ne'), ← log_prod (fun j _ => (hapos j).ne')] at hmix
+    exact (log_le_log_iff (prod_pos fun j _ => hc j) (prod_pos fun j _ => hapos j)).1 hmix)
+  have e : ∀ j, (b j - a j) / a j = b j / a j - 1 := fun j => by field_simp [(hapos j).ne']
+  simp only [e, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one] at hfoc
+  linarith
+
+omit [InnerProductSpace ℝ E] in
+/-- On the support of a zero lottery the condition holds with equality. -/
+theorem zero_cond_eq [DecidableEq V] {s : ℝ} {p : V → E} {m : ℕ} {w : Fin m → ℝ}
+    {t : Fin m → E} (hq : IsZero s p w t) (i : Fin m) (hi : 0 < w i) :
+    ∑ j, u s (p j) (t i) / eu s (p j) w t = Fintype.card V := by
+  have hw0 := hq.1; have hw1 := hq.2.1
+  have hE : ∀ j, 0 < eu s (p j) w t := fun j => eu_pos s (p j) hw0 hw1
+  -- the average of the condition over the lottery is exactly n
+  have havg : ∑ k, w k * ∑ j, u s (p j) (t k) / eu s (p j) w t = Fintype.card V := by
+    simp only [mul_sum]
+    rw [sum_comm]
+    have : ∀ j, ∑ k, w k * (u s (p j) (t k) / eu s (p j) w t) = 1 := fun j => by
+      simp only [← mul_div_assoc, ← sum_div]
+      exact div_self (hE j).ne'
+    simp [this]
+  by_contra hne
+  have hlt : ∑ j, u s (p j) (t i) / eu s (p j) w t < Fintype.card V :=
+    lt_of_le_of_ne (zero_cond hq _) hne
+  have : ∑ k, w k * ∑ j, u s (p j) (t k) / eu s (p j) w t < ∑ k, w k * (Fintype.card V : ℝ) :=
+    sum_lt_sum (fun k _ => mul_le_mul_of_nonneg_left (zero_cond hq _) (hw0 k))
+      ⟨i, mem_univ i, mul_lt_mul_of_pos_left hlt hi⟩
+  rw [← sum_mul, hw1, one_mul, havg] at this
+  exact lt_irrefl _ this
+
+/-- The derivative of a utility along a line. -/
+lemma hasDerivAt_u (s : ℝ) (q t v : E) :
+    HasDerivAt (fun τ : ℝ => u s q (t + τ • v)) (u s q t * (-(inner ℝ (t - q) v) / s ^ 2)) 0 := by
+  have e : (fun τ : ℝ => u s q (t + τ • v)) = fun τ => exp (-(‖t - q‖ ^ 2 + 2 * τ * inner ℝ (t - q) v
+      + τ ^ 2 * ‖v‖ ^ 2) / (2 * s ^ 2)) := by
+    funext τ
+    unfold u
+    have : t + τ • v - q = (t - q) + τ • v := by abel
+    rw [this, norm_add_sq_real, norm_smul, inner_smul_right, Real.norm_eq_abs, mul_pow, sq_abs]
+    ring_nf
+  rw [e]
+  have hin : HasDerivAt (fun τ : ℝ => -(‖t - q‖ ^ 2 + 2 * τ * inner ℝ (t - q) v
+      + τ ^ 2 * ‖v‖ ^ 2) / (2 * s ^ 2)) (-(inner ℝ (t - q) v) / s ^ 2) 0 := by
+    have h := ((((hasDerivAt_id (0 : ℝ)).const_mul (2 * inner ℝ (t - q) v)).const_add (‖t - q‖ ^ 2)).add
+      (((hasDerivAt_id (0 : ℝ)).pow 2).mul_const (‖v‖ ^ 2))).neg.div_const (2 * s ^ 2)
+    convert h using 1
+    · funext τ; simp; ring
+    · by_cases hs : s = 0
+      · simp [hs]
+      · field_simp; simp
+  have := (Real.hasDerivAt_exp _).comp 0 hin
+  convert this using 1
+  · rfl
+  · simp [u]
+
+/-- **The centroid condition.** At a point of the support of a zero lottery the weights
+`ω_j = u_j(t)/E_q u_j` satisfy `Σ_j ω_j (t − p_j) = 0`: the point is the mean of the ideals
+weighted by ω, and `Σ_j ω_j = n`. -/
+theorem centroid [DecidableEq V] {s : ℝ} (hs : 0 < s) {p : V → E} {m : ℕ} {w : Fin m → ℝ} {t : Fin m → E}
+    (hq : IsZero s p w t) (i : Fin m) (hi : 0 < w i) :
+    ∑ j, (u s (p j) (t i) / eu s (p j) w t) • (t i - p j) = 0 := by
+  set z := ∑ j, (u s (p j) (t i) / eu s (p j) w t) • (t i - p j)
+  -- along the line through t i in the direction z the condition has a maximum at t i
+  let g : ℝ → ℝ := fun τ => ∑ j, u s (p j) (t i + τ • z) / eu s (p j) w t
+  have hmax : IsLocalMax g 0 := Filter.Eventually.of_forall fun τ => by
+    simp only [g, zero_smul, add_zero]
+    rw [zero_cond_eq hq i hi]; exact zero_cond hq _
+  have hd : HasDerivAt g (∑ j, u s (p j) (t i) * (-(inner ℝ (t i - p j) z) / s ^ 2)
+      / eu s (p j) w t) 0 :=
+    HasDerivAt.fun_sum fun j _ => (hasDerivAt_u s (p j) (t i) z).div_const _
+  have h0 := hmax.hasDerivAt_eq_zero hd
+  have hzz : inner ℝ z z = ∑ j, (u s (p j) (t i) / eu s (p j) w t) * inner ℝ (t i - p j) z := by
+    simp only [z, sum_inner, inner_smul_left, RCLike.conj_to_real]
+  have : ∑ j, u s (p j) (t i) * (-(inner ℝ (t i - p j) z) / s ^ 2) / eu s (p j) w t
+      = -(inner ℝ z z) / s ^ 2 := by
+    rw [hzz, neg_div, sum_div, ← sum_neg_distrib]
+    exact sum_congr rfl fun j _ => by ring
+  rw [this] at h0
+  have : inner ℝ z z = 0 := by
+    have hs2 : s ^ 2 ≠ 0 := by positivity
+    field_simp at h0; linarith
+  exact inner_self_eq_zero.1 this
+
+/-- The rule of the proof of Proposition 2: given participant j, the point `t i` is drawn with
+probability `w i u_j(t i) / E_q u_j`. -/
+noncomputable def rule (s : ℝ) (p : V → E) {m : ℕ} (w : Fin m → ℝ) (t : Fin m → E) (j : V)
+    (i : Fin m) : ℝ := w i * u s (p j) (t i) / eu s (p j) w t
+
+omit [InnerProductSpace ℝ E] in
+/-- **Proposition 2, the signal.** The rule is a conditional distribution for each participant,
+and with a uniformly drawn participant the point drawn has the distribution q. -/
+theorem rule_spec [DecidableEq V] [Nonempty V] {s : ℝ} {p : V → E} {m : ℕ} {w : Fin m → ℝ} {t : Fin m → E}
+    (hq : IsZero s p w t) :
+    (∀ j i, 0 ≤ rule s p w t j i) ∧ (∀ j, ∑ i, rule s p w t j i = 1) ∧
+      ∀ i, (Fintype.card V : ℝ)⁻¹ * ∑ j, rule s p w t j i = w i := by
+  have hw0 := hq.1; have hw1 := hq.2.1
+  have hE : ∀ j, 0 < eu s (p j) w t := fun j => eu_pos s (p j) hw0 hw1
+  refine ⟨fun j i => div_nonneg (mul_nonneg (hw0 i) (u_pos _ _ _).le) (hE j).le,
+    fun j => ?_, fun i => ?_⟩
+  · simp only [rule, ← sum_div]; exact div_self (hE j).ne'
+  · rcases eq_or_lt_of_le (hw0 i) with h | h
+    · simp [rule, ← h]
+    · have := zero_cond_eq hq i h
+      simp only [rule, mul_div_assoc, ← mul_sum, this]
+      have : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+      field_simp
+
+/-- **Proposition 2, the conditional mean.** Given the point `t i` drawn, the mean of the ideal of
+the participant is `t i`: `Σ_j r(i|j) p_j / Σ_j r(i|j) = t i`. -/
+theorem rule_mean [DecidableEq V] {s : ℝ} (hs : 0 < s) {p : V → E} {m : ℕ} {w : Fin m → ℝ}
+    {t : Fin m → E} (hq : IsZero s p w t) (i : Fin m) (hi : 0 < w i) :
+    ∑ j, rule s p w t j i • p j = (∑ j, rule s p w t j i) • t i := by
+  have hc := centroid hs hq i hi
+  have e : ∀ j, rule s p w t j i = w i * (u s (p j) (t i) / eu s (p j) w t) := fun j => by
+    simp only [rule]; ring
+  simp only [e, ← smul_smul, ← smul_sum, sum_smul]
+  congr 1
+  rw [← sub_eq_zero, ← sum_sub_distrib]
+  rw [← neg_eq_zero, ← sum_neg_distrib]
+  convert hc using 2 with j
+  rw [smul_sub]; abel
+
+/-- **Proposition 2, the consequences.** A zero lottery has the mean μ, and it is less risky than
+the random ballot: for every convex function f, its expectation of f is at most the average of f
+over the ideals. -/
+theorem zero_mean_and_convex [DecidableEq V] [Nonempty V] {s : ℝ} (hs : 0 < s) {p : V → E}
+    {m : ℕ} {w : Fin m → ℝ} {t : Fin m → E} (hq : IsZero s p w t) :
+    ∑ i, w i • t i = mean p ∧ ∀ f : E → ℝ, ConvexOn ℝ Set.univ f →
+      ∑ i, w i * f (t i) ≤ (Fintype.card V : ℝ)⁻¹ * ∑ j, f (p j) := by
+  obtain ⟨hr0, hr1, hrw⟩ := rule_spec hq
+  set n : ℝ := (Fintype.card V : ℝ)
+  have hn : 0 < n := Nat.cast_pos.2 Fintype.card_pos
+  set r := rule s p w t
+  -- w i • t i = (1/n) Σ_j r j i • p j, at every i
+  have hpt : ∀ i, w i • t i = n⁻¹ • ∑ j, r j i • p j := fun i => by
+    rcases eq_or_lt_of_le (hq.1 i) with h | h
+    · have hz : ∀ j, r j i = 0 := fun j => by simp [r, rule, ← h]
+      simp [← h, hz]
+    · rw [rule_mean hs hq i h, smul_smul, ← hrw i]
+  refine ⟨?_, fun f hf => ?_⟩
+  · simp only [hpt, ← smul_sum]
+    rw [sum_comm]
+    simp only [← sum_smul, hr1, one_smul, mean, n]
+  · -- Jensen at each point, then exchange the sums
+    have hj : ∀ i, w i * f (t i) ≤ n⁻¹ * ∑ j, r j i * f (p j) := fun i => by
+      rcases eq_or_lt_of_le (hq.1 i) with h | h
+      · have hz : ∀ j, r j i = 0 := fun j => by simp [r, rule, ← h]
+        simp [← h, hz]
+      · have hsum : ∑ j, r j i = n * w i := by rw [← hrw i]; field_simp
+        have hpos : 0 < ∑ j, r j i := by rw [hsum]; positivity
+        set c := ∑ j, r j i
+        have hcvx := hf.map_sum_le (t := univ) (w := fun j => r j i / c) (p := p)
+          (fun j _ => div_nonneg (hr0 j i) hpos.le) (by rw [← sum_div]; exact div_self hpos.ne')
+          (fun j _ => Set.mem_univ _)
+        have ht : ∑ j, (r j i / c) • p j = t i := by
+          simp only [div_eq_inv_mul, ← smul_smul, ← smul_sum]
+          rw [rule_mean hs hq i h, smul_smul, inv_mul_cancel₀ hpos.ne', one_smul]
+        rw [ht] at hcvx
+        simp only [smul_eq_mul, div_mul_eq_mul_div, ← sum_div] at hcvx
+        rw [le_div_iff₀ hpos] at hcvx
+        rw [hsum] at hcvx
+        have : n * (w i * f (t i)) ≤ ∑ j, r j i * f (p j) := by linarith
+        rw [le_inv_mul_iff₀ hn]; exact this
+    calc ∑ i, w i * f (t i) ≤ ∑ i, n⁻¹ * ∑ j, r j i * f (p j) := sum_le_sum fun i _ => hj i
+      _ = n⁻¹ * ∑ j, f (p j) := by
+        rw [← mul_sum, sum_comm]
+        simp only [← sum_mul, hr1, one_mul]
 
 end AgreementWidth
