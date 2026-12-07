@@ -49,7 +49,7 @@ What this means for approval and plurality is in [Plurality and Approval](approv
 ## 5. Open questions
 
 1. Correlated uncertainty: Poisson populations, where Núñez (2010) finds a counterexample to the Condorcet consistency of approval; which condition of *Plurality and Approval*, Proposition 6, fails there?
-2. The walk away from the corner: a model of how the weights of ties follow from the tallies, and with it the self-confirming polls and the walk for arbitrary weights. With a continuum of voters and weights that depend continuously on the tallies, Brouwer's theorem would give a self-confirming poll for every profile; where it sits when there is no Condorcet winner is the question.
+2. The walk away from the corner: a model of how the weights of ties follow from the tallies, and with it the self-confirming polls and the walk for arbitrary weights. With a continuum of voters and weights that depend continuously on the tallies, Brouwer's theorem gives a self-confirming poll for every profile (*The Leader Rule with Memory as Fictitious Play*, Proposition 5); where it sits when there is no Condorcet winner is the question.
 3. The kind of ballot mistake (Section 3): which models of mistakes or of uncertainty about the tallies give (T), and how fast? With marks only uncounted, the walk of polls loses its guarantees (computed); what are all the equilibria of approval there?
 
 ## References
