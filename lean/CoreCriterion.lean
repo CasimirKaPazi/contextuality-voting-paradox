@@ -38,6 +38,9 @@ participant, and worth at least its call (`callLaw`) to each member of a group o
   groups of size `s` without `j`, each weakly preferred by the members to their random ballot,
   some individually rational behaviour in which the groups containing `j` call gives `j` exactly
   the endowment less `Σ (loss of L S to j relative to the random ballot of S) / C(n, s)`.
+  The largest loss is attained (`exists_worst`: the lotteries a group accepts form a closed
+  subset of the compact simplex), so the bound holds with the largest losses `δ(S, j)`
+  (`part3_max`).
 * **Part 2** (`part2`). Equivalent: (a) no group of two or more members can harm an outsider at
   one step; (b) under every individually rational behaviour, from every group, every participant
   values the outcome at least as much as the random ballot over the group; (c) under every
@@ -61,10 +64,7 @@ Differences from the note.
 * *Part 2 (c)* is stated for behaviours in which the groups containing `i` call, which is how the
   note defines `G_i` (i refuses every proposal and calls); (b) is over all individually rational
   behaviours. Since (c) implies (a), the two readings of `G_i = e_i` agree.
-* *Part 3* is stated for any choice of lotteries, so it gives the bound for the supremum of the
-  losses; that the largest loss `δ(S, j)` is attained (a minimum of a linear function over a
-  polytope) is not proved, and is not needed for the bound. It needs `s ≥ 2`, for the reason of
-  part 2 (a).
+* *Part 3* needs `s ≥ 2`, for the reason of part 2 (a).
 
 Not here: the formula for the floor itself (the linear program over all sizes at once), which the
 note leaves open, and the computations.
@@ -191,6 +191,34 @@ omit [Fintype X] in
 lemma rb_call (ideal : V → X) (T : Finset V) (hT : 2 ≤ T.card) (x : X) :
     avg T (fun k => rb ideal (T.erase k) x) = rb ideal T x :=
   avg_erase T _ hT
+
+/-- The lotteries that each member of `S` weakly prefers to the random ballot over `S`. -/
+def Acceptable (U : V → X → ℝ) (ideal : V → X) (S : Finset V) (L : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ L x) ∧ ∑ x, L x = 1 ∧ ∀ m ∈ S, avg S (fun k => U m (ideal k)) ≤ eu L (U m)
+
+omit [DecidableEq V] in
+/-- **The largest loss is attained.** Among the lotteries a nonempty group accepts there is one
+worst for a given utility: they form a closed subset of the simplex, which is compact, and the
+expected utility is continuous. -/
+theorem exists_worst (U : V → X → ℝ) (ideal : V → X) (S : Finset V) (hS : S.Nonempty)
+    (u : X → ℝ) : ∃ L, Acceptable U ideal S L ∧
+      ∀ L', Acceptable U ideal S L' → eu L u ≤ eu L' u := by
+  have hcont : ∀ f : X → ℝ, Continuous fun L : X → ℝ => eu L f := fun f => by
+    unfold eu; fun_prop
+  have hclosed : IsClosed {L : X → ℝ | Acceptable U ideal S L} := by
+    simp only [Acceptable, Set.ofPred_and, Set.ofPred_forall]
+    exact (isClosed_iInter fun x => isClosed_le continuous_const (continuous_apply x)).inter
+      ((isClosed_eq (continuous_finsetSum _ fun x _ => continuous_apply x) continuous_const).inter
+        (isClosed_biInter fun m _ => isClosed_le continuous_const (hcont _)))
+  have hsub : {L : X → ℝ | Acceptable U ideal S L} ⊆ Set.Icc 0 1 := fun L hL =>
+    ⟨fun x => hL.1 x, fun x => by
+      have := Finset.single_le_sum (fun y _ => hL.1 y) (Finset.mem_univ x)
+      rw [hL.2.1] at this; exact this⟩
+  have hK := IsCompact.of_isClosed_subset isCompact_Icc hclosed hsub
+  obtain ⟨L, hL, hmin⟩ := hK.exists_isMinOn
+    ⟨rb ideal S, fun x => rb_nonneg ideal S x, rb_sum ideal S hS, fun m _ => by rw [eu_rb]⟩
+    (hcont u).continuousOn
+  exact ⟨L, hL, fun L' hL' => hmin hL'⟩
 
 /-- The average of `M` over the subgroups of `T` of size `s`. -/
 noncomputable def avgP (s : ℕ) (M : Finset V → X → ℝ) (T : Finset V) : X → ℝ :=
@@ -406,6 +434,31 @@ theorem part3 (U : V → X → ℝ) (ideal : V → X) (j : V) (s : ℕ) (hs : 2 
     by_cases h : j ∈ S
     · simp [M, h, eu_rb]
     · simp [M, h]
+
+/-- **The criterion, part 3, with the largest losses.** Let every group of size `s` without `j`
+agree on a lottery worst for `j` among those its members accept (`exists_worst`); then some
+individually rational behaviour, in which the groups containing `j` call, gives `j` the endowment
+less the sum of the largest losses `δ(S, j)`, divided by `C(n, s)`. -/
+theorem part3_max (U : V → X → ℝ) (ideal : V → X) (j : V) (s : ℕ) (hs : 2 ≤ s)
+    (hsn : s ≤ Fintype.card V) :
+    ∃ L : Finset V → X → ℝ,
+      (∀ S : Finset V, S.card = s → j ∉ S → Acceptable U ideal S (L S) ∧
+        ∀ L', Acceptable U ideal S L' → eu (L S) (U j) ≤ eu L' (U j)) ∧
+      ∃ R, IR U ideal R ∧ (∀ T : Finset V, j ∈ T → 2 ≤ T.card → R T = callLaw R T) ∧
+        eu (R univ) (U j) = avg univ (fun k => U j (ideal k))
+          - (∑ S ∈ (univ.powersetCard s).filter (fun S => j ∉ S),
+              (avg S (fun k => U j (ideal k)) - eu (L S) (U j)))
+            / ((Fintype.card V).choose s : ℝ) := by
+  classical
+  have hw : ∀ S : Finset V, ∃ L, S.card = s → j ∉ S → Acceptable U ideal S L ∧
+      ∀ L', Acceptable U ideal S L' → eu L (U j) ≤ eu L' (U j) := fun S => by
+    by_cases hS : S.card = s
+    · obtain ⟨L, hL⟩ := exists_worst U ideal S (Finset.card_pos.1 (by omega)) (U j)
+      exact ⟨L, fun _ _ => hL⟩
+    · exact ⟨0, fun h => absurd h hS⟩
+  choose L hL using hw
+  exact ⟨L, hL, part3 U ideal j s hs hsn L (fun S hS hj => (hL S hS hj).1.1)
+    (fun S hS hj => (hL S hS hj).1.2.1) (fun S hS hj => (hL S hS hj).1.2.2)⟩
 
 /-- **The criterion, part 2.** With finitely many participants and outcomes the following are
 equivalent: (a) no group of two or more can harm an outsider at one step; (b) under every
