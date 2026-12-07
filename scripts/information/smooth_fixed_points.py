@@ -22,9 +22,18 @@ two, and is self-confirming if the replies reproduce it.
    maximal lottery, and utility lost per voter by the leader, by that lottery
    and by the maximal lottery.
 3. One cycle as beliefs sharpen.
+4. The pivot lottery (Section 6 of the note): with uniform values, at every
+   fixed point found on random electorates without a Condorcet winner, q is
+   defined by P(x ties y) proportional to q_x q_y; checked that every expected
+   tally of the poll is 1/2 + g_x(q) / (2 (1 - q_x)), with g_x(q) the margin of
+   x against q as a share; how far q is from the maximal lottery as s grows,
+   separately for fixed points with three candidates in contention and with
+   one out (smallest q below 0.02), and whether the leader has the largest q
+   and the largest weight in the maximal lottery.  The limit shares
+   p_z / (p_x + p_z) against the cycle of part 3.
 
 Needs numpy and scipy.  Run: python3 smooth_fixed_points.py [electorates per
-cell, default 60]; about ten minutes.
+cell, default 60]; about a quarter of an hour.
 """
 import itertools
 import sys
@@ -226,9 +235,54 @@ def part3(rng):
                      st, np.abs(ev).max()))
 
 
+def pivot_lottery(t, C):
+    """q with P(x ties y) proportional to q_x q_y."""
+    lg = {k: log_tie(t, C, *k) for k in ((0, 1), (1, 2), (0, 2))}
+    gab, gbc, gac = (np.exp(lg[k] - lg[(0, 1)]) for k in ((0, 1), (1, 2), (0, 2)))
+    q = np.array([np.sqrt(gab * gac / gbc), np.sqrt(gab * gbc / gac), np.sqrt(gbc * gac / gab)])
+    return q / q.sum()
+
+
+def part4(rng, nprof=20):
+    print('4. the pivot lottery q, uniform values, %d electorates on six rankings without a Condorcet winner' % nprof)
+    ab = np.ones((6, 2))
+    profs = []
+    while len(profs) < nprof:
+        w = rng.dirichlet(np.ones(6))
+        M = margins(w)
+        p = maximal_lottery(M)
+        if p.min() > 1e-3:
+            profs.append((w, M, p))
+    for s in (20, 85, 1000, 20000):
+        err = 0.0
+        three, out = [], []
+        lq = lp = n = 0
+        for w, M, p in profs:
+            for x in fixed_points(w, s, ab, rng, starts=10):
+                P = poll(w, x)
+                T = A @ P
+                t, C = belief(P, s)
+                q = pivot_lottery(t, C)
+                err = max(err, np.abs(0.5 + (M @ q) / (2 * (1 - q)) - T).max())
+                (out if q.min() < 0.02 else three).append(np.abs(q - p).max())
+                lead = int(np.argmax(t))
+                lq += lead == int(np.argmax(q))
+                lp += lead == int(np.argmax(p))
+                n += 1
+        f = lambda v: '%d, median %.3f, largest %.3f' % (len(v), np.median(v), max(v)) if v else '0'
+        print('   s=%-6d %d fixed points; identity error %.1e; |q - p| with three in contention: %s;'
+              % (s, n, err, f(three)))
+        print('            with one out: %s; leader has the largest q %d, the largest p %d' % (f(out), lq, lp))
+    w = cycle_weights(4 / 9, 3 / 9, 2 / 9)
+    p = maximal_lottery(margins(w))
+    lim = [p[r[2]] / (p[r[0]] + p[r[2]]) for r in ((0, 1, 2), (1, 2, 0), (2, 0, 1))]
+    print('   cycle 4, 3, 2 of 9: limit shares p_z/(p_x+p_z) =', np.round(lim, 4))
+
+
 if __name__ == '__main__':
     rng = np.random.default_rng(1)
     np.set_printoptions(suppress=True)
     part1(rng)
     part3(rng)
+    part4(rng)
     part2(rng, int(sys.argv[1]) if len(sys.argv) > 1 else 60)

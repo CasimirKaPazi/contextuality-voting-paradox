@@ -1,6 +1,6 @@
 # Self-Confirming Polls as Fixed Points
 
-*Working note, part of [Strategic Information](README.md). The notes of this folder approximate a self-confirming poll by a poll at which the walk of polls comes to rest. A self-confirming poll exists in a smooth model of beliefs for every profile (*The Leader Rule with Memory as Fictitious Play*, Proposition 5), and the first key question of the roadmap asks where it lies, above all when there is no Condorcet winner, and how it compares with the maximal lottery. This note computes self-confirming polls of approval voting with three candidates directly, as fixed points, in a version of the smooth model that needs no sampling. Everything is computed (`scripts/information/smooth_fixed_points.py`); the reading in Section 5 is interpretation. The findings are for this model, three candidates and the electorates drawn; the fixed points are found from random starts, so those found need not be all.*
+*Working note, part of [Strategic Information](README.md). The notes of this folder approximate a self-confirming poll by a poll at which the walk of polls comes to rest. A self-confirming poll exists in a smooth model of beliefs for every profile (*The Leader Rule with Memory as Fictitious Play*, Proposition 5), and the first key question of the roadmap asks where it lies, above all when there is no Condorcet winner, and how it compares with the maximal lottery. This note computes self-confirming polls of approval voting with three candidates directly, as fixed points, in a version of the smooth model that needs no sampling. Sections 2 to 4 are computed (`scripts/information/smooth_fixed_points.py`); the reading in Section 5 is interpretation. Section 6 proves an identity that holds at every self-confirming poll when values are uniform, and that says where the maximal lottery enters as beliefs sharpen: as the voters' belief about which two candidates will tie. The identity and its corollary are checked in Lean (`lean/PivotLottery.lean`). The findings are for this model, three candidates and the electorates drawn; the fixed points are found from random starts, so those found need not be all.*
 
 ## 1. The model
 
@@ -89,16 +89,55 @@ Whether play reaches the resting point is a separate matter, and it turns on mem
 
 In utility nothing here speaks for the maximal lottery as a level below which strategic play cannot fall: the self-confirming polls are on average at or above it and in single electorates below it, by up to 0.20 per voter for the leader.
 
-## 6. What is not shown
+## 6. The pivot lottery
+
+The thresholds of Section 1 depend on the three probabilities of a tie on top only through their ratios. Any three positive numbers can be written as c·q_a q_b, c·q_b q_c and c·q_c q_a for one lottery q with full support and one c > 0, by q_a proportional to √(P(a ties b) P(a ties c) / P(b ties c)) and so on. Call q the *pivot lottery* of a poll: the ties are as likely as if the two front-runners were drawn independently from q. Write s(x ≻ y) for the share of voters who prefer x to y, and g_x(q) = Σ_y q_y (s(x ≻ y) − s(y ≻ x)) for the margin of x against q as a share.
+
+**Proposition 1 (the tallies at a poll).** Let the values be uniform, and let the weights on the six rankings be any. If the voters reply to beliefs with pivot lottery q, the tally of every candidate x is
+
+  T_x = 1/2 + g_x(q) / (2(1 − q_x)).
+
+At a self-confirming poll these are the tallies of the poll itself. *(Proved here; checked at every fixed point found in part 4 of the script, to within 10⁻¹⁴.)*
+
+*Proof.* A voter ranking x, y, z approves y when v is above P(x ties y) / (P(x ties y) + P(y ties z)) = q_x / (q_x + q_z), so with uniform values a share q_z / (q_x + q_z) of that ranking approves y. Take x = a. The tally of a is the weight of the two rankings that put a first, plus the share q_c / (q_b + q_c) of b a c and the share q_b / (q_b + q_c) of c a b. Multiplied by q_b + q_c, this is q_b (w_abc + w_acb + w_cab) + q_c (w_abc + w_acb + w_bac) = q_b s(a ≻ b) + q_c s(a ≻ c). Since s(a ≻ y) − s(y ≻ a) = 2 s(a ≻ y) − 1, that is (q_b + q_c)/2 + g_a(q)/2. ∎
+
+**Corollary 2.** Under the assumptions of Proposition 1:
+
+1. Σ_x q_x (1 − q_x)(T_x − 1/2) = 0. So 1/2 lies between the smallest and the largest tally.
+2. If the tallies lie within Δ of each other, no candidate has a margin against q larger than 2Δ in absolute value: the pivot lottery is a maximal lottery up to 2Δ.
+3. Let self-confirming polls have tallies that approach a tie of all three, and let the maximal lottery p be unique with full support (as it is when there is no Condorcet winner and no margin is zero). Then their pivot lotteries approach p, every tally approaches 1/2, and the share of the ranking x, y, z that approves y approaches p_z / (p_x + p_z).
+4. If instead q_y / q_z tends to 0 along self-confirming polls, the tallies of x and z approach s(x ≻ z) and s(z ≻ x): the poll becomes the two-way race between x and z, decided by their majority comparison.
+
+*(Proved here, from Proposition 1. In the cycle of Section 2 the limit shares of 3 are 0.375, 0.833 and 0.25, against 0.37, 0.83 and 0.25 computed at s = 400,000.)*
+
+*Proof.* (1) Σ_x q_x g_x(q) = 0, the margins being skew-symmetric; multiply Proposition 1 by q_x (1 − q_x) and sum. (2) By (1), every |T_x − 1/2| is at most Δ, and |g_x(q)| = 2(1 − q_x)|T_x − 1/2|. (3) By (2) every limit point of the pivot lotteries has no positive margin against any candidate, so it is p. The shares follow from the proof of Proposition 1 by continuity. (4) T_x − 1/2 = (q_y m_xy + q_z m_xz) / (2(q_y + q_z)), with m the margins as shares, tends to m_xz / 2. ∎
+
+So in the limit of sharp beliefs the self-confirming polls in which all three candidates stay in contention have the maximal lottery in a definite place. It is not the outcome, and not the lottery of winners of Section 2. It is the voters' belief about which two candidates will tie: P(x ties y) becomes proportional to p_x p_y. The common tally is exactly one half, and the replies of each ranking are fixed by p alone. This is why the computations of Sections 2 and 3 found the shares and the lottery of winners approaching limits while the tallies tie.
+
+**What is computed.** On 20 electorates with weights on all six rankings and no Condorcet winner (part 4 of the script), every fixed point found has three candidates in contention at s = 20 and 85. At s = 1000 and 20,000, 6 of 20 have one candidate out (smallest q below 0.02), in the sense of 4. For the others the distance of q from p falls from a median of 0.30 at s = 20 to 0.03 at s = 20,000, as 3 requires. The leader has the largest q in 15 to 18 of the 20 fixed points, and the largest weight in the maximal lottery in 4, 8, 16 and 19 as s grows. That the leader is the candidate with the largest q is not proved. Together with 3 it would explain why the leader is, with sharp beliefs, the candidate with the largest weight in the maximal lottery. It depends on how the normal densities of ties order the candidates, which the identity does not reach.
+
+That stable equilibria of approval with three candidates leave one candidate out of contention is a theorem in Poisson games (Durand, Macé and Núñez†, cited from the abstract). The model here is a different one, and has fixed points of both kinds. The pivot lottery and Proposition 1 were not found in the literature searched.
+
+## 7. What is not shown
 
 - **All fixed points.** They are found by a root finder from 25 random starts.
 - **Other beliefs.** The beliefs are normal with the moments of a Dirichlet distribution; ties of three candidates are left out, and a ballot is valued as if it were small against the distances between the tallies.
 - **Finite electorates,** where indifferent voters have to divide, and the electorates of *The Smooth Model across Methods*.
 - **More than three candidates, and other methods.** For plurality the corner has a self-confirming poll for every pair of candidates of which one beats the other, and several fixed points are to be expected; this was not computed.
-- **The limit of sharp beliefs.** That the tallies approach a tie of three and the lottery of winners a limit is seen in one example. What the limit is, and why the leader is the candidate with the largest weight in the maximal lottery, was not examined.
+- **The limit of sharp beliefs, in part.** For uniform values and fixed points with three candidates in contention the limit of the tallies and of the shares is proved (Section 6). Not shown: that the fixed points have limits at all; which of the two kinds of Corollary 2 occurs; the limit of the lottery of winners, which depends on the normal densities and not only on q; why the leader has the largest q; and values that are not uniform, where the shares are not 1 minus the thresholds and the identity fails.
 - **Worst cases.** The largest losses are the largest among sixty electorates per cell.
 - **The walk beyond stability.** Where it goes when the fixed point is unstable was not computed.
 
+## For Lean
+
+`lean/PivotLottery.lean` checks Proposition 1 for any weights on the six rankings and any pivot lottery with full support (`tally_a`, `tally_b`, `tally_c`), the writing of three positive tie probabilities as products (`pivot_exists`) with the thresholds q_x / (q_x + q_z) (`threshold`), and Corollary 2 (1) and (2) (`weighted_zero`, `margin_bound`). Corollary 2 (3) and (4) are limits and are not checked.
+
 ## Computations
 
-`scripts/information/smooth_fixed_points.py`.
+`scripts/information/smooth_fixed_points.py`; part 4 for Section 6.
+
+## References
+
+Entries marked † are cited from the abstract and not checked against the full text.
+
+- Durand, F., Macé, A. and Núñez, M. Analysis of approval voting in Poisson games. Working paper, halshs-03162184. †
