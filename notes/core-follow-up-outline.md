@@ -58,7 +58,7 @@ Appendix: the computations, with scripts and the settings of every table.
 - the martingale and the decomposition of holdings (both also checked in Lean);
 - the rational floor as a linear program;
 - the theorem for one dimension (also checked in Lean) and the proposition on concave loss;
-- the criterion for the floor to equal the endowment, by linear programming duality, with the bound of a single layer of groups, and the two propositions on squared distance and on pairs under distance (the second by Ptolemy's inequality, also checked in Lean);
+- the criterion for the floor to equal the endowment, by linear programming duality, with the bound of a single layer of groups (also checked in Lean, for groups of two or more members), and the two propositions on squared distance and on pairs under distance (the second by Ptolemy's inequality, also checked in Lean);
 - the mean of the peaks on a line (also checked in Lean, for the members; corrected for participants outside a group whose peak lies between the members' peaks next to its mean);
 - the mean rule beyond the line (also checked in Lean);
 - safe agreements as poolings (parts 1 and 2 also checked in Lean);
