@@ -67,8 +67,15 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 **4. A formal statement of "a process without a fixed end".** (T3) The thesis calls alignment an open-ended process, and nothing here states what that means. T3 is set aside until the question is well posed; it is listed here because the constructive half is incomplete without it.
 
+**5. Cooperation between agents that can read each other's reasoning.** (steps 1 to 3, turned constructive; T6) The models here take every participant at their most self-interested (Section 3, "Whom the argument reaches"). What participants do who act by seeking agreement, and who resist those who do not, is not modelled, and this is where it could be. Outside results show that programs which read each other can cooperate in a single prisoner's dilemma without being exploitable, by Löb's theorem (`lean-targets.md`, Section 2.1). The construction is the diagonal of step 1 closing into a fixed point instead of a contradiction (*The Switch Between Fixed Point and No Fixed Point*). Missing: both faces on shared definitions, so that the hypothesis which separates them is visible; how much each party must be able to check of the other, which is the question of the weakest observer again (*When the Refusal of Takeover Is Forced*, Corollary 4); and whether the conduct "cooperate with whoever cooperates, be exploitable by no one" can be stated for the procedures of this repository and not only for two-player games. First step: the Lean file proposed in `lean-targets.md`, Section 2.1, with the diagonal lemma and the cooperation result side by side.
+
+**6. What a majority can ask for under consent.** (step 7) *An important lead.* In the prisoner's dilemma put to a vote, consent above the random ballot reaches cooperation for certain only up to a threshold share of the larger side; above it the agreements let the larger side defect with some probability, and the smaller side still keeps its share (*When the Refusal of Takeover Is Forced*, Proposition 8). So size still counts under consent, but only above the floor. To follow up: the same for two sides with any payoffs, as the set of acceptable agreements depending on the share; which agreement each bargaining rule picks from it and how fast the larger side's gain grows; whether that gain has a bound that does not depend on the game; and the reading in terms of holdings, the endowment plus surpluses (*CORE and the Formal Results*, Section 3a), and of groups that decide and send delegates (*Consent across Levels of Delegation*). First step: closed forms in the dilemma for two bargaining rules as functions of the share.
+
+**7. Three sides, any two of which outnumber the third.** (steps 4, 6 and 7) With two sides the larger one is a majority by itself. With three sides of which any two outnumber the third, majorities are coalitions and can cycle: if A prevails over B, then B can help C prevail over A. A side's threat then reaches beyond its own size. Does this change what each side can ask for: under majority, where a cycle leaves no resting point; under the random ballot; and under consent, where Proposition 8 gives the two-sided answer? In hand: blocs of two (*When the Refusal of Takeover Is Forced*, Section 2); what coalitions of each size can force on reports (*Where Strategic Reports Can Rest*). The question grows quickly, so it should be kept to three sides and one symmetric game. Which game is the first thing to settle: three dilemmas between the pairs, or one game of contributions among the three, lead to different models, and none is fixed yet.
+
 ### Can be finished soon
 
+- **Key question 6, first step.** The closed forms in the dilemma.
 - **T1.** Its two open points: a precedent for the reading in Tarski's sense, and whether the barrier against rational others survives composition.
 - **T2.** Placing Balinski and Young, where a linear program on their counterexample would decide between levels 1 and 2; Mongin's case with the strong Pareto condition, which needs a finite set of acts written as a scenario.
 - **T5.** The remaining computation on small cases of how manipulable each fallback is.
@@ -77,7 +84,7 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 ### Longer, or open-ended
 
-- **Key questions 1 and 3**, and what remains of 2.
+- **Key questions 1, 3, 5 and 7**, what remains of 2, and the general form of 6.
 - **T2.** Level-2 obstructions beyond loops; which part of a symmetry a merging removes.
 - **T4.** Order and bracketing of participants (the conjecture of *A Ladder of Lost Properties*); the drift of an assembly under delegation, as a quantity.
 - **T6.** The remaining tight forms; randomised strategists; the call game with a proposed outcome.
