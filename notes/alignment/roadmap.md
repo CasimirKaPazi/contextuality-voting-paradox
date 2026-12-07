@@ -81,7 +81,7 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 - **T2.** Placing Balinski and Young, where a linear program on their counterexample would decide between levels 1 and 2; Mongin's case with the strong Pareto condition, which needs a finite set of acts written as a scenario.
 - **T5.** The remaining computation on small cases of how manipulable each fallback is.
 - **T7.** The first step: the existing measures compared on common examples.
-- **Lean.** Proposition 7 of *When the Refusal of Takeover Is Forced* (majority as an agreement) is small and not formalised; the tables on blocs could be checked as decidable statements.
+- **Lean.** The tables on blocs of *When the Refusal of Takeover Is Forced* could be checked as decidable statements.
 
 ### Longer, or open-ended
 

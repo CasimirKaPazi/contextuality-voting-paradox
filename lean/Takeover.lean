@@ -13,6 +13,11 @@
     side of j at half of them. `prop1`: so every voter other than j does
     better under majority rule. Positions that are independent and equally
     likely are counted as profiles.
+  * `card_winR`, `prop7` (Proposition 7): under the random ballot a voter is on
+    the winning side with probability 1/2 + 1/(2n), counted over pairs of a
+    drawn voter and a profile, and for n ≥ 3 this is strictly less than under
+    majority, since 4^k < (2k + 1) C(2k, k)
+    (`Nat.four_pow_le_two_mul_self_mul_centralBinom`).
   * `others_le` (Proposition 2, the counting argument): if voters other than j
     score strictly higher under the rule of j, they are at most n − 4.
     `better_le`: with j at most max(1, n − 3). `prop2`: for n ≤ 5 they are no
@@ -193,6 +198,53 @@ theorem prob_winM {k : ℕ} (hV : Fintype.card V = 2 * k + 1) (i : V) :
   push_cast
   rw [pow_succ]
   field_simp
+
+/-- Voter i on the winning side under the random ballot: pairs of a drawn voter and a profile in
+which i has the side of the drawn voter. -/
+def winR (i : V) : Finset (V × (V → Bool)) := univ.filter fun p => p.2 i = p.2 p.1
+
+/-- Under the random ballot voter i is on the winning side at 2^n + (n − 1) 2^(n−1) of the n 2^n
+pairs of a drawn voter and a profile. -/
+theorem card_winR (i : V) :
+    2 * (winR i).card = 2 * 2 ^ Fintype.card V + (Fintype.card V - 1) * 2 ^ Fintype.card V := by
+  have hsplit : (winR i).card = ∑ d, (winD d i).card := by
+    rw [winR, card_filter, Fintype.sum_prod_type]
+    exact sum_congr rfl fun d _ => by rw [winD, card_filter]
+  rw [hsplit, ← add_sum_erase _ _ (mem_univ i), mul_add, mul_sum]
+  have hi : (winD i i).card = 2 ^ Fintype.card V := by
+    simp [winD, card_univ]
+  rw [hi, sum_congr rfl fun d hd => card_winD (Ne.symm (ne_of_mem_erase hd)), sum_const,
+    card_erase_of_mem (mem_univ i), card_univ, smul_eq_mul]
+
+/-- **Proposition 7 (majority as an agreement).** With n = 2k + 1 ≥ 3 voters and positions
+independent and equally likely, every voter is on the winning side with a strictly higher
+probability under majority than under the random ballot: 1/2 + C(2k, k)/2^n against
+1/2 + 1/(2n). -/
+theorem prop7 {k : ℕ} (hk : 1 ≤ k) (hV : Fintype.card V = 2 * k + 1) (i : V) :
+    ((winR i).card : ℚ) / (Fintype.card V * 2 ^ Fintype.card V) = 1 / 2 + 1 / (2 * Fintype.card V)
+    ∧ 1 / 2 + 1 / (2 * (Fintype.card V : ℚ)) < ((winM i).card : ℚ) / 2 ^ Fintype.card V := by
+  have hR := card_winR i
+  rw [hV, show 2 * k + 1 - 1 = 2 * k by omega] at hR
+  have hRq : (2 : ℚ) * (winR i).card = 2 * 2 ^ (2 * k + 1) + 2 * k * 2 ^ (2 * k + 1) := by
+    exact_mod_cast hR
+  have hpos : (0 : ℚ) < 2 ^ (2 * k + 1) := by positivity
+  refine ⟨?_, ?_⟩
+  · rw [hV]; push_cast
+    rw [div_eq_iff (by positivity)]
+    field_simp
+    linarith
+  · rw [prob_winM hV i, hV, add_lt_add_iff_left]; push_cast
+    rw [div_lt_div_iff₀ (by positivity) hpos]
+    -- 4^k < (2k + 1) C(2k, k), from 4^k ≤ 2k C(2k, k)
+    have h4 := Nat.four_pow_le_two_mul_self_mul_centralBinom k (by omega)
+    rw [Nat.centralBinom_eq_two_mul_choose] at h4
+    have hc := Nat.choose_pos (show k ≤ 2 * k by omega)
+    have hlt : 4 ^ k < (2 * k + 1) * (2 * k).choose k := by nlinarith
+    have : (2 : ℚ) ^ (2 * k + 1) = 2 * 4 ^ k := by rw [pow_succ, pow_mul]; norm_num; ring
+    rw [this]
+    have hq : ((4 : ℕ) : ℚ) ^ k < (2 * k + 1) * ((2 * k).choose k : ℚ) := by exact_mod_cast hlt
+    push_cast at hq ⊢
+    nlinarith
 
 end Before
 
