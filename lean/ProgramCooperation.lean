@@ -46,8 +46,17 @@
   * `Fair.unexploited`: a fair program is not exploited.
   * `Fair.exploits_reverser`: it defects against the opponent that reverses it, which
     cooperates.
+  * `Fair.iff_provable`, `true_not_provable`: a fair program cooperates with exactly those
+    whose cooperation with it is provable; a program that is never exploited and cooperates
+    with all of those defects against an opponent whose cooperation is true and not provable.
   These are stated for any table of answers. That a fair program exists is not shown; with
   unbounded proof search it does not halt on every input and is not a code that is `Total`.
+
+  Comparing conduct (Section 3.1b of the note). `GePayoff`, `GeCoop`, `GeFair`: three ways in
+  which one program does at least as well as another against every opponent. `IsFan f p`: f
+  cooperates with p and with nobody else.
+  * `undominated_of_fan`: a program that cooperates with its fan is not matched by any other
+    program in any of the three orders. `exists_fan`: every code has a fan that is `Total`.
 
   Not here: Löb's theorem itself, bounded proof search, PrudentBot.
 -/
@@ -301,6 +310,8 @@ structure ProofSystem (F : Type) where
   Provable : F → Prop
   holds : F → Prop
   sound : ∀ {A}, Provable A → holds A
+  mp : ∀ {A B}, Provable (imp A B) → Provable A → Provable B
+  nec : ∀ {A}, Provable A → Provable (box A)
   holds_and : ∀ {A B}, holds (and A B) ↔ holds A ∧ holds B
   imp_trans : ∀ {A B C}, Provable (imp A B) → Provable (imp B C) → Provable (imp A C)
   and_intro : ∀ {X A B}, Provable (imp X A) → Provable (imp X B) → Provable (imp X (and A B))
@@ -349,6 +360,111 @@ theorem Fair.exploits_reverser (hc : ∀ p q, S.holds (c p q) ↔ run p q = true
     exact absurd this (by decide)
   · exact ⟨h1.2, h1.1⟩
 
+/-- A fair program cooperates with exactly those whose cooperation with it is provable. -/
+theorem Fair.iff_provable (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb : P}
+    (h : Fair run S c fb) (q : P) : run fb q = true ↔ S.Provable (c q fb) :=
+  ⟨h.only q, fun hp => (hc fb q).1 (S.sound (S.mp (h.does q) (S.nec hp)))⟩
+
+/-- **Between the provable and the true.** A program that is never exploited and cooperates
+with everyone whose cooperation with it is provable cooperates with all of those and only with
+opponents who in fact cooperate with it; a fair program cooperates with the fewest. -/
+theorem between_provable_and_true (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {p fb : P}
+    (hfb : Fair run S c fb) (hu : ∀ q, run p q = true → run q p = true)
+    (hv : ∀ q, S.Provable (c q p) → run p q = true) (q : P) :
+    (S.Provable (c q p) → run p q = true) ∧ (run p q = true → run q p = true) ∧
+      (run fb q = true ↔ S.Provable (c q fb)) :=
+  ⟨hv q, hu q, hfb.iff_provable hc q⟩
+
+/-- If some opponent reverses it, such a program defects against an opponent that cooperates
+with it: the cooperation of that opponent is true and not provable. -/
+theorem true_not_provable (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {p q : P}
+    (hu : ∀ q, run p q = true → run q p = true)
+    (hv : ∀ q, S.Provable (c q p) → run p q = true) (hq : Reverses run q p) :
+    S.holds (c q p) ∧ ¬ S.Provable (c q p) := by
+  rcases exploited_or_exploits run hq with h1 | h1
+  · have := hu q h1.1
+    rw [h1.2] at this
+    exact absurd this (by decide)
+  · refine ⟨(hc q p).2 h1.1, fun hp => ?_⟩
+    have := hv q hp
+    rw [h1.2] at this
+    exact absurd this (by decide)
+
 end Loeb
+
+/-! ### Comparing conduct -/
+
+section Conduct
+
+variable {P : Type} (run : P → P → Bool)
+
+/-- The payoff of p against q in a prisoner's dilemma with T > R > Pu > S, as numbers
+3, 2, 1, 0. -/
+def payoff (p q : P) : ℕ :=
+  match run p q, run q p with
+  | true, true => 2
+  | true, false => 0
+  | false, true => 3
+  | false, false => 1
+
+/-- p' does at least as well as p by payoff against every opponent. -/
+def GePayoff (p' p : P) : Prop := ∀ q, payoff run p q ≤ payoff run p' q
+
+/-- p' reaches mutual cooperation wherever p does and is exploited only where p is. -/
+def GeCoop (p' p : P) : Prop :=
+  ∀ q, (run p q = true ∧ run q p = true → run p' q = true ∧ run q p' = true) ∧
+    (run p' q = true ∧ run q p' = false → run p q = true ∧ run q p = false)
+
+/-- The same, and p' exploits only where p does. -/
+def GeFair (p' p : P) : Prop :=
+  GeCoop run p' p ∧ ∀ q, (run p' q = false ∧ run q p' = true → run p q = false ∧ run q p = true)
+
+/-- f cooperates with p and with nobody else. -/
+def IsFan (f p : P) : Prop := ∀ q, run f q = true ↔ q = p
+
+variable {run}
+
+/-- **Every program that cooperates with its fan is undominated**, in each of the three
+orders: no other program does at least as well against every opponent. -/
+theorem undominated_of_fan {p p' f : P} (hf : IsFan run f p) (hp : run p f = true)
+    (hne : p' ≠ p) : ¬ GePayoff run p' p ∧ ¬ GeCoop run p' p ∧ ¬ GeFair run p' p := by
+  have h1 : run f p = true := (hf p).2 rfl
+  have h2 : run f p' = false := by
+    cases h : run f p'
+    · rfl
+    · exact absurd ((hf p').1 h) hne
+  have hc : ¬ GeCoop run p' p := fun h => by
+    have := ((h f).1 ⟨hp, h1⟩).2
+    rw [h2] at this
+    exact absurd this (by decide)
+  refine ⟨fun h => ?_, hc, fun h => hc h.1⟩
+  have := h f
+  unfold payoff at this
+  rw [hp, h1, h2] at this
+  cases h3 : run p' f <;> simp [h3] at this
+
+end Conduct
+
+/-- Every program has a fan that halts on every input. -/
+theorem exists_fan (p : Code) : ∃ f : Code, Total f ∧ ∀ q, Coop f q ↔ q = p := by
+  have hf : Computable₂ (fun (_ : Code) (x : ℕ) => if x = Encodable.encode p then 0 else 1) := by
+    have : Primrec (fun x : ℕ => if x = Encodable.encode p then 0 else 1) :=
+      Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const _)) (Primrec.const 0)
+        (Primrec.const 1)
+    exact (this.comp Primrec.snd).to_comp
+  obtain ⟨f, hf'⟩ := fixed_point₂ hf.partrec₂
+  have he : ∀ x, eval f x = Part.some (if x = Encodable.encode p then 0 else 1) :=
+    fun x => by rw [hf']; rfl
+  refine ⟨f, fun x => by rw [he]; trivial, fun q => ?_⟩
+  unfold Coop
+  rw [he, Part.some_inj]
+  constructor
+  · intro h
+    by_contra hne
+    have h' : Encodable.encode q ≠ Encodable.encode p := fun e => hne (Encodable.encode_injective e)
+    simp only [h', ↓reduceIte] at h
+    exact absurd h (by decide)
+  · rintro rfl
+    simp
 
 end ProgramCooperation
