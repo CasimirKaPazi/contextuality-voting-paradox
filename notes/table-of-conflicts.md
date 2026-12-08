@@ -1,6 +1,6 @@
 # A Table of Conflicts by Level and Exit
 
-*Working note. It collects the known incompatibilities of social choice that the other notes treat, places each at one of the four levels of* Four Levels of Obstruction in Social Choice, *and names the exits that the level admits and what each costs. It adds no theorem. For every row it says on what the placement rests: a result of this repository, a cited theorem read in the frame of the levels, or a short argument given here. One conflict could not be placed, and the table says so. Section 4 is interpretation; Section 5 states how the level changes under restriction, division and covers.*
+*Working note. It collects the known incompatibilities of social choice that the other notes treat, places each at one of the four levels of* Four Levels of Obstruction in Social Choice, *and names the exits that the level admits and what each costs. It adds no theorem. For every row it says on what the placement rests: a result of this repository, a cited theorem read in the frame of the levels, or a short argument given here. One case of one conflict could not be placed, and the table says so. Section 4 is interpretation; Section 5 states how the level changes under restriction, division and covers.*
 
 ## 1. What a placement is
 
@@ -30,6 +30,7 @@ In the column "rests on", *repository* means a statement proved or checked in th
 | Rights with the Pareto principle (Sen) | the social comparisons at Sen's profile, each fixed by a right or by unanimity | here (3.1): the forced comparisons form a cycle, which is the first row | weaken a right or the Pareto principle at that profile; a cyclic social relation without a choice from the whole set |
 | Quota with freedom from the population paradox in apportionment (Balinski and Young), for rules that give a larger state no fewer seats; four or more states, at least three more seats than states | apportionments within quota that respect the order of the populations, at two populations; the one context is the pair | here (3.3; Lean): every pair of admissible apportionments shows a paradox, so the context has no admissible joint value | a divisor rule, which leaves the quota; a rule within quota that is monotone in the size of the house only (Balinski and Young's Quota Method); a lottery over apportionments, with either condition in every draw and proportionality in expectation, not both conditions |
 | The same without the condition on larger states; five states, ten seats | apportionments within quota at eleven populations; contexts are the pairs of one of them with each of the others | here (3.3; Lean), from Gölz, Peters and Procaccia: every apportionment at the central population is excluded by one of the others, as every candidate is in Young and Levenglick's row | the same |
+| One expected-utility preference for a group whose members differ in beliefs and order some pair of consequences oppositely, with the strong Pareto condition (Mongin 1995, Proposition 7, in this case) | the observer's comparisons among the acts on four states with three consequences; contexts are the sets of acts that one instance of a postulate concerns | here (3.5; Lean): eleven acts suffice. The Pareto condition fixes five comparisons in which one member is indifferent, and each of the three ways to compare two consequences then contradicts one postulate | the weak Pareto condition, or Pareto indifference (level 3, the members' own preferences); the Pareto condition only for acts on whose probabilities all agree (Gilboa, Samet and Schmeidler); a state space on which the first member has no ties, where following the first member and then the second is a solution |
 | Spatial majority rule without a median in all directions (McKelvey) | choice of a point that no other point beats | read: every point is beaten, the first row with a continuum of alternatives; outside the finite frame | an agenda setter, who then decides (level 3 pattern); a lottery |
 
 ### Level 2: empirical models, no global section
@@ -71,7 +72,7 @@ In the column "rests on", *repository* means a statement proved or checked in th
 
 | Conflict | What is known | What would place it |
 |---|---|---|
-| The same with the strong Pareto condition (Mongin 1995, Proposition 7) | under the same independence assumptions there is no solution unless the members agree in tastes or in beliefs, so there is no global section; no symmetry is at issue, so the level is 1 or 2 | a finite set of acts on which Savage's postulates, each of which concerns a few acts at a time, already contradict the comparisons that the Pareto condition fixes would give level 1. Mongin's proof goes through the expected-utility representation and does not provide one (`alignment/lean-targets.md`, Section 2.2) |
+| Mongin's conflict under the strong Pareto condition, for members who order all consequences alike and differ in how much they prefer one to another | under his independence assumptions there is no solution (Mongin 1995, Proposition 7), so there is no global section | the certificate of Section 3.5 needs a pair of consequences that the members order oppositely. Whether finitely many acts suffice without one is not examined; Mongin's proof goes through the expected-utility representation |
 
 ## 3. The placements made here
 
@@ -119,6 +120,33 @@ So the random ballot, which gives a the share t/n, is not an empirical model on 
 
 *Districts counted once each.* With counts, the sections are again the priority rules, and no lottery passes even as a whole (Section 3g). So this half is at level 3 as well, and not at level 1 as its form suggested: what it lacks is the exit through the random ballot.
 
+**3.5 Mongin with the strong Pareto condition.** Members have expected-utility preferences over acts, which assign a consequence to every state. An observer is to have a preference over acts that satisfies Savage's postulates and the strong Pareto condition: if no member prefers g to f and some member prefers f to g, the observer prefers f to g. Mongin (1995, Proposition 7) shows that under his independence assumptions there is none unless the members agree in beliefs or in tastes. His proof uses the expected-utility representation of the observer, which rests on all the postulates at once. The question for the table was whether finitely many acts already suffice, each postulate being a condition on a few acts.
+
+They do when the members order some pair of consequences oppositely. Of Savage's postulates the argument uses that the preference is a weak order and two others, for consequences x, y and events E, F, writing x_E f for the act that gives x on E and agrees with f elsewhere:
+- (P3′) if x and y are indifferent, then x_E f and y_E f are indifferent. This follows from P3 if E is not null and from the definition of a null event if it is;
+- (P4) if x is better than y and x′ better than y′, then x_E y is at least as good as x_F y exactly when x′_E y′ is at least as good as x′_F y′.
+
+**Proposition.** Let two members have expected-utility preferences, and suppose there are
+- an event A that the first finds as likely as its complement and the second finds more likely, and an event A′ that the second finds as likely as its complement and the first finds more likely;
+- consequences a, b, c such that both prefer a to b, the first prefers b to c and the second c to b.
+
+Then no weak order on the acts satisfies (P3′), (P4) and the strong Pareto condition.
+
+*Proof.* The Pareto condition fixes five comparisons. Both prefer a to b, so (1) a is better than b. On the acts a_A b and a_{Aᶜ} b the first member is indifferent, the two events being equally likely to it, and the second prefers the first act; so (2) a_A b is better than a_{Aᶜ} b. In the same way (3) b_{Aᶜ} c is better than b_A c, since the second member prefers c and finds A more likely. With the members exchanged, (4) a_{A′} b is better than a_{A′ᶜ} b and (5) b_{A′} c is better than b_{A′ᶜ} c. Now compare b and c.
+- If b is better than c, (P4) with (1) and (2) gives that b_A c is at least as good as b_{Aᶜ} c, against (3).
+- If c is better than b, (P4) with (1) and (4), for the pair c, b, gives that c_{A′} b is at least as good as c_{A′ᶜ} b. These are the acts b_{A′ᶜ} c and b_{A′} c, against (5).
+- If they are indifferent, (P3′) gives that b_A c and b_{Aᶜ} c are each indifferent to c, hence to each other, against (3). ∎
+
+*(Proved here. Lean, `lean/ParetoActs.lean`, `no_observer`, for four states with the members' weights (3, 2, 3, 2) and (3, 3, 2, 2) and utilities (2, 1, 0) and (2, 0, 1) of a, b, c. For the same example, by a search over all relations on the 81 acts, there is none under the strong Pareto condition and there is one under the weak condition together with Pareto weak preference: `scripts/contextuality/bayesian_aggregation_acts.py`.)*
+
+*As a scenario.* The variables are the observer's comparisons of pairs of acts, the contexts the sets of pairs that one instance of transitivity, (P3′) or (P4) concerns, and the Pareto condition fixes some values. The proof uses eleven acts. Every comparison in it is fixed, or is the comparison of b with c, or follows from that one with certainty; and each value of b against c is excluded by one context given the fixed values (the third after two steps). So no value of b against c can have positive probability in an empirical model: level 1, in the form of Sen's row with one case split. No symmetry is involved.
+
+*Where the events come from.* In Savage's setting the probabilities have no atoms, and then two members with different beliefs always have such events A and A′, since the pairs of probabilities of events form a convex set that is symmetric about (1/2, 1/2) (Lyapunov's theorem; Mongin's Proposition 3 is of this kind). With more members one needs events on which all but one are divided evenly, which independent probabilities provide by the same theorem. *(Cited; the step is not checked here.)*
+
+*What the conflict rests on.* The comparisons (2) to (5) are fixed only by the strong condition: one member is indifferent, and the other decides. Under the weak Pareto condition and under Pareto indifference none of them is fixed, and a member's own preference is a solution, which is the row at level 3. The other ingredient is a tie in a member's beliefs. On a finite state space where the first member finds no two events equally likely and no two consequences indifferent, and every member gives every state positive probability, the observer who follows the first member and takes the second's preference where the first is indifferent satisfies Savage's P1 to P5 and the strong Pareto condition: differences of expected utility between the acts compared in P2, P3 and P4 are products of a difference of probabilities and a difference of utilities, member by member, and the first member's is never zero where P4 applies. *(Proved here in this outline; checked on an example with three states and three consequences, same script.)* Such an observer has no expected-utility representation, since it is lexicographic. So on finitely many states the conflict needs the ties, and Savage's postulate of divisibility is what guarantees them.
+
+*What is not covered.* Members who order all consequences alike and differ only in how much they prefer one to another: the proposition needs the pair b, c. That case stays in the table as not placed.
+
 ## 4. What the table shows
 
 *Interpretation.*
@@ -158,7 +186,7 @@ So of the three operations only division can lower a level, and only from 3 to 2
 
 ## 6. What is not done
 
-- The row that is not placed (Mongin with the strong Pareto condition), and for apportionment the case of four states without the condition on larger states (Section 3.3).
+- The case that is not placed (Mongin with the strong Pareto condition for members who order all consequences alike), and for apportionment the case of four states without the condition on larger states (Section 3.3).
 - For merging, Section 5 gives the direction only. Which part of the symmetry a merging removes, and when that suffices for level 4, is the question of the strata in *Equivariant Obstructions* and is not treated here.
 - Conflicts outside the notes of this repository (fair division, matching, mechanism design with transfers) are not in the table.
 

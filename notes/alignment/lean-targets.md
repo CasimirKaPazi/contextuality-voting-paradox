@@ -110,8 +110,9 @@ Whether any of these already exists elsewhere was not searched.
   [when respecting all preferences is possible](https://arxiv.org/abs/2508.12542).
 - **Status.** Lean [not found]. Mongin (1995) is placed, in part, in *A Table of
   Conflicts by Level and Exit* (`../table-of-conflicts.md`): level 3 at a single
-  profile under the weaker Pareto conditions; level 1 or 2, undecided, under the
-  strong one.
+  profile under the weaker Pareto conditions; level 1 under the strong one when
+  the members order some pair of consequences oppositely, by eleven acts on four
+  states (Section 3.5 there; `lean/ParetoActs.lean`).
 - **Question.** Where does Mongin's impossibility sit in the four levels, and
   which exit is the restricted Pareto condition? "Spurious unanimity" is an
   agreement on an act that hides disagreement on every event, which has the
