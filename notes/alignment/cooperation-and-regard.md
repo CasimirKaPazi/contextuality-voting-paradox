@@ -1,6 +1,6 @@
 # Cooperation and Regard
 
-*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and not checked in Lean or by computation. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Sources marked † are cited from memory.*
+*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and checked in Lean (`lean/ProgramCooperation.lean`, `lean/Regard.lean`); where the formalisation changed a statement or a proof, the text says so. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Sources marked † are cited from memory.*
 
 ## 1. The question
 
@@ -30,15 +30,16 @@ The other notes of this thread take every participant at their most self-interes
 
 A *program* reads the source of an opponent and outputs C or D, halting on every input. For programs p and q, write p(q) for the output of p on the source of q. The pair is *mutual cooperation* if p(q) = q(p) = C, and q *exploits* p if p(q) = C and q(p) = D.
 
-**Proposition 1 (no ideal cooperator).** There is no program p with p(q) = C exactly when q(p) = C, for every program q. *(Proved here. Whether it is stated in this form in the literature was not checked.)*
+**Proposition 1 (no ideal cooperator).** There is no program p with p(q) = C exactly when q(p) = C, for every program q. *(Proved here; Lean, `no_ideal_cooperator`. Whether it is stated in this form in the literature was not checked.)*
 
-*Proof.* Let q be the program that on input x runs x on the source of q and outputs the opposite of the result. Such a program exists by Kleene's recursion theorem †, and it halts on p because p halts on every input. Then q(p) = C exactly when p(q) = D. If p had the property, p(q) = C exactly when q(p) = C, so p(q) = C exactly when p(q) = D. ∎
+*Proof.* Let q be the program that on every input runs p on the source of q and outputs the opposite of the result. Such a program exists by Kleene's recursion theorem (Lean, `exists_reverser`), and it halts on every input because p does. Then q(p) = C exactly when p(q) = D. If p had the property, p(q) = C exactly when q(p) = C, so p(q) = C exactly when p(q) = D. ∎
 
-- This is the diagonal step of Lemma 2 of *Walls and Strategy*, with the others running the participant's own program and answering against it.
-- A program that is never exploited must defect against this q, and q then cooperates. So a program that is never exploited exploits some opponent. Being unexploitable and exploiting no one cannot both be had.
-- The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it. For programs with a bound on their steps this opponent needs a slightly larger bound. Each bounded program then meets the obstruction one level up, and no level is the last. *(This remark is not worked out.)*
+- *On the choice of q.* An opponent that runs its input x on its own source, whatever x is, would serve against every p at once, but it does not halt on inputs that do not halt, so it is not a program in the sense above. The opponent of the proof is built for the given p. Proposition 1 thus holds among programs that halt on every input, with one opponent for each p. *(Found in formalising.)*
+- This is the diagonal step of Lemma 2 of *Walls and Strategy*, with the others running the participant's own program and answering against it. *(Lean, `not_ideal_of_canSimulate`, from the lemma of `lean/Diagonal.lean`: the ballots are the two actions and the best reply is to answer as the other does.)*
+- A program that is never exploited must defect against this q, and q then cooperates. So a program that is never exploited exploits some opponent. Being unexploitable and exploiting no one cannot both be had. *(Lean, `unexploited_exploits`.)*
+- The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it (Lean, `not_ideal_of_reverses`, for any table of answers). For programs with a bound on their steps this opponent needs a slightly larger bound. Each bounded program then meets the obstruction one level up, and no level is the last. *(This remark is not worked out.)*
 
-**Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; the observation that no program is best against all opponents is in Barasz et al. 2014 †, and programs of this kind go back to Tennenholtz 2004 †.)*
+**Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; Lean, `no_two_copy_cooperators` and `no_best_cooperator`, with `exists_two_copy_cooperators` for the existence of two such programs, again by the recursion theorem. The observation that no program is best against all opponents is in Barasz et al. 2014 †, and programs of this kind go back to Tennenholtz 2004 †.)*
 
 *Proof.* Mutual cooperation with a copy-cooperator requires it to cooperate, which it does only with its own source. A program cannot have two different sources. ∎
 
@@ -53,7 +54,7 @@ There are n participants and a set of outcomes or lotteries. Participant i has a
 2. For two participants, with a₁ the weight the first gives to the second and a₂ the reverse, this holds exactly when a₁ + a₂ = 1. The common goal is then (1 − a₁) u₁ + a₁ u₂.
 3. If in addition the two give each other the same weight, that weight is 1/2 and the common goal is the plain average. If each gives the other weight 1, the goals are exchanged and the conflict is as before.
 
-*(Proved here.)*
+*(Proved here; Lean, `same_goal_iff`, `two_rows_equal_iff`, `two_goal`, `equal_weight`, `deference`. Part (1) uses nothing of W, not that the weights are positive nor that they sum to 1, and needs only that there is an outcome.)*
 
 *Proof.* (1) If the rows are equal the goals are. Conversely take u_j equal to 1 at one outcome and 0 elsewhere for one j, and all other utilities zero; then v_i = W_ij at that outcome, so column j is constant. (2) The rows (1 − a₁, a₁) and (a₂, 1 − a₂) are equal exactly when a₁ + a₂ = 1. (3) follows. ∎
 
@@ -63,13 +64,13 @@ There are n participants and a set of outcomes or lotteries. Participant i has a
 - **Pure conflict.** Two participants with opposed utilities of equal strength who give each other equal weight are indifferent between all lotteries over their two favourites. The equal lottery is the symmetric choice among these, and is not singled out by the goal.
 
 **Proposition 4 (regard for what the others regard).** Let the goals be revised in rounds, v⁽⁰⁾ = u and v⁽ᵏ⁺¹⁾ = W v⁽ᵏ⁾, so that each participant gives weight to the goals the others currently act on. Let every W_ii be positive.
-1. If every participant is reached from every other along a chain of positive weights, all goals converge to the same goal Σ_j π_j u_j, where π is the stationary distribution of W.
+1. If every participant is reached from every other along a chain of positive weights, all goals converge to the same goal Σ_j π_j u_j, where π is the stationary distribution of W, and there is only one. It is enough that one participant is reached from every other.
 2. If W is symmetric, so that every two participants give each other the same weight, π is uniform and the common goal is the plain average of the utilities.
-3. For two participants the limit is (a₂ u₁ + a₁ u₂) / (a₁ + a₂). The goal lies nearer the utility of whoever gives less.
-4. If one participant gives weight to nobody, and every other participant reaches it along a chain of positive weights, all goals converge to the utility of that participant.
-5. If W is symmetric and one participant gives weight to nobody, nobody gives weight to it. It keeps its utility, and the goals of the others converge among themselves as in (1) and (2).
+3. For two participants the limit is (a₂ u₁ + a₁ u₂) / (a₁ + a₂), whenever 0 < a₁ + a₂ < 2. The goal lies nearer the utility of whoever gives less. At a₁ = a₂ = 1 the goals are exchanged in every round and do not converge unless the utilities are equal.
+4. If one participant gives weight to nobody, and every other participant reaches it along a chain of positive weights, all goals converge to the utility of that participant. Here the diagonal need not be positive.
+5. If W is symmetric and one participant gives weight to nobody, nobody gives weight to it. It keeps its utility, and the goals of the others are those of W restricted to them. If the others reach each other among themselves, their goals converge to the plain average of their utilities.
 
-*(Proved here from the convergence theorem for finite Markov chains. The model without (2), (4) and (5) is DeGroot's 1974 † model of reaching a consensus of opinions; its use for goals is a reading.)*
+*(Proved here from the convergence theorem for finite Markov chains. Lean, `prop4_1` to `prop4_5` with `tendsto_common`, `tendsto_stationary` and `stationary_unique`, by an elementary argument in place of that theorem: the largest goal does not rise, the smallest does not fall, and once some power of W has a column of positive entries their distance shrinks by a fixed factor. This is why one participant reached by everyone is enough, and why (1) and (4) are one statement. The condition on the others in (5) was missing before the formalisation: under the assumption of (1) no participant can give weight to nobody, so (5) needs an assumption of its own. The model without (2), (4) and (5) is DeGroot's 1974 † model of reaching a consensus of opinions; its use for goals is a reading.)*
 
 *Proof.* v⁽ᵏ⁾ = Wᵏ u. (1) W is the transition matrix of an irreducible chain, aperiodic because the diagonal is positive, so Wᵏ converges to the matrix with every row equal to π. (2) A symmetric matrix with rows summing to 1 has columns summing to 1, so the uniform distribution is stationary. (3) π is proportional to (a₂, a₁). (4) The participant is an absorbing state reached from every other state, so every row of Wᵏ converges to the unit vector at that participant. (5) By symmetry the column of that participant is zero off the diagonal, and W restricted to the others is again symmetric with rows summing to 1. ∎
 
@@ -89,7 +90,7 @@ Each is stated so that it can be taken up alone.
 - **O5. The order of goals by extension.** Make Section 2, step 8, exact in one setting. Candidate: goals as consistent sets of demands, larger meaning a consistent superset. Then every goal has a larger one that decides any further demand either way, extensions that are complete exist and are many (Lindenbaum's lemma †), and for demands rich enough to speak about the goals themselves none of the complete ones can be computed (Gödel and Rosser †). To check: whether this setting can carry the difference between including a holder and including a claim, and what in it corresponds to goals that fit in pairs and not together (*Consistency as Extension*).
 - **O6. Regard and consent together.** Proposition 4 gives one common goal and no floor. CORE gives a floor and no common goal. To check: with regard matrix W, how the endowment and the set of agreements acceptable to everyone change, and whether a participant can lose by being regarded.
 - **O7. The default when computation runs out.** As stated in `lean-targets.md`, Section 2.1, question (a).
-- **O8. Lean.** Propositions 3 and 4 are linear algebra and the convergence of a finite chain. Proposition 1 needs a model of programs with the recursion theorem, or the class condition of the remark under it; it should share definitions with Lemma 2 of *Walls and Strategy* (`lean/Dichotomy.lean`).
+- **O8. Lean.** *Done for Propositions 1 to 4* (`lean/ProgramCooperation.lean`, `lean/Regard.lean`). Not formalised: programs with a bound on their steps (the remark under Proposition 1), FairBot and PrudentBot, and the remark on holding on to one's own goal under Proposition 4.
 
 ## References
 
@@ -104,4 +105,4 @@ Cited from memory, not checked (†):
 - DeGroot, M. H. (1974). Reaching a consensus. *Journal of the American Statistical Association* 69, 118–121.
 - Friedkin, N. E. and Johnsen, E. C. (1990). Social influence and opinions. *Journal of Mathematical Sociology* 15, 193–206.
 - Tennenholtz, M. (2004). Program equilibrium. *Games and Economic Behavior* 49, 363–373.
-- Kleene's recursion theorem, Lindenbaum's lemma and the incompleteness theorems of Gödel and Rosser, as in any textbook of mathematical logic.
+- Kleene's recursion theorem (used in the form of Mathlib, `Nat.Partrec.Code.fixed_point₂`), Lindenbaum's lemma and the incompleteness theorems of Gödel and Rosser, as in any textbook of mathematical logic.
