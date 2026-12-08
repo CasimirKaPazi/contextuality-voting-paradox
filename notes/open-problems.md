@@ -1,6 +1,6 @@
 # Open Problems, Stated for a Reader from Outside
 
-*Two questions of this repository written so that a mathematician who has read nothing else here can work on them. Each has a statement, a motivation, what is known, and a guess at the difficulty; the format follows the collection [Math for AI Safety](https://github.com/Math-for-AI-Safety/MAIS). The statements are ours and have not been reviewed by anyone outside. What is known is proved in the notes named, and checked in Lean where this is said.*
+*Three questions of this repository written so that a mathematician who has read nothing else here can work on them. Each has a statement, a motivation, what is known, and a guess at the difficulty; the format follows the collection [Math for AI Safety](https://github.com/Math-for-AI-Safety/MAIS). The statements are ours and have not been reviewed by anyone outside. What is known is proved in the notes named, and checked in Lean where this is said.*
 
 ## 1. Does the leader rule with memory reach the maximal lottery?
 
@@ -30,10 +30,24 @@ Does every electorate in general position have a maximal lottery-lottery?
 
 **Difficulty.** ★★ to ★★★. A proof for three candidates may need only a finer analysis of atoms; the general case may need a new idea.
 
+## 3. Is there an apportionment rule for four states within quota and without the population paradox?
+
+**Statement.** Fix a number h ≥ 7 of seats, say h = 7. A *rule* assigns to every vector p = (p_1, …, p_4) of positive integers (the populations of four states) a vector f(p) of non-negative integers adding up to h. It is *within quota* if every f_i(p) is h · p_i / (p_1 + … + p_4) rounded down or up. It shows a *population paradox* between p and p′ if there are states i and j such that p′_i / p′_j ≥ p_i / p_j while f_i(p′) < f_i(p) and f_j(p′) > f_j(p): the state that has grown relative to the other loses seats and the other gains.
+
+Is there a rule within quota that shows no population paradox between any two populations? The rule need not treat the states alike. The same question may be asked with the narrower paradox in which p′_i ≥ p_i and p′_j ≤ p_j; a rule for the wide sense is one for the narrow.
+
+**Motivation.** Balinski and Young's theorem says that no rule has both properties when there are four or more states and at least three more seats than states. Their rules treat the states alike, and from this it follows that a larger state gets no fewer seats, which the proof uses. For five or more states the conflict does not need this (Gölz, Peters and Procaccia 2024). For four it is not known. If a rule exists, four states are the one case in which the conflict is a matter of symmetry: rules exist, none treats the states alike, and naming the states is an exit, as naming a voter is in Arrow's theorem. If none exists, the conflict is of the same kind for every number of states from four on: no rule and no lottery over rules. In the terms of this repository the first is level 3 and the second level 1 (*A Table of Conflicts by Level and Exit*, Section 3.3).
+
+**What is known.** For three states Webster's rule has both properties (Balinski and Young 1982, cited by Gölz, Peters and Procaccia). For five states and ten seats there is no rule, and the argument extends to more states (Gölz, Peters and Procaccia, Theorem 1); they leave four states open. With the condition that a larger state gets no fewer seats there is none for four states and seven or more seats: two populations suffice, in the proportions (601, 81, 80, 78) and (479, 239, 60, 62) for seven seats (checked in Lean). Since every population has finitely many apportionments within quota and the condition concerns two populations at a time, a rule exists exactly when one exists on every finite set of populations, so a negative answer has a finite certificate. For seven seats a rule exists on all populations with total 28 and on all with total 35, and on the 48 populations obtained from the two above by permuting the states (computed, `scripts/contextuality/apportionment_levels.py`). These sets are coarse: the two populations above need a total of 840.
+
+**Difficulty.** ★ to ★★. Either a finite set of populations found by a directed search, or a construction of a rule that favours some states.
+
 ## References
 
 Entries marked † are cited from memory or through another source.
 
+- Balinski, M. L. and Young, H. P. (1982). *Fair Representation: Meeting the Ideal of One Man, One Vote*. Yale University Press. †
 - Duggan, J. (2007). Equilibrium existence for zero-sum games and spatial models of elections. *Games and Economic Behavior* 60, 52–74.
 - Garrabrant, S. (2022). Maximal lottery-lotteries. Post on the AI Alignment Forum. †
+- Gölz, P., Peters, D. and Procaccia, A. D. (2024). In this apportionment lottery, the house always wins. arXiv:2202.11061, the version accepted by *Operations Research*. Read in part (Sections 1 to 3).
 - Kramer, G. H. (1978). Existence of electoral equilibrium. In *Game Theory and Political Science*, ed. P. Ordeshook. † (through Duggan)
