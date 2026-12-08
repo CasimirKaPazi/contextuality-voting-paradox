@@ -68,6 +68,34 @@ Separately, it can vanish when moves are taken **in visible turns** and rational
 
 Both conditions bear on consensus procedures. A fallback that anyone can invoke resembles a common veto, and deliberation in visible turns has less of the obstruction than a simultaneous vote. In CORE the fallback that anyone can invoke is a random exclusion, which imposes a lottery rather than an outcome, so Proposition 5‴ does not apply to it directly. For lotteries the simplest case is settled (*Walls and Strategy*, Proposition 7): in approval with a veto, where a lottery settles ties among commonly approved proposals, a fixed fallback removes the barrier against rational others for any number of participants, since approving exactly what is worth more than the fallback is always right. A fallback that reads ideals declared along with the votes brings it back. Whether CORE's random exclusion behaves like a fixed fallback depends on whether what follows the exclusion is fixed; this remains a question for thread T3. *(The first two statements are proved or computed; the rest is interpretation.)*
 
+## 7a. Rational others in a procedure of two stages
+
+Section 6 shows that a procedure of two stages is again a procedure, so that the dichotomy applies to it. Against rational others the answer depends on what rationality asks of them in the stages that are not reached, and the two readings pull apart.
+
+**Setting.** Two participants with strict preferences. A first stage h selects one of the second stages g_j, and both see which. The first participant plays (s, t): a strategy s in h and a plan t_j for every g_j; the second plays (u, w) in the same way. As in *Walls and Strategy*, a strategy of the first is *safe* if it is a best reply to every rational reply to it (a strict Nash strategy), and the first meets the barrier at the given preferences, a rational diagonal, when no strategy is safe.
+
+- *Rational in the play that occurs.* The reply (u, w) is a best reply to (s, t) in the whole, taken as one game form. This is the reading of Section 7. It leaves the plans w_j for the stages that are not reached free.
+- *Rational after every result.* Every w_j is a best reply to t_j in g_j, and u is a best reply to s in the *reduced first stage*, in which every g_j is replaced by the outcome of t_j and w_j. The strategy (s, t) is asked to be right in the same sense: every t_j a best reply to w_j, and s a best reply to u in the reduced first stage.
+
+**Proposition (after every result).** The strategy (s, t) is safe exactly when every t_j is safe in g_j and s is safe in the reduced first stage. With strict preferences the reduced first stage does not depend on which best replies w_j are taken. So the first participant meets the barrier in the whole exactly when it meets it in some second stage, or, if not, in the reduced first stage for every choice of safe plans.
+
+*Proof.* If every t_j is safe and s is safe in the reduced first stage, take a reply that is rational after every result: every t_j is a best reply to w_j, and s to u. Conversely, let (s, t) be right against every such reply. Any best reply b to t_j in g_j can be completed, by best replies in the other second stages and in the reduced first stage, to a reply that is rational after every result; so t_j is a best reply to b, and t_j is safe. And any best reply u to s in the reduced first stage, with best replies w, is such a reply, so s is a best reply to u. All best replies to t_j give the second participant's favourite outcome of that row, which is one outcome. ∎
+
+**Proposition (in the play that occurs).**
+1. *If the first participant alone selects the second stage:* (j, t) is safe exactly when t_j is safe in g_j and its outcome there is at least as good for the first participant as every outcome that any other second stage contains.
+2. *If the second participant alone selects it:* t is safe exactly when t_j is a best reply to b for every stage j and reply b whose outcome is the second participant's favourite among all it can reach against t, in any stage.
+
+*Proof.* (1) A reply is a best reply in the whole exactly when w_j is one in g_j; the other plans are free. The first participant can move to another stage j′ and to any plan there, and w_j′ may be any strategy, so (j, t) is right against all these replies exactly when no cell of another stage is better than its outcome and t_j is a best reply to w_j. (2) The second participant can move to any stage and any plan, so its reply is rational exactly when the outcome is its favourite among the rows t_j′ of all stages. The first participant can then only change its plan in the stage selected. ∎
+
+*(Both propositions proved here. Lean, `lean/TwoStage.lean`: `sStrict_iff`, `value_unique`, `one_chooses`, `two_chooses`. Checked against the definitions on random forms, `scripts/strategy/two_stage_diagonal.py`.)*
+
+**What this says about composition.**
+- *After every result the barrier is inherited and nothing is added.* The whole has it where a second stage has it, also one that the play never reaches, since the plan for that stage cannot be right; and otherwise exactly where the first stage has it once the second stages are replaced by their outcomes. Stages that are seen come apart.
+- *In the play that occurs the barrier can appear where no stage has it, and can be absent where a stage has it.* Where the first participant selects the stage, a plan is safe only if it leaves nothing better anywhere else: the other's plans for the stages not reached are not held to anything, so they can always be such that moving would have paid. The procedure in which one vetoes one of three alternatives and the other picks one of the rest has no barrier in either stage, and has it as a whole for the 12 of 36 pairs of preferences in which the first's favourite is the second's last choice; after every result it has it for none. In the other direction, a second stage with the barrier does no harm if another stage offers the first participant its favourite outcome for certain. Where the second participant selects the stage, only the stages it would select count.
+- *On random forms the two readings are about equally frequent and often differ.* Of 2000 forms with two second stages of size 2 × 2 and four outcomes, with random preferences, the first participant meets the barrier in the play that occurs in 409, after every result in 445, and under both in 289. *(Computed, same script.)*
+
+So the question whether the barrier survives composition has no single answer. With others who are held to a best reply only where the play goes, composition makes the barrier more common in one way and rarer in another, and neither stage alone decides. With others who are rational after every result, composition neither creates nor removes it. Which reading applies is a question about what the participants can rely on in each other, and not about the procedure. *(The last two sentences are interpretation.)*
+
 ## 8. What the statement does not reach
 
 - **Changing goals.** Preferences are fixed during play. Goals that change through the interaction are outside the theorems.
@@ -81,7 +109,7 @@ Nor does the statement say that no good outcome exists, that strategic behaviour
 
 1. Check whether the reading of Section 4, existence from outside and non-computability from inside as undefinability in Tarski's sense, has a precedent, for instance in the literature following Binmore (1987) and Anderlini (1990).
 2. *Done:* the corollary of Section 6 is checked in Lean for any finite depth of composition (`lean/Composition.lean`), with the outcomes of the composite taken as its range.
-3. Does the rational-opponent barrier survive composition? Composition introduces visible turns, which by Section 7 can remove it. Which composites keep it is not settled.
+3. *Done for two participants and two stages* (Section 7a): with others rational after every result the barrier is inherited from the stages and nothing is added; with others rational only in the play that occurs it can appear and disappear, with exact criteria where one participant selects the second stage. Open: a criterion in the play that occurs when both influence the selection, and more than two participants.
 4. State the analogue of the corollary for Theorem 6: a composite of procedures with lotteries as outcomes is again such a procedure, so the trade-off between regress and ex ante efficiency applies to the whole.
 
 ## References

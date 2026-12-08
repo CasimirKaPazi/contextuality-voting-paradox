@@ -75,7 +75,7 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 ### Can be finished soon
 
-- **T1.** Its two open points: a precedent for the reading in Tarski's sense, and whether the barrier against rational others survives composition.
+- **T1.** Its open point: a precedent for the reading in Tarski's sense. Whether the barrier against rational others survives composition is answered for two stages (*What Cannot Be Defined from Inside*, Section 7a).
 - **T2.** The table of conflicts has every row placed but one case: Mongin's conflict under the strong Pareto condition for members who order all consequences alike and differ in intensity.
 - **T5.** The remaining computation on small cases of how manipulable each fallback is.
 - **T7.** The first step: the existing measures compared on common examples.
@@ -106,7 +106,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* Both theorems, checked in Lean or with one assumption from Gibbard.
 
-*Status.* Written up in *What Cannot Be Defined from Inside* (`undefinability.md`): the statement, the distinction between inside and outside, two senses of exploitation, a corollary that revising the rule by another fixed procedure does not escape, the conditions under which the barrier against rational others can vanish, and the limits. The corollary is checked in Lean for any finite depth of composition (`lean/Composition.lean`). Open there: a precedent for the reading in Tarski's sense, and whether the rational-opponent barrier survives composition. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
+*Status.* Written up in *What Cannot Be Defined from Inside* (`undefinability.md`): the statement, the distinction between inside and outside, two senses of exploitation, a corollary that revising the rule by another fixed procedure does not escape, the conditions under which the barrier against rational others can vanish, and the limits. The corollary is checked in Lean for any finite depth of composition (`lean/Composition.lean`). For a procedure of two stages the barrier against rational others is inherited from the stages, and nothing is added, when the others are rational after every result of the first stage; when they are held to a best reply only in the play that occurs, it can appear where no stage has it and be absent where one has it (Section 7a there, checked in Lean). Open there: a precedent for the reading in Tarski's sense. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
 
 #### T2. A classification of conflicts
 

@@ -55,6 +55,7 @@ Each script's docstring states what it checks. This file is the index; the notes
 
 | Script | What it checks | Used in | Also in Lean |
 |---|---|---|---|
+| `two_stage_diagonal.py` | Procedures of two stages against rational opponents, two players with strict preferences: the criteria for a safe strategy against the definitions on random forms, for replies rational after every result and, where one player selects the second stage, for replies rational in the play that occurs; veto, then pick, with the barrier in the play that occurs for 12 of 36 pairs of preferences and after every result for none; frequencies of the barrier under the two readings on random forms | *What Cannot Be Defined from Inside* §7a | `TwoStage.lean` (the criteria) |
 | `rational_diagonal.py` | The diagonal argument with opponents rational in the actual play, for plurality, Borda, instant runoff and Black's rule (two and three voters). Takes some minutes | *Walls and Strategy*, Proposition 4 | `RationalDiagonal.lean` (the certificates) |
 | `rational_diagonal_controls.py` | Controls (dictatorial and two-outcome rules give no cases) and a worked Borda example | *Walls and Strategy*, Proposition 4 |  |
 | `rational_diagonal_gameforms.py` | All 18,138 non-dictatorial two-player game forms with three strategies and three outcomes. Takes some minutes | *Walls and Strategy*, Proposition 4 |  |
