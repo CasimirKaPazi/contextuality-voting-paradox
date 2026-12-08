@@ -1,0 +1,107 @@
+# Cooperation and Regard
+
+*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and not checked in Lean or by computation. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Sources marked † are cited from memory.*
+
+## 1. The question
+
+The other notes of this thread take every participant at their most self-interested, with a fixed goal defended by every strategic means (roadmap, Section 3, "Whom the argument reaches"). This note asks what can be said about participants who do not: who cooperate with whoever cooperates, or who do not put their own goal above the goals of others. Two forms of the question are used.
+
+- **Conduct as a program.** A participant is a program that reads the other's program and then cooperates or defects, as in the literature on cooperation by Löb's theorem (`lean-targets.md`, Section 2.1).
+- **Regard as a weight.** A participant acts on a mixture of its own utility and the utilities of the others. This is the smooth form, and the one that connects to consent and to the widths of *Agreement and Width*.
+
+## 2. The argument
+
+*(Interpretation. The numbers in brackets point to the pieces of Sections 3 and 4.)*
+
+1. **A program that plays its own copy asks whether it is aligned with itself.** With a negation in the loop the question has no stable answer, which is the diagonal of *What Cannot Be Defined from Inside*. Without one it has a fixed point, which is cooperation by Löb's theorem. The two are one construction (*The Switch Between Fixed Point and No Fixed Point*).
+2. **The ideal conduct is well defined and no program has it.** Cooperating with exactly those who cooperate in return means never being exploited and never exploiting. No program does this against all others [P1]. Bounded programs approximate it against restricted classes of opponents. The ideal is defined and not reached, as in step 3 of the roadmap.
+3. **Conduct can be compared, but only after three choices.** One program does better than another if it reaches cooperation with more opponents and is exploited by fewer. This order has no greatest element [P2], so it depends on which opponents are counted. It depends on whether exploiting an opponent who cooperates unconditionally counts for or against a program [O1]. And it must not count cooperation that is paid for by a third party, since a cartel also cooperates [O2].
+4. **Cooperation alone has no content.** That two programs cooperate does not say on what. With several outcomes that both prefer to conflict, the choice between them returns as a bargaining problem. What fills it in this repository is the fallback and consent: the random ballot as what each holds, and agreements that everyone prefers to it (*When the Refusal of Takeover Is Forced*, Section 5).
+5. **Regard is the smooth form of the same conduct.** A participant who gives weight to the goals of others reduces the conflict, and one who does so alone is exploited [P3]. Regard that is returned in kind leads to the plain average of the goals, with no further coordination, and a participant who regards no one is left with its own goal and is followed by no one [P4]. This is "be at least as kind to the other as they are to you", and "force only to prevent force" is what remains towards the participant who regards no one.
+6. **Agreement at full uncertainty cannot be reached from one side.** If nobody knows which position is theirs, everybody has the same goal and agreement is trivial. Giving weight to another's goal is the same as assigning a probability to being in their position [P3, remark]. One participant lowering its own certainty moves the outcome towards the others without producing agreement. The same was found for the widths in *Agreement and Width*: letting go is mutual, and one loose participant among tight ones changes little.
+7. **Participants who can verify each other's rules can vote sincerely.** Strategic voting is defection and sincere voting is cooperation. Among voters each of whom votes sincerely if it can verify that the others' rules do, the vote is sincere, and the ideal of honest utilities that strategy puts out of reach is then within reach. Whether each of them prefers that outcome is a further question [O3].
+8. **A goal that holds other goals is larger than they are, and no goal holds all.** Order goals by extension: one is larger than two others if it includes both without contradiction. Goals that fit in pairs need not fit together, which is contextuality. A goal that included every goal would have to include one defined as opposing it (for programs, P1). So what holds all goals is not one of them. It is a process of extension in which every stage is definite and none is the last, and two runs of it can end in different places [O5]. It includes every holder of a goal and not every claim: a goal that demands the exclusion of others keeps its share and is refused its demand, which is the two floors.
+
+**What the argument does not reach.** It describes conduct and compares it. It does not say why a participant would have the conduct, and steps 5 and 6 take regard as given. A participant moved by the process itself and by no stage of it has, in these models, only one counterpart: a conduct defined for all games that favours no outcome. Whether that is all there is to it is outside this note (roadmap, Section 2, "A reason beyond interest").
+
+## 3. Pieces proved here
+
+### 3.1 Programs
+
+A *program* reads the source of an opponent and outputs C or D, halting on every input. For programs p and q, write p(q) for the output of p on the source of q. The pair is *mutual cooperation* if p(q) = q(p) = C, and q *exploits* p if p(q) = C and q(p) = D.
+
+**Proposition 1 (no ideal cooperator).** There is no program p with p(q) = C exactly when q(p) = C, for every program q. *(Proved here. Whether it is stated in this form in the literature was not checked.)*
+
+*Proof.* Let q be the program that on input x runs x on the source of q and outputs the opposite of the result. Such a program exists by Kleene's recursion theorem †, and it halts on p because p halts on every input. Then q(p) = C exactly when p(q) = D. If p had the property, p(q) = C exactly when q(p) = C, so p(q) = C exactly when p(q) = D. ∎
+
+- This is the diagonal step of Lemma 2 of *Walls and Strategy*, with the others running the participant's own program and answering against it.
+- A program that is never exploited must defect against this q, and q then cooperates. So a program that is never exploited exploits some opponent. Being unexploitable and exploiting no one cannot both be had.
+- The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it. For programs with a bound on their steps this opponent needs a slightly larger bound. Each bounded program then meets the obstruction one level up, and no level is the last. *(This remark is not worked out.)*
+
+**Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; the observation that no program is best against all opponents is in Barasz et al. 2014 †, and programs of this kind go back to Tennenholtz 2004 †.)*
+
+*Proof.* Mutual cooperation with a copy-cooperator requires it to cooperate, which it does only with its own source. A program cannot have two different sources. ∎
+
+Each such program is unexploitable and cooperates with its copies, so leaving it out of the comparison is a choice. Among the programs of the literature, FairBot reaches mutual cooperation with a program that always cooperates, and PrudentBot exploits it (Barasz et al. 2014 †). The literature counts the second as the improvement.
+
+### 3.2 Regard
+
+There are n participants and a set of outcomes or lotteries. Participant i has a utility u_i. A *regard matrix* W has entries W_ij ≥ 0 with every row summing to 1, where W_ij is the weight i gives to j and W_ii the weight i keeps for itself. Participant i acts on the goal v_i = Σ_j W_ij u_j.
+
+**Proposition 3 (one round of regard).**
+1. All participants have the same goal for every choice of utilities exactly when all rows of W are equal.
+2. For two participants, with a₁ the weight the first gives to the second and a₂ the reverse, this holds exactly when a₁ + a₂ = 1. The common goal is then (1 − a₁) u₁ + a₁ u₂.
+3. If in addition the two give each other the same weight, that weight is 1/2 and the common goal is the plain average. If each gives the other weight 1, the goals are exchanged and the conflict is as before.
+
+*(Proved here.)*
+
+*Proof.* (1) If the rows are equal the goals are. Conversely take u_j equal to 1 at one outcome and 0 elsewhere for one j, and all other utilities zero; then v_i = W_ij at that outcome, so column j is constant. (2) The rows (1 − a₁, a₁) and (a₂, 1 − a₂) are equal exactly when a₁ + a₂ = 1. (3) follows. ∎
+
+- **One-sided regard is exploitable, in exact form.** On the line a₁ + a₂ = 1 the two have one goal, and it lies nearer the utility of whoever gives less. At a₁ = 1 and a₂ = 0 both pursue the goal of the second.
+- **Equal weight, not deference.** The symmetric point with a common goal is equal weight. Putting the other first restores the conflict with the roles exchanged.
+- **Regard as uncertainty about one's position (remark).** A participant who believes that with probability a it will turn out to have the other's utility has the expected utility (1 − a) u_i + a u_j. So the weight is a probability of being in the other's position, and equal weight for everyone is the position behind Harsanyi's veil (Harsanyi 1953, as cited in the CORE paper). This differs from the veil of CORE, where a participant keeps its own utility and is uncertain whose ideal will be carried out.
+- **Pure conflict.** Two participants with opposed utilities of equal strength who give each other equal weight are indifferent between all lotteries over their two favourites. The equal lottery is the symmetric choice among these, and is not singled out by the goal.
+
+**Proposition 4 (regard for what the others regard).** Let the goals be revised in rounds, v⁽⁰⁾ = u and v⁽ᵏ⁺¹⁾ = W v⁽ᵏ⁾, so that each participant gives weight to the goals the others currently act on. Let every W_ii be positive.
+1. If every participant is reached from every other along a chain of positive weights, all goals converge to the same goal Σ_j π_j u_j, where π is the stationary distribution of W.
+2. If W is symmetric, so that every two participants give each other the same weight, π is uniform and the common goal is the plain average of the utilities.
+3. For two participants the limit is (a₂ u₁ + a₁ u₂) / (a₁ + a₂). The goal lies nearer the utility of whoever gives less.
+4. If one participant gives weight to nobody, and every other participant reaches it along a chain of positive weights, all goals converge to the utility of that participant.
+5. If W is symmetric and one participant gives weight to nobody, nobody gives weight to it. It keeps its utility, and the goals of the others converge among themselves as in (1) and (2).
+
+*(Proved here from the convergence theorem for finite Markov chains. The model without (2), (4) and (5) is DeGroot's 1974 † model of reaching a consensus of opinions; its use for goals is a reading.)*
+
+*Proof.* v⁽ᵏ⁾ = Wᵏ u. (1) W is the transition matrix of an irreducible chain, aperiodic because the diagonal is positive, so Wᵏ converges to the matrix with every row equal to π. (2) A symmetric matrix with rows summing to 1 has columns summing to 1, so the uniform distribution is stationary. (3) π is proportional to (a₂, a₁). (4) The participant is an absorbing state reached from every other state, so every row of Wᵏ converges to the unit vector at that participant. (5) By symmetry the column of that participant is zero off the diagonal, and W restricted to the others is again symmetric with rows summing to 1. ∎
+
+- **Reciprocity in pairs is enough for equal weight.** Nothing global is needed: if each gives each other participant no more and no less than it receives from them, the common goal is the average. The matrix with no regard at all is symmetric too, so somebody has to offer first. Offering a little more than one receives, up to a bound of one's own choosing, risks only that little. This is the smooth counterpart of the program that cooperates with a small probability and otherwise copies the other (Oesterheld 2022).
+- **Unconditional regard hands the goal over.** By (4), participants who give weight to one who gives none end up pursuing that one's goal. By (5), conditional regard leaves that participant alone with its goal. The conflict that remains lies exactly between those who regard no one and the rest, and it is the subject of the floors.
+- **Who is regarded decides the weights.** The stationary distribution is the quantity of Proposition 6 of *When the Refusal of Takeover Is Forced* without the restart: weight goes to those to whom others give weight.
+- **Holding on to one's own goal (remark, not worked out).** If each participant keeps a fixed share d of its original utility in every round, v_i = d u_i + (1 − d) Σ_j P_ij v_j, the goals converge to different limits, each a mixture with the weights of PageRank started from that participant with damping 1 − d (the model of Friedkin and Johnsen 1990 †). The goals then come nearer and do not become one. Agreement in the limit needs d to go to zero for everyone, which is the mutual letting go of *Agreement and Width*, Section 6.
+
+## 4. Open pieces
+
+Each is stated so that it can be taken up alone.
+
+- **O1. The unconditional cooperator.** Fix whether a program that exploits an opponent who always cooperates is ranked above or below one that does not. The reading of this note is below: dealing fairly with everyone who cooperates is part of the conduct. To check: whether with this choice the order of Section 2, step 3, has maximal elements within a stated class of opponents, and whether FairBot is one.
+- **O2. Third parties.** State mutual cooperation for three or more programs so that an agreement of two against the third does not count. Candidates: cooperation conditional on everyone, as in Payor's lemma (`lean-targets.md`, Section 3.4), or the condition that no one is pushed below its share (roadmap, key question 7).
+- **O3. Sincere voting as cooperation.** For a given voting rule, take "report sincerely" and "report strategically" as the two actions. To check: for which rules and profiles every voter prefers the sincere outcome to the outcome of strategic play, so that the game is a prisoner's dilemma and conditional sincerity is in every voter's interest; and whether this holds before the voters know their positions where it fails after. Separately, sincerity has to be a checkable property of a voter's rule (`lean-targets.md`, Section 2.1, question (b)).
+- **O4. A common unit.** Propositions 3 and 4 add utilities, so they need a scale shared between participants. A participant can gain by stating its utility on a larger scale, as by stating a smaller width in *Agreement and Width*, Section 4, where this pays up to a threshold and then turns against the claimant. To check: whether regard that is conditional on the other's stated scale removes the gain; and what Proposition 4 becomes when only rankings are known.
+- **O5. The order of goals by extension.** Make Section 2, step 8, exact in one setting. Candidate: goals as consistent sets of demands, larger meaning a consistent superset. Then every goal has a larger one that decides any further demand either way, extensions that are complete exist and are many (Lindenbaum's lemma †), and for demands rich enough to speak about the goals themselves none of the complete ones can be computed (Gödel and Rosser †). To check: whether this setting can carry the difference between including a holder and including a claim, and what in it corresponds to goals that fit in pairs and not together (*Consistency as Extension*).
+- **O6. Regard and consent together.** Proposition 4 gives one common goal and no floor. CORE gives a floor and no common goal. To check: with regard matrix W, how the endowment and the set of agreements acceptable to everyone change, and whether a participant can lose by being regarded.
+- **O7. The default when computation runs out.** As stated in `lean-targets.md`, Section 2.1, question (a).
+- **O8. Lean.** Propositions 3 and 4 are linear algebra and the convergence of a finite chain. Proposition 1 needs a model of programs with the recursion theorem, or the class condition of the remark under it; it should share definitions with Lemma 2 of *Walls and Strategy* (`lean/Dichotomy.lean`).
+
+## References
+
+Looked up for other notes of this repository and cited as there:
+
+- Oesterheld, C. (2022). arXiv:2211.05057, on the ε-grounded Fair Bot. Read as an abstract; cited as in `lean-targets.md`, Section 2.1.
+- Harsanyi, J. C. (1953). Cardinal utility in welfare economics and in the theory of risk-taking. *Journal of Political Economy* 61, 434–435. As cited in the CORE paper.
+
+Cited from memory, not checked (†):
+
+- Barasz, M., Christiano, P., Fallenstein, B., Herreshoff, M., LaVictoire, P. and Yudkowsky, E. (2014). Robust cooperation in the prisoner's dilemma: program equilibrium via provability logic. arXiv:1401.5577.
+- DeGroot, M. H. (1974). Reaching a consensus. *Journal of the American Statistical Association* 69, 118–121.
+- Friedkin, N. E. and Johnsen, E. C. (1990). Social influence and opinions. *Journal of Mathematical Sociology* 15, 193–206.
+- Tennenholtz, M. (2004). Program equilibrium. *Games and Economic Behavior* 49, 363–373.
+- Kleene's recursion theorem, Lindenbaum's lemma and the incompleteness theorems of Gödel and Rosser, as in any textbook of mathematical logic.
