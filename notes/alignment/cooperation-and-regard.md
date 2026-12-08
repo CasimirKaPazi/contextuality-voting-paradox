@@ -1,6 +1,6 @@
 # Cooperation and Regard
 
-*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and checked in Lean (`lean/ProgramCooperation.lean`, `lean/Regard.lean`); where the formalisation changed a statement or a proof, the text says so. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Sources marked † are cited from memory.*
+*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and checked in Lean (`lean/ProgramCooperation.lean`, `lean/Regard.lean`); where the formalisation changed a statement or a proof, the text says so. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Section 5 places the propositions in the literature. Sources marked † are cited from memory.*
 
 ## 1. The question
 
@@ -30,7 +30,7 @@ The other notes of this thread take every participant at their most self-interes
 
 A *program* reads the source of an opponent and outputs C or D, halting on every input. For programs p and q, write p(q) for the output of p on the source of q. The pair is *mutual cooperation* if p(q) = q(p) = C, and q *exploits* p if p(q) = C and q(p) = D.
 
-**Proposition 1 (no ideal cooperator).** There is no program p with p(q) = C exactly when q(p) = C, for every program q. *(Proved here; Lean, `no_ideal_cooperator`. Whether it is stated in this form in the literature was not checked.)*
+**Proposition 1 (no ideal cooperator).** There is no program p with p(q) = C exactly when q(p) = C, for every program q. *(Proved here; Lean, `no_ideal_cooperator`. It was not found in the sources read, Section 5.)*
 
 *Proof.* Let q be the program that on every input runs p on the source of q and outputs the opposite of the result. Such a program exists by Kleene's recursion theorem (Lean, `exists_reverser`), and it halts on every input because p does. Then q(p) = C exactly when p(q) = D. If p had the property, p(q) = C exactly when q(p) = C, so p(q) = C exactly when p(q) = D. ∎
 
@@ -39,11 +39,11 @@ A *program* reads the source of an opponent and outputs C or D, halting on every
 - A program that is never exploited must defect against this q, and q then cooperates. So a program that is never exploited exploits some opponent. Being unexploitable and exploiting no one cannot both be had. *(Lean, `unexploited_exploits`.)*
 - The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it (Lean, `not_ideal_of_reverses`, for any table of answers). For programs with a bound on their steps this opponent needs a slightly larger bound. Each bounded program then meets the obstruction one level up, and no level is the last. *(This remark is not worked out.)*
 
-**Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; Lean, `no_two_copy_cooperators` and `no_best_cooperator`, with `exists_two_copy_cooperators` for the existence of two such programs, again by the recursion theorem. The observation that no program is best against all opponents is in Barasz et al. 2014 †, and programs of this kind go back to Tennenholtz 2004 †.)*
+**Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; Lean, `no_two_copy_cooperators` and `no_best_cooperator`, with `exists_two_copy_cooperators` for the existence of two such programs, again by the recursion theorem. That no program is best against all opponents is in Barasz et al. (2014, Section 5), by a different opponent; programs of this kind are their CliqueBot, which they trace to Howard (1988), McAfee (1984) and Tennenholtz (2004). See Section 5.)*
 
 *Proof.* Mutual cooperation with a copy-cooperator requires it to cooperate, which it does only with its own source. A program cannot have two different sources. ∎
 
-Each such program is unexploitable and cooperates with its copies, so leaving it out of the comparison is a choice. Among the programs of the literature, FairBot reaches mutual cooperation with a program that always cooperates, and PrudentBot exploits it (Barasz et al. 2014 †). The literature counts the second as the improvement.
+Each such program is unexploitable and cooperates with its copies, so leaving it out of the comparison is a choice. Among the programs of the literature, FairBot reaches mutual cooperation with a program that always cooperates, and PrudentBot defects against it (Barasz et al. 2014, Section 3 and Theorem 3.2). They count the second as the improvement: FairBot "wastes utility by cooperating even with CooperateBot".
 
 ### 3.2 Regard
 
@@ -70,7 +70,7 @@ There are n participants and a set of outcomes or lotteries. Participant i has a
 4. If one participant gives weight to nobody, and every other participant reaches it along a chain of positive weights, all goals converge to the utility of that participant. Here the diagonal need not be positive.
 5. If W is symmetric and one participant gives weight to nobody, nobody gives weight to it. It keeps its utility, and the goals of the others are those of W restricted to them. If the others reach each other among themselves, their goals converge to the plain average of their utilities.
 
-*(Proved here from the convergence theorem for finite Markov chains. Lean, `prop4_1` to `prop4_5` with `tendsto_common`, `tendsto_stationary` and `stationary_unique`, by an elementary argument in place of that theorem: the largest goal does not rise, the smallest does not fall, and once some power of W has a column of positive entries their distance shrinks by a fixed factor. This is why one participant reached by everyone is enough, and why (1) and (4) are one statement. The condition on the others in (5) was missing before the formalisation: under the assumption of (1) no participant can give weight to nobody, so (5) needs an assumption of its own. The model without (2), (4) and (5) is DeGroot's 1974 † model of reaching a consensus of opinions; its use for goals is a reading.)*
+*(Proved here from the convergence theorem for finite Markov chains. Lean, `prop4_1` to `prop4_5` with `tendsto_common`, `tendsto_stationary` and `stationary_unique`, by an elementary argument in place of that theorem: the largest goal does not rise, the smallest does not fall, and once some power of W has a column of positive entries their distance shrinks by a fixed factor. This is why one participant reached by everyone is enough, and why (1) and (4) are one statement. The condition on the others in (5) was missing before the formalisation: under the assumption of (1) no participant can give weight to nobody, so (5) needs an assumption of its own. The model without (2), (4) and (5) is DeGroot's 1974 † model of reaching a consensus of opinions; for its use with goals see Section 5.)*
 
 *Proof.* v⁽ᵏ⁾ = Wᵏ u. (1) W is the transition matrix of an irreducible chain, aperiodic because the diagonal is positive, so Wᵏ converges to the matrix with every row equal to π. (2) A symmetric matrix with rows summing to 1 has columns summing to 1, so the uniform distribution is stationary. (3) π is proportional to (a₂, a₁). (4) The participant is an absorbing state reached from every other state, so every row of Wᵏ converges to the unit vector at that participant. (5) By symmetry the column of that participant is zero off the diagonal, and W restricted to the others is again symmetric with rows summing to 1. ∎
 
@@ -92,6 +92,28 @@ Each is stated so that it can be taken up alone.
 - **O7. The default when computation runs out.** As stated in `lean-targets.md`, Section 2.1, question (a).
 - **O8. Lean.** *Done for Propositions 1 to 4* (`lean/ProgramCooperation.lean`, `lean/Regard.lean`). Not formalised: programs with a bound on their steps (the remark under Proposition 1), FairBot and PrudentBot, and the remark on holding on to one's own goal under Proposition 4.
 
+## 5. Related work
+
+*(A check of the literature for Section 3. It says for each source how far it was read. Nothing in Section 3 is claimed as new beyond what is said here.)*
+
+**Programs that read each other.**
+- *Barasz et al. (2014), read in full in the second arXiv version.* CliqueBot cooperates exactly with copies of its own source; FairBot cooperates when it finds a proof that the opponent cooperates with it, and cooperates with itself by Löb's theorem (their Theorem 3.1); PrudentBot is unexploitable, cooperates with itself and with FairBot and defects against CooperateBot (Theorem 3.2). Their Section 5 states that no program does best against every opponent, by an opponent that cooperates with everything except one given program; this is not restricted to their modal agents. Proposition 2 above reaches the same conclusion for a different order (the set of opponents with whom mutual cooperation is reached) and by different opponents. Whether a natural notion of the best modal agent exists they leave open (their Section 7).
+- *Proposition 1 was not found there.* The paper does not consider the conduct "cooperate exactly with those who cooperate with me" and has no opponent that runs a program and reverses it. Two searches for the statement found nothing. Since it is the diagonal argument in its plainest form, it is likely to be known; it is stated here as not found, and not as new.
+- *Critch (2016; arXiv:1602.04184, fifth version read in full).* For agents that search for proofs up to a length k, FairBot with bound k cooperates with itself for all large enough k, by a bounded form of Löb's theorem; the threshold is not given. The paper has no negative statement of the kind of the remark under Proposition 1 (a bounded program met by an opponent with a slightly larger bound). That its bounded theorem needs a correction is recorded in `lean-targets.md`, Section 2.1.
+- *Open problems.* Levine (2026) poses the cost of the bounded theorem and the threshold at which two bounded FairBots cooperate as an open problem; Critch, Dennis and Russell (2022) list ten more. *(Both read in part.)*
+
+**Formalisations in Lean 4.** *(Read from the descriptions in the repositories, not from the Lean sources.)*
+- *Duclaux, Formenti, Cobben, Schölkopf and Jin (2026),* [github.com/ColombanD/open-source-game-theory](https://github.com/ColombanD/open-source-game-theory). Programs are a syntax of their own with an evaluator, coded in Peano arithmetic, and provability is provability by a proof of bounded length. A bounded Löb theorem is proved without assumptions, on top of the library *Foundation*, and from it the outcomes of pairs among twelve programs, among them the bounded FairBot with itself and PrudentBot. No statement like Proposition 1 or 2 was seen in the descriptions.
+- *The course repository jsboige/CoursIA* ([issue 15062](https://github.com/jsboige/CoursIA/issues/15062)): FairBot's cooperation with itself and its unexploitability, from the arithmetical Löb theorem of *Foundation*.
+- *Gross, Gallagher and Fallenstein (2016) †,* Löb's theorem by quining in a dependently typed language (Agda), with FairBot as the example. *(Seen as a search result only.)*
+- *What this means for the Lean files here.* They cover the negative half (Propositions 1 and 2) with programs as partial recursive functions from Mathlib. The positive half, cooperation by Löb's theorem, is formalised elsewhere with a different model of programs and a different library; a statement of both halves in one model is not among what was found.
+
+**Goals that depend on the goals of others.**
+- *Bergstrom (1999), the first sections read.* Each person's utility is a private utility plus a weighted sum of the others' utilities, U = u + A U. If I − A has a dominant diagonal, which says that the benevolence is not too strong, the system has exactly one solution U = (I − A)⁻¹ u, a weighted sum of private utilities. This is the remark on holding on to one's own goal under Proposition 4. A footnote names as an alternative a dynamic theory in which each person responds to the others' utility of the previous period, which is the revision in rounds, and does not pursue it. He builds on the two-sided altruism of Kimball and of Hori and Kanaya.
+- *How Proposition 4 sits to this (interpretation).* In Proposition 4 nobody keeps a private share from round to round: the rows of the weights sum to 1, I − W is singular, and Bergstrom's condition fails. The simultaneous system v = W v then does not determine the goals, since every common goal solves it. The rounds select one of them, and Proposition 4 says which.
+- *DeGroot (1974) † and Lehrer and Wagner (1981) †.* The same revision in rounds for opinions, with W as weights of respect; Lehrer and Wagner give it a normative reading and apply it to social choice. *(Known here from a secondary source, Martini, Sprenger and Colyvan 2013, seen as a search result.)* The convergence statements of Proposition 4 (1) and (2) are theirs in substance. Parts (4) and (5), read as unconditional and conditional regard, were not found in what was read, and the search was short.
+- *Harsanyi and weights.* That the weights of the impartial observer are not determined by his theorem, and that sympathy enters his later versions as a separate assumption, is discussed by Mongin (2001) †. *(Seen as a search result.)* The remark under Proposition 3 on regard as a probability of being in the other's position was not checked against it.
+
 ## References
 
 Looked up for other notes of this repository and cited as there:
@@ -99,9 +121,22 @@ Looked up for other notes of this repository and cited as there:
 - Oesterheld, C. (2022). arXiv:2211.05057, on the ε-grounded Fair Bot. Read as an abstract; cited as in `lean-targets.md`, Section 2.1.
 - Harsanyi, J. C. (1953). Cardinal utility in welfare economics and in the theory of risk-taking. *Journal of Political Economy* 61, 434–435. As cited in the CORE paper.
 
-Cited from memory, not checked (†):
+Read for this note, as far as Section 5 says:
 
-- Barasz, M., Christiano, P., Fallenstein, B., Herreshoff, M., LaVictoire, P. and Yudkowsky, E. (2014). Robust cooperation in the prisoner's dilemma: program equilibrium via provability logic. arXiv:1401.5577.
+- Barasz, M., Christiano, P., Fallenstein, B., Herreshoff, M., LaVictoire, P. and Yudkowsky, E. (2014). Robust cooperation in the prisoner's dilemma: program equilibrium via provability logic. arXiv:1401.5577, second version (2021).
+- Bergstrom, T. C. (1999). Systems of benevolent utility functions. *Journal of Public Economic Theory* 1, 71–100.
+- Critch, A. (2016). Parametric bounded Löb's theorem and robust cooperation of bounded agents. arXiv:1602.04184, fifth version.
+- Critch, A., Dennis, M. and Russell, S. (2022). Cooperative and uncooperative institution designs: surprises and problems in open-source game theory. arXiv:2208.07006. Abstract.
+- Duclaux, C., Formenti, R., Cobben, P., Schölkopf, B. and Jin, Z. (2026). Formalisation of proof-based open-source game theory in Lean 4. Repository github.com/ColombanD/open-source-game-theory; the title of the paper is given differently in the repository and in Levine (2026).
+- Levine, L. (2026). Math for AI safety: an invitation for mathematicians. arXiv:2609.15289. Section 2.
+
+Cited from memory or from a secondary source, not checked (†):
+
+- Gross, J., Gallagher, J. and Fallenstein, B. (2016). Löb's theorem: a functional pearl of dependently typed quining. Draft.
+- Howard, J. V. (1988). Cooperation in the prisoner's dilemma. *Theory and Decision* 24, 203–213. As cited by Barasz et al.
+- Lehrer, K. and Wagner, C. (1981). *Rational Consensus in Science and Society*. Reidel.
+- McAfee, R. P. (1984). Effective computability in economic decisions. As cited by Barasz et al.
+- Mongin, P. (2001). The impartial observer theorem of social ethics. *Economics and Philosophy* 17, 147–179.
 - DeGroot, M. H. (1974). Reaching a consensus. *Journal of the American Statistical Association* 69, 118–121.
 - Friedkin, N. E. and Johnsen, E. C. (1990). Social influence and opinions. *Journal of Mathematical Sociology* 15, 193–206.
 - Tennenholtz, M. (2004). Program equilibrium. *Games and Economic Behavior* 49, 363–373.

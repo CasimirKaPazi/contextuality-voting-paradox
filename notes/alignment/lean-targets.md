@@ -73,8 +73,13 @@ Whether any of these already exists elsewhere was not searched.
   among them ([Levine 2026](https://arxiv.org/abs/2609.15289)).
 - **Status.** A Lean 4 model of the prisoner's dilemma with bots and proofs
   exists as a thesis project
-  ([repository](https://github.com/ColombanD/open-source-game-theory); what it
-  proves was not checked). No Lean proof was found before that. Löb, Critch and this literature are not
+  ([repository](https://github.com/ColombanD/open-source-game-theory)): a
+  bounded Löb theorem in Peano arithmetic, on the library *Foundation*, and
+  the outcomes of pairs among twelve programs; a second Lean development
+  proves FairBot's cooperation with itself from the Löb theorem of the same
+  library. Both are described, with what else was found, in *Cooperation and
+  Regard*, Section 5. The negative half is in this repository
+  (`lean/ProgramCooperation.lean`). Löb, Critch and this literature are not
   cited here; *Walls and Strategy* cites Tennenholtz only.
 - **Connection (interpretation).** *Walls and Strategy*, Lemma 2, is the
   diagonal: no strategist is right against every opponent that can run it.
