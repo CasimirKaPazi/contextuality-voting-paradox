@@ -20,9 +20,16 @@
 
   Not here: that the random ballot is the average of the rules of the first kind over the
   orders of the voters, and the uniform lottery over the alternatives voted for the average of
-  those of the second kind (both immediate); the statement for profiles as counts that in every
-  family of joint draws the winner at a profile with two alternatives is the winner at one vote
-  each (Section 3.4 of the note, proved there by hand).
+  those of the second kind (both immediate).
+
+  Profiles as counts, two alternatives (the proposition of Section 3.4).
+  * `Chain`: a family of joint draws on the contexts in which the profile with t votes for a
+    is divided into one mixed pair and single voters, with the marginals that neighbouring
+    contexts share; `Chain.winner`: in every such family the winner at every profile with
+    both alternatives voted for is the winner at one vote each, with probability one;
+    `Chain.law`: so the probability of a at the profile is the probability of a at one vote
+    each, whatever the counts. The frame of `Scenarios.lean` is not used: the chain is the part
+    of an empirical model that the proof needs.
 -/
 
 module
@@ -104,5 +111,112 @@ theorem prio_consistent [LinearOrder α] [Inhabited α] : Consistent (prio (ι :
     obtain ⟨j, hj, hjr, -⟩ := key i hi
     rw [← hiv, hjr]
     exact Finset.min'_le _ _ (Finset.mem_image_of_mem v hj)
+
+/-! ### Profiles as counts: the winner does not depend on the counts
+
+The proposition of Section 3.4 for two alternatives, without the frame of `Scenarios.lean`.
+`true` stands for the alternative a and `false` for b. For 0 < t < n the context of the profile
+with t votes for a and n − t for b, divided into one mixed pair and single voters, has the
+variables e (one vote each), t − 1, t and t + 1; `μ t e lo mid hi` is the probability that they
+take the values e, lo, mid and hi. -/
+
+/-- A family of joint draws on the contexts of one mixed pair and single voters. -/
+structure Chain (n : ℕ) (μ : ℕ → Bool → Bool → Bool → Bool → ℝ) : Prop where
+  nonneg : ∀ t e lo mid hi, 0 ≤ μ t e lo mid hi
+  /-- admissibility: the winner at t is the winner at t + 1 if e elects a, at t − 1 if b -/
+  adm : ∀ t e lo mid hi, μ t e lo mid hi ≠ 0 → mid = if e then hi else lo
+  /-- the profile with n votes for a elects a -/
+  top : ∀ t e lo mid hi, t + 1 = n → μ t e lo mid hi ≠ 0 → hi = true
+  /-- the profile with n votes for b elects b -/
+  bot : ∀ e lo mid hi, μ 1 e lo mid hi ≠ 0 → lo = false
+  /-- the contexts of t and t + 1 give e and t + 1 the same joint law -/
+  compat_hi : ∀ t e x, 1 ≤ t → t + 1 < n →
+    μ t e false false x + μ t e false true x + μ t e true false x + μ t e true true x =
+    μ (t + 1) e false x false + μ (t + 1) e false x true + μ (t + 1) e true x false +
+      μ (t + 1) e true x true
+  /-- and e and t the same joint law -/
+  compat_lo : ∀ t e x, 1 ≤ t → t + 1 < n →
+    μ t e false x false + μ t e false x true + μ t e true x false + μ t e true x true =
+    μ (t + 1) e x false false + μ (t + 1) e x false true + μ (t + 1) e x true false +
+      μ (t + 1) e x true true
+
+variable {n : ℕ} {μ : ℕ → Bool → Bool → Bool → Bool → ℝ}
+
+/-- Where e elects a, so does t: downwards from the unanimous profile. -/
+lemma Chain.up (h : Chain n μ) : ∀ d t, t + d + 1 = n → 1 ≤ t → ∀ lo hi, μ t true lo false hi = 0 := by
+  intro d
+  induction d with
+  | zero =>
+    intro t ht _ lo hi
+    by_contra hne
+    have h1 := h.adm t true lo false hi hne
+    have h2 := h.top t true lo false hi (by omega) hne
+    simp at h1
+    rw [h2] at h1
+    exact absurd h1 (by decide)
+  | succ d ih =>
+    intro t ht h1t lo hi
+    have z := ih (t + 1) (by omega) (by omega)
+    have c := h.compat_hi t true false h1t (by omega)
+    rw [z false false, z false true, z true false, z true true] at c
+    have n1 := h.nonneg t true false false false
+    have n2 := h.nonneg t true false true false
+    have n3 := h.nonneg t true true false false
+    have n4 := h.nonneg t true true true false
+    cases hi with
+    | false => cases lo <;> linarith
+    | true =>
+      by_contra hne
+      have := h.adm t true lo false true hne
+      simp at this
+
+/-- Where e elects b, so does t: upwards from the other unanimous profile. -/
+lemma Chain.down (h : Chain n μ) : ∀ t, 1 ≤ t → t < n → ∀ lo hi, μ t false lo true hi = 0 := by
+  intro t
+  induction t with
+  | zero => intro h0; omega
+  | succ t ih =>
+    intro _ htn lo hi
+    rcases Nat.eq_zero_or_pos t with h0 | hpos
+    · subst h0
+      by_contra hne
+      have h1 := h.adm 1 false lo true hi hne
+      have h2 := h.bot false lo true hi hne
+      simp at h1
+      rw [h2] at h1
+      exact absurd h1 (by decide)
+    · have z := ih hpos (by omega)
+      have c := h.compat_lo t false true hpos (by omega)
+      rw [z false false, z false true, z true false, z true true] at c
+      have n1 := h.nonneg (t + 1) false true false false
+      have n2 := h.nonneg (t + 1) false true false true
+      have n3 := h.nonneg (t + 1) false true true false
+      have n4 := h.nonneg (t + 1) false true true true
+      cases lo with
+      | true => cases hi <;> linarith
+      | false =>
+        by_contra hne
+        have := h.adm (t + 1) false false true hi hne
+        simp at this
+
+/-- **The winner does not depend on the counts.** In every family of joint draws, at every
+profile with both alternatives voted for, the winner is the winner at one vote each with
+probability one. -/
+theorem Chain.winner (h : Chain n μ) {t : ℕ} (h1 : 1 ≤ t) (ht : t < n) {e lo mid hi : Bool}
+    (hne : μ t e lo mid hi ≠ 0) : mid = e := by
+  cases e <;> cases mid <;> first
+    | rfl
+    | exact absurd (h.up (n - 1 - t) t (by omega) h1 lo hi) hne
+    | exact absurd (h.down t h1 ht lo hi) hne
+
+/-- The random ballot gives a the share t/n, so for a profile with 0 < t < n other than the one
+with as many votes for a as for b it is not the marginal of a family of joint draws: the winner
+at t is a exactly when the winner at one vote each is, which has probability 1/2. Stated as:
+the probability of a at t equals the probability that e elects a. -/
+theorem Chain.law (h : Chain n μ) {t : ℕ} (h1 : 1 ≤ t) (ht : t < n) :
+    (∑ e, ∑ lo, ∑ hi, μ t e lo true hi) = ∑ lo, ∑ mid, ∑ hi, μ t true lo mid hi := by
+  have u := h.up (n - 1 - t) t (by omega) h1
+  have d := h.down t h1 ht
+  simp [u, d]
 
 end Regrouping
