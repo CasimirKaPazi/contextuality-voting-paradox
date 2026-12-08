@@ -21,17 +21,21 @@ something every member strictly prefers (`Blocks`); the core is what no coalitio
   `foc`, from the one-sided derivative of the product along the segment towards r.
 * `core_favourite`, `core_one_over_n`: at a lottery of the core some member of a coalition of t
   voters with a common favourite has at least t/n, and every voter has at least 1/n.
-* `not_every_member`: the note's statement that *each* member of such a coalition has at least
-  t/n fails: with utilities (1, 1/4, 0), (1, 1/2, 0), (0, 1, 7/8) over A, B, C the lottery
-  1/3 A + 2/3 B is in the core, the first two voters share the favourite A, and the first has 1/2.
+* `not_every_member`: not *each* member of such a coalition has at least t/n: with utilities
+  (1, 1/4, 0), (1, 1/2, 0), (0, 1, 7/8) over A, B, C the lottery 1/3 A + 2/3 B is in the core,
+  the first two voters share the favourite A, and the first has 1/2.
+* `nash_foc`, `nash_favourite`: at a lottery that maximises the product, the inverses of the
+  utilities of the members of such a coalition add up to at most n, so their harmonic mean is at
+  least t/n. `nash_not_every_member`: with utilities (1, 0, 0), (1, 0, 1), (0, 0, 1) the
+  lottery 1/2 A + 1/2 C maximises the product, the bound is attained, and the first voter has
+  1/2 < 2/3.
 * `two_candidates`: **Proposition 2.** With two candidates, a supporters of A and n − a of B,
   and n/2 < k ≤ n, the core is the sure election of A if a ≥ k, of B if n − a ≥ k, and otherwise
   the single lottery that gives A the chance a/n.
 
-Differences from the note. The second statement of Proposition 1 is true for some member of the
-coalition and for single voters, and false for every member (`not_every_member`). The maximum is
-of the product rather than of the sum of the logarithms; they are the same lotteries, the
-product being positive at the maximum.
+Differences from the note. The maximum is of the product rather than of the sum of the
+logarithms; they are the same lotteries, the product being positive at the maximum. In
+`nash_favourite` the average is stated as the sum of the inverses.
 -/
 
 open Finset Filter Topology
@@ -217,6 +221,36 @@ theorem nash_in_core [Nonempty V] (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u 
       fun i => by field_simp [(hpos i).ne']
     simp only [e, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
   linarith
+
+omit [DecidableEq X] in
+/-- The first-order condition at a lottery that maximises the product of the utilities, all of
+them positive there: `Σ_i u_i(r)/u_i(p) ≤ n` for every lottery r. -/
+theorem nash_foc (u : V → X → ℝ) {p : X → ℝ} (hp : Lottery p) (hpos : ∀ i, 0 < val p (u i))
+    (hmax : ∀ q, Lottery q → ∏ i, val q (u i) ≤ ∏ i, val p (u i)) {r : X → ℝ} (hr : Lottery r) :
+    ∑ i, val r (u i) / val p (u i) ≤ Fintype.card V := by
+  have hfoc := foc (fun i => val p (u i)) (fun i => val r (u i)) hpos (fun ε hε => by
+    have := hmax _ (lottery_mix hp hr hε.1 hε.2)
+    simpa only [val_mix] using this)
+  have : ∑ i, (val r (u i) - val p (u i)) / val p (u i) = ∑ i, val r (u i) / val p (u i)
+      - Fintype.card V := by
+    have e : ∀ i, (val r (u i) - val p (u i)) / val p (u i) = val r (u i) / val p (u i) - 1 :=
+      fun i => by field_simp [(hpos i).ne']
+    simp only [e, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
+  linarith
+
+/-- **Proposition 1, the shares at the product-maximising lottery.** For a coalition whose
+members have a common favourite, the inverses of the members' utilities add up to at most n: the
+harmonic mean of their utilities is at least t/n. -/
+theorem nash_favourite (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x) {p : X → ℝ} (hp : Lottery p)
+    (hpos : ∀ i, 0 < val p (u i))
+    (hmax : ∀ q, Lottery q → ∏ i, val q (u i) ≤ ∏ i, val p (u i))
+    (T : Finset V) (x : X) (hx : ∀ i ∈ T, u i x = 1) :
+    ∑ i ∈ T, 1 / val p (u i) ≤ Fintype.card V := by
+  refine le_trans ?_ (nash_foc u hp hpos hmax (lottery_pure x))
+  calc ∑ i ∈ T, 1 / val p (u i) = ∑ i ∈ T, val (pure x) (u i) / val p (u i) :=
+        sum_congr rfl fun i hi => by rw [val_pure, hx i hi]
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ T) fun i _ _ =>
+        div_nonneg (val_nonneg (lottery_pure x) (hu0 i)) (hpos i).le
 
 omit [DecidableEq V] in
 /-- **Proposition 1, the shares.** Under unanimity, at a lottery of the core some member of a
@@ -467,5 +501,30 @@ theorem not_every_member : InCore u3 3 p3 ∧ u3 0 0 = 1 ∧ u3 1 0 = 1 ∧ val 
     norm_num [p3, u3] at this
     linarith
 
+
+/-- Three voters over A, B, C: voters 0 and 1 have the favourite A, and voter 1 values C as
+highly. -/
+noncomputable def u4 : Fin 3 → Fin 3 → ℝ := ![![1, 0, 0], ![1, 0, 1], ![0, 0, 1]]
+
+/-- The lottery 1/2 A + 1/2 C. -/
+noncomputable def p4 : Fin 3 → ℝ := ![1/2, 0, 1/2]
+
+/-- **Not at the product-maximising lottery either.** The lottery 1/2 A + 1/2 C maximises the
+product of the utilities, voters 0 and 1 share the favourite A, and voter 0 has 1/2 < 2/3. The
+inverses of their utilities add up to 3, so the bound of `nash_favourite` is attained. -/
+theorem nash_not_every_member :
+    Lottery p4 ∧ (∀ q, Lottery q → ∏ i, val q (u4 i) ≤ ∏ i, val p4 (u4 i)) ∧
+      val p4 (u4 0) = 1 / 2 ∧ 1 / val p4 (u4 0) + 1 / val p4 (u4 1) = 3 := by
+  have hval : ∀ (q : Fin 3 → ℝ) (i : Fin 3),
+      val q (u4 i) = q 0 * u4 i 0 + q 1 * u4 i 1 + q 2 * u4 i 2 :=
+    fun q i => by simp [val, Fin.sum_univ_three]
+  refine ⟨⟨fun x => by fin_cases x <;> norm_num [p4], by simp [p4, Fin.sum_univ_three]; norm_num⟩,
+    ?_, by rw [hval]; norm_num [p4, u4], by rw [hval, hval]; norm_num [p4, u4]⟩
+  intro q hq
+  have h0 := hq.1 0; have h1 := hq.1 1; have h2 := hq.1 2
+  have hs : q 0 + q 1 + q 2 = 1 := by simpa [Fin.sum_univ_three] using hq.2
+  simp only [Fin.prod_univ_three, hval]
+  norm_num [p4, u4]
+  nlinarith [mul_nonneg h0 h2, sq_nonneg (q 0 - q 2), mul_nonneg (mul_nonneg h0 h2) h1]
 
 end PowerLotteries

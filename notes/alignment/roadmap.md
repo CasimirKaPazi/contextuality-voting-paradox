@@ -75,7 +75,6 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 ### Can be finished soon
 
-- **Review: *Power and Rest with Lotteries*, Proposition 1.** Its second statement, that at a lottery of the core each member of a coalition of t voters with a common favourite has at least t/n, fails as stated: with utilities (1, 1/4, 0), (1, 1/2, 0), (0, 1, 7/8) over A, B, C the lottery 1/3 A + 2/3 B is in the core under unanimity, the first two voters share the favourite A, and the first has 1/2 (`lean/PowerLotteries.lean`, `not_every_member`). What holds is that some member has t/n, and every voter 1/n. The statement and its proof are to be corrected, and what the note draws from it checked.
 - **T1.** Its two open points: a precedent for the reading in Tarski's sense, and whether the barrier against rational others survives composition.
 - **T2.** Placing Balinski and Young, where a linear program on their counterexample would decide between levels 1 and 2; Mongin's case with the strong Pareto condition, which needs a finite set of acts written as a scenario.
 - **T5.** The remaining computation on small cases of how manipulable each fallback is.
