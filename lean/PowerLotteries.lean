@@ -29,6 +29,12 @@ something every member strictly prefers (`Blocks`); the core is what no coalitio
   least t/n. `nash_not_every_member`: with utilities (1, 0, 0), (1, 0, 1), (0, 0, 1) the
   lottery 1/2 A + 1/2 C maximises the product, the bound is attained, and the first voter has
   1/2 < 2/3.
+* `WBlocks`, `InStrongCore`: blocking with weak gains (no member worse off, one strictly
+  better) and the strong core. `strong_core_sub`: it lies in the core. `nash_strong`,
+  `strong_core_nonempty`: under unanimity the product-maximising lottery is in it.
+  `strong_core_favourite`: a coalition with a common favourite has a member above t/n or all
+  members at t/n. `ex3_not_strong`, `ex4_strong`: the first example above leaves the strong
+  core, the second stays in it.
 * `two_candidates`: **Proposition 2.** With two candidates, a supporters of A and n − a of B,
   and n/2 < k ≤ n, the core is the sure election of A if a ≥ k, of B if n − a ≥ k, and otherwise
   the single lottery that gives A the chance a/n.
@@ -149,7 +155,8 @@ utilities between 0 and 1 and every voter's best at 1, for `k = n` a lottery tha
 product of the voters' utilities exists and is in the core. -/
 theorem nash_in_core [Nonempty V] (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x)
     (hbest : ∀ i, ∃ x, u i x = 1) :
-    ∃ p, InCore u (Fintype.card V) p ∧ ∀ q, Lottery q → ∏ i, val q (u i) ≤ ∏ i, val p (u i) := by
+    ∃ p, InCore u (Fintype.card V) p ∧ (∀ q, Lottery q → ∏ i, val q (u i) ≤ ∏ i, val p (u i)) ∧
+      ∀ i, 0 < val p (u i) := by
   classical
   have hn : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
   let fav : V → X := fun i => (hbest i).choose
@@ -192,7 +199,7 @@ theorem nash_in_core [Nonempty V] (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u 
     rcases (val_nonneg hp (hu0 j)).lt_or_eq with h | h
     · exact h
     · exact absurd (prod_eq_zero (mem_univ j) h.symm) hP.ne'
-  refine ⟨p, ⟨hp, ?_⟩, hmax'⟩
+  refine ⟨p, ⟨hp, ?_⟩, hmax', hpos⟩
   rintro T ⟨hT, r, hr, hbl⟩
   -- the first-order condition
   have hfoc := foc (fun i => val p (u i)) (fun i => val r (u i)) hpos (fun ε hε => by
@@ -251,6 +258,83 @@ theorem nash_favourite (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x) {p : X
         sum_congr rfl fun i hi => by rw [val_pure, hx i hi]
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ T) fun i _ _ =>
         div_nonneg (val_nonneg (lottery_pure x) (hu0 i)) (hpos i).le
+
+/-! ### Blocking with weak gains -/
+
+/-- T blocks p weakly if it can secure something that no member likes less than p and some
+member strictly prefers. -/
+def WBlocks (u : V → X → ℝ) (k : ℕ) (T : Finset V) (p : X → ℝ) : Prop :=
+  ∃ r, Lottery r ∧ (∀ i ∈ T, val p (u i) ≤ coef k T * val r (u i)) ∧
+    ∃ i ∈ T, val p (u i) < coef k T * val r (u i)
+
+/-- The strong core: the lotteries no coalition blocks even weakly. -/
+def InStrongCore (u : V → X → ℝ) (k : ℕ) (p : X → ℝ) : Prop :=
+  Lottery p ∧ ∀ T, ¬ WBlocks u k T p
+
+omit [DecidableEq V] [DecidableEq X] in
+/-- The strong core lies in the core. -/
+theorem strong_core_sub (u : V → X → ℝ) (k : ℕ) {p : X → ℝ} (hp : InStrongCore u k p) :
+    InCore u k p := by
+  refine ⟨hp.1, fun T hb => hp.2 T ?_⟩
+  obtain ⟨hT, r, hr, h⟩ := hb
+  obtain ⟨i, hi⟩ := hT
+  exact ⟨r, hr, fun j hj => (h j hj).le, i, hi, h i hi⟩
+
+omit [DecidableEq X] in
+/-- Under unanimity a lottery that maximises the product of the utilities, all positive there,
+is in the strong core. -/
+theorem nash_strong (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x) {p : X → ℝ} (hp : Lottery p)
+    (hpos : ∀ i, 0 < val p (u i))
+    (hmax : ∀ q, Lottery q → ∏ i, val q (u i) ≤ ∏ i, val p (u i)) :
+    InStrongCore u (Fintype.card V) p := by
+  refine ⟨hp, ?_⟩
+  rintro T ⟨r, hr, hw, i0, hi0, hs⟩
+  have hT : T.Nonempty := ⟨i0, hi0⟩
+  have hn : (0 : ℝ) < Fintype.card V := by
+    exact_mod_cast Fintype.card_pos_iff.2 ⟨i0⟩
+  have hT0 : (0 : ℝ) < T.card := by exact_mod_cast card_pos.2 hT
+  rw [coef_unanimity T hT] at hw hs
+  have hfoc := nash_foc u hp hpos hmax hr
+  have hratio : ∀ i ∈ T, (Fintype.card V : ℝ) / T.card ≤ val r (u i) / val p (u i) := by
+    intro i hi
+    rw [div_le_div_iff₀ hT0 (hpos i)]
+    calc (Fintype.card V : ℝ) * val p (u i) ≤ Fintype.card V * (T.card / Fintype.card V * val r (u i)) :=
+          mul_le_mul_of_nonneg_left (hw i hi) hn.le
+      _ = val r (u i) * T.card := by field_simp
+  have hratio0 : (Fintype.card V : ℝ) / T.card < val r (u i0) / val p (u i0) := by
+    rw [div_lt_div_iff₀ hT0 (hpos i0)]
+    calc (Fintype.card V : ℝ) * val p (u i0) < Fintype.card V * (T.card / Fintype.card V * val r (u i0)) :=
+          mul_lt_mul_of_pos_left hs hn
+      _ = val r (u i0) * T.card := by field_simp
+  have hsumT : (Fintype.card V : ℝ) < ∑ i ∈ T, val r (u i) / val p (u i) := by
+    calc (Fintype.card V : ℝ) = ∑ i ∈ T, (Fintype.card V : ℝ) / T.card := by
+          rw [sum_const, nsmul_eq_mul]; field_simp
+      _ < _ := sum_lt_sum hratio ⟨i0, hi0, hratio0⟩
+  have hsumall : ∑ i ∈ T, val r (u i) / val p (u i) ≤ ∑ i, val r (u i) / val p (u i) :=
+    sum_le_sum_of_subset_of_nonneg (subset_univ T) fun i _ _ =>
+      div_nonneg (val_nonneg hr (hu0 i)) (hpos i).le
+  linarith
+
+/-- **Proposition 1 with weak blocking.** Under unanimity the strong core is not empty. -/
+theorem strong_core_nonempty [Nonempty V] (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x)
+    (hbest : ∀ i, ∃ x, u i x = 1) : ∃ p, InStrongCore u (Fintype.card V) p := by
+  obtain ⟨p, hc, hmax, hpos⟩ := nash_in_core u hu0 hbest
+  exact ⟨p, nash_strong u hu0 hc.1 hpos hmax⟩
+
+omit [DecidableEq V] in
+/-- In the strong core, a coalition of t voters with a common favourite has a member with more
+than t/n, or all its members have exactly t/n. -/
+theorem strong_core_favourite (u : V → X → ℝ) {p : X → ℝ}
+    (hp : InStrongCore u (Fintype.card V) p) (T : Finset V) (hT : T.Nonempty) (x : X)
+    (hx : ∀ i ∈ T, u i x = 1) :
+    (∃ i ∈ T, (T.card : ℝ) / Fintype.card V < val p (u i)) ∨
+      ∀ i ∈ T, val p (u i) = (T.card : ℝ) / Fintype.card V := by
+  by_contra h
+  push Not at h
+  obtain ⟨h1, i, hi, hne⟩ := h
+  refine hp.2 T ⟨pure x, lottery_pure x, fun j hj => ?_, i, hi, ?_⟩
+  · rw [coef_unanimity T hT, val_pure, hx j hj, mul_one]; exact h1 j hj
+  · rw [coef_unanimity T hT, val_pure, hx i hi, mul_one]; exact lt_of_le_of_ne (h1 i hi) hne
 
 omit [DecidableEq V] in
 /-- **Proposition 1, the shares.** Under unanimity, at a lottery of the core some member of a
@@ -526,5 +610,29 @@ theorem nash_not_every_member :
   simp only [Fin.prod_univ_three, hval]
   norm_num [p4, u4]
   nlinarith [mul_nonneg h0 h2, sq_nonneg (q 0 - q 2), mul_nonneg (mul_nonneg h0 h2) h1]
+
+/-- The first example leaves the strong core: voters 0 and 1 block it weakly through A. -/
+theorem ex3_not_strong : ¬ InStrongCore u3 3 p3 := by
+  intro h
+  have hval : ∀ (q : Fin 3 → ℝ) (i : Fin 3), val q (u3 i) = q 0 * u3 i 0 + q 1 * u3 i 1 + q 2 * u3 i 2 :=
+    fun q i => by simp [val, Fin.sum_univ_three]
+  have hc := coef_unanimity (V := Fin 3) ({0, 1} : Finset (Fin 3)) ⟨0, by simp⟩
+  rw [Fintype.card_fin] at hc
+  have hc' : coef 3 ({0, 1} : Finset (Fin 3)) = 2 / 3 := by rw [hc]; norm_num
+  refine h.2 {0, 1} ⟨pure 0, lottery_pure 0, ?_, 0, by simp, ?_⟩
+  · intro i hi
+    rw [hc', val_pure, hval]
+    simp only [mem_insert, mem_singleton] at hi
+    rcases hi with rfl | rfl <;> norm_num [p3, u3]
+  · rw [hc', val_pure, hval]; norm_num [p3, u3]
+
+/-- The second example stays in the strong core, with voter 0 at 1/2 < 2/3. -/
+theorem ex4_strong : InStrongCore u4 3 p4 := by
+  obtain ⟨hp, hmax, -, -⟩ := nash_not_every_member
+  have hval : ∀ (i : Fin 3), val p4 (u4 i) = p4 0 * u4 i 0 + p4 1 * u4 i 1 + p4 2 * u4 i 2 :=
+    fun i => by simp [val, Fin.sum_univ_three]
+  have := nash_strong u4 (fun i x => by fin_cases i <;> fin_cases x <;> norm_num [u4]) hp
+    (fun i => by rw [hval]; fin_cases i <;> norm_num [p4, u4]) hmax
+  simpa using this
 
 end PowerLotteries
