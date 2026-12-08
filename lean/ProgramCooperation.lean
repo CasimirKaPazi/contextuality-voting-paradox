@@ -58,7 +58,21 @@
   * `undominated_of_fan`: a program that cooperates with its fan is not matched by any other
     program in any of the three orders. `exists_fan`: every code has a fan that is `Total`.
 
-  Not here: Löb's theorem itself, bounded proof search, PrudentBot.
+  The conduct for programs that halt (Section 3.1c of the note). An evidence relation V is a
+  computable test, `V q p = true` standing for evidence that q cooperates with p;
+  `SoundEvidence`: it accepts only where q does. `HasConduct V p`: p is `Total` and cooperates
+  with exactly those q for which `V q p` holds.
+  * `exists_conduct`: for every computable V such a program exists (recursion theorem). No
+    proof system and no form of Löb's theorem is used.
+  * `HasConduct.conduct`: with sound evidence it is never exploited and cooperates wherever
+    there is evidence. `HasConduct.gap`: it defects against an opponent that cooperates with
+    it and for which there is no evidence. `HasConduct.mono`: more evidence, more cooperation.
+  * `HasConduct.self_iff`: it cooperates with itself exactly when there is evidence for that.
+  * `simEvidence`, `exists_sim_conduct`: evidence by running the opponent for k steps is
+    sound and computable, so the conduct has instances.
+
+  Not here: Löb's theorem itself and its bounded form, evidence by bounded proof search, whether
+  the program for evidence by running cooperates with itself, PrudentBot.
 -/
 
 module
@@ -466,5 +480,77 @@ theorem exists_fan (p : Code) : ∃ f : Code, Total f ∧ ∀ q, Coop f q ↔ q 
     exact absurd h (by decide)
   · rintro rfl
     simp
+
+/-! ### The conduct for programs that halt: evidence within a budget -/
+
+/-- Evidence is sound: where V accepts, q does cooperate with p. -/
+def SoundEvidence (V : Code → Code → Bool) : Prop := ∀ q p, V q p = true → Coop q p
+
+/-- p cooperates with exactly those for whose cooperation with it V has evidence. -/
+def HasConduct (V : Code → Code → Bool) (p : Code) : Prop :=
+  Total p ∧ ∀ q, Coop p q ↔ V q p = true
+
+/-- **Existence.** For every computable evidence relation there is a program that halts on
+every input and cooperates with exactly those for whose cooperation with it there is
+evidence. No proof system is needed. -/
+theorem exists_conduct {V : Code → Code → Bool} (hV : Computable₂ V) : ∃ p, HasConduct V p := by
+  have hf : Computable₂ (fun (c : Code) (x : ℕ) => bif V (Denumerable.ofNat Code x) c then 0 else 1) :=
+    Computable.cond (hV.comp ((Computable.ofNat Code).comp Computable.snd) Computable.fst)
+      (Computable.const 0) (Computable.const 1)
+  obtain ⟨p, hp⟩ := fixed_point₂ hf.partrec₂
+  have he : ∀ x, eval p x = Part.some (bif V (Denumerable.ofNat Code x) p then 0 else 1) :=
+    fun x => by rw [hp]; rfl
+  refine ⟨p, fun x => by rw [he]; trivial, fun q => ?_⟩
+  unfold Coop
+  rw [he, Part.some_inj, Denumerable.ofNat_encode]
+  cases V q p <;> simp
+
+/-- With sound evidence the program is never exploited, and it cooperates with everyone for
+whose cooperation there is evidence. -/
+theorem HasConduct.conduct {V : Code → Code → Bool} (hs : SoundEvidence V) {p : Code}
+    (h : HasConduct V p) (q : Code) : (Coop p q → Coop q p) ∧ (V q p = true → Coop p q) :=
+  ⟨fun hc => hs q p ((h.2 q).1 hc), (h.2 q).2⟩
+
+/-- It defects against some opponent that cooperates with it, for whose cooperation there is
+no evidence. -/
+theorem HasConduct.gap {V : Code → Code → Bool} (hs : SoundEvidence V) {p : Code}
+    (h : HasConduct V p) : ∃ q, Total q ∧ Coop q p ∧ ¬ Coop p q ∧ V q p = false := by
+  obtain ⟨q, hq, h1, h2⟩ := unexploited_exploits p h.1 fun q _ hc => (h.conduct hs q).1 hc
+  refine ⟨q, hq, h1, h2, ?_⟩
+  cases hv : V q p
+  · rfl
+  · exact absurd ((h.2 q).2 hv) h2
+
+/-- It cooperates with itself exactly when there is evidence for that. -/
+theorem HasConduct.self_iff {V : Code → Code → Bool} {p : Code} (h : HasConduct V p) :
+    Coop p p ↔ V p p = true := h.2 p
+
+/-- More evidence, more cooperation: a program with the conduct for V' cooperates with
+everyone for whose cooperation the weaker V has evidence. -/
+theorem HasConduct.mono {V V' : Code → Code → Bool} (hle : ∀ q p, V q p = true → V' q p = true)
+    {p : Code} (h : HasConduct V' p) (q : Code) (hv : V q p = true) : Coop p q :=
+  (h.2 q).2 (hle q p hv)
+
+/-- Evidence by running the opponent for k steps. -/
+def simEvidence (k : ℕ) (q p : Code) : Bool := decide (CoopIn k q p)
+
+theorem simEvidence_sound (k : ℕ) : SoundEvidence (simEvidence k) := by
+  intro q p h
+  have h' : evaln k q (Encodable.encode p) = some 0 := by simpa [simEvidence, CoopIn] using h
+  unfold Coop
+  exact Part.eq_some_iff.2 (evaln_sound (Option.mem_def.2 h'))
+
+theorem simEvidence_computable (k : ℕ) : Computable₂ (simEvidence k) := by
+  have h1 : Primrec (fun a : Code × Code => evaln k a.1 (Encodable.encode a.2)) :=
+    primrec_evaln.comp ((Primrec.pair (Primrec.const k) Primrec.fst).pair
+      (Primrec.encode.comp Primrec.snd))
+  have h2 : Primrec (fun a : Code × Code => decide (evaln k a.1 (Encodable.encode a.2) = some 0)) :=
+    Primrec.eq.decide.comp h1 (Primrec.const (some 0))
+  exact h2.to_comp
+
+/-- An instance: for every k a program that halts on every input and cooperates with exactly
+those that, run for k steps on its source, cooperate. -/
+theorem exists_sim_conduct (k : ℕ) : ∃ p, HasConduct (simEvidence k) p :=
+  exists_conduct (simEvidence_computable k)
 
 end ProgramCooperation
