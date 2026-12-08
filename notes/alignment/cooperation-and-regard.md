@@ -1,6 +1,6 @@
 # Cooperation and Regard
 
-*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions, proved here and checked in Lean (`lean/ProgramCooperation.lean`, `lean/Regard.lean`); where the formalisation changed a statement or a proof, the text says so. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Section 5 places the propositions in the literature. Sources marked † are cited from memory.*
+*Working note for key question 5 of the alignment roadmap, first draft. It records an argument about participants who take each other into account, and separates from it the pieces that can be checked one at a time. Section 2 is the argument and is interpretation throughout. Section 3 states four elementary propositions and a fifth that rests on Löb's theorem, proved here and checked in Lean (`lean/ProgramCooperation.lean`, `lean/Regard.lean`); where the formalisation changed a statement or a proof, the text says so. Section 4 lists what is open. Nothing here is a result about the procedures of the other notes yet; the propositions are about two simple models, programs that read each other and goals that give weight to each other. Section 5 places the propositions in the literature. Sources marked † are cited from memory.*
 
 ## 1. The question
 
@@ -37,7 +37,27 @@ A *program* reads the source of an opponent and outputs C or D, halting on every
 - *On the choice of q.* An opponent that runs its input x on its own source, whatever x is, would serve against every p at once, but it does not halt on inputs that do not halt, so it is not a program in the sense above. The opponent of the proof is built for the given p. Proposition 1 thus holds among programs that halt on every input, with one opponent for each p. *(Found in formalising.)*
 - This is the diagonal step of Lemma 2 of *Walls and Strategy*, with the others running the participant's own program and answering against it. *(Lean, `not_ideal_of_canSimulate`, from the lemma of `lean/Diagonal.lean`: the ballots are the two actions and the best reply is to answer as the other does.)*
 - A program that is never exploited must defect against this q, and q then cooperates. So a program that is never exploited exploits some opponent. Being unexploitable and exploiting no one cannot both be had. *(Lean, `unexploited_exploits`.)*
-- The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it (Lean, `not_ideal_of_reverses`, for any table of answers). For programs with a bound on their steps this opponent needs a slightly larger bound. Each bounded program then meets the obstruction one level up, and no level is the last. *(This remark is not worked out.)*
+- The proof needs only that the class of programs contains, with each p, the opponent that runs p and reverses it (Lean, `not_ideal_of_reverses`, for any table of answers). For programs with a bound on their steps, where no answer within the bound counts as D: for every program p and bound k there are an opponent q and a bound k′ such that at every bound from k′ on, q answers p with the opposite of what p answers q within k. Each bounded program then meets the obstruction at a higher level, and no level is the last. *(Lean, `bounded_meets_reverser`. How much larger k′ must be than k is not measured; that it is only slightly larger is not shown.)*
+
+### 3.1a The fixed point beside the diagonal
+
+Step 1 of the argument says that the diagonal and cooperation by Löb's theorem are one construction with and without a negation. Here both are stated for the same table of answers, so that they can be compared. Löb's theorem is taken as a hypothesis.
+
+Let a proof system be given with sentences c(p, q) that say "p cooperates with q" and are true exactly when it does, in which only true sentences are provable, and for which Löb's theorem holds: if the system proves "if A is provable then A", it proves A. Call a program *fair* if
+- it cooperates with q only if the system proves c(q, fb), and
+- the system proves: if c(q, fb) is provable, then c(fb, q).
+
+**Proposition 1a (the fixed point).**
+1. A fair program cooperates with itself, and two fair programs cooperate with each other.
+2. A fair program is never exploited.
+3. A fair program defects against the opponent of Proposition 1 that runs it and reverses it, and that opponent cooperates.
+
+*(Proved here from Löb's theorem as a hypothesis; Lean, `Fair.self`, `Fair.mutual`, `Fair.unexploited`, `Fair.exploits_reverser`. Parts (1) and (2) are Barasz et al. 2014, Theorem 3.1 and the remark after it, in this abstract form. That a fair program exists is not shown here; it is their FairBot.)*
+
+*Proof.* (1) With A = c(fb, fb), fairness gives a proof of "if A is provable then A", so A is provable by Löb's theorem, and true. For two fair programs take A = c(fb₁, fb₂) and c(fb₂, fb₁) together. (2) If fb cooperates with q there is a proof of c(q, fb), which is then true. (3) By (2) the fair program is not exploited by the opponent that reverses it, and by the remark under Proposition 1 one of the two exploits the other. ∎
+
+- **The same loop with and without the negation.** The opponent of Proposition 1 answers "what you do to me, reversed", and no answer of p to it is stable. The fair program answers "what you provably do to me", and against itself this has the stable answer C. Part (3) shows the two meeting: the fair program is one of those that cannot be exploited and therefore fail someone who cooperates with them.
+- **The two halves live in different classes of programs.** Proposition 1 is about programs that halt on every input. A program that searches for a proof without a bound does not halt when there is none, so the fair program of the literature is not in that class; with a bound on the length of proofs it is, and then Löb's theorem has to be replaced by a bounded form (Critch 2016; Section 5). Proposition 1a avoids the question by speaking of a table of answers. A statement of both halves for one class of programs that halt needs the bounded form. *(Found in formalising.)*
 
 **Proposition 2 (no best cooperator).** Call a program a *copy-cooperator* if it cooperates with an opponent exactly when the opponent's source is its own. No program reaches mutual cooperation with two copy-cooperators that have different sources. So the order of programs by the set of opponents with which they reach mutual cooperation has no greatest element. *(Proved here; Lean, `no_two_copy_cooperators` and `no_best_cooperator`, with `exists_two_copy_cooperators` for the existence of two such programs, again by the recursion theorem. That no program is best against all opponents is in Barasz et al. (2014, Section 5), by a different opponent; programs of this kind are their CliqueBot, which they trace to Howard (1988), McAfee (1984) and Tennenholtz (2004). See Section 5.)*
 
@@ -90,7 +110,7 @@ Each is stated so that it can be taken up alone.
 - **O5. The order of goals by extension.** Make Section 2, step 8, exact in one setting. Candidate: goals as consistent sets of demands, larger meaning a consistent superset. Then every goal has a larger one that decides any further demand either way, extensions that are complete exist and are many (Lindenbaum's lemma †), and for demands rich enough to speak about the goals themselves none of the complete ones can be computed (Gödel and Rosser †). To check: whether this setting can carry the difference between including a holder and including a claim, and what in it corresponds to goals that fit in pairs and not together (*Consistency as Extension*).
 - **O6. Regard and consent together.** Proposition 4 gives one common goal and no floor. CORE gives a floor and no common goal. To check: with regard matrix W, how the endowment and the set of agreements acceptable to everyone change, and whether a participant can lose by being regarded.
 - **O7. The default when computation runs out.** As stated in `lean-targets.md`, Section 2.1, question (a).
-- **O8. Lean.** *Done for Propositions 1 to 4* (`lean/ProgramCooperation.lean`, `lean/Regard.lean`). Not formalised: programs with a bound on their steps (the remark under Proposition 1), FairBot and PrudentBot, and the remark on holding on to one's own goal under Proposition 4.
+- **O8. Lean.** *Done for Propositions 1 to 4* (`lean/ProgramCooperation.lean`, `lean/Regard.lean`). Programs with a bound on their steps and the fixed point with Löb's theorem as a hypothesis (Proposition 1a) are there too. Not formalised: Löb's theorem itself and its bounded form, the existence of a fair program, PrudentBot, and the remark on holding on to one's own goal under Proposition 4.
 
 ## 5. Related work
 

@@ -31,8 +31,25 @@
   so does not halt on inputs that do not halt: it is not a program in the note's sense. The
   opponent here runs the given p, whatever its input, and halts on every input.
 
-  Not here: programs with a bound on their steps (the remark under Proposition 1), FairBot and
-  PrudentBot.
+  Programs with a bound on their steps (the remark under Proposition 1). `CoopIn k p q`: p,
+  run for at most k steps (`evaln`) on the source of q, outputs C.
+  * `exists_bounded_reverser`, `bounded_meets_reverser`: for every p and k there are an
+    opponent q and a bound k' such that at every bound from k' on q answers p with the opposite
+    of what p answers q within k. How much larger k' is than k is not measured.
+
+  The fixed point (Section 3.1a of the note). `ProofSystem` lists what is used of a proof
+  system; Löb's theorem is the field `loeb` and is a hypothesis, not proved here. `Fair`: a
+  program that cooperates only where the opponent's cooperation with it is provable, and of
+  which the system proves that it cooperates wherever it is provable.
+  * `Fair.self`, `Fair.mutual`: a fair program cooperates with itself, and two fair programs
+    with each other.
+  * `Fair.unexploited`: a fair program is not exploited.
+  * `Fair.exploits_reverser`: it defects against the opponent that reverses it, which
+    cooperates.
+  These are stated for any table of answers. That a fair program exists is not shown; with
+  unbounded proof search it does not halt on every input and is not a code that is `Total`.
+
+  Not here: Löb's theorem itself, bounded proof search, PrudentBot.
 -/
 
 module
@@ -230,5 +247,108 @@ theorem no_best_cooperator :
   have m : ∀ c, CopyCooperator c → Mutual c c := fun c h => ⟨(h.2 c).2 rfl, (h.2 c).2 rfl⟩
   exact no_two_copy_cooperators h₁ h₂ hne
     ⟨hp c₁ c₁ h₁.1 h₁.1 (m c₁ h₁), hp c₂ c₂ h₂.1 h₂.1 (m c₂ h₂)⟩
+
+/-! ### Programs with a bound on their steps -/
+
+/-- p, run for at most k steps on the source of q, outputs C. A program that has not
+answered within the bound counts as defecting. -/
+def CoopIn (k : ℕ) (p q : Code) : Prop := evaln k p (Encodable.encode q) = some 0
+
+instance (k : ℕ) (p q : Code) : Decidable (CoopIn k p q) := by unfold CoopIn; infer_instance
+
+/-- For every program p and bound k there is a program that halts on every input and outputs
+the opposite of what p answers it within k steps. -/
+theorem exists_bounded_reverser (p : Code) (k : ℕ) :
+    ∃ q : Code, ∀ x, eval q x = Part.some (if CoopIn k p q then 1 else 0) := by
+  have hprim : Primrec (fun c : Code => evaln k p (Encodable.encode c)) :=
+    primrec_evaln.comp ((Primrec.pair (Primrec.const k) (Primrec.const p)).pair Primrec.encode)
+  have hf : Computable₂ (fun (c : Code) (_ : ℕ) => if CoopIn k p c then 1 else 0) := by
+    have : Primrec (fun c : Code => if CoopIn k p c then 1 else 0) :=
+      Primrec.ite (Primrec.eq.comp hprim (Primrec.const (some 0))) (Primrec.const 1)
+        (Primrec.const 0)
+    exact (this.comp Primrec.fst).to_comp
+  obtain ⟨q, hq⟩ := fixed_point₂ hf.partrec₂
+  exact ⟨q, fun x => by rw [hq]; rfl⟩
+
+/-- **No level is the last.** For every program p with bound k there are an opponent q and a
+bound k' such that, at every bound from k' on, q answers p with the opposite of what p answers
+q within k. So p with bound k does not cooperate with exactly those who cooperate with it at
+any of these levels. -/
+theorem bounded_meets_reverser (p : Code) (k : ℕ) :
+    ∃ (q : Code) (k' : ℕ), ∀ k'' ≥ k', (CoopIn k'' q p ↔ ¬ CoopIn k p q) := by
+  obtain ⟨q, hq⟩ := exists_bounded_reverser p k
+  have hmem : (if CoopIn k p q then 1 else 0) ∈ eval q (Encodable.encode p) := by
+    rw [hq]; exact Part.mem_some _
+  obtain ⟨k', hk'⟩ := evaln_complete.1 hmem
+  refine ⟨q, k', fun k'' hk'' => ?_⟩
+  have h := evaln_mono hk'' hk'
+  rw [Option.mem_def] at h
+  unfold CoopIn at *
+  rw [h]
+  split_ifs with h0 <;> simp [h0]
+
+/-! ### The fixed point: cooperation by Löb's theorem, with the theorem as a hypothesis -/
+
+section Loeb
+
+/-- What is used of a proof system: sentences with implication, conjunction and a provability
+operator, the provable ones, and the true ones. `loeb` is Löb's theorem and enters as a
+hypothesis; the other fields hold in every normal modal logic that is sound. -/
+structure ProofSystem (F : Type) where
+  imp : F → F → F
+  and : F → F → F
+  box : F → F
+  Provable : F → Prop
+  holds : F → Prop
+  sound : ∀ {A}, Provable A → holds A
+  holds_and : ∀ {A B}, holds (and A B) ↔ holds A ∧ holds B
+  imp_trans : ∀ {A B C}, Provable (imp A B) → Provable (imp B C) → Provable (imp A C)
+  and_intro : ∀ {X A B}, Provable (imp X A) → Provable (imp X B) → Provable (imp X (and A B))
+  box_and_left : ∀ {A B}, Provable (imp (box (and A B)) (box A))
+  box_and_right : ∀ {A B}, Provable (imp (box (and A B)) (box B))
+  loeb : ∀ {A}, Provable (imp (box A) A) → Provable A
+
+variable {P F : Type} (run : P → P → Bool) (S : ProofSystem F)
+
+/-- A program is fair, for sentences `c p q` saying that p cooperates with q: it cooperates
+only where there is a proof that the opponent cooperates with it, and the system proves that
+it cooperates wherever there is such a proof. -/
+structure Fair (c : P → P → F) (fb : P) : Prop where
+  only : ∀ q, run fb q = true → S.Provable (c q fb)
+  does : ∀ q, S.Provable (S.imp (S.box (c q fb)) (c fb q))
+
+variable {run S} {c : P → P → F}
+
+/-- A fair program cooperates with itself. -/
+theorem Fair.self (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb : P} (h : Fair run S c fb) :
+    run fb fb = true :=
+  (hc fb fb).1 (S.sound (S.loeb (h.does fb)))
+
+/-- Two fair programs cooperate with each other. -/
+theorem Fair.mutual (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb₁ fb₂ : P}
+    (h₁ : Fair run S c fb₁) (h₂ : Fair run S c fb₂) :
+    run fb₁ fb₂ = true ∧ run fb₂ fb₁ = true := by
+  have key : S.Provable (S.and (c fb₁ fb₂) (c fb₂ fb₁)) :=
+    S.loeb (S.and_intro (S.imp_trans S.box_and_right (h₁.does fb₂))
+      (S.imp_trans S.box_and_left (h₂.does fb₁)))
+  have := S.holds_and.1 (S.sound key)
+  exact ⟨(hc _ _).1 this.1, (hc _ _).1 this.2⟩
+
+/-- A fair program is not exploited. -/
+theorem Fair.unexploited (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb : P}
+    (h : Fair run S c fb) (q : P) (hq : run fb q = true) : run q fb = true :=
+  (hc q fb).1 (S.sound (h.only q hq))
+
+/-- A fair program defects against the opponent that reverses it, and that opponent
+cooperates: the fair program is on the exploiting side of Proposition 1. -/
+theorem Fair.exploits_reverser (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb q : P}
+    (h : Fair run S c fb) (hq : Reverses run q fb) : run fb q = false ∧ run q fb = true := by
+  rcases exploited_or_exploits run hq with h1 | h1
+  · have := h.unexploited hc q h1.1
+    rw [h1.2] at this
+    exact absurd this (by decide)
+  · exact ⟨h1.2, h1.1⟩
+
+end Loeb
 
 end ProgramCooperation
