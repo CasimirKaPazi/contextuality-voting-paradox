@@ -52,8 +52,14 @@ Whether any of these already exists elsewhere was not searched.
 - **Outside result.** Programs that read each other's source can cooperate in
   the one-shot prisoner's dilemma by proof search: FairBot cooperates with
   FairBot by Löb's theorem; PrudentBot does so without being exploitable
-  (Barasz et al. 2014†). A bounded version holds for proofs up to a length
-  bound (Critch†). Simulation-based variants:
+  (Barasz et al. 2014†). A bounded version for proofs up to a length bound
+  was stated by Critch (2019). It is false as stated and holds once the proof
+  system itself certifies each comparison of budgets
+  ([MAIS-P2](https://github.com/Math-for-AI-Safety/MAIS/tree/main/papers/P2),
+  read as an abstract). What Löb's rule costs, at which budget two bounded
+  FairBots cooperate, how that budget grows with the agents' size, and a
+  bounded form of Payor's lemma are posed as open problems in the agenda
+  [MAIS-A1](https://github.com/Math-for-AI-Safety/MAIS/tree/main/agendas/A1). Simulation-based variants:
   [Oesterheld et al.](https://arxiv.org/abs/2412.14570).
 - **Further sources** (read as abstracts only). The ε-grounded Fair Bot
   cooperates with probability ε and otherwise runs the other program and copies
