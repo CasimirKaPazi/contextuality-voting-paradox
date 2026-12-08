@@ -35,6 +35,11 @@ something every member strictly prefers (`Blocks`); the core is what no coalitio
   `strong_core_favourite`: a coalition with a common favourite has a member above t/n or all
   members at t/n. `ex3_not_strong`, `ex4_strong`: the first example above leaves the strong
   core, the second stays in it.
+* `ballot`, `Acceptable`: the random ballot and the lotteries every voter likes at least as
+  much. `acceptable_favourite`: these give every member of a coalition with a common favourite
+  t/n. `ex5_only`, `ex5_blocked`, `ex5_disjoint`: with four voters and utilities
+  (4/5, 0, 1), (4/5, 1, 0), (4/5, 1, 0), (0, 1/2, 1) the random ballot is the only acceptable
+  lottery and the first three voters block it, so no acceptable lottery is in the core.
 * `two_candidates`: **Proposition 2.** With two candidates, a supporters of A and n − a of B,
   and n/2 < k ≤ n, the core is the sure election of A if a ≥ k, of B if n − a ≥ k, and otherwise
   the single lottery that gives A the chance a/n.
@@ -634,5 +639,83 @@ theorem ex4_strong : InStrongCore u4 3 p4 := by
   have := nash_strong u4 (fun i x => by fin_cases i <;> fin_cases x <;> norm_num [u4]) hp
     (fun i => by rw [hval]; fin_cases i <;> norm_num [p4, u4]) hmax
   simpa using this
+
+/-! ### The core and the lotteries acceptable over the random ballot -/
+
+/-- The random ballot when voter i would choose `fav i`. -/
+noncomputable def ballot {V X : Type*} [Fintype V] [DecidableEq X] (fav : V → X) : X → ℝ :=
+  fun x => (Fintype.card V : ℝ)⁻¹ * ∑ i, pure (fav i) x
+
+/-- A lottery is acceptable if every voter likes it at least as much as the random ballot. -/
+def Acceptable {V X : Type*} [Fintype X] (u : V → X → ℝ) (rb p : X → ℝ) : Prop :=
+  ∀ i, val rb (u i) ≤ val p (u i)
+
+lemma val_ballot {V X : Type*} [Fintype V] [Fintype X] [DecidableEq X] (fav : V → X)
+    (f : X → ℝ) : val (ballot fav) f = (Fintype.card V : ℝ)⁻¹ * ∑ i, f (fav i) := by
+  simp only [val, ballot, mul_assoc, ← mul_sum, sum_mul]
+  congr 1; rw [sum_comm]; exact sum_congr rfl fun i _ => by rw [← val, val_pure]
+
+/-- The random ballot gives every member of a coalition of t voters with a common favourite at
+least t/n, and so does every acceptable lottery. -/
+theorem acceptable_favourite {V X : Type*} [Fintype V] [Fintype X] [DecidableEq X]
+    (u : V → X → ℝ) (hu0 : ∀ i x, 0 ≤ u i x) (fav : V → X) (T : Finset V) (x : X)
+    (hfav : ∀ i ∈ T, fav i = x) (hx : ∀ i ∈ T, u i x = 1) {p : X → ℝ}
+    (hp : Acceptable u (ballot fav) p) (j : V) (hj : j ∈ T) :
+    (T.card : ℝ) / Fintype.card V ≤ val p (u j) := by
+  refine le_trans ?_ (hp j)
+  rw [val_ballot, div_eq_inv_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  calc (T.card : ℝ) = ∑ i ∈ T, u j (fav i) := by
+        rw [sum_congr rfl fun i hi => by rw [hfav i hi, hx j hj]]; simp
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ T) fun i _ _ => hu0 j _
+
+/-- Four voters over A, B, C: the first three value A at 4/5, the last at 0. -/
+noncomputable def u5 : Fin 4 → Fin 3 → ℝ :=
+  ![![4/5, 0, 1], ![4/5, 1, 0], ![4/5, 1, 0], ![0, 1/2, 1]]
+
+/-- Their favourites: C, B, B, C. -/
+def fav5 : Fin 4 → Fin 3 := ![2, 1, 1, 2]
+
+lemma val5 (q : Fin 3 → ℝ) (i : Fin 4) :
+    val q (u5 i) = q 0 * u5 i 0 + q 1 * u5 i 1 + q 2 * u5 i 2 := by
+  simp [val, Fin.sum_univ_three]
+
+lemma ballot5 : ballot fav5 = ![0, 1/2, 1/2] := by
+  funext x
+  fin_cases x <;> simp [ballot, fav5, Fin.sum_univ_four, pure] <;> norm_num
+
+/-- **The random ballot is the only acceptable lottery** in this electorate. -/
+theorem ex5_only {p : Fin 3 → ℝ} (hp : Lottery p) (h : Acceptable u5 (ballot fav5) p) :
+    p = ballot fav5 := by
+  rw [ballot5] at h ⊢
+  have h1 := h 1; have h3 := h 3
+  rw [val5, val5] at h1 h3
+  have p0 := hp.1 0
+  have hs : p 0 + p 1 + p 2 = 1 := by simpa [Fin.sum_univ_three] using hp.2
+  norm_num [u5] at h1 h3
+  have e0 : p 0 = 0 := by linarith
+  have e1 : p 1 = 1 / 2 := by linarith
+  funext x
+  fin_cases x
+  · simpa using e0
+  · simpa using e1
+  · simp; linarith
+
+/-- **The first three voters block the random ballot** through A: their share 3/4 of A is
+worth 3/5 to each, and the random ballot 1/2. -/
+theorem ex5_blocked : Blocks u5 4 ({0, 1, 2} : Finset (Fin 4)) (ballot fav5) := by
+  have hc := coef_unanimity (V := Fin 4) ({0, 1, 2} : Finset (Fin 4)) ⟨0, by simp⟩
+  rw [Fintype.card_fin] at hc
+  have hc' : coef 4 ({0, 1, 2} : Finset (Fin 4)) = 3 / 4 := by rw [hc]; norm_num
+  refine ⟨⟨0, by simp⟩, pure 0, lottery_pure 0, fun i hi => ?_⟩
+  rw [hc', val_pure, ballot5, val5]
+  simp only [mem_insert, mem_singleton] at hi
+  rcases hi with rfl | rfl | rfl <;> norm_num [u5]
+
+/-- **No acceptable lottery is in the core** of this electorate. -/
+theorem ex5_disjoint {p : Fin 3 → ℝ} (hc : InCore u5 4 p) : ¬ Acceptable u5 (ballot fav5) p := by
+  intro h
+  rw [ex5_only hc.1 h] at hc
+  exact hc.2 _ ex5_blocked
 
 end PowerLotteries

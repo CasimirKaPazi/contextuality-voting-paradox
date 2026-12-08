@@ -1,6 +1,6 @@
 # Power and Rest with Lotteries: From Majority to Unanimity
 
-*Working note, continuing* Power and Rest*. There the outcome is one candidate, and candidates that no coalition can block exist at every profile exactly when no coalition can exclude more than its proportion. Here the outcome is a lottery, and a family of rules is examined that runs from majority rule to unanimity: a group of at least k of the n voters decides, and when no such group agrees, the decision falls to a voter drawn at random. A majority below the threshold counts as a tie, and a tie is broken in proportion. Propositions 1 and 2 are proved here; Proposition 1 is known in the literature on fair mixing (cited from memory); the rest is computed (`scripts/strategy/lottery_cores.py`) and Section 5 is interpretation. Propositions 1 and 2 are checked in Lean (`lean/PowerLotteries.lean`), with the two examples of three voters that show what the shares in Proposition 1 do not give, and with the same for blocking with weak gains.*
+*Working note, continuing* Power and Rest*. There the outcome is one candidate, and candidates that no coalition can block exist at every profile exactly when no coalition can exclude more than its proportion. Here the outcome is a lottery, and a family of rules is examined that runs from majority rule to unanimity: a group of at least k of the n voters decides, and when no such group agrees, the decision falls to a voter drawn at random. A majority below the threshold counts as a tie, and a tie is broken in proportion. Propositions 1 and 2 are proved here; Proposition 1 is known in the literature on fair mixing (cited from memory); the rest is computed (`scripts/strategy/lottery_cores.py`) and Section 5 is interpretation. Propositions 1 and 2 are checked in Lean (`lean/PowerLotteries.lean`), with the two examples of three voters that show what the shares in Proposition 1 do not give, and with the same for blocking with weak gains. The comparison of the core with the lotteries acceptable over the random ballot, at the end of Section 2, is proved for its examples, checked in Lean and otherwise computed (`scripts/strategy/core_and_acceptance.py`).*
 
 ## 1. The rule and the power it gives
 
@@ -35,6 +35,29 @@ So a coalition with a common favourite is protected as a group and not member by
 Proposition 2 holds for the strong core as stated, since the lotteries it names are not blocked weakly either: where a side has everything, its members cannot gain; where both sides hold their shares, a weak block would need a lottery that gives one side more than its share and the other no less, and the shares add up to 1 *(proved here; not in Lean)*. So protection as a group is not a matter of how blocking is defined. It comes from the condition for the maximum, which bounds a sum over the members.
 
 This is for lotteries what Moulin's theorem is for candidates: power in proportion to size is compatible for all coalitions at once. The random ballot itself is in the core in 45 to 55 of 60 random electorates and not always, since a coalition can use its share for a compromise that all its members prefer to drawing among their favourites; that is the room that agreement has above the fallback.
+
+**The core and consent over the random ballot.** CORE asks something else of an agreement: that every participant likes it at least as much as the random ballot, in which each voter's favourite has the chance 1/n. Call such lotteries *acceptable*. The random ballot gives every member of a coalition of t voters with a common favourite at least t/n, so every acceptable lottery does; this is the statement that fails in the core. For k = n the two sets compare as follows.
+
+- *A lottery of the core need not be acceptable.* In the second example above the product-maximising lottery leaves the first voter at 1/2, and the random ballot gives 2/3.
+- *An acceptable lottery need not be in the core,* the random ballot itself included (Section 4).
+- *The two sets can be disjoint.* Take four voters and candidates A, B, C with utilities (4/5, 0, 1), (4/5, 1, 0), (4/5, 1, 0) and (0, 1/2, 1). The random ballot is 1/2 B + 1/2 C, worth 1/2 to each of the first three voters and 3/4 to the fourth. It is the only acceptable lottery: the second voter needs (4/5)a + b ≥ 1/2 and the fourth needs a + b/2 ≤ 1/4, with a and b the chances of A and B, and together these give a = 0 and b = 1/2. The first three voters block it: their share 3/4 put on A is worth 3/5 to each.
+
+*(Proved here; checked in Lean as `acceptable_favourite`, `ex5_only`, `ex5_blocked` and `ex5_disjoint`.)*
+
+On random electorates with uniform utilities *(computed, `scripts/strategy/core_and_acceptance.py`, 200 electorates per size)*:
+
+| voters, candidates | random ballot in the core | random ballot the only acceptable lottery | product-maximising lottery acceptable | no acceptable lottery in the core |
+|---|---|---|---|---|
+| 3, 3 | 175 | 175 | 43 | 0 |
+| 4, 3 | 186 | 188 | 13 | 1 |
+| 5, 3 | 175 | 178 | 13 | 3 |
+| 6, 3 | 188 | 189 | 2 | 1 |
+| 4, 4 | 148 | 153 | 19 | 3 |
+| 5, 4 | 152 | 159 | 6 | 7 |
+
+"The only acceptable lottery" means that no acceptable lottery is worth more to anyone. The two sets count as disjoint when, at every lottery, either some coalition can secure a gain above 0.001 or some voter is more than 0.001 below the random ballot, by a grid and a local search.
+
+*Interpretation.* In the example the first three voters have a compromise, A, that the fourth rejects. The fourth can veto A as an agreement of all, and then nothing can be agreed. But the three hold three quarters of the draw, and nothing in the fallback keeps them from using it for A; the fourth would then be left with 1/4 in place of 3/4. So the random ballot with everyone's favourite is not what the fourth voter holds, once groups can agree among themselves. This is the harm of a group to an outsider of *CORE and the Formal Results*, Section 3b, where a participant's guarantee against rational groups can fall below the endowment. The core takes the groups' power as given and so allows this harm; consent over the random ballot ignores it. Where the two sets are disjoint, each participant's claim to the endowment and each group's claim to its share cannot both be met. In the random electorates that is rare: most often the random ballot is already in the core and nothing acceptable improves on it.
 
 ## 3. Two candidates
 
@@ -83,13 +106,13 @@ So for this family the safe end is the one CORE occupies, and the proportional s
 - **A rule in place of a power structure.** The family here is the power that the rule "k voters agree, or a voter is drawn" gives. Another reading of the same idea is a rule on rankings: a candidate is counted as beating another only by k votes, and what this leaves undecided is settled by a drawn voter, for instance by the tie-breaker in which the voter votes again (*Equality of Voters and Alternatives*, Proposition 15). Its strategic behaviour, its criteria and its relation to the family here were not examined.
 - **Which thresholds are stable for given numbers of voters and candidates.** Only that k = n always is, and that empty cores were found for every smaller k tried except k = 6 with seven voters.
 - **Less cautious valuations of a share,** for instance at what the others would do with theirs.
-- **The relation to CORE's holdings and to agreement above the fallback.** The core at k = n is defined by what coalitions can secure in the worst case; the lotteries that every participant weakly prefers to the random ballot are defined differently, and the two sets were not compared. Where the holdings of *Consent across Levels of Delegation* lie was not computed.
+- **The relation to CORE's holdings.** The core at k = n and the lotteries that every participant weakly prefers to the random ballot are compared in Section 2: neither contains the other, and they can be disjoint. Not examined: a condition on the utilities under which they meet, for which the criterion of *CORE and the Formal Results*, Section 3b, that no group can harm an outsider, is the candidate; and where the holdings of *Consent across Levels of Delegation* lie.
 - **Paths.** Whether blocking moves lead into the core where it exists, as they did for candidates.
 - **Private information, and coalitions that cannot commit.**
 
 ## Computations
 
-`scripts/strategy/lottery_cores.py`.
+`scripts/strategy/lottery_cores.py`; `scripts/strategy/core_and_acceptance.py` (the core against the acceptable lotteries, Section 2).
 
 ## References
 
