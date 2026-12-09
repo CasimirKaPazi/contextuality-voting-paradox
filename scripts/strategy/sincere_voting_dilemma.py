@@ -34,6 +34,8 @@ Asserted:
      and Black's rule for every u and n tried, with either way of counting.
   4. Under plurality and instant runoff with u = 2/3 and n = 9, strategic voting has the
      higher welfare.
+  5. Under the three scoring rules every profile in which the agreement is accepted by all
+     has its two highest sincere totals equal: acceptance occurs only at exact ties.
 
 Usage: python3 sincere_voting_dilemma.py   (about one minute)
 """
@@ -176,6 +178,19 @@ def analyse(rule, prof, u):
                 accepted=D != S and all(util(t, D, u) <= util(t, S, u) for t in blocs))
 
 
+WEIGHTS = {'plurality': (1, 0, 0), 'Borda': (2, 1, 0), 'antiplurality': (1, 1, 0)}
+
+
+def margin(w, prof):
+    """The difference between the two highest sincere totals."""
+    s = [0] * C
+    for t, n in enumerate(prof):
+        for pos, c in enumerate(RANK[t]):
+            s[c] += w[pos] * n
+    s.sort(reverse=True)
+    return s[0] - s[1]
+
+
 def ways(prof):
     w = factorial(sum(prof))
     for x in prof:
@@ -208,6 +223,8 @@ def main():
                     WDw += w * r['WD']
                     if name == 'Borda' and u == Fr(1, 2):
                         assert r['WS'] >= r['WD']
+                    if name in WEIGHTS and r['accepted']:
+                        assert margin(WEIGHTS[name], p) == 0
                 table[u, n, name] = (c, WS / len(P), WD / len(P), WSw / tot, WDw / tot)
                 print(f"u={str(u):3s} n={n:2d} {name:15s} of {len(P)}: outcome changes "
                       f"{c['changed']:4d}, one mover {c['one']:4d}, accepted by all "
