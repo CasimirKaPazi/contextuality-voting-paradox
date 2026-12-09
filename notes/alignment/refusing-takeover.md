@@ -302,7 +302,7 @@ The uniform start is symmetric, which the cited result warns against. It is safe
 
 ## 7. What is not shown
 
-- **Mixed decisions under uncertainty.** With everything known, consent separates a common aim from a conflict of interests (Section 5). Once participants are unsure of each other's interests or competence, a ruler could present a conflict as a question of competence, and nothing here says how that is detected.
+- **Mixed decisions under uncertainty.** With everything known, consent separates a common aim from a conflict of interests (Section 5). Once participants are unsure of each other's interests or competence, a ruler could present a conflict as a question of competence, and nothing here says how that is detected. A first model, one proposal and an adviser who is sound or follows an interest of its own, is in *Advice When a Conflict of Interests Is Possible* (`advice-under-conflict.md`): the conflict is not detected, and what limits it is a bound on what a decision may put at stake, set by the odds that the adviser is sound and not by its competence.
 - **Blocs beyond two.** Section 2 treats two blocs with fixed sizes and one degree of tightness. Several blocs, and blocs whose sizes drift in a definite way, are not treated; uncertainty about which bloc is the larger is treated only as a single chance.
 - **Unequal stakes.** Every issue counts the same, and nothing is irreversible. Both matter for the argument in the essay and are absent here.
 - **The overseers.** Their competence and independence are assumed. They may drift too, and their errors may be correlated. Who verifies them is the regress of *What Cannot Be Defined from Inside*.
