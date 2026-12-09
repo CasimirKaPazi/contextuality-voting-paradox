@@ -316,7 +316,9 @@ except where noted. Each item says how precise the source is.
   distribution, so it holds in every normal modal logic, and it yields
   cooperation in a group of any size without constructing an auxiliary
   fixed-point sentence.
-- **Status.** Lean [not found].
+- **Status.** Lean: proved in `lean/GroupCooperation.lean` (`payor`, `group_payor`),
+  with the group form and consent of all; used in *Cooperation and Regard*,
+  Section 3.1e.
 - **Use.** This is the cheapest entry into 2.1: the lemma is a few lines, and
   the group version speaks about n participants agreeing, which is the
   project's setting, where Löbian cooperation is usually stated for two.
