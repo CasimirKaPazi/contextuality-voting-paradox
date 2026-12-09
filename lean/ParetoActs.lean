@@ -24,6 +24,9 @@
   contradicts `p3` with transitivity, each time against comparisons that the Pareto condition
   fixes because one member is indifferent and the other is not.
 
+  The statement for any finite set of states and any consequences, and the observer who
+  exists when the members order all consequences alike, are in `ParetoAlike.lean`.
+
   Not here: the scenario in the frame of `Scenarios.lean`; the observer who exists under the
   weaker Pareto conditions and the one who exists when the first member has no ties
   (`scripts/contextuality/bayesian_aggregation_acts.py`).

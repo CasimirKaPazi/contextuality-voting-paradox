@@ -117,7 +117,9 @@ Whether any of these already exists elsewhere was not searched.
   Conflicts by Level and Exit* (`../table-of-conflicts.md`): level 3 at a single
   profile under the weaker Pareto conditions; level 1 under the strong one when
   the members order some pair of consequences oppositely, by eleven acts on four
-  states (Section 3.5 there; `lean/ParetoActs.lean`).
+  states (Section 3.5 there; `lean/ParetoActs.lean`); no conflict on finitely many
+  acts when they order all consequences alike, where the impossibility rests on
+  Savage's divisibility postulate (same section; `lean/ParetoAlike.lean`).
 - **Question.** Where does Mongin's impossibility sit in the four levels, and
   which exit is the restricted Pareto condition? "Spurious unanimity" is an
   agreement on an act that hides disagreement on every event, which has the

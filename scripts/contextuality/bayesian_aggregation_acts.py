@@ -27,6 +27,23 @@ Part 3: on a state space where member 1 finds no two events equally likely and i
         between no two consequences, the observer who follows member 1 and breaks ties by
         member 2 satisfies Savage's P2, P3 and P4 and the strong Pareto condition.
 
+Part 4: members who order the consequences alike (three examples, one with three members and
+        with states of weight zero): the observer who follows the first member, then the
+        second, and so on, satisfies P2, P3 on every event that is not null to it, P4, P7,
+        the strong Pareto condition and Pareto indifference. The sum of the two members'
+        expected utilities does not satisfy P4 in the first example.
+Part 5: that observer against Savage's P6 on the four states: it prefers "a on A, else b" to
+        "a on the complement, else b" by the second member alone, and changing the first act
+        to b on any event that meets A reverses the preference, so no partition is as P6 asks.
+Part 6: by satisfiability on the 81 acts, for a first member with a above b above c and each
+        of the six strict orders of the second: an observer (weak order, P3', P4, strong
+        Pareto) exists when the orders are the same or reversed, and not in the four cases
+        with one pair ordered alike and one oppositely.
+Part 7: a member indifferent between two consequences that the other orders: an observer
+        exists under the strong Pareto condition, and none if Pareto indifference is added.
+        With orders exactly reversed and all weights positive, following the first member and
+        then the second satisfies P2, P3, P4 and the strong Pareto condition.
+
 Needs python-sat.
 """
 
@@ -76,8 +93,8 @@ def part1():
           "the other member is indifferent or agrees")
 
 
-def observer_exists(pareto):
-    S, X, acts, U1, U2, events = setting(W1, W2, UT1, UT2)
+def observer_exists(pareto, u1=UT1, u2=UT2, indifference=False):
+    S, X, acts, U1, U2, events = setting(W1, W2, u1, u2)
     idx = {f: i for i, f in enumerate(acts)}
     n = len(acts)
     R = lambda f, g: idx[f] * n + idx[g] + 1      # f at least as good as g
@@ -100,6 +117,8 @@ def observer_exists(pareto):
                     s.add_clause([-R(g, f)])
                 if ge1 and ge2:
                     s.add_clause([R(f, g)])
+            if indifference and U1[f] == U1[g] and U2[f] == U2[g]:
+                s.add_clause([R(f, g)])
     const = lambda x: (x,) * 4
     for x in X:
         for y in X:
@@ -165,8 +184,126 @@ def part3():
           "strong Pareto condition")
 
 
+def lex_checks(weights, utils, key=None, p3=True):
+    """Brute-force check of P2, P3, P4, P7, strong Pareto and Pareto indifference for the
+    relation given by `key` (default: the members' expected utilities in order). Returns the
+    name of the first condition that fails, or None."""
+    n = len(weights[0])
+    S, X = range(n), range(len(utils[0]))
+    acts = list(product(X, repeat=n))
+    U = [{f: sum(w[s] * u[f[s]] for s in S) for f in acts} for w, u in zip(weights, utils)]
+    key = key or (lambda vals: tuple(vals))
+    k = {f: key([Ui[f] for Ui in U]) for f in acts}
+    R = lambda f, g: k[f] >= k[g]
+    P = lambda f, g: k[f] > k[g]
+    events = [frozenset(c) for r in range(n + 1) for c in combinations(S, r)]
+    const = lambda x: (x,) * n
+    mx = lambda x, E, f: tuple(x if s in E else f[s] for s in S)
+    splice = lambda f, E, h: tuple(f[s] if s in E else h[s] for s in S)
+    for f, g in product(acts, repeat=2):
+        ge = [Ui[f] >= Ui[g] for Ui in U]
+        gt = [Ui[f] > Ui[g] for Ui in U]
+        if all(ge) and any(gt) and not P(f, g):
+            return "strong Pareto"
+        if all(Ui[f] == Ui[g] for Ui in U) and not (R(f, g) and R(g, f)):
+            return "Pareto indifference"
+    null = {E: all(R(f, g) for f, g in product(acts, repeat=2)
+                   if all(f[s] == g[s] for s in S if s not in E)) for E in events}
+    for E in events:
+        for f, g in product(acts, repeat=2):
+            if all(f[s] == g[s] for s in S if s not in E):
+                for h in acts:
+                    if R(f, g) != R(splice(f, E, h), splice(g, E, h)):
+                        return "P2"
+    if p3:
+        for E in events:
+            if not null[E]:
+                for x, y in product(X, repeat=2):
+                    for f in acts:
+                        if R(const(x), const(y)) != R(mx(x, E, f), mx(y, E, f)):
+                            return "P3"
+    for x, y, x2, y2 in product(X, repeat=4):
+        if P(const(x), const(y)) and P(const(x2), const(y2)):
+            for E in events:
+                for F in events:
+                    if R(mx(x, E, const(y)), mx(x, F, const(y))) != \
+                            R(mx(x2, E, const(y2)), mx(x2, F, const(y2))):
+                        return "P4"
+    # P7: if f is at least as good, given E, as every consequence of g on E, then as g given E
+    base = const(0)
+    for E in events:
+        if E:
+            for f, g in product(acts, repeat=2):
+                if all(R(splice(f, E, base), splice(const(g[s]), E, base)) for s in E) and \
+                        not R(splice(f, E, base), splice(g, E, base)):
+                    return "P7"
+    return None
+
+
+def part4():
+    examples = [
+        ((W1, W2), ((3, 1, 0), (3, 2, 0))),
+        ((W1, W2), ((1, 1, 0), (2, 2, 0))),                       # a common indifference
+        (((0, 2, 3), (1, 0, 3), (2, 2, 1)), ((5, 1, 0), (5, 4, 0), (2, 1, 0))),
+    ]
+    for weights, utils in examples:
+        assert lex_checks(weights, utils) is None
+    total = lambda vals: sum(vals)
+    assert lex_checks((W1, W2), ((3, 1, 0), (3, 2, 0)), key=total) == "P4"
+    print("Part 4: for members who order the consequences alike, following the first member, "
+          "then the next, satisfies P2, P3, P4, P7, the strong Pareto condition and Pareto "
+          "indifference; the sum of the expected utilities fails P4")
+
+
+def part5():
+    u1, u2 = (3, 1, 0), (3, 2, 0)
+    S, X, acts, U1, U2, events = setting(W1, W2, u1, u2)
+    key = lambda f: (U1[f], U2[f])
+    f, g = mix(a, A, b), mix(a, Ac, b)
+    assert U1[f] == U1[g] and U2[f] > U2[g]
+    for E in events:
+        if E & A:
+            changed = tuple(b if s in E else f[s] for s in S)
+            assert key(changed) < key(g)
+    print("Part 5: the preference for a on A over a on its complement rests on the second "
+          "member alone, and changing the first act to b on any event that meets A reverses it")
+
+
+def part6():
+    from itertools import permutations
+    found = {}
+    for order in permutations(range(3)):           # order[0] is the second member's best
+        u2 = [0, 0, 0]
+        for rank, x in enumerate(order):
+            u2[x] = (3, 2, 0)[rank]
+        found[order] = observer_exists('strong', (3, 1, 0), tuple(u2))
+    for order, exists in found.items():
+        alike = order == (0, 1, 2)
+        reversed_ = order == (2, 1, 0)
+        assert exists == (alike or reversed_)
+    print("Part 6: an observer exists for the second member's order", 
+          ", ".join("".join("abc"[x] for x in o) + (": yes" if e else ": no")
+                    for o, e in found.items()))
+
+
+def part7():
+    u1, u2 = (2, 1, 1), (2, 1, 0)
+    strong = observer_exists('strong', u1, u2)
+    both = observer_exists('strong', u1, u2, indifference=True)
+    assert strong and not both
+    assert lex_checks(((3, 2, 3, 2), (3, 3, 2, 2)), ((3, 1, 0), (0, 2, 3)), p3=True) is None
+    print("Part 7: with one member indifferent between b and c an observer exists under the "
+          f"strong Pareto condition: {strong}; with Pareto indifference added: {both}; "
+          "with orders exactly reversed, following the first member and then the second "
+          "satisfies P2, P3, P4 and the strong Pareto condition")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
+    part4()
+    part5()
+    part6()
+    part7()
     print("all checks passed")
