@@ -218,6 +218,8 @@ Step 7 of the argument takes sincere voting as cooperation and strategic voting 
 - **It makes sincere ballots less often stable.** With 9 voters and u = 1/2 no bloc gains by another ballot in 1552 of 2002 profiles under plurality and in 1210 under scores from 0 to 6. There is more to exaggerate.
 - **It makes the agreement worth more before positions are known.** The mean utility under sincere ballots exceeds that under strategic play by 0.003 under plurality and by 0.024 under scores from 0 to 6 (9 voters, u = 1/2); the difference is larger for the score ballot in every case computed.
 
+With voters uncertain about the count the incentive of a single voter was computed for five methods (*The Smooth Model across Methods*, Section 6a): the vaguer the beliefs, the more voters have the sincere ballot as their best reply, and plurality has the most such voters, Borda the fewest.
+
 So a ballot that can say more raises both what agreed honesty would give and the temptation to leave it. Under plurality there is little honesty to lose: sincere and strategic play give nearly the same.
 
 **Reading.**

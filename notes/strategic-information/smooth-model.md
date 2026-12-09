@@ -92,6 +92,26 @@ Plurality reads one of the winner's two pairs and almost nothing of the pair wit
 
 **The prior.** Beliefs add one half per ballot to s times the poll. That is mild for three to eight ballots and outweighs the poll for a score ballot with 216. The lab uses a fixed total weight of 3 spread over the vertices of the ballot polytope, which is the same for six rankings and does not grow with the format. This is a choice; there is no standard one.
 
+## 6a. Sincere ballots as best replies to the sincere poll
+
+A separate question on the same profiles: if everyone is expected to vote sincerely, how many voters would? The poll is the sincere one and nothing is iterated; a voter's best reply is computed as in Section 1, for beliefs from vague (s = 5) to sharp (s = 340). Where no ballot changes a voter's expected utility the rule for ties returns the sincere ballot, which shows no incentive, so such voters are counted apart. *(Computed: `scripts/information/sincerity_under_uncertainty.py`.)*
+
+Share of sincere best replies among the voters whose ballot matters, for s = 5, 20, 85, 340:
+
+| | Impartial culture | Spatial model |
+|---|---|---|
+| Plurality | 0.93, 0.93, 0.88, 0.82 | 0.91, 0.90, 0.86, 0.85 |
+| Approval | 0.90, 0.86, 0.78, 0.69 | 0.63, 0.51, 0.51, 0.53 |
+| Borda | 0.81, 0.80, 0.68, 0.53 | 0.60, 0.35, 0.24, 0.29 |
+| Instant runoff | 0.91, 0.88, 0.83, 0.75 | 0.92, 0.87, 0.76, 0.74 |
+| BTR-plurality | 0.89, 0.88, 0.82, 0.77 | 0.93, 0.94, 0.99, 1.00 |
+
+- **The vaguer the beliefs, the more voters stay with the sincere ballot.** Under impartial culture this holds for every method, from s = 20 on without exception. With vague beliefs every pair of candidates may be the close one, and the ballot that serves all pairs is the sincere one; with sharp beliefs one pair carries the weight and the ballot is aimed at it.
+- **There are two reasons for a sincere ballot, and they lie at opposite ends.** In the spatial model the sincere poll mostly has a clear winner. With sharp beliefs the ballot then matters for fewer than six voters in ten, and the others are sincere because nothing depends on it. Counting all voters, sincerity is lowest in between (approval: 0.63, 0.53, 0.65, 0.85). Indifference and uncertainty both leave the sincere ballot in place; the incentive to leave it is strongest when one race is known to be close.
+- **The methods are not ordered by what the ballot can carry.** Plurality, whose ballot says least, has the most sincere best replies at the sincere poll, and Borda the fewest; the two methods with eliminations lie near plurality. This is the incentive of one voter against sincere others. What sincere ballots carry, and what the outcome is worth, are different questions (Sections 2 and 3; *The Honest Axis*).
+
+Limits: one poll per profile, the sincere one, which is not at rest; 40 profiles per model; approval's sincere ballot is a convention. BTR-plurality in the spatial model goes against the first statement, and the reason was not looked for.
+
 ## 7. Open questions
 
 1. More profiles and more starting polls, to turn the counts of Section 2 into frequencies with a known error; and exact fixed points in place of resting polls, which *Self-Confirming Polls as Fixed Points* computes for approval in a version of the model without sampling.
