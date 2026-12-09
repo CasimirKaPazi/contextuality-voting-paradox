@@ -20,7 +20,7 @@ These decide the shape of the whole. Three questions that are precise enough to 
 
 **K3. The link between contextuality and undecidability as a theorem** (threads C and D). So far the two share a form: a loop of contexts without a section on one side, a diagonal argument without a computable best reply on the other. Wanted is one statement that covers the loops of *Cycles and Twists* and the diagonal of *Walls and Strategy* (thread C, still required; a first form, sections of a loop as fixed points of its monodromy, is in *Loops of Relations*). The overview (`OVERVIEW.md`) states the link only as a shared form until this is done.
 
-**K4. Consistency and independence of irrelevant alternatives** (thread A). The relation between the electorate-indexed and the alternative-indexed versions (consistency versus IIA), of which *Contextuality and Symmetry* gives a first reading (locality in the direction of alternatives, gluing in the direction of voters).
+**K4. Consistency and independence of irrelevant alternatives** (thread A). The relation between the electorate-indexed and the alternative-indexed versions (consistency versus IIA), of which *Contextuality and Symmetry* gives a first reading (locality in the direction of alternatives, gluing in the direction of voters). *Answered in a first form* (*Electorates and Agendas: Two Directions of Gluing*). For a rule defined on every electorate and every agenda, each condition has a full form and a weak form that asks for agreement only where the smallest parts, single voters or single pairs, are unanimous; the weak forms are the Pareto condition and the Condorcet principle for the rule's own verdicts on pairs. Faithful rules with both in full are exactly those that follow the first present voter of one order of the voters (from Arrow's theorem; the other steps checked in Lean, the whole by search on small cases). Arrow's theorem is agendas in full with voters weakly, and gives a dictator for every electorate; the theorem of Young and Levenglick is voters in full with agendas weakly, where majorities on pairs follow from consistency and symmetry, and where the rules that exist name voters, by an order, or alternatives, by a default and an order of departure from it under unanimity. Relative to the symmetries of voters and alternatives both conflicts are then of symmetry breaking. *Remains.* Which rules the corner of Young and Levenglick has besides these two families; lotteries in this frame, and the place of consistency with respect to clones, which is another condition in the direction of agendas.
 
 ### Can be finished soon
 
@@ -39,7 +39,7 @@ These decide the shape of the whole. Three questions that are precise enough to 
 ### Closed or set aside
 
 - **K2.** Answered in its main part, above; what remains is listed there.
-- **A.** Done for three and four alternatives: whole electorates as contexts, which contain the covers by more than two overlapping sub-electorates, and the thresholds for four alternatives (thread A, above). What remains in A is K4.
+- **A.** Done for three and four alternatives: whole electorates as contexts, which contain the covers by more than two overlapping sub-electorates, and the thresholds for four alternatives (thread A, above). What remains in A is what remains of K4.
 - **E.** The part of independent use is done (independence of the grouping, classified). The rest of E is speculative and has no next step that is clearly needed; E is closed as far as this list goes.
 - **F.** Settled for now, with a negative result.
 
@@ -61,7 +61,7 @@ The threads below develop different parts of this picture. They are grouped unde
 
 **Claim.** Aggregation is a local-to-global problem in the sense of sheaf-theoretic contextuality, with sub-electorates (and, separately, subsets of alternatives) as contexts. The consistency criterion of voting is a gluing condition; demanding it at the level of winners amounts to assuming non-contextuality. Young–Levenglick, Moulin's no-show theorem and Arrow's theorem are then obstructions to gluing of different kinds, and Kemeny's rule is the case in which gluing holds for full sections (rankings) but fails after projection to a winner.
 
-**Open.** K4, above. Covers by more than two overlapping parts and four alternatives are done.
+**Open.** What remains of K4, above. Covers by more than two overlapping parts and four alternatives are done.
 
 **In hand.** An elementary proof, for vote shares and any number of candidates, that every Condorcet extension fails consistency at every profile without a Condorcet winner: electing any candidate is undone by mixing with a profile in which a candidate that beats it becomes the Condorcet winner (for finite electorates with ties, checked in Lean). Consistency is convexity of winner regions. The map of paradoxes and its patterns; the Kemeny analysis; the plurality example in which a consistent rule elects a candidate on a profile where every pairwise comparison is tied; the observation that Condorcet cycles become contextual only on an unbounded value space, and there only possibilistically; the Hodge and Saari decompositions as the real-valued structure of pairwise data.
 
@@ -75,7 +75,9 @@ The threads below develop different parts of this picture. They are grouped unde
 
 **In hand (Gibbard–Satterthwaite as a scenario).** With contexts the pairs of profiles differing in one ballot, joint draws are, for whole rules, equivalent to SD-strategy-proofness, and with unanimity the empirical models are exactly the mixtures of dictatorships (from Gibbard 1977), so the scenario sits with Arrow's at level 3 (checked in Lean, with Gibbard's theorem proved for unanimous rules). Weak and full compatibility coincide there. Without unanimity there are contextual models already for one voter. See the working note *Gibbard–Satterthwaite as a Scenario*.
 
-**Documents.** *Consistency as an Extension Problem* (the current formulation: consistency as convexity in vote-share space, the Condorcet winner as a partial assignment whose consistent extension across the cycle region is impossible, and a table of which combinations of symmetry, gluing and cycle sensitivity are possible, with maximal lotteries as the unique rule achieving all three); *A Map of Voting Paradoxes*; *Two Kinds of Loop*; Sections 3–4 of *Cycles and Twists*.
+**In hand (the two directions).** Consistency over electorates and Arrow's choice axiom over agendas as conditions on one rule, in full and at unanimity, with the four combinations: one order of the voters, a dictator for every electorate (Arrow), the corner of Young and Levenglick with its two families of rules, and no conflict. See *Electorates and Agendas: Two Directions of Gluing* and K4.
+
+**Documents.** *Electorates and Agendas: Two Directions of Gluing*; *Consistency as an Extension Problem* (the current formulation: consistency as convexity in vote-share space, the Condorcet winner as a partial assignment whose consistent extension across the cycle region is impossible, and a table of which combinations of symmetry, gluing and cycle sensitivity are possible, with maximal lotteries as the unique rule achieving all three); *A Map of Voting Paradoxes*; *Two Kinds of Loop*; Sections 3–4 of *Cycles and Twists*.
 
 ### B. Where the symmetry goes (the question that follows)
 
