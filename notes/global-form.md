@@ -114,6 +114,8 @@ Along the loop abc → bac → bca → cba → cab → acb → abc, the six swap
 
 **Proposition 3.** For three alternatives, an SP rule either gives every voter degree 0, or is the dictatorship of the one voter with degree 1. With unanimity it is a dictatorship. *(Proved, from Lemmas 5 and 6; the second part is the Gibbard–Satterthwaite theorem for three alternatives. Checked in Lean for any finite set of voters, `lean/GlobalFormSP.lean`. Computed: all SP rules for one voter, 7 rules, and two voters, 17 rules.)* Unlike Arrow's case, no anti-dictator appears. Strategy-proofness fixes the direction in which the outcome may follow the voter, and IIA does not.
 
+*In* Loops inside a System, *Section 9, Proposition 3 is joined to the diagonal lemma of* Walls and Strategy: *for rules on rankings of three alternatives, the absence of a dictator leaves some voter without a dominant report and so without a correct strategist, with the degree in place of Arrow's theorem (checked in Lean, `lean/WindingToDiagonal.lean`).*
+
 **More alternatives.** The degree is used only on triples. The usual steps lead from there to all alternatives. *(Proved; standard.)*
 1. Strategy-proofness implies monotonicity: if y wins and no voter lowers y below anything, y still wins.
 2. Monotonicity with unanimity gives the Pareto condition: move x to the top and y to second for everyone.

@@ -189,7 +189,7 @@ Sincere approval is not dominant, so Theorem 3 still applies to this procedure w
 | Symmetry breaks as competing fixed points, regress | interpretation | |
 | Lemma 2 | proved here; the negative half of Canning (1992), Theorem 3 | `Diagonal.lean` |
 | Gibbard (1973) | cited | `Gibbard73.lean`, with `Arrow.lean` |
-| Theorem 3 (dichotomy) | proved here from Gibbard 1973 and Lemma 2; we have not found the combination with Gibbard's theorem stated elsewhere | `Dichotomy.lean` |
+| Theorem 3 (dichotomy) | proved here from Gibbard 1973 and Lemma 2; we have not found the combination with Gibbard's theorem stated elsewhere. For rules on rankings of three alternatives there is a second proof without Arrow's theorem, from the whole-number winding of a strategy-proof rule (working note *Loops inside a System*, Section 9) | `Dichotomy.lean`; `WindingToDiagonal.lean` |
 | Proposition 4 (rational diagonal) | computed, small cases | `RationalDiagonal.lean`, certificates for the four rules |
 | Proposition 5 (forms that are not tight) | proved here | `NonTight.lean` |
 | Tight forms up to 4 × 4 and 3 × 5: no counterexample, one shape of diagonal | computed, small cases | |
