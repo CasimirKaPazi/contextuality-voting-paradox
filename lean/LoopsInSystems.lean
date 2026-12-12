@@ -36,6 +36,8 @@ Results, by their names here:
 * `section_of_correct`, `universal_of_correct` (Theorem 5): the adversarial form, which contains
   Lemma 2 of *Walls and Strategy* (`dominant_of_correct`).
 * `realises_map`: reduction along a map of values.
+* `mixed_universal_iff` (Theorem 9): against opponents whose allowed answers do not depend on
+  the strategist's lottery, a lottery is a universal fixed point exactly when a strategy is.
 * `row_orbit` (Proposition 6, one direction): with single moves of a group acting freely, the
   rows reached from one row by stepping return to it exactly after multiples of the order of
   the holonomy.
@@ -258,6 +260,18 @@ theorem dominant_of_correct {BR : C → B → Prop} {S : E → B} {opp : E → C
     ∃ b, ∀ c, BR c b := by
   obtain ⟨b, hb⟩ := universal_of_correct (Al := fun _ _ => True) hS (fun f _ => hA f)
   exact ⟨b, fun c => hb c trivial⟩
+
+/-- **Theorem 9 of the note.** A lottery over strategies enters only through its support `s`: it
+is a best reply exactly when every strategy in its support is one. Against opponents whose
+allowed answers do not depend on the lottery, a lottery is a universal fixed point exactly when
+some single strategy is, so randomising does not help. -/
+theorem mixed_universal_iff (BR : C → B → Prop) (Al : C → Prop) :
+    (∃ s : Set B, s.Nonempty ∧ ∀ c, Al c → ∀ b ∈ s, BR c b) ↔ ∃ b, ∀ c, Al c → BR c b := by
+  constructor
+  · rintro ⟨s, ⟨b, hb⟩, h⟩
+    exact ⟨b, fun c hc => h c hc b hb⟩
+  · rintro ⟨b, h⟩
+    exact ⟨{b}, ⟨b, rfl⟩, fun c hc b' hb' => by rw [Set.mem_singleton_iff.mp hb']; exact h c hc⟩
 
 end Adversary
 
