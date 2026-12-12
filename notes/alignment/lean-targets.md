@@ -186,6 +186,26 @@ Whether any of these already exists elsewhere was not searched.
   incomplete preferences correspond to one of the exits of *Four Levels* is
   unexamined.
 
+### 2.7 Aligned and opposed parts of a game (key question 3, T7)
+
+- **Outside results.** [found], added 2026-12-13, read as abstracts and summaries only.
+  - *The decomposition.* Every finite game is the sum of a potential part, a harmonic part and a part without strategic effect. Potential games always have equilibria in pure strategies, harmonic games generically none (Candogan, Menache, Ozdaglar and Parrilo, [arXiv:1005.2405](https://arxiv.org/abs/1005.2405)). The potential part is read as common interest, the harmonic part as conflict.
+  - *What learning does in each part.* Under exponential weights in continuous time, play converges in potential games, and in harmonic games it returns arbitrarily close to its start again and again; a game is harmonic exactly when the dynamics preserve volume (Legacci, Mertikopoulos and Pradelski, ICML 2024, [arXiv:2405.07224](https://arxiv.org/abs/2405.07224); for the wider class of learning rules, [arXiv:2412.20203](https://arxiv.org/abs/2412.20203)).
+  - *Random games.* Learning ends in one fixed point, in many fixed points where the game is cooperative, or in limit cycles and chaos where it is competitive, and the region of convergence shrinks as players are added (Galla and Farmer 2013, [arXiv:1109.4250](https://arxiv.org/abs/1109.4250); Sanders, Farmer and Galla 2018, [arXiv:1612.08111](https://arxiv.org/abs/1612.08111)).
+  - *Learning can compute.* Replicator dynamics on a matrix game can approximate any smooth dynamical system and can simulate any Turing machine, so whether play reaches an equilibrium is undecidable in general (Andrade, Frongillo and Piliouras, [arXiv:2103.03405](https://arxiv.org/abs/2103.03405), [arXiv:2202.11871](https://arxiv.org/abs/2202.11871)).
+  - *Where computation can live.* Chaotic systems of the standard kind and volume-preserving systems cannot robustly simulate a universal machine ([arXiv:2409.12179](https://arxiv.org/abs/2409.12179); authors not recorded).
+  - *The Liar, halting and the edge of chaos* as one self-referential structure: Prokopenko, Harré, Lizier, Boschetti, Peppas and Kauffman, [arXiv:1711.02456](https://arxiv.org/abs/1711.02456). Prokopenko is a co-author of the complex of preferences used in *Cycles and Twists*.
+  - *Scope of goals.* Intelligence measured by the largest goals in space and time an agent can pursue, and cooperation of parts as a growth of the self they belong to: Doctor, Witkowski, Solomonova, Duane and Levin (2022), *Entropy* 24, 710. A conceptual essay.
+- **Readings (interpretation).**
+  - The three cases of the overview (positions unknown, opposed, mixed) have a candidate exact form in this decomposition, and the size of the harmonic part is a candidate measure for T7.
+  - *Pure opposition circulates.* In the exactly opposed case play neither settles nor blows up. Chaos belongs to competitive games with many options, a neighbouring regime. An analyst outside solves a zero-sum game without modelling anyone †, while those who learn inside it go round: the distinction of *What Cannot Be Defined from Inside*, Section 4.
+  - *Computation needs the mixture.* An inference from two of the sources, stated in none: aligned games settle, purely opposed ones preserve volume and so cannot robustly compute, hence robust universal computation in games has to come from games that are neither.
+  - *All outcomes, none decided.* A universal system has every kind of long-run behaviour available, and which one it reaches cannot be decided from the start. This is the exact form available for "includes every goal and is limited to none". It is not a system without attractors.
+  - *Two classifications with the same names.* Converging, parallel and diverging paths (curvature) and turning, sliding and flowing motions (*The Line and the Circle*, Step 5) are different trichotomies. By kind of motion the aligned part is a flow to a resting point and the opposed part a turning whose resting point lies one level up, in the mixture. By volume the opposed part is the neutral case, neither converging nor diverging. The two should be kept apart until one of them is shown to do the work.
+  - The decomposition is the splitting into a gradient and a cyclic part that the notes use for majority margins (*Where the Symmetry Goes*, Section 6, the row on Borda; *A Map of Voting Paradoxes*).
+- **First step.** Compute the three parts for games already in the notes: the dilemma put to a vote (*When the Refusal of Takeover Is Forced*, Proposition 8), the game of majority margins behind the leader rule, and one game for three sides (roadmap, key question 7). Compare the size of the harmonic part with where consent reaches an agreement and where the strategic vote settles.
+- **Lean.** Not searched.
+
 ## 3. Work outside journals: MIRI, LessWrong, Alignment Forum
 
 Much of the relevant alignment theory exists only as forum posts and technical
