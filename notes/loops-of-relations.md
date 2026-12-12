@@ -91,6 +91,8 @@ For loops whose edges are functions, existential and universal fixed points coin
 
 ## 5. Open questions
 
+The frame is continued in *Loops inside a System*, which places the loop inside a system of programs: a section exists exactly when some system can go around the loop on its own diagonal, and Proposition 3 becomes the diagonal lemma with the opponents' edge inside an allowed relation.
+
 1. *Set-valued holonomy.* Ghrist and Cooperband treat visual paradoxes as torsors with a holonomy element. The Condorcet cycle on the line has a holonomy *set*, a cone in an ordered group. Is there a cohomology with coefficients in pairs (G, cone) whose class vanishes exactly when e ∈ H?
 2. *Beyond single loops.* The contexts of Arrow's scenario are triples, and their nerve is not a single loop. Atserias and Kolaitis reduce cyclic hypergraphs to modular counting around cycles. Do the levels of *Four Levels* reduce to the loops of Proposition 1 in the same way?
 3. *Universal fixed points on tight forms.* This is open problem 1 of *Walls and Strategy*, stated as a fixed-point question: in which tight forms does every pair of strict preferences give each player a strategy that is a fixed point for every admissible reply of the opponent? For three outcomes the answer is exact (*A tight form without a rational diagonal*, Section 5); for four or more it is open.

@@ -201,7 +201,8 @@ Sincere approval is not dominant, so Theorem 3 still applies to this procedure w
 | Sequential example (veto then pick) | computed | `RationalDiagonal.lean`, the count 12 of 36 |
 | Theorem 6 (lotteries: regress or ex ante inefficiency) | proved here from Gibbard 1978 and Lemma 2 | `Lotteries.lean`, with Gibbard's Corollary 2 as an assumed hypothesis |
 | Proposition 7 (approval with a veto: sincere approval is a strict Nash strategy) | proved here; comparisons computed | `ApprovalVeto.lean`, any n ≥ 2 |
-| Common Lawvere frame; static versus dynamic diagonal; reading of random fallback | interpretation | |
+| Common Lawvere frame: Lemma 2 and the rational diagonal as a loop with one edge chosen by the opponents, in which a correct strategist's answer is a section for every allowed choice | proved in the working note *Loops inside a System*, Theorem 5 | `LoopsInSystems.lean` |
+| Static versus dynamic diagonal; reading of random fallback | interpretation | |
 
 **Open problems.**
 
