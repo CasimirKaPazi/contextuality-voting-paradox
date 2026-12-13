@@ -1,0 +1,93 @@
+# An Urn with K Draws: between the Random Ballot and the Maximal Lottery
+
+*Working note. It follows a question left open in* A Loop Placed in Time, *Section 4: which lottery a process approaches depends on what each stage answers. Here one family of processes is looked at, an urn of past decisions from which a voter is shown K draws and takes her favourite. It has two dials, the number K of draws and the weight λ of the past in what is shown. At its corners stand three known rules: the proportional Borda lottery (two draws, no past), the maximal lottery (two draws, the whole past) and the random ballot (many draws, where the past plays no part). Between the maximal lottery and the random ballot the resting points are stable lotteries in the sense of Cheng, Jiang, Munagala and Wang (2020). The identities and the limits are proved here by hand; uniqueness, attraction and the path in λ are computed. Nothing is checked in Lean. The process for K = 2 is that of Brandl and Brandt (2024) in the mean; that stable lotteries run from the maximal lottery to the random ballot is in the literature. What may be new is the process for K ≥ 3 and that it comes to rest without mutation; one search found no source.*
+
+## 1. The process
+
+Voters have strict rankings of m alternatives. A lottery μ over the alternatives is kept, the urn. At each step:
+
+1. a voter is drawn at random;
+2. she is shown K draws from ν = λμ + (1 − λ)u, where u is the uniform lottery;
+3. the one she likes best among them is the decision of this step;
+4. the urn moves a little towards the decision.
+
+Write F_K(p)_a for the chance that the favourite among K draws from p, for a voter drawn at random, is a. In the mean the urn follows
+
+  μ′ = F_K(λμ + (1 − λ)u) − μ.
+
+With λ = 0 the urn is not used. With λ = 1 the voter sees only what was decided before. A step answers the frequencies of all earlier decisions, as the play of *The Leader Rule with Memory as Fictitious Play* does, and not the last decision alone.
+
+## 2. The game behind it
+
+Let K players each name an alternative. A voter drawn at random takes her favourite among the names, and the player who named it wins; players with the same name share. Let W_a(p) be the chance of winning for a player who names a when the other K − 1 names are drawn from p.
+
+**Proposition 1.** (a) F_K(p)_a = K · p_a · W_a(p). So Σ_a p_a W_a(p) = 1/K, and for λ = 1 the mean motion of the urn is μ_a′ = μ_a (K·W_a(μ) − 1): an alternative grows in the urn exactly when naming it against the urn wins more often than one time in K. This is the replicator equation of the game.
+(b) A lottery p is a symmetric equilibrium of the game exactly when W_a(p) ≤ 1/K for every a. One exists, and it is a resting point of the urn for λ = 1.
+*(Proved.)*
+
+*Proof.* (a) For a voter for whom the alternatives below a have weight w under p, the favourite among K draws is a when all draws are a or below and not all are below: (w + p_a)^K − w^K. The player naming a wins against i others naming a and K − 1 − i naming something below, with share 1/(i + 1): Σ_i C(K − 1, i) p_a^i w^(K−1−i)/(i + 1) = ((w + p_a)^K − w^K)/(K p_a). Average over the voters. (b) Against p every name wins at most as often as the average, which is 1/K by (a). Existence is Nash's theorem for symmetric games. ∎
+
+**Proposition 2.** Let p be a symmetric equilibrium of the game of K namers.
+(a) For K = 2, p is a maximal lottery, and every maximal lottery is such an equilibrium.
+(b) For every K, K − 1 draws from p are a stable lottery: for every alternative a, the expected share of voters who prefer a to each of K − 1 draws from p is at most 1/K.
+(c) As K grows, p approaches the random ballot. Precisely, if a is the first choice of a share t_a > 0 of the voters and K > 2/t_a, then p_a ≥ t_a (1 − (1 − t_a/2)^K).
+*(Proved.)*
+
+*Proof.* (a) W_a(p) = Σ_b p_b s(a, b), where s(a, b) is the share preferring a to b and s(a, a) = ½. Then W_a ≤ ½ for all a says Σ_b p_b (s(a, b) − s(b, a)) ≤ 0 for all a, which is the definition of a maximal lottery. (b) The share who prefer a to all of K − 1 draws is the chance that a namer of a wins alone, which is at most W_a(p). (c) A namer of a wins at least when the voter has a on top, sharing with the others who named a: W_a ≥ t_a (1 − (1 − p_a)^K)/(K p_a) if p_a > 0, and W_a ≥ t_a if p_a = 0. With W_a ≤ 1/K this excludes p_a = 0 once K > 1/t_a and gives p_a ≥ t_a (1 − (1 − p_a)^K). Since 1 − (1 − x)^K ≥ ½ min(Kx, 1), for K > 2/t_a this forces K p_a > 1 and then p_a ≥ t_a/2; put that back in. The t_a sum to one, so all of p is fixed in the limit. ∎
+
+So the number of draws runs from the maximal lottery to the random ballot through stable lotteries. That stable lotteries interpolate between these two rules is stated in the survey of Charikar, Ramakrishnan and Wang (2026); there they are defined by an inequality and are equilibria of a zero-sum game between one attacker and a committee. The equilibrium of K namers picks one of them, in product form, and comes with a process.
+
+**The static corner.** With λ = 0 the decision has the law F_K(u). For K = 2 this is the proportional Borda lottery (Brandl and Brandt 2024, Remark 5, for an urn that is never changed). For large K it is the random ballot again, as soon as every alternative is likely to be among the draws. *(Proved; immediate.)*
+
+| | λ = 0 (the past not used) | λ = 1 (only the past) |
+|---|---|---|
+| K = 2 | proportional Borda | maximal lottery |
+| K between | favourite of K uniform draws | equilibrium of K namers, a stable lottery |
+| K large | random ballot | random ballot |
+
+## 3. What is computed
+
+`scripts/strategy/urn_with_samples.py`.
+
+- **One equilibrium.** On 200 random profiles (three or four alternatives, three to nine voters) and K = 2, 3, 4, 6 the search finds exactly one symmetric equilibrium each time. Whether it is unique in general for K ≥ 3 is open. For K = 2 it is the maximal lottery, unique for an odd number of voters.
+- **It attracts for K ≥ 3.** In every one of these profiles in which the equilibrium for K ≥ 3 has more than one alternative (127, 183 and 194 of 200 for K = 3, 4, 6), it attracts in the mean motion at λ = 1 on its own face. For K = 2 it is neutral where it has more than one alternative: the motion circles it, which is why the urn of Brandl and Brandt needs its mutations. A finite urn of 3000 balls without mutation stays at the equilibrium for K = 3 and K = 5 to within 0.006 in 600 000 steps on a cycle of three; for K = 2 with mutation at rate 0.02 it stays within 0.03 of the maximal lottery.
+- **The path in λ.** For λ < 1 the search finds one resting point and it attracts. For K = 2 it runs from proportional Borda to the maximal lottery as λ goes to one, not on a straight line: on the cycle below the share of the first alternative passes above its value in the maximal lottery on the way.
+
+Two electorates of nine voters, shares of a, b, c:
+
+| | cycle: 4 abc, 3 bca, 2 cab | b beats both and has fewest first places: 4 abc, 3 cba, 2 bac |
+|---|---|---|
+| K = 2 (maximal lottery) | 0.556, 0.111, 0.333 | 0, 1, 0 |
+| K = 3 | 0.545, 0.195, 0.259 | 0.333, 0.667, 0 |
+| K = 4 | 0.530, 0.249, 0.222 | 0.465, 0.343, 0.193 |
+| K = 5 | 0.516, 0.282, 0.202 | 0.493, 0.247, 0.260 |
+| K = 8 | 0.481, 0.321, 0.199 | 0.479, 0.203, 0.318 |
+| K = 20 | 0.446, 0.333, 0.221 | 0.446, 0.221, 0.333 |
+| random ballot | 0.444, 0.333, 0.222 | 0.444, 0.222, 0.333 |
+
+In the second electorate a Condorcet winner is chosen for certain with two draws, two times in three with three, and about as often as it is a first choice from eight draws on.
+
+## 4. What the two dials are
+
+*(Interpretation.)*
+
+- **The number of draws is how much is compared at once.** With two draws a decision is a contest of two and only majorities between pairs count. With many draws the voter nearly always finds her first choice among them and only first choices count. So the scale from the maximal lottery to the random ballot is a scale from "what beats what" to "what is liked best", and with it from the rule that is efficient and can be manipulated to the rule that cannot be manipulated and gives every share of voters its share (*The Floor and the Open Question*, Section 4).
+- **The weight of the past is how much the choices on offer are themselves the outcome of earlier decisions.** Without the past the alternatives are offered evenly and the rule counts all comparisons alike (Borda). With the past only those are offered that have won before, and the comparisons are weighted by the lottery itself; the resting point is a fixed point of that weighting, which is what makes it an equilibrium.
+- **Where the past plays no part.** For many draws the two columns of the table agree. A voter who is shown everything does not need to know what was decided before. In this sense the random ballot is the rule without memory, and the maximal lottery the rule in which memory does all the work: it is the opposite corner, two draws and only the past.
+- **The leader rule** sits on the line K = 2. A poll names two candidates and every voter answers the pair. Its variants with less memory (*The Leader Rule without Its Assumptions*: the latest poll, the last ten, fading) leave the maximal lottery, and none of them goes towards the random ballot; with the latest poll alone the play follows the largest defeat of each leader. This agrees with the table: the random ballot is not reached by forgetting but by comparing more at once. A poll that names more than two candidates would be the corresponding variant of the leader rule; it was not tried.
+
+## 5. What is not shown
+
+- Uniqueness of the equilibrium for K ≥ 3, and attraction in general. Both are computed on small profiles only.
+- Convergence of the urn with a finite number of balls. Brandl and Brandt prove it for K = 2 with mutations. For K ≥ 3 only the mean motion was looked at, and one simulation.
+- What a voter gains by not taking her favourite among the draws. For K = 2 the choice between two draws is the only place where she acts and she has no reason to misreport a pair at one step, but she can gain by steering the urn; for large K the rule is the random ballot, where she cannot gain. Whether the room for manipulation shrinks with K all the way was not examined.
+- Efficiency along the scale. The second electorate shows a Condorcet winner losing weight from K = 3 on.
+- The relation to the loop frame is only this: the urn is a run whose stages answer the average of the earlier stages, and its resting point is a lottery that the answering leaves in place (*A Loop Placed in Time*, Section 4). No statement about loops is made here.
+
+## References
+
+- Brandl, F. and Brandt, F. (2024). A natural adaptive process for collective decision-making. *Theoretical Economics* 19(2), 667–703. Read for the process, the role of the mutation rate, the replicator equation (its Section 5.2) and Remark 5.
+- Charikar, M., Ramakrishnan, P. and Wang, K. (2026). A game theory toolkit for voting rules. *ACM SIGecom Exchanges* 24(1), 77–98. Read for the definition of stable lotteries (its Theorem 2.2), the product form and the limit of large k.
+- Cheng, Y., Jiang, Z., Munagala, K. and Wang, K. (2020). Group fairness in committee selection. *ACM Transactions on Economics and Computation* 8(4). Cited after the survey, not read.
+- Laslier, B. and Laslier, J.-F. (2017), on an urn with three draws, and Grilli, J. et al. (2017), on the replicator equation for triples. Cited after Brandl and Brandt, not read; their rule for three draws picks the one that beats both others and is not the rule of this note.
+- *A Loop Placed in Time*; *The Leader Rule with Memory as Fictitious Play*; *The Leader Rule without Its Assumptions*; *The Floor and the Open Question* (working notes, this repository).
