@@ -192,6 +192,26 @@ So delegation with seats is CORE's sequential variant with fewer stages at which
 
 For the question of Section 5a, what a group ends with after settling early: on a line with loss proportional to distance, the same as without. In general the sequential variant fixes the fallbacks and not which agreements are reached at the states, so the question remains one of selection, as it is in the CORE paper for the variant of the whole. Whether settling still raises what the members hold, now the value of a call at the start, is not shown: the surpluses of the later states depend on what the group has adopted.
 
+## 5c. Passing a seat: what is kept and what drifts
+
+In the CORE paper's Section 13.2 a participant may pass the seat to a person of their choice, who serves or passes it on. The paper notes that this cannot concentrate weight and may change the composition of the body. Both can be given a measure.
+
+Let a seat start with a uniformly drawn member and end with a final holder; write π for the distribution of the final holder and u for the uniform one. Members hold views, a view being an ideal; ν is the distribution of views among the members and ν′ among the final holders. Call D = ½ Σ |ν′ − ν|, the total variation distance, the **drift**.
+
+**Proposition 9.**
+1. *What is kept.* Every seat enters the fallback with the weight 1/n, whoever holds it. A participant's endowment under the body with passed seats is the value of ν′ in place of ν.
+2. *The drift is the largest change of an endowment.* For every participant the endowment changes by at most D times the range of their utilities, and for some utilities with values 0 and 1 it changes by exactly D.
+3. *It is bounded by how often seats are passed.* D is at most the probability that a seat ends with a holder of another view than its first, hence at most the probability that it is passed at all. If every holder serves with probability a, D ≤ 1 − a. If all pass to one member the distance between holders and members is (1 − a)(1 − 1/n).
+4. *When there is none.* If every holder serves with the same probability a < 1 and otherwise passes by a rule P (Proposition 6 of *When the Refusal of Takeover Is Forced*), the final holders are distributed as the members exactly when every member is passed, in total, as much as one member passes: the columns of P add up to one. And whatever P is, if seats are passed only to holders of the same view, ν′ = ν.
+
+*Proof.* 1. The fallback draws a seat uniformly and enacts its holder's ideal. 2. The change is Σ (ν′ − ν)(b) u_i(b) over the views b; the bound is the standard one for total variation, attained by the utility that is 1 on the views with ν′ > ν. 3. The views of first and final holder are two draws that differ only if the seat was passed across views. For the example, π = a u + (1 − a) δ. 4. π = a u + (1 − a) π P, so π = u exactly when u P = u. Passing within a view does not change the view of the holder. ∎
+
+*(Proved here. Lean, in `lean/PassedWeight.lean`: the bound of item 2 as `shift_le`, and the bound 1 − a of item 3 as `drift_le`, for final holders distributed as a times the first holders plus 1 − a times any lottery. Computed, `scripts/takeover/seat_drift.py`, on 300 random rules; with thirty members and seats passed in proportion to the square of a standing from 1 to 30, the distance between holders and members is 0.04, 0.19 and 0.34 for a = 0.9, 0.5 and 0.1, and the top tenth holds 0.12, 0.18 and 0.25 of the seats.)*
+
+So the drift is a quantity on the scale on which the paper's Proposition 4 bounds a single pass: one pass moves an endowment by at most the range divided by the number of seats, and all passes together by at most the range times D. Three things keep it small or zero: holders who mostly serve, passing among the like-minded, and trust that is spread evenly, each member receiving as much as one passes. What makes it large is the opposite of the last: many passing to few, across views. Item 3 uses nothing about the rule of passing and holds under the paper's rules for chains as well; item 4 is for the walk without memory, which those rules flatten (*When the Refusal of Takeover Is Forced*, Section 6).
+
+The drift does not build up from one body to the next: each new sample starts from a uniform draw. Within one body over time, with seats taken back, it is not modelled here. *(The first is immediate; the remark on revocation states a gap.)*
+
 ## 6. Reading
 
 *(Interpretation.)*
@@ -210,16 +230,16 @@ The difference to majority is in kind. A majority of majorities can be a minorit
 - What a group ends with after settling early. Section 5a answers the question for what its members hold. What they end with depends on the rule by which the whole chooses among the agreements open to it, and no such rule is fixed here.
 - For the second stage as the sequential variant (Section 5b): the floor against rational others, which as in the variant of the whole is a linear program over the states; and whether settling early raises the value of a call at the start.
 - The floor against rational others for three or more levels, beyond the one direction stated in Section 5.
-- Delegation by passing a seat to a person of one's choice (CORE paper, Section 13.2), where the composition of the body may drift.
+- For delegation by passing a seat (Section 5c): who is compatible with whom after a removal once the composition has drifted, which the CORE paper names as the way drift shifts value in the sequential variant; revocation; the sale of seats.
 - The lottery rules without the support condition in general (open problem 1 of *Representative Consistency with Lotteries*). Proposition 2, item 2, is one case of it.
 
 ## 8. For Lean
 
-Propositions 1 to 6, the inequalities and the example of Proposition 7, and item 1 of Proposition 8 in the form with sets of seats, are checked in `lean/ConsentLevels.lean`, on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
+Propositions 1 to 6, the inequalities and the example of Proposition 7, and item 1 of Proposition 8 in the form with sets of seats, are checked in `lean/ConsentLevels.lean` (the two bounds of Proposition 9 in `lean/PassedWeight.lean`), on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
 
 ## Computations
 
-`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once. `scripts/core/settling_early.py`: Proposition 7. `scripts/core/seats_sequential.py`: Proposition 8.
+`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once. `scripts/core/settling_early.py`: Proposition 7. `scripts/core/seats_sequential.py`: Proposition 8. `scripts/takeover/seat_drift.py`: Proposition 9.
 
 ## References
 

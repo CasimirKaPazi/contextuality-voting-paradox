@@ -26,6 +26,11 @@
 
   Not here: the rules of the CORE paper without return, and the cited theorem on
   symmetric reputation functions.
+
+  Drift of the body under passing (*Consent across Levels of Delegation*, Proposition 9):
+  `shift_le`, a change of a lottery changes an expectation by at most the range times the total
+  variation distance; `drift_le`, final holders distributed as `a` times the first holders plus
+  `1 − a` times any lottery differ from them by at most `1 − a`.
 -/
 
 module
@@ -351,5 +356,40 @@ theorem pageRank_unique {a : ℝ} (h0 : 0 < a) (h1 : a ≤ 1) {T : V → V → �
   exact sub_eq_zero.mp (abs_eq_zero.mp this)
 
 end Walk
+
+/-! ### Drift of the body under passing -/
+
+section Drift
+
+variable {X : Type*} [Fintype X]
+
+/-- A change `d` of a lottery (adding up to zero) changes the expectation of a utility with
+values between `m` and `M` by at most half the range times the sum of the absolute changes,
+that is by the range times the total variation distance. -/
+theorem shift_le (d f : X → ℝ) (m M : ℝ) (hd : ∑ x, d x = 0) (hf : ∀ x, m ≤ f x ∧ f x ≤ M) :
+    |∑ x, d x * f x| ≤ (M - m) / 2 * ∑ x, |d x| := by
+  have h1 : ∑ x, d x * f x = ∑ x, d x * (f x - (M + m) / 2) := by
+    simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hd]; ring
+  rw [h1, Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun x _ => ?_)
+  rw [abs_mul, mul_comm]
+  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+  rw [abs_le]; constructor <;> linarith [(hf x).1, (hf x).2]
+
+/-- If the final holders are distributed as `a` times the first holders plus `1 − a` times
+some other lottery, as when every holder serves with probability `a`, they differ from the
+first holders by at most `1 − a` in total variation. -/
+theorem drift_le {a : ℝ} (ha : a ≤ 1) (π u q : X → ℝ) (h : ∀ x, π x = a * u x + (1 - a) * q x)
+    (hu : ∀ x, 0 ≤ u x) (hq : ∀ x, 0 ≤ q x) (su : ∑ x, u x = 1) (sq : ∑ x, q x = 1) :
+    ∑ x, |π x - u x| ≤ 2 * (1 - a) := by
+  have h1 : ∀ x, |π x - u x| ≤ (1 - a) * (q x + u x) := fun x => by
+    have : π x - u x = (1 - a) * (q x - u x) := by rw [h x]; ring
+    rw [this, abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ 1 - a)]
+    refine mul_le_mul_of_nonneg_left ?_ (by linarith)
+    rw [abs_le]; constructor <;> linarith [hu x, hq x]
+  calc ∑ x, |π x - u x| ≤ ∑ x, (1 - a) * (q x + u x) := Finset.sum_le_sum fun x _ => h1 x
+    _ = 2 * (1 - a) := by rw [← Finset.mul_sum, Finset.sum_add_distrib, su, sq]; ring
+
+end Drift
 
 end PassedWeight
