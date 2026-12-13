@@ -1,16 +1,14 @@
 # A Loop Placed in Time
 
-*Working note for key question 4 of the alignment roadmap, a formal statement of "a process without a fixed end", and for the item "running the loop as play" under key question K3 of the main roadmap. It proposes a definition: such a process is a run of a loop of contexts that has no global section. With it the three cases of a loop become three kinds of process, the strategic diagonal in time asks for a fixed point for some answer of the others and no longer for every answer, and the averages of a run approach a lottery that the loop leaves in place. The propositions are elementary and are proved here and checked in Lean (`lean/LoopInTime.lean`); the convergence for the leader rule is cited from another note of this repository. What the definition is taken to mean is interpretation and is marked. It continues* Loops of Relations *and* Loops inside a System *and uses their notation.*
+*Working note for the item "running the loop as play" under key question K3 of the main roadmap. A run of a loop of contexts is the loop unrolled along the stages of a process. With it the three cases of a loop become three kinds of process, the strategic diagonal in time asks for a fixed point for some answer of the others and no longer for every answer, and the averages of a run approach a lottery that the loop leaves in place. The propositions are elementary and are proved here and checked in Lean (`lean/LoopInTime.lean`); the convergence for the leader rule is cited from another note of this repository. A run without rest is not yet "a process without a fixed end" in the sense of key question 4 of the alignment roadmap, and Section 5 says why: open-endedness there means that the course of the process cannot be predicted, and a run of a fixed loop can. It continues* Loops of Relations *and* Loops inside a System *and uses their notation.*
 
-## 1. The proposal
+## 1. Runs
 
 A loop of contexts has a monodromy M, the relation "once around" on the values of its first variable, and a global section is a value x with x M x (*Loops of Relations*, Proposition 1). A **run** of the loop is a sequence x₀, x₁, x₂, … of values with x_t M x_{t+1} for every t. It is the loop unrolled along the stages of a process: between two consecutive stages every context of the loop holds, and nothing is asked between a stage and itself.
 
 The unrolled loop is a line and has no loop in it, so nothing obstructs a run except the lack of a next value. This is the first mechanism of *The Switch Between Fixed Point and No Fixed Point*, used here on purpose.
 
-*Proposed definition.* **A process without a fixed end is a run of a loop that has no global section.**
-
-The rest of the note says what follows from the definition and what it leaves out.
+A run of a loop that has no global section is a process with a state at every stage and no state at which it stays. The rest of the note says what holds for such runs and what they leave out.
 
 ## 2. Three kinds of process
 
@@ -30,7 +28,7 @@ So the levels of a loop are kinds of process.
 | can be run and has no section (contextual) | has a state at every stage and never stays at one; on finite value sets it can return, with a period; with a move of infinite order it never returns |
 | has a section | can stay at one state |
 
-The middle row is the proposed meaning of "without a fixed end". It excludes two things: an end by rest, which would be a section, and an end by breaking off, which is level 1. The Liar in time is the alternation true, false, true, …, with period two. The Condorcet staircase in time climbs without return.
+The middle row is a process that has no end in one sense. It excludes two things: an end by rest, which would be a section, and an end by breaking off, which is level 1. The Liar in time is the alternation true, false, true, …, with period two. The Condorcet staircase in time climbs without return.
 
 **Proposition 2 (stages and levels are the same).** A tower of rows of a system, each row one step further around the loop than the row before at every input, is the same as a run at every input. *(Immediate.)* So the hierarchy of *Loops inside a System*, Proposition 6, in which every level speaks about the one below, is a process read at one input, and a process is such a hierarchy in which the levels come one after another. The number of rows a loop needs is the period of its runs.
 
@@ -51,7 +49,7 @@ Together with Theorem 3 of *Walls and Strategy* this gives three options for a p
 - a table without one, in which some participant has no program that is always right: it does not halt or it errs;
 - stages, at each of which every participant is right about the stage before, and which come to rest exactly at equilibria; where there is none the process has no end, and carries the loop as a period or as a climb.
 
-This is the third option that thread T3 of the alignment roadmap asks for, beside dictatorship and the inefficient lottery. *(The three options are proved as stated; that the third is what the thesis means by an open-ended process is interpretation.)*
+This is a third option of the kind that thread T3 of the alignment roadmap asks for, beside dictatorship and the inefficient lottery. *(The three options are proved as stated.)*
 
 ## 4. What a process without end approaches
 
@@ -61,14 +59,15 @@ A run that never rests still has averages. For a sequence x₀, x₁, … let th
 
 If the monodromy is a function h, the average one stage later is the image of the average under h. So the averages of every run are lotteries that h moves by 2/N at most: they approach the lotteries that h leaves in place. If the run returns with period k, the average over a period is left in place exactly; it is the uniform lottery on the period. If the run never returns, as for the slide, no lottery is left in place and the averages come as near as one likes (*Loops inside a System*, Proposition 11, which is the case of the slide).
 
-A process without a fixed end therefore has no resting state and approaches a resting point one level up, among lotteries. Read as a rule, "draw one of the first N stages at random and take its state" is a lottery that one further stage changes by 2/N at most. *(The statement about averages is proved. The reading as a rule is interpretation.)*
+A run that never rests therefore approaches a resting point one level up, among lotteries. Read as a rule, "draw one of the first N stages at random and take its state" is a lottery that one further stage changes by 2/N at most. *(The statement about averages is proved. The reading as a rule is interpretation.)*
 
 **The strategic case.** For the leader rule with remembered polls this is the result of *The Leader Rule with Memory as Fictitious Play*. There each stage answers the average of the earlier stages and not only the last one, the play does not come to rest when the majority relation has a cycle, and the frequencies of the leaders approach the maximal lottery, at the rate 1/t in continuous time and, for three candidates, 1/√t in rounds. The maximal lottery is the resting point one level up: it is the equilibrium of the game of majority margins among lotteries, where no equilibrium exists among candidates. *(Cited from that note; the convergence in rounds for larger cycles is open there, key question K1.)* The plain averages of Proposition 4 and the frequencies of that play are not the same thing. A run of best replies to the last state has averages that are nearly left in place by the step, and these need not be the maximal lottery; the maximal lottery is reached by answering the averages. Which lottery a run approaches depends on what each stage answers.
 
-## 5. What the definition does not cover
+## 5. What a run is not
 
-- **One loop.** A process in the sense of the definition goes around one loop. The scenarios of Arrow's and Gibbard's theorems are products of loops for three alternatives (*Loops inside a System*, Section 9) and not loops beyond.
-- **A fixed loop.** The loop does not change along the run. A process in which the participants or their goals change is not described, and the thesis has such processes in mind. The definition gives the least case: even with everything fixed there are processes that have a state at every stage, no rest and no breakdown.
+- **It is not open-ended in the sense of the thesis.** There open-endedness means that the course of the process cannot be predicted, as the behaviour of a program can be undecidable. A run of a fixed loop can be predicted: with a function as monodromy the state at every stage is computed from the first, and on finite value sets every such run ends in a period. "Never rests" is weaker than "cannot be predicted". The statement wanted would say that no participant, and no program available to the participants, computes the course of the process; the diagonal of *Loops inside a System* (Theorems 3 and 4) is the place to look for it, since a participant who can run any predictor and then act otherwise is a loop without section through the predictor. This is not worked out here.
+- **One loop.** A run goes around one loop. The scenarios of Arrow's and Gibbard's theorems are products of loops for three alternatives (*Loops inside a System*, Section 9) and not loops beyond.
+- **A fixed loop.** The loop does not change along the run. A process in which the participants or their goals change is not described.
 - **No direction.** A run has no measure of getting better. Proposition 4 gives an approach of averages to a lottery, not an improvement of states. That improvement above the floors comes by consent is a different statement of the alignment roadmap and is not touched here.
 - **A decision that has to be taken.** A run gives a state at every stage and never a final one. If a decision is needed at some stage, a rule for stopping has to be added, and the rule is a new edge. The fallback of CORE is such a rule (*A Floor at Every Stage of a Decision*).
 
