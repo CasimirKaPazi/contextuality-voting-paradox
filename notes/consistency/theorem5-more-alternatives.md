@@ -1,6 +1,6 @@
 # Theorem 5 for any number of alternatives
 
-*Working note. It extends Theorem 5 of* Four Levels of Obstruction in Social Choice *(empirical models of Arrow's scenario are mixtures of dictatorships) from three alternatives to any number, for any finite number of voters. The proof is a short induction on the number of alternatives; it is checked in Lean (`lean/ArrowBase.lean`, theorem `theorem5'`). It was found through computations (exact certificates for up to ten alternatives) that are listed at the end and now serve as independent checks.*
+*Working note. It extends Theorem 5 of* Four Levels of Obstruction in Social Choice *(empirical models of Arrow's scenario are mixtures of dictatorships) from three alternatives to any number, for any finite number of voters. The proof is a short induction on the number of alternatives; it is checked in Lean (`lean/ArrowBase.lean`, theorem `theorem5'`). It was found through computations (exact certificates for up to ten alternatives), which the Lean proof has replaced; they are described at the end.*
 
 ## Statement
 
@@ -42,13 +42,9 @@ The whole theorem is checked in Lean, for any finite type of alternatives with a
 
 ## Computational checks
 
-Before the general argument, the induction step was verified exactly for m = 4, …, 10 by completions chosen as greedy linear extensions, with closure of the voters' rankings and identification of the target checked in exact arithmetic (`scripts/symmetry/pin_path_certificate.py`, `pin_path_greedy.py`); and for m = 4, 5, 6 in a longer form with all shapes of m − 1 pairs (`pin_certificate_m.py`, `pin_rules.json`). The argument above was also checked by linear programming: for random completions of the kind in Step 3 and random weights, with some patterns absent, the probability of the target is forced to the mixture's for m = 4, 5, 6 (`path_proof_check.py`).
+Before the general argument, the induction step was verified exactly for m = 4, …, 10 by completions chosen as greedy linear extensions, with closure of the voters' rankings and identification of the target checked in exact arithmetic; and for m = 4, 5, 6 in a longer form with completion rules for all shapes of m − 1 pairs. The argument above was also checked by linear programming for m = 4, 5, 6. Since the proof is checked in Lean for every number of alternatives, the scripts for these checks are no longer kept; they are in the history of the repository. What remains are the computations on completions that keep the reversal symmetry, which the proof does not cover.
 
 ## Files
 
 - `lean/PathPinning.lean`, `lean/ArrowGeneral.lean`, `lean/ArrowBase.lean`: the formal proof;
-- `scripts/symmetry/path_proof_check.py`: linear-programming check of the argument;
-- `scripts/symmetry/pin_path_certificate.py`, `pin_path_greedy.py`: exact checks of the step, m ≤ 10;
-- `scripts/symmetry/pin_certificate.py`: the four-alternative case with the first rules found and explicit identities;
-- `scripts/symmetry/pin_certificate_m.py`, `pin_rules.json`: the earlier form of the check, with all shapes of m − 1 pairs (optional; the proof does not depend on it);
-- `scripts/symmetry/pin_kernel.py`, `pin_star_uniform.py`, `pin_tree_uniform.py`, `rankmod.py`: completions that keep the reversal symmetry, and the parity obstruction (optional). The searches that found the rules in `pin_rules.json` are no longer kept; they are in the history of the repository.
+- `scripts/symmetry/pin_kernel.py`, `pin_star_uniform.py`, `pin_tree_uniform.py`, `rankmod.py`: completions that keep the reversal symmetry, and the parity obstruction (optional).
