@@ -1,6 +1,6 @@
 /-
   The proposition on cautious proposers of *CORE and the Formal Results*
-  (`notes/core-connection.md`, Section 3h, private attitudes, public ideals).
+  (`notes/consent/core-connection.md`, Section 3h, private attitudes, public ideals).
 
   Setting as in `CoreDraw.lean`, Section 3f: outcomes are finitely many points
   `pos x` of a real vector space E, lotteries are weights `L : X → ℝ`, and every

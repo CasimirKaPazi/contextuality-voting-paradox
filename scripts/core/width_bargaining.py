@@ -11,14 +11,14 @@ Part 1: line, one common width. First the width below which the mean alone stops
         lottery (Proposition 3 of the note), then the sweep. Support, mean, who falls below the endowment, and two tests in the
         convex order, each reported as residual / distance of the means (the residual cannot be smaller
         than that distance): is the lottery less risky than the random ballot (safe in the sense of
-        core-connection.md, Section 3f), and is the lottery at the next wider width less risky than
+        notes/consent/core-connection.md, Section 3f), and is the lottery at the next wider width less risky than
         this one (do the lotteries form a chain as the width shrinks). Before the sweep, the width at
         which each cluster is predicted to split (the root of its variance).
 Part 2: line, mixed widths. (a) Two participants over a table of widths. (b) Six participants in six
         patterns. (c) Two participants of true width 2: the value to each when the first states a narrower one.
 Part 3: plane, one common width. (a) Seven participants in clusters. (b) An equilateral triangle.
         (c) The triangle near its split on a finer grid: number of support points.
-Used in notes/agreement-and-width.md.
+Used in notes/consent/agreement-and-width.md.
 Run: python3 width_bargaining.py [1] [2] [3]   (needs numpy, scipy; a few seconds per part)
 """
 import numpy as np

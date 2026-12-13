@@ -11,7 +11,7 @@ For each rule, on random profiles of strict rankings:
      what "within a fraction of a vote" asks.
 The first counterexample found is printed. Rules with ties in an elimination step return every
 candidate that wins for some way of breaking them.
-Used in notes/equality-of-voters-and-alternatives.md, Section 4.
+Used in notes/symmetry/equality-of-voters-and-alternatives.md, Section 4.
 Run: python3 equality_rule_survey.py   (needs numpy; about fifteen seconds)
 """
 import itertools

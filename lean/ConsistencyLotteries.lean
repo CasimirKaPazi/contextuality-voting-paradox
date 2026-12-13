@@ -1,6 +1,6 @@
 /-
   The existence side of the thresholds of *Consistency as an Extension
-  Problem* (`notes/consistency-as-extension.md`, Section 3c), for lotteries:
+  Problem* (`notes/consistency/consistency-as-extension.md`, Section 3c), for lotteries:
   up to eight voters there is a lottery rule that gives the Condorcet winner
   probability 1 and satisfies the conditions (J) and (E), for three
   alternatives and anonymous rules. With `ConsistencyCertificates.lot9` the

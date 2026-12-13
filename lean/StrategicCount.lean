@@ -1,5 +1,5 @@
 /-
-  The frame of *Strategic Information* (`notes/strategic-information/README.md`,
+  The frame of *Strategic Information* (`notes/strategy/strategic-information/README.md`,
   Section 2): the strategic count as a matrix with whole entries acting on
   histograms of types, the Proposition (counts) and the Lemma (one voter).
 

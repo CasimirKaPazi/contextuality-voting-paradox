@@ -4,7 +4,7 @@ A loop has variables x_0, ..., x_{n-1} with finite value sets and contexts
 {x_i, x_{i+1}} (indices mod n).  A model gives a distribution e_i on each
 context, with equal marginals on shared variables.
 
-Checked here (see notes/runs-models-grounds.md, Section 4):
+Checked here (see notes/loops/runs-models-grounds.md, Section 4):
 
 1.  Models are channels with a lottery left in place: e_i = pi_i (x) K_i, the
     marginals agree exactly when pi_{i+1} = pi_i K_i around the loop, so pi_0

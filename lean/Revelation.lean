@@ -1,6 +1,6 @@
 /-
   Propositions 2, 3 and 4 of *What a Ballot Reveals*
-  (`notes/strategic-information/revelation.md`, Sections 2 to 4).
+  (`notes/strategy/strategic-information/revelation.md`, Sections 2 to 4).
 
   Proposition 3, certainty reveals least. A method chooses a single winner
   from the ballots, without chance; the voter's belief gives probabilities

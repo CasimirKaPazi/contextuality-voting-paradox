@@ -1,6 +1,6 @@
 /-
   Theorem A′ of the working note *A tight form without a rational diagonal*
-  (`notes/tight-form-without-rational-diagonal.md`, Section 5b; cited in *Walls and Strategy*,
+  (`notes/strategy/tight-form-without-rational-diagonal.md`, Section 5b; cited in *Walls and Strategy*,
   "More outcomes"): with four outcomes and no common veto some player has a rational diagonal.
   In the frame of `TwoPlayer.lean`, rows are player 1's strategies, and the sets of strategies
   need not be finite.

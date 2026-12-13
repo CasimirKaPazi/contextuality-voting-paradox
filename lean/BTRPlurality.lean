@@ -1,6 +1,6 @@
 /-
   *Instant Runoff and BTR-Plurality under a Common Rationale*
-  (`notes/strategic-information/irv-btr_plurality.md`), Propositions 1 and 2,
+  (`notes/strategy/strategic-information/irv-btr_plurality.md`), Propositions 1 and 2,
   in the corner, with three candidates.
 
   Setting as in `IRVPlurality.lean`, whose sincere ranking `srank`, counts `N`,

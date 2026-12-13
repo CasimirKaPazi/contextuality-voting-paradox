@@ -1,6 +1,6 @@
 /-
   The third tie-breaker of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Sections 8 and 9): the
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 8 and 9): the
   voter votes again. Proposition 15 (b) and (c) for it, and the first
   statement of Proposition 16 for fixed exponents of the weights.
 

@@ -1,5 +1,5 @@
 /-
-  Section 4 of *The Global Form* (`notes/global-form.md`): the real degree
+  Section 4 of *The Global Form* (`notes/symmetry/global-form.md`): the real degree
   and Proposition 2, for three alternatives and any finite set of voters.
 
   A rule μ gives at each profile a lottery over the six rankings (positions on

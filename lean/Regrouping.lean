@@ -1,7 +1,7 @@
 /-
   Regrouping with voters who are told apart: the two families of rules behind the placement of
   Chambers' representative consistency in *A Table of Conflicts by Level and Exit*
-  (`notes/table-of-conflicts.md`, Section 3.4).
+  (`notes/consistency/table-of-conflicts.md`, Section 3.4).
 
   Setting. Voters `ι`, alternatives `α`, districts `κ`. A rule gives, for a finite set G of
   voters and their votes `v : ι → α`, an alternative. A division into districts is a map

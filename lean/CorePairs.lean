@@ -1,6 +1,6 @@
 /-
   The proposition on pairs under distance of *CORE and the Formal Results*
-  (`notes/core-connection.md`, Section 3b, "When the floor is the endowment").
+  (`notes/consent/core-connection.md`, Section 3b, "When the floor is the endowment").
 
   Setting. Outcomes are finitely many points `pos x` of a Euclidean space (a real inner product
   space of any dimension). A utility is `b − a · dist (pos x) q` with `a ≥ 0` (`distUtil`), and

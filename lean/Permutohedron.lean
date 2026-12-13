@@ -1,5 +1,5 @@
 /-
-  Section 6.5a of *Equivariant Obstructions* (`notes/equivariant-obstructions.md`):
+  Section 6.5a of *Equivariant Obstructions* (`notes/symmetry/equivariant-obstructions.md`):
   the faces of the permutohedron and the retractions onto them, for any number
   of alternatives, with the consequences that need no computation.
 

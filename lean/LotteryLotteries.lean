@@ -1,6 +1,6 @@
 /-
   *Maximal Lottery-Lotteries after the Counterexample*
-  (`notes/maximal-lottery-lotteries.md`): Lemma 1 and the remark after it
+  (`notes/consistency/maximal-lottery-lotteries.md`): Lemma 1 and the remark after it
   (Section 2), Lemma 4 (Section 4), and the published counterexample
   (Section 1; harfe 2026).
 

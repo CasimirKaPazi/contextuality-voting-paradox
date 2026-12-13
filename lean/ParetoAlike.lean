@@ -1,6 +1,6 @@
 /-
   The strong Pareto condition against Savage's postulates, for members who order the
-  consequences alike: *A Table of Conflicts by Level and Exit* (`notes/table-of-conflicts.md`,
+  consequences alike: *A Table of Conflicts by Level and Exit* (`notes/consistency/table-of-conflicts.md`,
   Section 3.5, "Members who order all consequences alike").
 
   Setting. Finitely many states `S`, any set `X` of consequences, acts `S → X`. A member

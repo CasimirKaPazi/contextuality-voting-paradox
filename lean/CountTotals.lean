@@ -1,7 +1,7 @@
 /-
   Counts of totals in the frame of *Strategic Information*: the statement of
   Proposition 3 of *Bounds from Criteria*
-  (`notes/strategic-information/bounds.md`, Section 3) that a method that
+  (`notes/strategy/strategic-information/bounds.md`, Section 3) that a method that
   counts totals has rank at most m − 1, and with it, without a hypothesis on
   the rank, the rest of Proposition 3, Corollary 5, and Proposition 4 of
   *Intensities and the Utilitarian Target*.

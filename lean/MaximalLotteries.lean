@@ -1,6 +1,6 @@
 /-
   Maximal lotteries with ties broken by a random voter, from *Equality of
-  Voters and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
+  Voters and Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`,
   Sections 4 and 8): the existence of maximal lotteries, condition 1′ of
   Proposition 6 (best first) and of Proposition 15 (a) (worst last),
   Proposition 15 (c), Proposition 7 (a) and (c), Proposition 9, and condition

@@ -1,6 +1,6 @@
 /-
   The theorem "no strategy-proof improvement on the line" of *CORE and the
-  Formal Results* (`notes/core-connection.md`, Section 3h), with the
+  Formal Results* (`notes/consent/core-connection.md`, Section 3h), with the
   characterisation of Ehlers, Peters and Storcken as a hypothesis.
 
   Setting. Members `N`, finitely many, report ideals p : N → ℝ (the rules

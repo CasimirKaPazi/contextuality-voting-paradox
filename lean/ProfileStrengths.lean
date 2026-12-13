@@ -1,7 +1,7 @@
 /-
   The step from profiles to strengths, for Propositions 19 and 20 of
   *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9): ranked pairs
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9): ranked pairs
   and the Schulze method with the voters voting again.
 
   Setting. Voters ι give every candidate a level (higher is better, equal

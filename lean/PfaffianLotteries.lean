@@ -1,6 +1,6 @@
 /-
   Propositions 7 (b) and 8 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 5 and Appendix B):
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 5 and Appendix B):
   ties of maximal lotteries and Pfaffians. Part (a) of Proposition 8 is in
   `Pfaffian.lean`.
 

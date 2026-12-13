@@ -1,6 +1,6 @@
 /-
   The propositions of the working note *Consent across Levels of Delegation*
-  (`notes/consent-across-levels.md`): unanimity with a default, a lottery as default, mandates
+  (`notes/consent/consent-across-levels.md`): unanimity with a default, a lottery as default, mandates
   against decisions, and holdings and floors when groups under CORE's one-shot variant decide
   first.
 

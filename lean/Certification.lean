@@ -1,6 +1,6 @@
 /-
   Lemma 1 and the first parts of Propositions 2 and 7 of *Bounds from Criteria*
-  (`notes/strategic-information/bounds.md`, Sections 1, 2 and 5), in the frame
+  (`notes/strategy/strategic-information/bounds.md`, Sections 1, 2 and 5), in the frame
   of `StrategicCount.lean`.
 
   Setting. Types T, a strategic count M with whole entries, and a family of

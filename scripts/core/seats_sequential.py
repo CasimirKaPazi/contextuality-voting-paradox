@@ -22,7 +22,7 @@ lottery that all their members weakly prefer to a call.
    peaks: the result of the one-shot variant and of the sequential variant
    of the whole.
 
-Used in notes/consent-across-levels.md, Section 5b.
+Used in notes/consent/consent-across-levels.md, Section 5b.
 Needs numpy and scipy. Run time: under a minute.
 """
 import itertools

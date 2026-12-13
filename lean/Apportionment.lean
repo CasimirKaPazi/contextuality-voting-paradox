@@ -1,7 +1,7 @@
 /-
   Quota and the population paradox in apportionment: the combinatorial statements behind the
   placement of Balinski and Young's conflict at level 1 in *A Table of Conflicts by Level and
-  Exit* (`notes/table-of-conflicts.md`, Section 3.3).
+  Exit* (`notes/consistency/table-of-conflicts.md`, Section 3.3).
 
   Setting. States `ι`, populations `p : ι → ℕ`, a house of `h` seats, an apportionment
   `a : ι → ℕ`. With T the total population, state i has the quota h · p i / T.

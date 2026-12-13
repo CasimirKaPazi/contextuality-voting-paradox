@@ -1,6 +1,6 @@
 """Maximal lotteries as Pfaffians of the margins.
 
-Checks Proposition 8 of notes/equality-of-voters-and-alternatives.md on random margin matrices:
+Checks Proposition 8 of notes/symmetry/equality-of-voters-and-alternatives.md on random margin matrices:
   1. a unique maximal lottery is carried by an odd set E of candidates, and its probabilities are
      v_j / sum(v) with v_j = (-1)^(j-1) Pf(G without e_j); for a candidate y outside E the sum of
      v_j G[e_j, y] is the Pfaffian of E with y listed last, with the sign of sum(v);

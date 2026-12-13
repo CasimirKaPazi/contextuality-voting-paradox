@@ -1,6 +1,6 @@
 /-
   The stages of the symmetry problem for local Pareto rules, three
-  alternatives (`notes/equivariant-obstructions.md`, Sections 1–3).
+  alternatives (`notes/symmetry/equivariant-obstructions.md`, Sections 1–3).
 
   A rule F sends profiles of positions on the hexagon (as in `GlobalForm.lean`)
   to positions. It is **local** (`Local`) if a step of one voter moves the

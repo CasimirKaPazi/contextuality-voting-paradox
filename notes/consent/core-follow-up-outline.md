@@ -1,6 +1,6 @@
 # Outline of a Follow-up to the CORE Paper
 
-*Working note for thread G of the roadmap. The CORE paper (`papers/CORE.md`) stays a standalone introduction to the method. The working note* CORE and the Formal Results *(`notes/core-connection.md`) collects what has been found since, section by section, as it was found. This note proposes how that material would be arranged as a paper, records which parts are settled and which are not, and lists what is still missing before drafting. It is a plan, not a draft: no claim is made here that is not in the working note.*
+*Working note for thread G of the roadmap. The CORE paper (`papers/CORE.md`) stays a standalone introduction to the method. The working note* CORE and the Formal Results *(`notes/consent/core-connection.md`) collects what has been found since, section by section, as it was found. This note proposes how that material would be arranged as a paper, records which parts are settled and which are not, and lists what is still missing before drafting. It is a plan, not a draft: no claim is made here that is not in the working note.*
 
 ## 1. What the follow-up would say
 
@@ -79,7 +79,7 @@ Appendix: the computations, with scripts and the settings of every table.
 Beyond eight participants, nothing has been computed, and larger groups are not pursued further: the comparisons are illustrations, not a basis for asymptotic claims.
 
 **Not yet placed in the structure:**
-- *Agreement and Width* (`notes/agreement-and-width.md`): utilities that are concave only within a width. Proved: the Nash product from zero is deterministic annealing and a safe agreement, with an exact condition for when it is the mean alone. Computed on a few instances, one-shot variant only: with the endowment as floor the group splits earlier, the mean moves, and a smaller stated width pays up to a threshold. It would belong with safe agreements (5) and with information (7), where it qualifies the statement that private attitudes cost nothing, which is for concave utilities.
+- *Agreement and Width* (`notes/consent/agreement-and-width.md`): utilities that are concave only within a width. Proved: the Nash product from zero is deterministic annealing and a safe agreement, with an exact condition for when it is the mean alone. Computed on a few instances, one-shot variant only: with the endowment as floor the group splits earlier, the mean moves, and a smaller stated width pays up to a threshold. It would belong with safe agreements (5) and with information (7), where it qualifies the statement that private attitudes cost nothing, which is for concave utilities.
 
 **Open:**
 - a closed form of the rational floor where it falls below the endowment (when it does is settled by the criterion);

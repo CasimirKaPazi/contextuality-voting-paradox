@@ -1,6 +1,6 @@
 /-
   Two examples of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Sections 8 and 9).
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 8 and 9).
 
   The tie between two cycles (20 voters, the profile of
   `scripts/symmetry/equality_tie_breakers.py`).

@@ -1,6 +1,6 @@
 /-
   Proposition 3 of *Bounds from Criteria*
-  (`notes/strategic-information/bounds.md`, Section 3), in the frame of
+  (`notes/strategy/strategic-information/bounds.md`, Section 3), in the frame of
   `StrategicCount.lean` and `Certification.lean`: certifying the leader takes
   a strategic count of rank at least m − 1, not counting the size of the
   electorate, and at rank m − 1 the row space is the leader's row.

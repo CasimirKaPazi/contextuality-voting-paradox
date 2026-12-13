@@ -1,5 +1,5 @@
 /-
-  *Electorates and Agendas: Two Directions of Gluing* (`notes/two-directions.md`): the steps
+  *Electorates and Agendas: Two Directions of Gluing* (`notes/consistency/two-directions.md`): the steps
   of Theorem 1 and Proposition 3 that are not Arrow's theorem.
 
   * `Rational` (Arrow's choice axiom for one choice function on the subsets of a set of

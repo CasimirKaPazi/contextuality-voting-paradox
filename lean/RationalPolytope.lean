@@ -8,7 +8,7 @@ public import Farkas
 /-!
 # Rational points of a rational polytope
 
-A tool for *Covers and Division* (`notes/covers-and-division.md`, Section 3, Proposition 3 (3)):
+A tool for *Covers and Division* (`notes/consistency/covers-and-division.md`, Section 3, Proposition 3 (3)):
 the empirical models form a polytope given by linear equations with rational coefficients and
 non-negativity, and every model is a mixture of models with rational probabilities.
 

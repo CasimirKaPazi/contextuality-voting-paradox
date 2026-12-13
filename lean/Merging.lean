@@ -1,6 +1,6 @@
 /-
   Merging participants in Arrow's scenario, from *A Table of Conflicts by Level and Exit*
-  (`notes/table-of-conflicts.md`, Section 5, "Merging participants is a restriction"), with the
+  (`notes/consistency/table-of-conflicts.md`, Section 5, "Merging participants is a restriction"), with the
   lemma on restriction of `Restriction.lean` and Arrow's scenario of `ArrowScenario.lean`.
 
   Let a surjection m : ι → ι′ merge the voters of ι into the composite voters ι′. A variable of

@@ -1,6 +1,6 @@
 """Approval and score voting against equality of voters and alternatives (EC-VA).
 
-Checks Section 7 of notes/equality-of-voters-and-alternatives.md. A ballot gives every candidate a
+Checks Section 7 of notes/symmetry/equality-of-voters-and-alternatives.md. A ballot gives every candidate a
 score from 0 to K (K = 1 is approval); its reverse gives K minus the score. The winners are the
 candidates with the largest total. Two tie-breakers:
   - random voters in turn: each narrows the tied candidates to those the voter scores highest, and

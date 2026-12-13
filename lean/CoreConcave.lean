@@ -1,6 +1,6 @@
 /-
   The proposition on concave loss of *CORE and the Formal Results*
-  (`notes/core-connection.md`, Section 3b).
+  (`notes/consent/core-connection.md`, Section 3b).
 
   Setting. Outcomes are finitely many points `pos x` of a line, different
   outcomes at different points. A loss h is strictly concave and increasing

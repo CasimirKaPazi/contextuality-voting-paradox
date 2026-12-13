@@ -1,6 +1,6 @@
 /-
   Voters drawn in turn, for the tie-breakers of *Equality of Voters and
-  Alternatives* (`notes/equality-of-voters-and-alternatives.md`, Sections 6
+  Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 6
   to 9 and Appendix A, Step 2): voters are drawn independently until every
   ballot has come up, and the outcome depends on the order in which the
   ballots first come up.

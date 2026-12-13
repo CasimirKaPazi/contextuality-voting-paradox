@@ -1,6 +1,6 @@
 /-
   The theorem for three outcomes of *The rational diagonal on totally tight
-  game forms* (`notes/rational-diagonal-totally-tight.md`, Section 7), by
+  game forms* (`notes/strategy/rational-diagonal-totally-tight.md`, Section 7), by
   hand, without the summary search.
 
   Setting as in `TwoPlayer.lean` and `ThreeOutcomes.lean`: rows are player 1's

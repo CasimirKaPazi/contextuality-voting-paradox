@@ -1,6 +1,6 @@
 /-
   Proposition 20 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9): the Schulze
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9): the Schulze
   method with the voters voting again, as a lottery, and condition 1′ for
   it with the last ballot drawn along the tree of clone sets.
 

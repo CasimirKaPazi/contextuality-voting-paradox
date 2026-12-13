@@ -1,5 +1,5 @@
 /-
-  Section 4 of *The Global Form* (`notes/global-form.md`): the real degree is
+  Section 4 of *The Global Form* (`notes/symmetry/global-form.md`): the real degree is
   the expected winding of every compatible joint draw along the loop, and
   such joint draws exist when every step is compatible.
 

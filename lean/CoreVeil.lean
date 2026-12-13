@@ -1,5 +1,5 @@
 /-
-  The median behind a veil, *CORE and the Formal Results* (`notes/core-connection.md`,
+  The median behind a veil, *CORE and the Formal Results* (`notes/consent/core-connection.md`,
   Section 3h, "Before the others' ideals are known"): the step that carries the proposition.
 
   Setting. n members, ideals in [0, 1], a member of type p, losses proportional to distance. A

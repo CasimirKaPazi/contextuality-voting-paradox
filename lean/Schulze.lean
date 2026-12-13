@@ -1,6 +1,6 @@
 /-
   Proposition 20 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9): the Schulze
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9): the Schulze
   method, on margin matrices.
 
   Setting. Candidates form a finite type α, and d gives every ordered pair

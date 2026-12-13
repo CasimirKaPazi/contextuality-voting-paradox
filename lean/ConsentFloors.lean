@@ -9,7 +9,7 @@ public import CoreCriterion
 /-!
 # The floors of Proposition 5 with lotteries
 
-*Consent across Levels of Delegation* (`notes/consent-across-levels.md`), Proposition 5, with lotteries over finitely many outcomes. `ConsentLevels.lean` states the proposition for
+*Consent across Levels of Delegation* (`notes/consent/consent-across-levels.md`), Proposition 5, with lotteries over finitely many outcomes. `ConsentLevels.lean` states the proposition for
 values under one utility, with the losses of the groups as given numbers; here the groups' results
 are lotteries, and the losses are the largest losses of *CORE and the Formal Results*, Section 3b,
 attained by `CoreCriterion.exists_worst`.

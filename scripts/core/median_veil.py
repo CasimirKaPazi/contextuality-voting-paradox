@@ -17,7 +17,7 @@ Part 2, other priors, by simulation: the least and largest type that weakly pref
         the tails prefer the random ballot.
 Part 3, uniform prior: expected loss of a member under the random ballot, the median, and the
         mean of the ideals (the agreement under complete information).
-Used in notes/core-connection.md, Section 3h. Needs numpy, scipy. Under a minute.
+Used in notes/consent/core-connection.md, Section 3h. Needs numpy, scipy. Under a minute.
 """
 import numpy as np
 from scipy.stats import binom

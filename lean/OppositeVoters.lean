@@ -1,6 +1,6 @@
 /-
   Proposition 4 of *Bounds from Criteria*
-  (`notes/strategic-information/bounds.md`, Section 4): the odd functions in
+  (`notes/strategy/strategic-information/bounds.md`, Section 4): the odd functions in
   the row space of the strategic count have dimension d − e.
 
   Setting. Types T with an opposite type `opp t`. A function r on types is a

@@ -1,6 +1,6 @@
 /-
   Step 3 (c) of Appendix A of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 8 and Appendix
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 8 and Appendix
   A): the order drawn along the tree of clone sets, and with it condition
   1′ of Proposition 11 for the rule as the note defines it.
 

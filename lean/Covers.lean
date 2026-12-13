@@ -1,5 +1,5 @@
 /-
-  Proposition 1 of *Covers and Division* (`notes/covers-and-division.md`,
+  Proposition 1 of *Covers and Division* (`notes/consistency/covers-and-division.md`,
   Section 1): the global sections of a loop are exactly the global sections
   of its k-fold cover fixed by ℤ/k.
 

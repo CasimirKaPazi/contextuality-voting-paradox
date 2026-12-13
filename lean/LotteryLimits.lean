@@ -1,6 +1,6 @@
 /-
   *Maximal Lottery-Lotteries after the Counterexample*
-  (`notes/maximal-lottery-lotteries.md`, Section 3): Proposition 2 and
+  (`notes/consistency/maximal-lottery-lotteries.md`, Section 3): Proposition 2 and
   Corollary 3, on the limit of the solutions on finer and finer grids, with
   the existence of that limit.
 

@@ -1,5 +1,5 @@
 /-
-  Section 7 of *The Global Form* (`notes/global-form.md`): Lemmas 5 and 6 and
+  Section 7 of *The Global Form* (`notes/symmetry/global-form.md`): Lemmas 5 and 6 and
   Proposition 3, the degree for strategy-proof rules, three alternatives, any
   finite set of voters. With unanimity this is the Gibbard–Satterthwaite
   theorem for three alternatives (`gs`).

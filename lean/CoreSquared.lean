@@ -1,5 +1,5 @@
 /-
-  The proposition on squared distance of *CORE and the Formal Results* (`notes/core-connection.md`,
+  The proposition on squared distance of *CORE and the Formal Results* (`notes/consent/core-connection.md`,
   Section 3b, "When the floor is the endowment").
 
   Setting. The outcomes are the points of a real inner product space E of any dimension, and a

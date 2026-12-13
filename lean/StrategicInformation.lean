@@ -7,7 +7,7 @@ public import Mathlib
 /-!
 # Strategic information: virtual opponents and a finite corner
 
-Statements from the working note *Plurality and Approval* (`notes/strategic-information/approval-plurality.md`),
+Statements from the working note *Plurality and Approval* (`notes/strategy/strategic-information/approval-plurality.md`),
 Sections 6 and 7. `LeaderRule.lean` takes the best replies as definitions; this file derives
 them from the valuation of ballots by ties.
 

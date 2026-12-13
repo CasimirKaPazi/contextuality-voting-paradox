@@ -1,6 +1,6 @@
 /-
   The tree of clone sets of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 8 and Appendix A,
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 8 and Appendix A,
   Step 3): the three kinds of children, the tree, and the relation between the
   trees of p′ and p. The note takes the kinds from a theorem of Chein, Habib and
   Maurer (1981); here they are proved for the clone sets of rankings.

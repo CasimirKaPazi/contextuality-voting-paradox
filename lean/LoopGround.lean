@@ -1,5 +1,5 @@
 /-
-  *Runs, Models and Grounds of a Loop* (`notes/runs-models-grounds.md`), Sections 5 and 7,
+  *Runs, Models and Grounds of a Loop* (`notes/loops/runs-models-grounds.md`), Sections 5 and 7,
   Propositions 7 to 9 and 12: two programs that answer what the other
   does to them, followed by nested runs with a bound.
 

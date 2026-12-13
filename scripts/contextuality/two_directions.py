@@ -1,6 +1,6 @@
 """Consistency over electorates and independence over agendas as two directions of one frame.
 
-Checks for *Electorates and Agendas: Two Directions of Gluing* (notes/two-directions.md).
+Checks for *Electorates and Agendas: Two Directions of Gluing* (notes/consistency/two-directions.md).
 
 Potential voters 0..n-1 and alternatives 0..m-1. An electorate N is a non-empty set of voters,
 an agenda B a set of at least two alternatives, a profile on (N, B) a strict ranking of B for

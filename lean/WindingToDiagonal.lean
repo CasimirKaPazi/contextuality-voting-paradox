@@ -1,5 +1,5 @@
 /-
-  Section 9 of *Loops inside a System* (`notes/loops-in-systems.md`): from the
+  Section 9 of *Loops inside a System* (`notes/loops/loops-in-systems.md`): from the
   whole-number winding of a strategy-proof rule to the diagonal, for three
   alternatives and any finite set of voters, without Arrow's theorem.
 

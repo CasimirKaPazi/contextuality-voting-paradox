@@ -1,6 +1,6 @@
 /-
   Proposition 13 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 7): BTR-score,
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 7): BTR-score,
   condition 2′, with the lemma on kings.
 
   Setting. Candidates form a finite type α. BTR-score puts the candidates in

@@ -1,6 +1,6 @@
 /-
   Propositions 1 and 2 of *Limits from Statistics and Coding*
-  (`notes/strategic-information/limits.md`, Sections 1 and 2).
+  (`notes/strategy/strategic-information/limits.md`, Sections 1 and 2).
 
   Setting. A state ω of a finite set Ω is drawn from π (a probability on Ω),
   and A and B are functions of the state with values in finite sets α and

@@ -1,6 +1,6 @@
 /-
   The call game as one tree: Section 3g of *CORE and the Formal Results*
-  (`notes/core-connection.md`), parts 2 and 3, on top of the stages checked in
+  (`notes/consent/core-connection.md`), parts 2 and 3, on top of the stages checked in
   `CoreDraw.lean`.
 
   The protocol. At every group S of two or more, a member k is drawn uniformly

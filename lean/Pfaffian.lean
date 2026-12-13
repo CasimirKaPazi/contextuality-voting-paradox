@@ -1,6 +1,6 @@
 /-
   Pfaffians, for Section 5 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`). Mathlib has none.
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`). Mathlib has none.
 
   * `q`: the Pfaffian of an alternating form at a list of vectors, over any
     commutative ring, by its expansion along the first vector; 0 for an odd

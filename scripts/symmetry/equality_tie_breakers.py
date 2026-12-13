@@ -1,6 +1,6 @@
 """Tie-breakers for maximal lotteries: what proportionality and independence of clones determine.
 
-Checks Section 8 of notes/equality-of-voters-and-alternatives.md.
+Checks Section 8 of notes/symmetry/equality-of-voters-and-alternatives.md.
   1. Full ties (all margins zero), Proposition 14. A neutral rule that is proportional there gives the
      candidate in position k of a ballot the weight w_k. The script solves the linear equations that
      independence of clones puts on the weights for m and m + 1 candidates (m = 2, 3, 4) and checks

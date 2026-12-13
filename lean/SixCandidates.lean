@@ -1,6 +1,6 @@
 /-
   The example with six candidates and eight voters of *Equality of Voters and
-  Alternatives* (`notes/equality-of-voters-and-alternatives.md`, Section 6, "What
+  Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 6, "What
   the voters leave open" and "The tree of clone sets").
 
   Setting. The candidate a is replaced by a nonempty set X of clones that every

@@ -1,6 +1,6 @@
 /-
   The second part of Proposition 2 of *The Global Form*
-  (`notes/global-form.md`, Section 4): for an empirical model of Arrow's
+  (`notes/symmetry/global-form.md`, Section 4): for an empirical model of Arrow's
   scenario with three alternatives (full compatibility and unanimity, as in
   *Four Levels*), the real degrees are the weights of its mixture of
   dictatorships; they sum to 1 and do not depend on the context. With

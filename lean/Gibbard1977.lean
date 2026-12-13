@@ -4,7 +4,7 @@
   of voters: every SD-strategy-proof lottery rule is a mixture of SD-strategy-
   proof lottery rules, each unilateral or duple (`gibbard1977`). This is the
   hypothesis `ContextualFraction.Gibbard1977`, so Proposition 5 of *The Global
-  Form* (`notes/global-form.md`, Section 7) holds without it (`prop5_decomp`,
+  Form* (`notes/symmetry/global-form.md`, Section 7) holds without it (`prop5_decomp`,
   `nc_iff`, `cf`, and in the scenario `nc_iff_deg_scenario`).
 
   Encoding as in `ContextualFraction.lean`: rankings are the six vertices of

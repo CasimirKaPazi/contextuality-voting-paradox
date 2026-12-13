@@ -1,6 +1,6 @@
 """Groups that settle before the wider agreement.
 
-Two levels as in notes/consent-across-levels.md, Section 4: every group
+Two levels as in notes/consent/consent-across-levels.md, Section 4: every group
 adopts a lottery or keeps its random ballot, and the fallback of the whole is
 the groups' results mixed by size.
 
@@ -19,7 +19,7 @@ the groups' results mixed by size.
    with loss equal to distance nobody is ever below the endowment of the
    whole; with squared distance some are, and how often all are is counted.
 
-Used in notes/consent-across-levels.md, Section 5a.
+Used in notes/consent/consent-across-levels.md, Section 5a.
 Needs numpy and scipy. Run time: seconds.
 """
 from fractions import Fraction as F

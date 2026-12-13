@@ -20,7 +20,7 @@ Part 3: declarations that bind, squared distance: with probability eps the fallb
         out with the declared points, otherwise the mean of the declarations is enacted. Best
         replies converge to the ideals stretched about their mean by 1/eps; the agreement is the
         true mean, and everyone's expected loss exceeds that of the plain random ballot.
-Used in notes/core-connection.md, Section 3h. Needs numpy, scipy. About a minute.
+Used in notes/consent/core-connection.md, Section 3h. Needs numpy, scipy. About a minute.
 """
 import numpy as np
 from scipy.optimize import linprog

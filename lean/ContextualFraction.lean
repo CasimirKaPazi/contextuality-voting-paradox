@@ -1,5 +1,5 @@
 /-
-  Proposition 5 of *The Global Form* (`notes/global-form.md`, Section 7):
+  Proposition 5 of *The Global Form* (`notes/symmetry/global-form.md`, Section 7):
   for three alternatives and any finite set of voters, with Gibbard's 1977
   theorem as a hypothesis,
 

@@ -7,7 +7,7 @@ public import Mathlib
 /-!
 # The draw of CORE: martingale, floors and the mean rule
 
-Statements from the working note *CORE and the Formal Results* (`notes/core-connection.md`).
+Statements from the working note *CORE and the Formal Results* (`notes/consent/core-connection.md`).
 
 Participants form a type `V`; a stage of the removal process is the finite set `S` of participants
 still in the draw. `avg S f` is the average of `f` over `S`, and the endowment of participant `i`

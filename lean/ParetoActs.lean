@@ -1,7 +1,7 @@
 /-
   The strong Pareto condition against Savage's postulates on finitely many acts: the statement
   behind the placement of Mongin's impossibility (1995, Proposition 7) at level 1 in *A Table of
-  Conflicts by Level and Exit* (`notes/table-of-conflicts.md`, Section 3.5).
+  Conflicts by Level and Exit* (`notes/consistency/table-of-conflicts.md`, Section 3.5).
 
   Setting. Four states, three consequences a, b, c (`0`, `1`, `2`), acts `Fin 4 → Fin 3`. Two
   members have expected-utility preferences, given by weights on the states and utilities of

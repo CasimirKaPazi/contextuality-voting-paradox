@@ -27,7 +27,7 @@ is applied again (representative consistency, Chambers 2008). Four parts.
      distance it is the endowment for every partition; with squared distance it is not. With
      groups counted once the fallback at the top is not the random ballot of the whole.
 
-Used in notes/consent-across-levels.md. Needs numpy and scipy. Seconds.
+Used in notes/consent/consent-across-levels.md. Needs numpy and scipy. Seconds.
 """
 import itertools, math, sys
 from fractions import Fraction as Fr

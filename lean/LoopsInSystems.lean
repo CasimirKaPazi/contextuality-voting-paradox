@@ -8,7 +8,7 @@ public import LoopsOfRelations
 /-!
 # Loops inside a system of programs
 
-The statements of the working note *Loops inside a System* (`notes/loops-in-systems.md`),
+The statements of the working note *Loops inside a System* (`notes/loops/loops-in-systems.md`),
 which joins the loops of *Loops of Relations* to the diagonal of *Walls and Strategy*.
 
 A loop of contexts enters only through its monodromy `M : V → V → Prop` (by Proposition 1(a) of

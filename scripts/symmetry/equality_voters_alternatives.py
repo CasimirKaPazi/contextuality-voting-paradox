@@ -1,6 +1,6 @@
 """Equality of voters and alternatives (EC-VA): the Equality Criterion with clones, ties as the exception.
 
-Checks the examples and propositions of notes/equality-of-voters-and-alternatives.md:
+Checks the examples and propositions of notes/symmetry/equality-of-voters-and-alternatives.md:
   1. random ballot as tie-breaker fails the Equality Criterion (EC-V) at a profile of reversal pairs;
   2. the uniform lottery, the only neutral tie value EC-V allows there, fails independence of clones,
      while random ballot keeps the share of a cloned group;

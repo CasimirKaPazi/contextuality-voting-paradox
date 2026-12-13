@@ -17,7 +17,7 @@ holders and the views of the members.
    among the views when seats are passed only within a view.
 4. An example: passing in proportion to a fixed standing, for some a.
 
-Used in notes/consent-across-levels.md, Section 5c.
+Used in notes/consent/consent-across-levels.md, Section 5c.
 Needs numpy. Run time: seconds.
 """
 import itertools

@@ -1,6 +1,6 @@
 /-
   Propositions 1 and 4 of *Intensities and the Utilitarian Target*
-  (`notes/strategic-information/intensity.md`, Sections 1 and 4).
+  (`notes/strategy/strategic-information/intensity.md`, Sections 1 and 4).
 
   * `prop1` (scale is never revealed): a ballot b leads to a lottery `P b`
     over the candidates, with probabilities adding up to one. Its value for

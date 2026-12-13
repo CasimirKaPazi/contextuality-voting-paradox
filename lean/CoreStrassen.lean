@@ -1,6 +1,6 @@
 /-
   Part 3 of the proposition on safe agreements of *CORE and the Formal Results*
-  (`notes/core-connection.md`, Section 3f), with Strassen's theorem as a
+  (`notes/consent/core-connection.md`, Section 3f), with Strassen's theorem as a
   hypothesis.
 
   Setting as in `CoreDraw.lean`, Section 3f: outcomes are finitely many points

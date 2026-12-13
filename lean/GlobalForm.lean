@@ -1,6 +1,6 @@
 /-
   Lemmas 1–3 of *The Global Form: Arrow's Theorem as a Degree*
-  (`notes/global-form.md`, Section 2): the discrete degree for three
+  (`notes/symmetry/global-form.md`, Section 2): the discrete degree for three
   alternatives and any finite set of voters.
 
   The six rankings of a, b, c are the hexagon abc, bac, bca, cba, cab, acb

@@ -1,5 +1,5 @@
 /-
-  Corollary 8 of *Bounds from Criteria* (`notes/strategic-information/bounds.md`,
+  Corollary 8 of *Bounds from Criteria* (`notes/strategy/strategic-information/bounds.md`,
   Section 5), in the frame of `Certification.lean`: types T with rankings
   ρ t (positions, smaller is better), a strategic count M, and the size of the
   electorate counted with it. The Condorcet winner of a histogram h is a

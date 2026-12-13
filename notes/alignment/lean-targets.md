@@ -296,7 +296,7 @@ except where noted. Each item says how precise the source is.
   a polytope (noted in the source), and for voters who each care about one candidate it is
   the divide-the-dollar game of electoral competition (Laslier and Picard 2002†).
 - **After the refutation.** The working note *Maximal Lottery-Lotteries after the
-  Counterexample* (`notes/maximal-lottery-lotteries.md`) connects the problem to
+  Counterexample* (`notes/consistency/maximal-lottery-lotteries.md`) connects the problem to
   electoral competition, where existence for diffuse electorates (no positive mass of
   voters indifferent between two given lotteries) is a theorem of Kramer (1978), and
   gives a short proof of it. For finite electorates without indifferences between candidates it proves

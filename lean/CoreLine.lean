@@ -1,6 +1,6 @@
 /-
   The theorem "no strategy-proof improvement on the line" of *CORE and the
-  Formal Results* (`notes/core-connection.md`, Section 3h), without the
+  Formal Results* (`notes/consent/core-connection.md`, Section 3h), without the
   characterisation of Ehlers, Peters and Storcken. `CoreRandomBallot.lean` has
   the note's own proof, with that characterisation as a hypothesis.
 

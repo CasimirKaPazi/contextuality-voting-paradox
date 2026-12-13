@@ -1,5 +1,5 @@
 /-
-  The lemma on restriction of *A Table of Conflicts by Level and Exit* (`notes/table-of-conflicts.md`,
+  The lemma on restriction of *A Table of Conflicts by Level and Exit* (`notes/consistency/table-of-conflicts.md`,
   Section 5), in the frame of `Scenarios.lean`.
 
   A restriction of a scenario S on variables `V` to a scenario S′ on variables `V′` (`Restr`) is

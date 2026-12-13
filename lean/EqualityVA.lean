@@ -1,6 +1,6 @@
 /-
   Propositions 1 to 5 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Sections 1 to 4).
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 1 to 4).
 
   Setting. Candidates are `Fin m`. A ballot is a list of candidates, best
   first; it is a strict ranking (`ValidB`) when it has no repetition and

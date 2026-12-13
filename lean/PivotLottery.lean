@@ -7,7 +7,7 @@ public import Mathlib
 /-!
 # The pivot lottery of a self-confirming poll
 
-*Self-Confirming Polls as Fixed Points* (`notes/strategic-information/self-confirming-polls.md`),
+*Self-Confirming Polls as Fixed Points* (`notes/strategy/strategic-information/self-confirming-polls.md`),
 Section 6: Proposition 1 and Corollary 2 (1) and (2).
 
 The setting: three candidates `a`, `b`, `c`, weights `wabc, …, wcba ≥ 0` with sum one on the six

@@ -1,6 +1,6 @@
 /-
   The reduction proposition of *Consistency as an Extension Problem*
-  (`notes/consistency-as-extension.md`, Section 3c).
+  (`notes/consistency/consistency-as-extension.md`, Section 3c).
 
   The scenario has the winner W(p) at each profile p as variables, and
   contexts of two kinds:

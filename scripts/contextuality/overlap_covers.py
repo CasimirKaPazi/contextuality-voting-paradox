@@ -24,7 +24,7 @@ Part 4: Arrow's scenario, three alternatives, three voters: the coin rule is the
         empirical model, and random dictatorship, which is one, gives three disjoint copies.
 Part 5: a scenario whose contexts overlap in pairs of variables, on a simply connected complex
         (the four faces of a tetrahedron): a contextual model and its cover.
-Used in notes/covers-and-division.md, Section 3.
+Used in notes/consistency/covers-and-division.md, Section 3.
 Run: python3 overlap_covers.py   (needs numpy, scipy; a few seconds)
 """
 import itertools

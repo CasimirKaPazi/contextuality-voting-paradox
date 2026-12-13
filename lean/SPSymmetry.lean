@@ -1,5 +1,5 @@
 /-
-  Proposition 6 of *The Global Form* (`notes/global-form.md`, Section 9), for
+  Proposition 6 of *The Global Form* (`notes/symmetry/global-form.md`, Section 9), for
   strategy-proof rules into outcomes, three alternatives, any finite set of
   voters; the case of IIA rules into rankings is in `LocalPareto.lean`
   (`prop6_iia`, `prop6_anonymous`). Encoding and degree as in

@@ -10,7 +10,7 @@ public import CorePairs
 /-!
 # The criterion for the floor
 
-The theorem (criterion) of *CORE and the Formal Results* (`notes/core-connection.md`, Section 3b,
+The theorem (criterion) of *CORE and the Formal Results* (`notes/consent/core-connection.md`, Section 3b,
 "When the floor is the endowment"), for finitely many outcomes and participants.
 
 The setting is that of `CoreDraw.lean`: outcomes form a finite type `X`, a lottery is a function

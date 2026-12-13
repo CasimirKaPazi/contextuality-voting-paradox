@@ -1,6 +1,6 @@
 /-
   Condition 1′ of Proposition 11 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 8 and Appendix
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 8 and Appendix
   A): maximal lotteries on rankings with equal ranks, with ties broken by
   voters drawn in turn and then by a strict order of the candidates, are
   independent of clones, assembled from Steps 1, 2 and 4.

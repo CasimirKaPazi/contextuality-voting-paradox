@@ -8,7 +8,7 @@ public import PowerLotteries
 /-!
 # Agreement and width: the zero lottery as a safe agreement, and when the mean alone is it
 
-*Agreement and Width* (`notes/agreement-and-width.md`), Propositions 2 and 3 and the Corollary. Outcomes are the points of
+*Agreement and Width* (`notes/consent/agreement-and-width.md`), Propositions 2 and 3 and the Corollary. Outcomes are the points of
 a real inner product space, participant j has the ideal `p j` and all have the width `s`, with the
 utility `u s (p j) x = exp(−‖x − p_j‖²/(2s²))`. The zero lottery maximises the sum of the
 logarithms of the expected utilities; here lotteries are finitely supported, given by weights `w`

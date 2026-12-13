@@ -1,6 +1,6 @@
 /-
   Proposition 4 of *What a Ballot Reveals*
-  (`notes/strategic-information/revelation.md`, Section 4) for strict
+  (`notes/strategy/strategic-information/revelation.md`, Section 4) for strict
   rankings: if filling in the ballot from the voter's strict ranking is always
   a dominant ballot, and filled ballots can make three different winners, then
   on filled ballots the method is a dictatorship (`prop4_strict`). The version

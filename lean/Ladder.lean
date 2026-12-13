@@ -1,6 +1,6 @@
 /-
   Proposition 7 of *Bounds from Criteria*
-  (`notes/strategic-information/bounds.md`, Section 5), in the frame of
+  (`notes/strategy/strategic-information/bounds.md`, Section 5), in the frame of
   `Certification.lean`: a graph G of comparisons, its edges e : E the pairs
   `x e`, `y e` whose majority comparison is in question, with margins
   `sgn (ρ t) (x e) (y e)`. The first part of the proposition, that the

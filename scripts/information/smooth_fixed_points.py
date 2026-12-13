@@ -1,6 +1,6 @@
 """Self-confirming polls of approval voting with three candidates, as exact fixed points.
 
-Used in notes/strategic-information/self-confirming-polls.md.  The electorate
+Used in notes/strategy/strategic-information/self-confirming-polls.md.  The electorate
 is a continuum: six rankings with weights, and within the voters of a ranking
 the value v of the middle candidate (best 1, worst 0) follows a Beta
 distribution.  A voter approves her favourite, and the middle candidate if v

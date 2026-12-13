@@ -1,6 +1,6 @@
 """Quota and the population paradox in apportionment, placed among the four levels.
 
-Checks for *A Table of Conflicts by Level and Exit* (notes/table-of-conflicts.md, Section 3.3).
+Checks for *A Table of Conflicts by Level and Exit* (notes/consistency/table-of-conflicts.md, Section 3.3).
 
 A population vector p gives each state i the quota q_i = h p_i / sum(p) of the h seats. An
 apportionment a is *within quota* if every a_i is q_i rounded down or up and the a_i add up

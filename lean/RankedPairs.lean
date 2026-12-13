@@ -1,6 +1,6 @@
 /-
   Proposition 19 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9): ranked pairs,
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9): ranked pairs,
   condition 2′ on integer margins and condition 1′ on the orders of the
   pairs.
 

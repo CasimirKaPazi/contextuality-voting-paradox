@@ -1,6 +1,6 @@
 /-
   *Borda and Score under a Common Rationale*
-  (`notes/strategic-information/borda-score.md`), Propositions 1 to 4.
+  (`notes/strategy/strategic-information/borda-score.md`), Propositions 1 to 4.
 
   Setting. Candidates form a finite type A with m elements. A Borda ballot is a
   bijection b : A ≃ Fin m (the score of x is b x), a score ballot gives each

@@ -1,6 +1,6 @@
 /-
   Steps 1 and 4 of Appendix A of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`): narrowing sets of
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`): narrowing sets of
   lotteries by ballots with equal ranks, with a set of clones.
 
   Setting. A ballot is given by its classes from the top (a list of finite

@@ -1,5 +1,5 @@
 /-
-  Propositions 1 to 4 of *The Honest Axis* (`notes/strategic-information/honest.md`,
+  Propositions 1 to 4 of *The Honest Axis* (`notes/strategy/strategic-information/honest.md`,
   Sections 2 and 3).
 
   Voters `V`, candidates `X`; `ν v x` is voter v's normalised utility of x

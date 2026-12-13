@@ -1,6 +1,6 @@
 /-
   Theorem C of the working note *A tight form without a rational diagonal*
-  (`notes/tight-form-without-rational-diagonal.md`, Section 5a; cited in *Walls and Strategy*,
+  (`notes/strategy/tight-form-without-rational-diagonal.md`, Section 5a; cited in *Walls and Strategy*,
   "More outcomes" after Proposition 5‴): the form of demands and one concession, for any number of
   outcomes, in the frame of `TwoPlayer.lean`.
 

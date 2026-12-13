@@ -1,6 +1,6 @@
 """Equality of voters and alternatives with equal rankings allowed (weak orders).
 
-Checks Section 6 of notes/equality-of-voters-and-alternatives.md:
+Checks Section 6 of notes/symmetry/equality-of-voters-and-alternatives.md:
   1. three voters, four candidates: a tie of maximal lotteries in an odd electorate that no single
      added ballot (of 75) settles, while twice the profile plus any strict ballot is settled;
   2. survey for four candidates with margins in -1..1: how many ties one ballot settles;

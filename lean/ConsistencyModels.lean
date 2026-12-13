@@ -1,6 +1,6 @@
 /-
   The models at eight voters of *Consistency as an Extension Problem*
-  (`notes/consistency-as-extension.md`, Section 3d): for three alternatives,
+  (`notes/consistency/consistency-as-extension.md`, Section 3d): for three alternatives,
   anonymous rules and the joins {p, q, p + q} as contexts, with the Condorcet
   principle as boundary condition, there is an empirical model with electorates
   of up to eight voters, and every such model is strongly contextual.

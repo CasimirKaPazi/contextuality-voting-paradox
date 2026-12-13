@@ -1,6 +1,6 @@
 /-
   Proposition 14 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 8 and Appendix C):
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 8 and Appendix C):
   what proportionality, neutrality and independence of clones force where all
   margins are zero.
 

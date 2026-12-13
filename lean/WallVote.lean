@@ -1,6 +1,6 @@
 /-
   The reading of the third rule at a wall, *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 8, after Proposition
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 8, after Proposition
   15).
 
   * `again_wall`: at a wall as in Proposition 8 (d), with the sets E₁ and E₂ of its

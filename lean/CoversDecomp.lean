@@ -1,5 +1,5 @@
 /-
-  Proposition 2 of *Covers and Division* (`notes/covers-and-division.md`,
+  Proposition 2 of *Covers and Division* (`notes/consistency/covers-and-division.md`,
   Section 2): every empirical model of a finite loop is a mixture of descents
   of symmetric models on finite covers, by flow decomposition.
 

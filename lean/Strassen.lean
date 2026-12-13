@@ -1,6 +1,6 @@
 /-
   Strassen's theorem for finitely supported lotteries (Strassen 1965), cited in
-  *CORE and the Formal Results* (`notes/core-connection.md`, Section 3f): if
+  *CORE and the Formal Results* (`notes/consent/core-connection.md`, Section 3f): if
   every concave utility weakly prefers the lottery L to M, there is a joint law
   of a pair (A, B) with A distributed as L, B as M and E[B | A] = A. This is
   the hypothesis `CoreStrassen.StrassenFin`, now proved (`strassenFin`), for

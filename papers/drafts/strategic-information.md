@@ -15,7 +15,7 @@ mainfontoptions:
 
 \tableofcontents
 
-*Draft, November 2026. First assembly of the working notes in `notes/strategic-information/`, which hold the details, the computations and the individual comparisons of methods. Statements are marked as cited, proved, computed, or interpretation.*
+*Draft, November 2026. First assembly of the working notes in `notes/strategy/strategic-information/`, which hold the details, the computations and the individual comparisons of methods. Statements are marked as cited, proved, computed, or interpretation.*
 
 ## 1. Introduction
 

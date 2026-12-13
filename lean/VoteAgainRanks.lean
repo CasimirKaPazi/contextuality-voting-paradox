@@ -1,6 +1,6 @@
 /-
   Propositions 16 and 17 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9) for rankings with
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9) for rankings with
   equal ranks: the voters vote again in turn.
 
   Setting. Ballots are levels (`ProfileStrengths.cmp`), voters have positive

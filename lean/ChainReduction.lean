@@ -1,7 +1,7 @@
 /-
   The reduction of the chain conjecture to at most seven outcomes, from
   *The rational diagonal on totally tight game forms*
-  (`notes/rational-diagonal-totally-tight.md`, Section 7, "Towards a proof of
+  (`notes/strategy/rational-diagonal-totally-tight.md`, Section 7, "Towards a proof of
   the conjecture", "Merging outcomes" and "Reduction"), in the frame of
   `Chain.lean`: outcomes are positions `Fin (n + 2)`, with the top a = 0, the
   bottom c = `Fin.last (n + 1)` and the middle outcomes 1, …, n.

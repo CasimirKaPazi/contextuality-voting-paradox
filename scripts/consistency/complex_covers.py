@@ -30,7 +30,7 @@ Part 5: a rule at eight voters that depends only on the class of a profile (its 
         p + p. `python3 complex_covers.py --search` finds such a rule anew and rewrites the files;
         the number of crosswise pairs is the fewest found within the time limit, not a minimum.
 Sections are found by integer programming and then checked directly against the definition.
-Used in notes/covers-and-division.md, Section 4, and papers/drafts/levels-of-obstruction.md, Section 4.
+Used in notes/consistency/covers-and-division.md, Section 4, and papers/drafts/levels-of-obstruction.md, Section 4.
 Run: python3 complex_covers.py   (needs numpy, scipy; about a minute)
 """
 import itertools

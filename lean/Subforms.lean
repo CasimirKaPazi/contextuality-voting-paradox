@@ -1,6 +1,6 @@
 /-
   The lemma on subforms of the working note *A tight form without a rational diagonal*
-  (`notes/tight-form-without-rational-diagonal.md`, Section 3), in the frame of `TwoPlayer.lean`.
+  (`notes/strategy/tight-form-without-rational-diagonal.md`, Section 3), in the frame of `TwoPlayer.lean`.
 
   A subform keeps all of player 1's strategies and the columns in the image of a map ι : B′ → B
   (`sub`). The lemma asks for two kinds of kept columns: for each pair of strict preferences a

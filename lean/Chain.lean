@@ -1,6 +1,6 @@
 /-
   The chain conjecture of *The rational diagonal on totally tight game forms*
-  (`notes/rational-diagonal-totally-tight.md`, Section 7), stated for any
+  (`notes/strategy/rational-diagonal-totally-tight.md`, Section 7), stated for any
   number of outcomes, and the step from it to the theorem of Section 1.
 
   Setting as in `NonTight.lean` and `TwoPlayer.lean`: rows are player 1's

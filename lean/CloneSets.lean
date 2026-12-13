@@ -1,6 +1,6 @@
 /-
   Clone sets of a profile with equal ranks, from *Equality of Voters and
-  Alternatives* (`notes/equality-of-voters-and-alternatives.md`, Section 6
+  Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 6
   and Appendix A, Step 3): the closure properties behind the tree of clone
   sets.
 

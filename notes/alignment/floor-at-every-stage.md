@@ -83,4 +83,4 @@ Theorem 1 and Proposition 2 are checked for finite trees (`lean/FloorStages.lean
 ## References
 
 - Samet, D. (2009). What if Achilles and the tortoise were to bargain? An argument against interim agreements. Cited as in the CORE paper; not read for this note.
-- *CORE and the Formal Results* (`notes/core-connection.md`), *Walls and Strategy* (`papers/drafts/walls-and-strategy.md`), the CORE paper (`papers/CORE.md`).
+- *CORE and the Formal Results* (`notes/consent/core-connection.md`), *Walls and Strategy* (`papers/drafts/walls-and-strategy.md`), the CORE paper (`papers/CORE.md`).

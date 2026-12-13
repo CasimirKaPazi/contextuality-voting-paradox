@@ -10,8 +10,8 @@ The guiding observation is that all of these have the same form: local pieces th
 
 - [`OVERVIEW.md`](OVERVIEW.md) — a few pages on what has been found, how the parts hang together and where the work is heading. Read this first.
 - [`notes/roadmap.md`](notes/roadmap.md) — overview of all threads, what is in hand and what is missing.
-- [`notes/map-of-voting-paradoxes.md`](notes/map-of-voting-paradoxes.md) — the known voting paradoxes, grouped by what is varied, with the theorems that connect them.
-- [`notes/where-the-symmetry-goes.md`](notes/where-the-symmetry-goes.md) — aggregation into a ranking must dispose of a symmetry; it ends up in the output (a paradox), in the rule (a dictator or tie-breaker), or in a fixed point (a lottery).
+- [`notes/consistency/map-of-voting-paradoxes.md`](notes/consistency/map-of-voting-paradoxes.md) — the known voting paradoxes, grouped by what is varied, with the theorems that connect them.
+- [`notes/symmetry/where-the-symmetry-goes.md`](notes/symmetry/where-the-symmetry-goes.md) — aggregation into a ranking must dispose of a symmetry; it ends up in the output (a paradox), in the rule (a dictator or tie-breaker), or in a fixed point (a lottery).
 - [`papers/CORE.md`](papers/CORE.md) — the application: a consensus procedure with a random fallback.
 - [`notes/alignment/roadmap.md`](notes/alignment/roadmap.md) — an outlook on how this work can apply to the problem of AI alignment.
 
@@ -41,7 +41,7 @@ For readers who have some expertise in any of the topics touched here, the most 
 
 ### Paper (`papers/`)
 
-*CORE: Consensus Or Random Exclusion* ([`CORE.md`](papers/CORE.md), typeset as [`CORE.pdf`](papers/CORE.pdf)). A procedure for groups that have to agree on a single course of action: the participants deliberate toward unanimous agreement, and at any time any of them may call for one participant, drawn uniformly and possibly the caller, to be removed. If removals continue, the procedure ends in random dictatorship, so that each participant's fallback is a fair lottery over the participants' ideals. The paper is complete and stays as it is; results that bear on it are collected in [`notes/core-connection.md`](notes/core-connection.md) for a follow-up, outlined in [`notes/core-follow-up-outline.md`](notes/core-follow-up-outline.md).
+*CORE: Consensus Or Random Exclusion* ([`CORE.md`](papers/CORE.md), typeset as [`CORE.pdf`](papers/CORE.pdf)). A procedure for groups that have to agree on a single course of action: the participants deliberate toward unanimous agreement, and at any time any of them may call for one participant, drawn uniformly and possibly the caller, to be removed. If removals continue, the procedure ends in random dictatorship, so that each participant's fallback is a fair lottery over the participants' ideals. The paper is complete and stays as it is; results that bear on it are collected in [`notes/consent/core-connection.md`](notes/consent/core-connection.md) for a follow-up, outlined in [`notes/consent/core-follow-up-outline.md`](notes/consent/core-follow-up-outline.md).
 
 ### Paper drafts (`papers/drafts/`)
 
@@ -50,12 +50,12 @@ For readers who have some expertise in any of the topics touched here, the most 
 | `cycles-and-twists.md` | *Cycles and Twists.* Value spaces and the winding number; the Liar as the same loop over a different cover; non-orientability at the seam of the Klein bottle; the projective plane as the sphere divided by preference reversal |
 | `walls-and-strategy.md` | *Walls and Strategy.* Walls in profile space and burial; Gibbard's theorems combined with a diagonal argument: every non-dictatorial game form with at least three outcomes has a voter for whom no program always computes a best reply; rational opponents; sequential moves; with lotteries, regress or ex ante inefficiency; consequence for a random fallback |
 | `levels-of-obstruction.md` | *Four Levels of Obstruction in Social Choice.* Local inconsistency, contextuality, symmetry breaking, consistency; the three value spaces as the template; Young–Levenglick and the no-show theorem at the first level when read for joint draws of winners; Arrow's scenario at the third, moved to the second by dividing by the voters' permutations; exits by changing what counts as a value |
-| `strategic-information.md` | *What a Ballot Can Carry.* Voting methods compared by what their ballots and counts can hold under strategy: the count as a linear map, best replies as vertices of the ballot polytope, a ladder of three levels (one comparison, the leader's row, the whole majority relation) with bounds in vertices, rank and uncertainty, the Equality Criterion as a ceiling for methods that count totals, the utilitarian target and the honest axis; first assembly of `notes/strategic-information/` |
+| `strategic-information.md` | *What a Ballot Can Carry.* Voting methods compared by what their ballots and counts can hold under strategy: the count as a linear map, best replies as vertices of the ballot polytope, a ladder of three levels (one comparison, the leader's row, the whole majority relation) with bounds in vertices, rank and uncertainty, the Equality Criterion as a ceiling for methods that count totals, the utilitarian target and the honest axis; first assembly of `notes/strategy/strategic-information/` |
 | `representative-consistency-with-lotteries.md` | *Representative Consistency with Lotteries.* Which lottery rules give the same result directly and through districts, for every districting (Chambers' axiom): a priority chain on top of a geometric rule; the random ballot as the only neutral one and the only one under dependent draws; no lottery rule when districts count once each. First draft, not yet checked in Lean |
 
 ### Working notes (`notes/`)
 
-Notes on the individual threads, revised as the work goes on. The index is [`notes/README.md`](notes/README.md).
+Notes on the individual threads, revised as the work goes on, in folders by theme: consistency and contextuality (`consistency/`), symmetry (`symmetry/`), loops and self-reference (`loops/`), strategy (`strategy/`), consent and CORE (`consent/`) and alignment (`alignment/`). The two roadmaps and the index, [`notes/README.md`](notes/README.md), say what is where.
 
 ### Scripts (`scripts/`)
 

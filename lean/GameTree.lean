@@ -1,7 +1,7 @@
 /-
   Games of perfect information have the recombination property (R) of
   *The rational diagonal on totally tight game forms*
-  (`notes/rational-diagonal-totally-tight.md`, Section 7), and so, by
+  (`notes/strategy/rational-diagonal-totally-tight.md`, Section 7), and so, by
   `TotallyTight.three_outcomes`, every non-dictatorial game of perfect
   information with three outcomes, all occurring, admits a rational diagonal
   for some player.

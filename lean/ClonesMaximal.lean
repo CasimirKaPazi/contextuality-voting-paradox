@@ -1,6 +1,6 @@
 /-
   The Lemma on clones and maximal lotteries of *Equality of Voters and
-  Alternatives* (`notes/equality-of-voters-and-alternatives.md`, Section 4),
+  Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 4),
   for a set X of clones of any size, in terms of the margin matrices.
 
   Setting. The candidates of p are `Option O`: the outsiders `some u` and the

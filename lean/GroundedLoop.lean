@@ -1,5 +1,5 @@
 /-
-  *Runs, Models and Grounds of a Loop* (`notes/runs-models-grounds.md`), Section 6,
+  *Runs, Models and Grounds of a Loop* (`notes/loops/runs-models-grounds.md`), Section 6,
   Theorem 10.
 
   Setting. A finite value set `V`, a channel `K : V → V → ℝ` (non-negative, rows summing to

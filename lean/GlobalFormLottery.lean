@@ -1,5 +1,5 @@
 /-
-  Proposition 4 of *The Global Form* (`notes/global-form.md`, Section 7): for
+  Proposition 4 of *The Global Form* (`notes/symmetry/global-form.md`, Section 7): for
   one voter and three alternatives, the SD-SP lotteries are exactly the
   mixtures of the seven deterministic SP rules and the random top two; the
   degree is at least −1/2; in every mixture the random top two has weight at

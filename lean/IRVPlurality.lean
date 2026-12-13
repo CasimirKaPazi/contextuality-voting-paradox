@@ -1,6 +1,6 @@
 /-
   *Instant Runoff and Plurality under a Common Rationale*
-  (`notes/strategic-information/irv-plurality.md`), Propositions 1 to 3, in the
+  (`notes/strategy/strategic-information/irv-plurality.md`), Propositions 1 to 3, in the
   corner *F before E*.
 
   Setting. Three candidates (`Fin 3`); a voter has utilities u without ties. A

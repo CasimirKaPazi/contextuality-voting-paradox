@@ -12,7 +12,7 @@ public import StrategicInformation
 `LeaderRule.lean` takes the best replies as definitions, on ballots that give each candidate a
 position. `StrategicInformation.lean` derives the best approval ballot from real utilities and the
 weights of ties (Proposition 6 of *Plurality and Approval*,
-`notes/strategic-information/approval-plurality.md`). This file connects the two: with the
+`notes/strategy/strategic-information/approval-plurality.md`). This file connects the two: with the
 positions read as utilities `−position`, in the finite corner with `2 δ D < 1`, the best approval
 ballot is the leader-rule ballot (`bridge_approval`).
 -/

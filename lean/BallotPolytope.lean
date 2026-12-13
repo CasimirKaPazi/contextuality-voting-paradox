@@ -1,6 +1,6 @@
 /-
   Propositions 2 and 4 of *The Ballot Polytope*
-  (`notes/strategic-information/ballot-polytope.md`, Sections 2 and 4), in
+  (`notes/strategy/strategic-information/ballot-polytope.md`, Sections 2 and 4), in
   the linear regime: the value of a ballot is g · τ(b) for the gradient g, a
   linear function on the space E of count vectors, and S is the finite set of
   count vectors of the ballots. The ballot polytope is the convex hull of S;

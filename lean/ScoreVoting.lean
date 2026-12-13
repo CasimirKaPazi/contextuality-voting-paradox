@@ -1,6 +1,6 @@
 /-
   Proposition 12 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 7): score voting,
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 7): score voting,
   approval voting included, with ties broken by random voters in turn,
   satisfies EC-VA.
 

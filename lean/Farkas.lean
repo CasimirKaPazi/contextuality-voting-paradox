@@ -13,7 +13,7 @@ public import Mathlib
 # Farkas' lemma for finitely many inequalities
 
 A tool for statements that are linear programming duality on finitely many outcomes, such as the
-criterion for the floor of *CORE and the Formal Results* (`notes/core-connection.md`, Section 3b;
+criterion for the floor of *CORE and the Formal Results* (`notes/consent/core-connection.md`, Section 3b;
 used in `CoreCriterion.lean`).
 
 Mathlib proves Farkas' lemma for closed convex cones (`ProperCone.hyperplane_separation`), but not

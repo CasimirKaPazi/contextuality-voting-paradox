@@ -1,6 +1,6 @@
 /-
   Proposition 4 of *Equivariant Obstructions*
-  (`notes/equivariant-obstructions.md`, Section 3), without Gibbard's 1977
+  (`notes/symmetry/equivariant-obstructions.md`, Section 3), without Gibbard's 1977
   theorem: for three alternatives and any finite set of voters, an
   SD-strategy-proof lottery rule that gives the common top at identical
   ballots has every degree in [0, 1].

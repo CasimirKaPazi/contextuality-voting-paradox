@@ -30,7 +30,7 @@
     one from a common top to their own ballots, the lottery is the sum of the
     weights at the voters' tops, and the weights sum to one by unanimity.
   * `cor2_models`: Corollary 2 of *Gibbard–Satterthwaite as a Scenario*
-    (`notes/gibbard-satterthwaite-scenario.md`) without the hypothesis
+    (`notes/strategy/gibbard-satterthwaite-scenario.md`) without the hypothesis
     `GSCorollary.Gibbard1977`: the unanimous families of marginals of
     empirical models are exactly the mixtures of dictatorships.
 

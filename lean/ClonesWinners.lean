@@ -1,6 +1,6 @@
 /-
   Proposition 10 and the remark on sets of winners of *Equality of Voters
-  and Alternatives* (`notes/equality-of-voters-and-alternatives.md`,
+  and Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`,
   Sections 6 and 4).
 
   Proposition 10. Setting: candidates are `Fin n`, and a ballot gives every

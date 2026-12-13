@@ -1,6 +1,6 @@
 /-
   Condition 1′ of Propositions 11, 19 and 20 of *Equality of Voters and
-  Alternatives* (`notes/equality-of-voters-and-alternatives.md`, Sections 8
+  Alternatives* (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 8
   and 9, Appendix A), without a hypothesis on the trees of clone sets.
 
   Setting. A profile b gives every voter i and candidate a level b i a (higher

@@ -1,6 +1,6 @@
 /-
   Theorems A and B of *A tight form without a rational diagonal*
-  (`notes/tight-form-without-rational-diagonal.md`, Section 5), Proposition 5‴
+  (`notes/strategy/tight-form-without-rational-diagonal.md`, Section 5), Proposition 5‴
   of *Walls and Strategy*: the exact criterion for two-player forms with three
   outcomes.
 

@@ -1,7 +1,7 @@
 """Aggregating expected-utility preferences under the strong Pareto condition, on finitely
 many acts.
 
-Checks for *A Table of Conflicts by Level and Exit* (notes/table-of-conflicts.md, Section 3.5).
+Checks for *A Table of Conflicts by Level and Exit* (notes/consistency/table-of-conflicts.md, Section 3.5).
 
 Four states, three consequences a, b, c, two members with expected-utility preferences:
 

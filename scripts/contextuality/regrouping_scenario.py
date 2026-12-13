@@ -1,6 +1,6 @@
 """Regrouping (Chambers' representative consistency) read for drawn winners.
 
-Checks for *A Table of Conflicts by Level and Exit* (notes/table-of-conflicts.md, Section 3.4).
+Checks for *A Table of Conflicts by Level and Exit* (notes/consistency/table-of-conflicts.md, Section 3.4).
 
 A rule gives a winner for every profile of votes for alternatives, among those voted for. For
 a division of the voters into districts, every member of a district is counted as voting for

@@ -9,7 +9,7 @@ public import RationalPolytope
 /-!
 # Every empirical model is a mixture of descents
 
-*Covers and Division* (`notes/covers-and-division.md`), Section 3: Proposition 3 (3) and the
+*Covers and Division* (`notes/consistency/covers-and-division.md`), Section 3: Proposition 3 (3) and the
 corollary, part 1 "only if" and part 3, for any finite scenario in the frame of `Scenarios.lean`,
 with the covers and descents of `OverlapCovers.lean`.
 

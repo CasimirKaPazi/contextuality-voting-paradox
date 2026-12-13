@@ -1,6 +1,6 @@
 /-
   Examples of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Sections 4, 6 and 7), as
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Sections 4, 6 and 7), as
   finite checks.
 
   * `tie6`, Section 6: three voters with equal ranks, a = c > b = d,

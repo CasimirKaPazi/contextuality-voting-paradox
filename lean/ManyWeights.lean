@@ -1,7 +1,7 @@
 /-
   Several weights that tend to zero, each infinitely faster than the one before,
   for Proposition 16 of *Equality of Voters and Alternatives*
-  (`notes/equality-of-voters-and-alternatives.md`, Section 9).
+  (`notes/symmetry/equality-of-voters-and-alternatives.md`, Section 9).
 
   Setting. The weights of k ballots are a function on `Fin k`, the ballot added
   last at 0. `Fl k` is the filter of nested weights: something holds for nested

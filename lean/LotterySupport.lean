@@ -1,7 +1,7 @@
 /-
   Proposition 5 with its remark, Corollary 6 and Theorem 7 of *Maximal
   Lottery-Lotteries after the Counterexample*
-  (`notes/maximal-lottery-lotteries.md`, Section 4).
+  (`notes/consistency/maximal-lottery-lotteries.md`, Section 4).
 
   Setting as in `LotteryLimits.lean`: weights w i ≥ 0, solutions μn n that live
   on sets G n filling the simplex and converge weakly to μ. `off μ (u i) B` is

@@ -1,6 +1,6 @@
 /-
   The existence side of the thresholds of *Consistency as an Extension
-  Problem* (`notes/consistency-as-extension.md`, Sections 3c and 3d), for
+  Problem* (`notes/consistency/consistency-as-extension.md`, Sections 3c and 3d), for
   deterministic rules: below eight voters a consistent Condorcet extension
   exists, for three alternatives and anonymous rules, and it can be chosen to
   satisfy participation as well. With `ConsistencyCertificates.det8` the

@@ -1,6 +1,6 @@
 /-
   Propositions 1 and 2 of *The Equality Criterion and Reversal*
-  (`notes/equality-criterion.md`, Section 3).
+  (`notes/symmetry/equality-criterion.md`, Section 3).
 
   A family of rules, one for each size n of electorate (voters `Fin n`, strict
   rankings as ballots), passes the Equality Criterion (`Criterion`) if each

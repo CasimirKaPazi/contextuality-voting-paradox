@@ -25,7 +25,7 @@ Part 4: dependent draws, two alternatives. Two mixed groups whose results are co
         for every r < 1 and zero for r = 1. The example of four voters in two mixed pairs.
 Part 5: groups that count once each, whatever their size. The priority rule passes for every
         partition of up to six voters; the random ballot and a geometric rule fail.
-Used in notes/consistency-as-extension.md, Section 3g.
+Used in notes/consistency/consistency-as-extension.md, Section 3g.
 A few seconds.
 """
 import itertools

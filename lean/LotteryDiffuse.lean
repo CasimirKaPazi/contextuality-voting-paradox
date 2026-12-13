@@ -1,6 +1,6 @@
 /-
   Theorem 8 of *Maximal Lottery-Lotteries after the Counterexample*
-  (`notes/maximal-lottery-lotteries.md`, Section 5; Kramer 1978): for a
+  (`notes/consistency/maximal-lottery-lotteries.md`, Section 5; Kramer 1978): for a
   diffuse electorate every weak limit of grid solutions is a maximal
   lottery-lottery.
 

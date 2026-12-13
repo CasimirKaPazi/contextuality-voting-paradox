@@ -246,4 +246,4 @@ Propositions 1 to 6, the inequalities and the example of Proposition 7, and item
 - Bervoets, S. and Merlin, V. (2012). Gerrymander-proof representative democracies. *International Journal of Game Theory* 41, 473–488.
 - Chambers, C. P. (2008). Consistent representative democracy. *Games and Economic Behavior* 62, 348–363.
 - Mori, J. (2026). The impossibility of a gerrymander-proof representative democracy. arXiv:2607.05660.
-- *CORE and the Formal Results* (`notes/core-connection.md`); *Representative Consistency with Lotteries* (`papers/drafts/`); the CORE paper (`papers/CORE.md`).
+- *CORE and the Formal Results* (`notes/consent/core-connection.md`); *Representative Consistency with Lotteries* (`papers/drafts/`); the CORE paper (`papers/CORE.md`).
