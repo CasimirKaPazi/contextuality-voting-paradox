@@ -25,30 +25,19 @@ rows for player 1, columns for player 2. Preferences are strict rankings.
 - `scan.py m1 m2 k` — all m1 × m2 forms with exactly k outcomes (first cell
   fixed to `a` to remove relabelling). Results so far: no failure for 3 × 3, 3 × 4,
   3 × 5, 4 × 4 with three outcomes, 3 × 3 and 3 × 4 with four.
-- `injtight.py m1 m2 k` — tight forms with no outcome repeated in any row or
-  column (none exist up to 3 × 4); such a form would be a counterexample.
 
 ## Recipes and tightness
 
 - `revscan.py`, `recipe2.py` — whether Q = reverse(P), or P with its top moved
   to the bottom, suffices.
-- `tight.py`, `tight2.py` — restrict to tight forms; tight2 tests the shape
+- `tight2.py` — restricts to tight forms and tests the shape
   "i ranks first an outcome x it cannot force, the opponent ranks x last".
-- `rule.py`, `rule2.py`, `Kgen.py` — which choices of player and outcome work;
-  Kgen shows that "every outcome i cannot force works" is false for general
-  tight forms.
 
 ## Totally tight forms
 
-- `tt.py` — totally tight forms (every 2 × 2 subform has a constant line) and a
-  candidate induction invariant (fails, e.g. on `aaa / aab / ccc`).
-- `core.py`, `canon.py` — forms with a non-empty irreducible core
-  (Boros–Gurvich–Makino–Papp): the diagonal with i's top x not forcible by i and
-  the opponent's bottom x, core outcomes in a cyclic order, holds in all cases
-  checked; canon tests fixed canonical choices of the opponent's order.
-- `semidict.py`, `semirule.py`, `semirule2.py` — totally reducible forms as
-  stopping games: lines with times and outcomes, cell = outcome of the earlier
-  line. Random tests (no failure) and attempts at a rule for the player.
+- `semirule.py`, `semirule2.py` — totally reducible forms as stopping games:
+  lines with times and outcomes, cell = outcome of the earlier line. Attempts
+  at a rule for the player.
 
 ## Structured and random families
 

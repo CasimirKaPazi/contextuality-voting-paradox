@@ -181,7 +181,7 @@ Let there be two sides, a larger with share p > 1/2 of the voters and a smaller,
 3. Mutual cooperation for certain is acceptable to both sides, that is, at least as good for each as the random ballot, exactly when p ≤ (R − S)/(T − S). For sides of equal size this is the condition 2R ≥ T + S itself.
 4. For larger p there are still lotteries that both sides prefer to the random ballot; they mix mutual cooperation with the larger side's defection. No acceptable lottery that cannot itself be improved gives any weight to mutual defection.
 
-*(Proved here. Checked on 20,000 random cases by `scripts/takeover/dilemma.py`.)*
+*(Proved here; checked in Lean, `lean/DilemmaVote.lean`.)*
 
 *Proof.* (1) The larger side ranks its own defection first, and it is a majority. (2) and (4) In the plane of the two sides' payoffs, the random ballot lies on the segment between (T, S) and (S, T). The point (R, R) of mutual cooperation lies strictly above that segment because 2R > T + S, so every point of the segment other than its ends is strictly below one of the two segments from (R, R) to the ends, which consist of mixtures of mutual cooperation with one side's defection. The point (P, P) lies below (R, R) in both coordinates, so a lottery with weight on it is improved by moving that weight to mutual cooperation. (3) The larger side accepts R instead of pT + (1 − p)S exactly when p ≤ (R − S)/(T − S); the smaller side's condition, with p and 1 − p exchanged, is weaker. ∎
 
@@ -318,7 +318,7 @@ In place: Propositions 1, 2 and 7 with the example for n = 7, Lemma 3 and Coroll
 
 ## Computations
 
-`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3), `scripts/takeover/dilemma.py`, `scripts/takeover/dilemma_bargain.py`, `scripts/takeover/two_sides_bargain.py` and `scripts/core/candidates_consent.py` (Section 5) and `scripts/takeover/passed_weight.py` (Section 6).
+`scripts/takeover/ruler_or_majority.py` and `scripts/takeover/blocs.py` (Section 2), `scripts/takeover/alone_or_shared.py` (Section 3), `scripts/takeover/dilemma_bargain.py`, `scripts/takeover/two_sides_bargain.py` and `scripts/core/candidates_consent.py` (Section 5) and `scripts/takeover/passed_weight.py` (Section 6).
 
 ## References
 

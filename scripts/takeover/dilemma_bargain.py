@@ -1,6 +1,6 @@
 """Bargaining over the prisoner's dilemma put to a vote.
 
-The setting of dilemma.py: two sides, the larger with share p of the voters, each
+The prisoner's dilemma as a vote between two sides (note *When the Refusal of Takeover Is Forced*, Section 5): two sides, the larger with share p of the voters, each
 acting as one; outcomes CC, DC (the larger side defects on the smaller), CD, DD;
 payoffs T > R > P > S with 2R > T + S. The members bargain over lotteries on the
 four outcomes, with the random ballot (DC with probability p, CD otherwise) as the

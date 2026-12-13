@@ -82,11 +82,7 @@ Consequences:
 - **Level 3.** For two or more voters, no dictatorship is fixed by permuting the voters.
 - **Random dictatorship** is the only anonymous empirical model, since an anonymous mixture gives every voter weight 1/|N| (checked in Lean, `anonymous_uniform` in `lean/GSCorollary.lean`). Divided by the voters' permutations, the scenario is at level 2, and random dictatorship is an empirical model with no symmetric global explanation (*Four Levels*, Proposition 1). (Checked in Lean in the frame of `lean/Scenarios.lean`, with unanimity as a boundary condition: level 3, `level3`, and the division, with random dictatorship as the marginals of every symmetric empirical model, `division_gs`, in `lean/GSLevels.lean`.)
 
-Corollary 2 rests on Gibbard's theorem. The linear programs in `gs_scenario.py` check it directly on small cases, without that theorem. Over all empirical models with unanimity, they maximise:
-- the total probability of outcomes that are no voter's top;
-- the difference between voter 1's apparent weight at two profiles. The weight is measured as the probability of voter 1's top, at profiles where it is nobody else's top.
-
-Both maxima are 0. This holds with joint draws and with SD-strategy-proofness alone, for m = 3 with two and three voters, and for m = 4 with two voters (SD form only, which suffices by Proposition 1).
+Corollary 2 rests on Gibbard's random dictatorship theorem, which is checked in Lean for any number of voters and at least three alternatives (`random_dictatorship` and, for the empirical models, `cor2_models` in `lean/RandomDictatorship.lean`). In particular no empirical model with unanimity puts probability on an outcome that is no voter's top, and a voter's weight is the same at every profile.
 
 ## 4. Without unanimity: contextual models for one voter
 
@@ -125,7 +121,7 @@ Both theorems sit at the same place in the hierarchy. The difference is how they
 ## 6. Scope
 
 - **Strict preferences only.** Gibbard (1977) works with strict orderings. Indifferences were not examined.
-- **Corollary 2 cites Gibbard's characterisation** and uses only its "only if" direction. It is not reproved here. What the corollary needs is Gibbard's random dictatorship theorem (unanimous SD-strategy-proof schemes are mixtures of dictatorships), and that is checked in Lean with Duggan's (1996) proof (`lean/RandomDictatorship.lean`), so Corollary 2 is checked without hypothesis. The direct checks are the linear programs for small cases in Section 3.
+- **Corollary 2 cites Gibbard's characterisation** and uses only its "only if" direction. It is not reproved here. What the corollary needs is Gibbard's random dictatorship theorem (unanimous SD-strategy-proof schemes are mixtures of dictatorships), and that is checked in Lean with Duggan's (1996) proof (`lean/RandomDictatorship.lean`), so Corollary 2 is checked without hypothesis.
 - **Formalised in Lean:** Proposition 1 for one voter's slice (`lean/JointDraws.lean`, `prop1`) and for whole rules in the scenario (`lean/GSScenario.lean`, `gs_prop1`); Corollary 2 and the anonymous case (`lean/GSCorollary.lean`, and without hypothesis, through the random dictatorship theorem, `lean/RandomDictatorship.lean`, `cor2_models`); the levels with and without unanimity, and the division (`lean/GSLevels.lean`); Proposition 3 (`lean/GSTopTwo.lean`).
 - **Only the probabilistic models.** Possibilistic models and strong contextuality, such as whether the random top two is strongly contextual, were not examined.
 - **Renaming alternatives** was left out of G. With unanimity it changes nothing. Without unanimity it removes the constant rules as symmetric sections. The resulting placement was not worked out.
@@ -135,9 +131,7 @@ Both theorems sit at the same place in the hierarchy. The difference is how they
 
 | Script (`scripts/strategy/`) or Lean file | What it checks |
 |---|---|
-| `gs_scenario.py` | Linear programs over empirical models with unanimity (joint draws or SD-strategy-proofness): no probability on outcomes that are nobody's top, and no variation of a voter's weight. m = 3 with two and three voters, m = 4 with two voters |
 | `gs_joint_draws.py` | Isolated pairs: always a joint draw for three alternatives in random samples, not always for four; the example of Section 2, exactly; that it does not extend to a whole scheme; the construction of Proposition 1 run on 33,120 pairs of ballots from 60 vertices of the one-voter polytope (m = 4), marginals and support exact to rounding |
-| `gs_random_top_two.py` | The random top two: SD-strategy-proof (exact) and not a mixture of range rules (linear program), m = 3, 4, 5 |
 | `lean/JointDraws.lean`, `lean/Rankings.lean` | Proposition 1, both directions, for one voter's slice |
 | `lean/GSScenario.lean` | The scenario in the frame of `lean/Scenarios.lean`, and Proposition 1 for whole rules (`gs_prop1`) |
 | `lean/GSCorollary.lean` | Corollary 2 and the anonymous case, with Gibbard (1977) as a hypothesis |
