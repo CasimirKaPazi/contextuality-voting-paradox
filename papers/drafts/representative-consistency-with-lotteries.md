@@ -90,7 +90,7 @@ The priority rules are in $\mathcal{F}$, with $t \ge m - 1$. The geometric rules
 
 *Proof of Corollary 2 from Theorem 1.* A neutral rule gives probability one half to each vote of a mixed pair, so no alternative wins for certain against another, $t = 0$, and exchanging the two alternatives of a pair forces $r = 1$. A deterministic member of $\mathcal{F}$ has no pair that is decided by chance, so at most one alternative lies below the chain. For the third item, $\varphi_{2n}(2k) = \varphi_n(k)$ for $0 < k < n$ only if $r = 1$. $\blacksquare$
 
-*(Items 1 and 3 checked in Lean, `lean/RepConsistency.lean` (`cor2_neutral`, `cor2_copies`), with neutrality as invariance under every renaming of the alternatives; for item 1 the proof there compares the pairs and applies Lemma 2 directly, and item 3 needs only the double of a profile, $\varphi_4(2) = \varphi_2(1)$ forcing $r = 1$, as $r = 0$ would decide a pair below the chain for certain.)*
+*(Items 1 and 3 checked in Lean, `lean/Consistency/RepConsistency.lean` (`cor2_neutral`, `cor2_copies`), with neutrality as invariance under every renaming of the alternatives; for item 1 the proof there compares the pairs and applies Lemma 2 directly, and item 3 needs only the double of a profile, $\varphi_4(2) = \varphi_2(1)$ forcing $r = 1$, as $r = 0$ would decide a pair below the chain for certain.)*
 
 ### 4.1 The rules of the family are consistent
 
@@ -108,7 +108,7 @@ $$\mathbb{E}\, \varphi_n(S) = \frac{1 - \mathbb{E}\, r^S}{1 - r^n} = \varphi_n(s
 
 This holds for every $j$, and the probabilities of the sets of upper alternatives determine the lottery. For $r = 1$ the same follows from $\mathbb{E}\, S = \sum_d n_d \cdot c_d / n_d = s$, by linearity and without independence. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean` (`geo_repCons`, `fam_repCons`); the proof there admits $r = 0$ as well, where the geometric rule is the priority rule.)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean` (`geo_repCons`, `fam_repCons`); the proof there admits $r = 0$ as well, where the geometric rule is the priority rule.)*
 
 ### 4.2 There are no others
 
@@ -122,13 +122,13 @@ $$g(i) = q_{xy}\, g(i + 1) + (1 - q_{xy})\, g(i - 1), \qquad 0 < i < n.$$
 
 This is the equation of the gambler's ruin. For $0 < q_{xy} < 1$ its solution with the given values at the ends is unique and is the one stated. For $q_{xy} = 1$ it gives $g(i) = g(i+1)$, so $g = 1$ for $i \ge 1$; for $q_{xy} = 0$, $g = 0$ for $i < n$. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean` (`lemma1`), with uniqueness proved from the differences, which form a geometric sequence; the grouping is `cons_singles`. Lean states the lemma for $0 \le i \le n$, the ends included, with the cases $q_{xy} = 1$ and $q_{xy} = 0$ read as "one if $i > 0$" and "zero if $i < n$".)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean` (`lemma1`), with uniqueness proved from the differences, which form a geometric sequence; the grouping is `cons_singles`. Lean states the lemma for $0 \le i \le n$, the ends included, with the cases $q_{xy} = 1$ and $q_{xy} = 0$ read as "one if $i > 0$" and "zero if $i < n$".)*
 
 **Lemma 2 (the pairs determine the rule).** Two rules with the support condition and representative consistency that agree on all profiles of two voters are equal.
 
 *Proof.* By induction on the number of alternatives that received votes. If there is one, the result is that alternative. Otherwise choose two of them, $x$ and $y$, and consider the profiles that arise from the given one by redistributing its votes for $x$ and $y$ between these two, the others being fixed. As in Lemma 1, a mixed pair as a group gives $f(k) = q_{xy} f(k + e_x - e_y) + (1 - q_{xy}) f(k - e_x + e_y)$ for the profiles with votes for both, an equation between lotteries. At the two ends of this line one of $x$, $y$ has no vote, and the lottery is known by induction. The equation determines the lotteries in between, coordinate by coordinate, as in Lemma 1. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean` (`lemma2`).)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean` (`lemma2`).)*
 
 **Lemma 3 (triples).** Let $x, y, z$ be three alternatives.
 
@@ -146,7 +146,7 @@ Hence either $q_{xy}\, q_{xz} = 0$, or $q_{xy}(1 - q_{xy}) = q_{xz}(1 - q_{xz})$
 
 (b) Let $x$ beat $y$ for certain. In $(\ast)$ the right-hand side is $q_{xz}$, so $q_{xz} = 0$ or $q_{xz}(1 - q_{xz}) = 0$: the pair $x, z$ is not mixed. If $x$ beats $z$ for certain, $x$ beats both. Otherwise $z$ beats $x$ for certain, and $(\ast)$ for $z$ in place of $x$ shows that the pair $z, y$ is not mixed. If $z$ beats $y$ for certain, $z$ beats both. Otherwise $y$ beats $z$, $z$ beats $x$ and $x$ beats $y$, all for certain. Then grouping $x$ with $y$ elects $z$, and grouping $y$ with $z$ elects $x$, which contradicts consistency. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean`: Lemma 1 for three voters (`two_one`), the equation $(\ast)$ (`star`), part (a) (`tau_eq`, `no_cycle`) and part (b) (`lemma3b`). In part (b) Lean excludes the cycle of certain wins by the sum of the three probabilities on $e_x + e_y + e_z$, which by $(\ast)$ are all zero.)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean`: Lemma 1 for three voters (`two_one`), the equation $(\ast)$ (`star`), part (a) (`tau_eq`, `no_cycle`) and part (b) (`lemma3b`). In part (b) Lean excludes the cycle of certain wins by the sum of the three probabilities on $e_x + e_y + e_z$, which by $(\ast)$ are all zero.)*
 
 *Proof of Theorem 1, concluded.* Write $x \to y$ if $x$ beats $y$ for certain. By Lemma 3(b), $\to$ is transitive, and if $x \to y$ for some $y$, then for every other $z$ either $x \to z$ or $z \to x$. Let $U$ be the set of alternatives that beat some alternative for certain. Any two members of $U$ are therefore related by $\to$, so $U$ is strictly ordered by it, and every member of $U$ beats every alternative outside $U$ for certain, since an alternative outside $U$ beats nothing for certain. Let $x_1 \to \dots \to x_t$ be the members of $U$.
 
@@ -154,7 +154,7 @@ Among the alternatives outside $U$ every pair is mixed. By Lemma 3(a), applied t
 
 The member of $\mathcal{F}$ with this order, this $t$ and $r = (1 - q)/q$ has the same values on all pairs as $f$, and it is consistent by Section 4.1. By Lemma 2 it equals $f$. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean` (`thm1`, and `fam_isRule` for the direction of Section 4.1). The order there is "$q_{uv} > 1/2$, ties at one half broken by a fixed enumeration", which covers the cases $q = 1/2$ and of two alternatives outside the chain at once; that it is transitive is Lemma 3 in one statement (`half_trans`). With fewer than two alternatives outside the chain $r$ plays no role, and Lean takes $r = 0$.)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean` (`thm1`, and `fam_isRule` for the direction of Section 4.1). The order there is "$q_{uv} > 1/2$, ties at one half broken by a fixed enumeration", which covers the cases $q = 1/2$ and of two alternatives outside the chain at once; that it is transitive is Lemma 3 in one statement (`half_trans`). With fewer than two alternatives outside the chain $r$ plays no role, and Lean takes $r = 0$.)*
 
 ## 5. Dependent draws
 
@@ -176,7 +176,7 @@ Finally, a member of $\mathcal{F}$ with $r < 1$ and at least two alternatives be
 
 *Example.* Let $r = 1/2$, with four voters, two for each alternative, in two mixed pairs. Directly, and with independent draws, the favoured alternative wins with probability $4/5$. If one coin is thrown for both pairs, it wins with $2/3$; if the pairs draw as differently as their laws allow, with $13/15$.
 
-*(Checked in Lean, `lean/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example; the chain on top of the random ballot under dependent draws (`fam_depCons`), and the converse (`thm3`), with joint laws as non-negative weights with the given marginals. The last step of the proof leaves implicit that $c > 0$ changes the result. Lean computes it directly (`qOut_half`): if both pairs draw the same result, the favoured alternative is elected with $q$, while the rule elects it with $\varphi_4(2)$, and $\varphi_4(2) = \varphi_2(1)$ only for $r = 0$ or $r = 1$ (`phi_42`); $r = 0$ cannot occur below the chain, where the pairs are mixed. The step could say so in one sentence.)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean`: the random ballot under dependent draws (`ballot_depCons`), the sign of $\Delta$ with its closed form $-r^s(1 - r^{g_1})(1 - r^{g_2})/(1 - r^n)$ (`Δ_neg`), the formula with the covariance (`expect_two`), and the three numbers of the example; the chain on top of the random ballot under dependent draws (`fam_depCons`), and the converse (`thm3`), with joint laws as non-negative weights with the given marginals. The last step of the proof leaves implicit that $c > 0$ changes the result. Lean computes it directly (`qOut_half`): if both pairs draw the same result, the favoured alternative is elected with $q$, while the rule elects it with $\varphi_4(2)$, and $\varphi_4(2) = \varphi_2(1)$ only for $r = 0$ or $r = 1$ (`phi_42`); $r = 0$ cannot occur below the chain, where the pairs are mixed. The step could say so in one sentence.)*
 
 So for the geometric rules with $r < 1$ the way in which the districts' draws hang together is a lever, in a known direction, in addition to the districting itself. For the random ballot there is no such lever.
 
@@ -192,7 +192,7 @@ Conversely, take a profile with votes for $x$ and $y$ only, at least two of them
 
 Every pair is thus decided for certain. Three alternatives cannot beat each other in a cycle, as in Lemma 3(b). So "beats for certain" is a strict order. On any profile with votes for more than one alternative, a group of two voters for different alternatives returns the higher one and counts once, which gives a profile with one voter fewer and the same highest alternative. By induction the result is the highest alternative that received a vote. $\blacksquare$
 
-*(Checked in Lean, `lean/RepConsistency.lean`: for independent draws (`prio_onceCons`, `prop5`), and for dependent draws in both directions (`prio_onceDepCons`, `prop5_dep`), where a priority rule returns every group's highest alternative for certain, so a joint law has only the one draw. The induction there uses two groups only: a voter for the highest alternative with a voter for another, and the rest of the profile as one group, which by induction elects its highest alternative for certain.)*
+*(Checked in Lean, `lean/Consistency/RepConsistency.lean`: for independent draws (`prio_onceCons`, `prop5`), and for dependent draws in both directions (`prio_onceDepCons`, `prop5_dep`), where a priority rule returns every group's highest alternative for certain, so a joint law has only the one draw. The induction there uses two groups only: a voter for the highest alternative with a voter for another, and the rest of the profile as one group, which by induction elects its highest alternative for certain.)*
 
 The deterministic part of this proposition is in line with Bervoets and Merlin (2012), who study federal rules that see only the winners of the districts. The addition is that lotteries do not help.
 
@@ -246,7 +246,7 @@ The three results side by side:
 | Percentages in Section 7 | computed |
 | Moran process, fixation probability | cited |
 
-The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1) and (3), Theorem 3, Proposition 4 and Proposition 5 are checked in Lean (`lean/RepConsistency.lean`). The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
+The computations are in `scripts/consistency/grouping_independence.py`. Theorem 1 with Section 4.1 and Lemmas 1 to 3, Corollary 2 (1) and (3), Theorem 3, Proposition 4 and Proposition 5 are checked in Lean (`lean/Consistency/RepConsistency.lean`). The working note behind this draft is *Consistency as an Extension Problem*, Section 3g.
 
 A search of the literature in several rounds found no classification of lottery rules under representative consistency. Chambers' paper was read in its working-paper version of 2003. The page numbers of Amar (1984) and what is said of that article in Section 8 are taken from secondary sources and have to be verified.
 

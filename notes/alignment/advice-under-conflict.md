@@ -1,6 +1,6 @@
 # Advice When a Conflict of Interests Is Possible
 
-*Working note. It takes up the first item that* When the Refusal of Takeover Is Forced *lists as not shown (Section 7 there): a decision that mixes a common aim with a possible conflict of interests, where those who decide cannot tell which of the two they face. The model is the smallest one with both components: one proposal, and an adviser who is either sound or follows an interest of its own. Propositions 1 to 6 are proved here and are elementary; they are checked by enumeration (`scripts/takeover/mixed_decision.py`) and in Lean (`lean/MixedDecision.lean`). The model is a small case of advice from a sender whose incentives are uncertain, which has a literature; no claim is made that the propositions are new. Section 7 is interpretation, and Section 8 lists what the model leaves out.*
+*Working note. It takes up the first item that* When the Refusal of Takeover Is Forced *lists as not shown (Section 7 there): a decision that mixes a common aim with a possible conflict of interests, where those who decide cannot tell which of the two they face. The model is the smallest one with both components: one proposal, and an adviser who is either sound or follows an interest of its own. Propositions 1 to 6 are proved here and are elementary; they are checked by enumeration (`scripts/takeover/mixed_decision.py`) and in Lean (`lean/Alignment/MixedDecision.lean`). The model is a small case of advice from a sender whose incentives are uncertain, which has a literature; no claim is made that the propositions are new. Section 7 is interpretation, and Section 8 lists what the model leaves out.*
 
 ## 1. The question
 
@@ -128,7 +128,7 @@ In the terms of *The Three Parts of a Game*: what a taking does to the others li
 
 ## 9. For Lean
 
-In place (`lean/MixedDecision.lean`): Propositions 1 to 5, and the inequalities of Proposition 6, as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. Not formalised: the probability space behind the expressions (the script enumerates it), that a sound adviser does best by recommending what it reads, and the step from Lemma 3 to the hypothesis of Proposition 5.
+In place (`lean/Alignment/MixedDecision.lean`): Propositions 1 to 5, and the inequalities of Proposition 6, as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. Not formalised: the probability space behind the expressions (the script enumerates it), that a sound adviser does best by recommending what it reads, and the step from Lemma 3 to the hypothesis of Proposition 5.
 
 ## Computations
 

@@ -1,6 +1,6 @@
 # Theorem 5 for any number of alternatives
 
-*Working note. It extends Theorem 5 of* Four Levels of Obstruction in Social Choice *(empirical models of Arrow's scenario are mixtures of dictatorships) from three alternatives to any number, for any finite number of voters. The proof is a short induction on the number of alternatives; it is checked in Lean (`lean/ArrowBase.lean`, theorem `theorem5'`). It was found through computations (exact certificates for up to ten alternatives), which the Lean proof has replaced; they are described at the end.*
+*Working note. It extends Theorem 5 of* Four Levels of Obstruction in Social Choice *(empirical models of Arrow's scenario are mixtures of dictatorships) from three alternatives to any number, for any finite number of voters. The proof is a short induction on the number of alternatives; it is checked in Lean (`lean/Consistency/ArrowBase.lean`, theorem `theorem5'`). It was found through computations (exact certificates for up to ten alternatives), which the Lean proof has replaced; they are described at the end.*
 
 ## Statement
 
@@ -36,9 +36,9 @@ The proof uses unanimity only through the case m = 3, and full compatibility at 
 ## Formal proof
 
 The whole theorem is checked in Lean, for any finite type of alternatives with at least three elements and any finite type of voters:
-- `lean/PathPinning.lean`: Step 4, as a lemma about a non-negative function on rankings whose marginals on T and U are mixtures;
-- `lean/ArrowGeneral.lean`: the general framework (rankings as strict total orders, models with full compatibility for any set of ordered pairs and unanimity, mixtures), restriction of a model to fewer alternatives, the induction step (Steps 1–4, with the completion constructed explicitly) and the induction from the three-alternative case;
-- `lean/ArrowBase.lean`: the translation of a model on three alternatives into the column encoding of `lean/ProbabilisticArrow.lean` (Theorem 5) and back, and the final theorem `theorem5'`.
+- `lean/Consistency/PathPinning.lean`: Step 4, as a lemma about a non-negative function on rankings whose marginals on T and U are mixtures;
+- `lean/Consistency/ArrowGeneral.lean`: the general framework (rankings as strict total orders, models with full compatibility for any set of ordered pairs and unanimity, mixtures), restriction of a model to fewer alternatives, the induction step (Steps 1–4, with the completion constructed explicitly) and the induction from the three-alternative case;
+- `lean/Consistency/ArrowBase.lean`: the translation of a model on three alternatives into the column encoding of `lean/Consistency/ProbabilisticArrow.lean` (Theorem 5) and back, and the final theorem `theorem5'`.
 
 ## Computational checks
 
@@ -46,5 +46,5 @@ Before the general argument, the induction step was verified exactly for m = 4, 
 
 ## Files
 
-- `lean/PathPinning.lean`, `lean/ArrowGeneral.lean`, `lean/ArrowBase.lean`: the formal proof;
+- `lean/Consistency/PathPinning.lean`, `lean/Consistency/ArrowGeneral.lean`, `lean/Consistency/ArrowBase.lean`: the formal proof;
 - `scripts/symmetry/pin_kernel.py`, `pin_star_uniform.py`, `pin_tree_uniform.py`, `rankmod.py`: completions that keep the reversal symmetry, and the parity obstruction (optional).

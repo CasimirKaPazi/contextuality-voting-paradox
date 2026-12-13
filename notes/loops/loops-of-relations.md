@@ -41,7 +41,7 @@ Then x M x exactly when some element of the *holonomy set* H = Γ_{n−1} ⋯ Γ
 
 *Proof.* With a free action, h·x = x only for h = e. The k-fold cover has holonomy set H^k, so the second and third cases follow. ∎
 
-The three cases are one statement: the loop run k times has a global section exactly when the order of h divides k. This is the form checked in Lean (`lean/LoopsOfRelations.lean`, `prop2_cover`).
+The three cases are one statement: the loop run k times has a global section exactly when the order of h divides k. This is the form checked in Lean (`lean/Loops/LoopsOfRelations.lean`, `prop2_cover`).
 
 The cases of the drafts:
 
@@ -75,7 +75,7 @@ Two kinds of fixed point must be distinguished:
 *Proof.* If b is not universal, choose f(b) ∈ A(b) with b ∉ BR(f(b)). Doing this for every b gives a function with no fixed point. If b is universal, b is a fixed point of every f. ∎
 
 The cases:
-- **A = B × C, the opponents unrestricted.** The universal fixed points are the dominant strategies, and Proposition 3 is Lemma 2. The programs D_k of the lemma are how the opponents implement f; that every f can be implemented is the single assumption of `lean/Diagonal.lean`. In Lawvere's terms this is the point-surjectivity hypothesis.
+- **A = B × C, the opponents unrestricted.** The universal fixed points are the dominant strategies, and Proposition 3 is Lemma 2. The programs D_k of the lemma are how the opponents implement f; that every f can be implemented is the single assumption of `lean/Strategy/Diagonal.lean`. In Lawvere's terms this is the point-surjectivity hypothesis.
 - **Two players, A = the opponent's best replies under Q.** The existential fixed points are the strategies that belong to a Nash equilibrium. Universal fixed points are Canning's strict Nash strategies, and Proposition 3 is the rational diagonal.
 
 For loops whose edges are functions, existential and universal fixed points coincide, and Proposition 3 adds nothing to Proposition 1. The Liar and the Condorcet cycle are of this kind, or are relations without any adversary: there the question is only whether some section exists. Strategy needs an edge that is a relation chosen against the player. On tight game forms existential fixed points always exist, since every pair of preferences has an equilibrium, and the question of *Walls and Strategy* is whether universal ones must still be missing for some strict preferences. On totally tight forms and games of perfect information they must (Proposition 5′). On some tight forms they never are: under every pair of strict preferences both players have a universal fixed point (Proposition 5″). With three outcomes this happens only with a common veto, an outcome either player can impose (Proposition 5‴).
@@ -96,7 +96,7 @@ The frame is continued in *Loops inside a System*, which places the loop inside 
 1. *Set-valued holonomy.* Ghrist and Cooperband treat visual paradoxes as torsors with a holonomy element. The Condorcet cycle on the line has a holonomy *set*, a cone in an ordered group. Is there a cohomology with coefficients in pairs (G, cone) whose class vanishes exactly when e ∈ H?
 2. *Beyond single loops.* The contexts of Arrow's scenario are triples, and their nerve is not a single loop. Atserias and Kolaitis reduce cyclic hypergraphs to modular counting around cycles. Do the levels of *Four Levels* reduce to the loops of Proposition 1 in the same way?
 3. *Universal fixed points on tight forms.* This is open problem 1 of *Walls and Strategy*, stated as a fixed-point question: in which tight forms does every pair of strict preferences give each player a strategy that is a fixed point for every admissible reply of the opponent? For three outcomes the answer is exact (*A tight form without a rational diagonal*, Section 5); for four or more it is open.
-4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/LoopsOfRelations.lean`. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Diagonal.lean`.
+4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/Loops/LoopsOfRelations.lean`. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Strategy/Diagonal.lean`.
 
 ## References
 

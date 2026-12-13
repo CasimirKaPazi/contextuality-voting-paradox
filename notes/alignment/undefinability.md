@@ -18,9 +18,9 @@ A **strategist** for a participant is a program that receives the programs of al
 
 ## 3. The statement
 
-**Theorem 3 of *Walls and Strategy*.** Every game form with at least three possible outcomes is dictatorial, or some participant at some preference has no universally correct strategist. *(Checked in Lean from Gibbard's definitions: `lean/Dichotomy.lean`.)*
+**Theorem 3 of *Walls and Strategy*.** Every game form with at least three possible outcomes is dictatorial, or some participant at some preference has no universally correct strategist. *(Checked in Lean from Gibbard's definitions: `lean/Strategy/Dichotomy.lean`.)*
 
-**Theorem 6 of *Walls and Strategy*.** Every non-dictatorial game form with lotteries as outcomes has a participant at some utility scale without a universally correct strategist, or is straightforward and at some assignment of utility scales yields no ex ante Pareto optimal lottery in dominant strategies. *(Checked in Lean with Gibbard's 1978 Corollary 2 as an explicit hypothesis: `lean/Lotteries.lean`.)*
+**Theorem 6 of *Walls and Strategy*.** Every non-dictatorial game form with lotteries as outcomes has a participant at some utility scale without a universally correct strategist, or is straightforward and at some assignment of utility scales yields no ex ante Pareto optimal lottery in dominant strategies. *(Checked in Lean with Gibbard's 1978 Corollary 2 as an explicit hypothesis: `lean/Strategy/Lotteries.lean`.)*
 
 **Reading.** A shared goal defined as a procedure over the participants' own reports or actions has three ways out, and each has a price:
 
@@ -51,7 +51,7 @@ Gibbard's theorem turns non-dictatorship into the first; Lemma 2 turns the first
 
 A natural response is to let the participants revise the rule. The revision is itself a procedure, and the dichotomy applies to the whole.
 
-**Corollary.** Let h be a game form whose outcomes are game forms g₁, …, g_k among the same participants, and let the composite procedure be: play h, then play the form g_j that h selects, each participant seeing the result of h. If the composite procedure can reach at least three outcomes, it is dictatorial or some participant at some preference has no universally correct strategist. The same holds for any finite depth of such composition. *(Proved here; checked in Lean for any finite depth, `lean/Composition.lean`.)*
+**Corollary.** Let h be a game form whose outcomes are game forms g₁, …, g_k among the same participants, and let the composite procedure be: play h, then play the form g_j that h selects, each participant seeing the result of h. If the composite procedure can reach at least three outcomes, it is dictatorial or some participant at some preference has no universally correct strategist. The same holds for any finite depth of such composition. *(Proved here; checked in Lean for any finite depth, `lean/Alignment/Composition.lean`.)*
 
 *Proof.* A strategy in the composite procedure is a strategy s_i in h together with a strategy t_i^j in each g_j, a contingency plan for every rule that may be selected. These sets are finite, and the composite assigns to each profile the outcome g_{h(s)}(t^{h(s)}), one of finitely many. So the composite procedure is a game form in Gibbard's sense, and Theorem 3 applies to it. For greater depth, compose repeatedly. ∎
 
@@ -87,7 +87,7 @@ Section 6 shows that a procedure of two stages is again a procedure, so that the
 
 *Proof.* (1) A reply is a best reply in the whole exactly when w_j is one in g_j; the other plans are free. The first participant can move to another stage j′ and to any plan there, and w_j′ may be any strategy, so (j, t) is right against all these replies exactly when no cell of another stage is better than its outcome and t_j is a best reply to w_j. (2) The second participant can move to any stage and any plan, so its reply is rational exactly when the outcome is its favourite among the rows t_j′ of all stages. The first participant can then only change its plan in the stage selected. ∎
 
-*(Both propositions proved here. Lean, `lean/TwoStage.lean`: `sStrict_iff`, `value_unique`, `one_chooses`, `two_chooses`. Checked against the definitions on random forms, `scripts/strategy/two_stage_diagonal.py`.)*
+*(Both propositions proved here. Lean, `lean/Alignment/TwoStage.lean`: `sStrict_iff`, `value_unique`, `one_chooses`, `two_chooses`. Checked against the definitions on random forms, `scripts/strategy/two_stage_diagonal.py`.)*
 
 **What this says about composition.**
 - *After every result the barrier is inherited and nothing is added.* The whole has it where a second stage has it, also one that the play never reaches, since the plan for that stage cannot be right; and otherwise exactly where the first stage has it once the second stages are replaced by their outcomes. Stages that are seen come apart.
@@ -108,7 +108,7 @@ Nor does the statement say that no good outcome exists, that strategic behaviour
 ## 9. Open points
 
 1. Check whether the reading of Section 4, existence from outside and non-computability from inside as undefinability in Tarski's sense, has a precedent, for instance in the literature following Binmore (1987) and Anderlini (1990).
-2. *Done:* the corollary of Section 6 is checked in Lean for any finite depth of composition (`lean/Composition.lean`), with the outcomes of the composite taken as its range.
+2. *Done:* the corollary of Section 6 is checked in Lean for any finite depth of composition (`lean/Alignment/Composition.lean`), with the outcomes of the composite taken as its range.
 3. *Done for two participants and two stages* (Section 7a): with others rational after every result the barrier is inherited from the stages and nothing is added; with others rational only in the play that occurs it can appear and disappear, with exact criteria where one participant selects the second stage. Open: a criterion in the play that occurs when both influence the selection, and more than two participants.
 4. State the analogue of the corollary for Theorem 6: a composite of procedures with lotteries as outcomes is again such a procedure, so the trade-off between regress and ex ante efficiency applies to the whole.
 

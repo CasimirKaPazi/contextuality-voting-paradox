@@ -31,17 +31,17 @@ Fix i, P and Q. For each row of i record the pair (y, M):
 - y is the opponent's favourite outcome in the row;
 - M is the best outcome, for i, among the columns in which y occurs.
 
-Each column contains y, so M is at least as good as y, and the row is refuted exactly when M is strictly better. Whether i works depends only on the set of these pairs. *(Checked in Lean, `lean/SummaryAutomaton.lean` (`refuted_iff`, `works_iff`); that working for some pair of strict preferences is the rational diagonal is `rd1_iff_works` in `lean/TwoPlayer.lean`.)*
+Each column contains y, so M is at least as good as y, and the row is refuted exactly when M is strictly better. Whether i works depends only on the set of these pairs. *(Checked in Lean, `lean/Strategy/SummaryAutomaton.lean` (`refuted_iff`, `works_iff`); that working for some pair of strict preferences is the rational diagonal is `rd1_iff_works` in `lean/Strategy/TwoPlayer.lean`.)*
 
 **Lemma (update rule).** Adding a constant line changes the set of pairs without reference to the rest of the matrix:
 - a new row of i with constant outcome o: every M becomes the better of M and o; the new row contributes (o, best present outcome including o);
 - a new column of the opponent with constant outcome o: every row whose y the opponent ranks below o becomes (o, o); the other rows are unchanged.
 
-*Proof.* A new row of i raises every column's best entry to at least o, and the new row is constant. A new column puts o into every row; it becomes the opponent's favourite exactly where it beats y, and in that column the only outcome is o. ∎ *(Checked in Lean, `summary_addRow` and `summary_addCol` in `lean/SummaryAutomaton.lean`.)*
+*Proof.* A new row of i raises every column's best entry to at least o, and the new row is constant. A new column puts o into every row; it becomes the opponent's favourite exactly where it beats y, and in that column the only outcome is o. ∎ *(Checked in Lean, `summary_addRow` and `summary_addCol` in `lean/Strategy/SummaryAutomaton.lean`.)*
 
 With k outcomes the possible summaries, taken jointly over all choices of i, P and Q, form a finite set. A breadth-first search over the summaries reachable from the starting forms by adding lines therefore covers every form of the class at once, of any size. Validity (non-dictatorial, at least three outcomes) is tracked alongside, through the sets of outcomes each player forces.
 
-**Monotonicity.** The update rule acts on each pair separately, so a summary that contains more pairs stays a superset after any sequence of lines, and a superset makes refutation harder. A pessimistic starting summary therefore covers every form whose summary it contains. *(The second half, that a superset makes refutation harder, is `works_mono` in `lean/SummaryAutomaton.lean`; the searches themselves are not checked in Lean.)*
+**Monotonicity.** The update rule acts on each pair separately, so a summary that contains more pairs stays a superset after any sequence of lines, and a superset makes refutation harder. A pessimistic starting summary therefore covers every form whose summary it contains. *(The second half, that a superset makes refutation harder, is `works_mono` in `lean/Strategy/SummaryAutomaton.lean`; the searches themselves are not checked in Lean.)*
 
 ## 4. Results
 
@@ -100,7 +100,7 @@ The four configurations alternate between the players and between the two kinds.
 
 **Theorem for three outcomes.** Every non-dictatorial totally tight form with three outcomes has a working configuration, with Q the reverse of P or its rotation.
 
-*Proof.* Some player i does not force some outcome a. If its opponent does not force some outcome c ≠ a, apply the chain lemma. Otherwise the opponent forces both outcomes other than a. Then i forces no outcome, since a constant row would meet two constant columns with different outcomes. The opponent is not a dictator, so it does not force a. Apply the chain lemma to the opponent, a, and any c ≠ a. ∎ *(Checked in Lean, `lean/TotallyTight.lean`, with (F1) entering as the hypothesis that the opponent does not force the bottom outcome; the conclusion there is that some player has a rational diagonal, and the kind of configuration is visible in the proof.)*
+*Proof.* Some player i does not force some outcome a. If its opponent does not force some outcome c ≠ a, apply the chain lemma. Otherwise the opponent forces both outcomes other than a. Then i forces no outcome, since a constant row would meet two constant columns with different outcomes. The opponent is not a dictator, so it does not force a. Apply the chain lemma to the opponent, a, and any c ≠ a. ∎ *(Checked in Lean, `lean/Strategy/TotallyTight.lean`, with (F1) entering as the hypothesis that the opponent does not force the bottom outcome; the conclusion there is that some player has a rational diagonal, and the kind of configuration is visible in the proof.)*
 
 **The position lemma for three outcomes.** The chain lemma also gives the position lemma of Section 8 for three outcomes. Take a line of j with outcome x, after which the form is still valid. Then j does not force some outcome a ≠ x; let b be the third outcome.
 - If the other player does not force some c ≠ a, the chain with i = j gives a configuration of j with top a, or one of the other player whose Q, (a, e, c) in both kinds, has x among its two lowest outcomes, since x ∈ {c, e}.
@@ -118,13 +118,13 @@ Two classes of forms have (R):
   - If N belongs to the row player, let s′ follow s₀ below the branch that x takes at N, and s elsewhere; s₀ and s agree before N. Then (r, s′) plays out as x and (r₀, s′) as y.
   - If N belongs to the column player, build r′ from r and r₀ in the same way.
 
-  Removing repeated lines keeps (R). *(Checked in Lean, `lean/GameTree.lean` (`recomb`), for trees with any number of branches and plans that choose at every position, so for the normal form with its repeated lines; that removing them keeps (R) is not checked.)*
+  Removing repeated lines keeps (R). *(Checked in Lean, `lean/Strategy/GameTree.lean` (`recomb`), for trees with any number of branches and plans that choose at every position, so for the normal form with its repeated lines; that removing them keeps (R) is not checked.)*
 
 Unlike total tightness, (R) is not inherited by subforms: subforms of a game tree's normal form can lose it.
 
 **Theorem (three outcomes, recombination).** Every non-dictatorial two-player game form with three outcomes and property (R) admits a rational diagonal, with Q the reverse of P or its rotation. In particular, every game of perfect information with three outcomes does.
 
-*Proof.* The chain lemma uses only (F1), (F2) and (F3); the first two hold for every form, and (F3) follows from (R). The theorem for three outcomes then follows as before. ∎ *(Checked in Lean for forms with (R), and that totally tight forms have (R), `lean/TotallyTight.lean`; that games of perfect information have (R) in `lean/GameTree.lean`, which gives the theorem for trees, `three_outcomes_tree`, on the normal form with repeated lines.)*
+*Proof.* The chain lemma uses only (F1), (F2) and (F3); the first two hold for every form, and (F3) follows from (R). The theorem for three outcomes then follows as before. ∎ *(Checked in Lean for forms with (R), and that totally tight forms have (R), `lean/Strategy/TotallyTight.lean`; that games of perfect information have (R) in `lean/Strategy/GameTree.lean`, which gives the theorem for trees, `three_outcomes_tree`, on the normal form with repeated lines.)*
 
 Tightness is not used. The checks agree:
 - on 400 random forms with (R) that are not tight, the chain lemma held in all 3,704 cases;
@@ -158,7 +158,7 @@ Neither half of the chain suffices, pessimistically, on its own: closures that t
 
 **Theorem (games of perfect information).** The chain conjecture holds for every game of perfect information, with any number of outcomes. So every non-dictatorial game of perfect information with at least three outcomes admits a rational diagonal with strict preferences, with Q the reverse of P or its rotation.
 
-*Proof.* Merging two outcomes relabels leaves, so it keeps a tree a tree, and the reduction applies within games of perfect information. A smallest counterexample would have at most seven outcomes, and the closure excludes these. The theorem follows from the chain as for three outcomes. ∎ *(Checked in Lean, `lean/ChainReduction.lean` (`reduction_tree`, `prop5'_tree`), with the chain for trees with at most seven outcomes, which the closure gives, as the hypothesis.)*
+*Proof.* Merging two outcomes relabels leaves, so it keeps a tree a tree, and the reduction applies within games of perfect information. A smallest counterexample would have at most seven outcomes, and the closure excludes these. The theorem follows from the chain as for three outcomes. ∎ *(Checked in Lean, `lean/Strategy/ChainReduction.lean` (`reduction_tree`, `prop5'_tree`), with the chain for trees with at most seven outcomes, which the closure gives, as the hypothesis.)*
 
 Unlike the totally tight case, this proof uses no structure theorem: the tree itself gives the finite closure. It rests on the four composition rules, the reduction and one exact computer search.
 
@@ -243,7 +243,7 @@ So the middle outcomes have one of four forms, where [x] stands for at most one 
 - m_l [x] v [x], for β with γ;
 - m_l [x] v [x] m_j, for β with δ.
 
-A smallest counterexample therefore has at most seven outcomes, or six in the second and third forms and five in the first. Fact 2 excludes the first form for totally tight forms, but the bound does not need it, and fact 2 is the only step that uses total tightness: the reduction holds for every form, and so within every class closed under merging outcomes, games of perfect information among them. *(Checked in Lean, `lean/ChainReduction.lean`: the saddle value, facts 1, 3 and 4, that merging keeps a safe line safe under both rules (`safe1_merge`), the choice of the outcomes to merge (`choose_merge`), and the reduction for any class closed under merging (`reduction`). With the chain for totally tight forms with at most seven outcomes as the one hypothesis, which the structure theorem and the two searches give, it yields the theorem of Section 1 (`prop5'`). Fact 2 is not formalised, since nothing needs it.)*
+A smallest counterexample therefore has at most seven outcomes, or six in the second and third forms and five in the first. Fact 2 excludes the first form for totally tight forms, but the bound does not need it, and fact 2 is the only step that uses total tightness: the reduction holds for every form, and so within every class closed under merging outcomes, games of perfect information among them. *(Checked in Lean, `lean/Strategy/ChainReduction.lean`: the saddle value, facts 1, 3 and 4, that merging keeps a safe line safe under both rules (`safe1_merge`), the choice of the outcomes to merge (`choose_merge`), and the reduction for any class closed under merging (`reduction`). With the chain for totally tight forms with at most seven outcomes as the one hypothesis, which the structure theorem and the two searches give, it yields the theorem of Section 1 (`prop5'`). Fact 2 is not formalised, since nothing needs it.)*
 
 **Stopping games (proved, with a computer search for five to seven outcomes).** On stopping games the conjecture reduces to a finite search. Rename the outcomes so that P = (0, 1, …, k − 1), and swap players if needed so that i is player 0. Then only the four configurations of the chain matter. The summary search of Section 3, tracking only these four, covers every stopping game with k outcomes, of any size. It is exact: states are stored in full, without hashing, and the symmetry that swaps the players and reverses the outcomes halves them.
 
@@ -290,7 +290,7 @@ The search from these starts adds lines in every possible way:
 
 **Theorem (all totally tight forms).** The chain conjecture holds for every number of outcomes, and so does the theorem of Section 1.
 
-*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎ *(The last step is checked in Lean, `lean/Chain.lean` (`theorem_of_chain`), with the chain for any number of outcomes as a hypothesis (`ChainFor`). It needs at least three outcomes: with two, the stopping game in which one player stops with y or passes and the other then chooses x or y is non-dictatorial and has no rational diagonal (`two_outcomes`).)*
+*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎ *(The last step is checked in Lean, `lean/Strategy/Chain.lean` (`theorem_of_chain`), with the chain for any number of outcomes as a hypothesis (`ChainFor`). It needs at least three outcomes: with two, the stopping game in which one player stops with y or passes and the other then chooses x or y is non-dictatorial and has no rational diagonal (`two_outcomes`).)*
 
 The proof rests on three things:
 - the structure theorem of Boros, Gurvich, Makino and Papp: every totally tight form is a single cell or a core, with constant lines added;

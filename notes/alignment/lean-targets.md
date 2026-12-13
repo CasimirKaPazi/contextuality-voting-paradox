@@ -79,7 +79,7 @@ Whether any of these already exists elsewhere was not searched.
   proves FairBot's cooperation with itself from the Löb theorem of the same
   library. Both are described, with what else was found, in *Cooperation and
   Regard*, Section 5. The negative half is in this repository
-  (`lean/ProgramCooperation.lean`). Löb, Critch and this literature are not
+  (`lean/Alignment/ProgramCooperation.lean`). Löb, Critch and this literature are not
   cited here; *Walls and Strategy* cites Tennenholtz only.
 - **Connection (interpretation).** *Walls and Strategy*, Lemma 2, is the
   diagonal: no strategist is right against every opponent that can run it.
@@ -117,9 +117,9 @@ Whether any of these already exists elsewhere was not searched.
   Conflicts by Level and Exit* (`../table-of-conflicts.md`): level 3 at a single
   profile under the weaker Pareto conditions; level 1 under the strong one when
   the members order some pair of consequences oppositely, by eleven acts on four
-  states (Section 3.5 there; `lean/ParetoActs.lean`); no conflict on finitely many
+  states (Section 3.5 there; `lean/Consistency/ParetoActs.lean`); no conflict on finitely many
   acts when they order all consequences alike, where the impossibility rests on
-  Savage's divisibility postulate (same section; `lean/ParetoAlike.lean`).
+  Savage's divisibility postulate (same section; `lean/Consistency/ParetoAlike.lean`).
 - **Question.** Where does Mongin's impossibility sit in the four levels, and
   which exit is the restricted Pareto condition? "Spurious unanimity" is an
   agreement on an act that hides disagreement on every event, which has the
@@ -279,7 +279,7 @@ except where noted. Each item says how precise the source is.
   once the step is small enough. The arithmetic was checked here independently, in exact
   fractions on one point of every face of the arrangement of the tests' indifference lines
   and on all multiples of 1/240. The certificate is now also checked in this repository's
-  own Lean (`certificate` and `no_maximal` in `lean/LotteryLotteries.lean`); the original
+  own Lean (`certificate` and `no_maximal` in `lean/Consistency/LotteryLotteries.lean`); the original
   Lean proof was not built here.
 - **What the example uses.** Three of the four voters are indifferent between two
   candidates, so the electorate is not in general position. A plain finite certificate
@@ -303,9 +303,9 @@ except where noted. Each item says how precise the source is.
   that the limit of grid solutions can be beaten only by a pure candidate, and that it is
   maximal if it has no atoms away from the candidates; whether that always holds is open.
   Its statements are checked in Lean: Lemmas 1 and 4 and the counterexample
-  (`lean/LotteryLotteries.lean`), Proposition 2 and Corollary 3 (`lean/LotteryLimits.lean`),
-  Theorem 8 in a wider form (`lean/LotteryDiffuse.lean`), Proposition 5, Corollary 6 and
-  Theorem 7 (`lean/LotterySupport.lean`). No target remains from that note.
+  (`lean/Consistency/LotteryLotteries.lean`), Proposition 2 and Corollary 3 (`lean/Consistency/LotteryLimits.lean`),
+  Theorem 8 in a wider form (`lean/Consistency/LotteryDiffuse.lean`), Proposition 5, Corollary 6 and
+  Theorem 7 (`lean/Consistency/LotterySupport.lean`). No target remains from that note.
 
 ### 3.3 Bargaining from a random-dictator point (thread G)
 
@@ -338,7 +338,7 @@ except where noted. Each item says how precise the source is.
   distribution, so it holds in every normal modal logic, and it yields
   cooperation in a group of any size without constructing an auxiliary
   fixed-point sentence.
-- **Status.** Lean: proved in `lean/GroupCooperation.lean` (`payor`, `group_payor`),
+- **Status.** Lean: proved in `lean/Alignment/GroupCooperation.lean` (`payor`, `group_payor`),
   with the group form and consent of all; used in *Cooperation and Regard*,
   Section 3.1e.
 - **Use.** This is the cheapest entry into 2.1: the lemma is a few lines, and

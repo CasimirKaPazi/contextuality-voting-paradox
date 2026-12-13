@@ -1,6 +1,6 @@
 # Maximal Lottery-Lotteries after the Counterexample
 
-*Working note. Garrabrant's conjecture that a maximal lottery-lottery always exists has been refuted by an electorate in which three of four voters are indifferent between two candidates. This note asks what is left. It proves three things about the limit of the solutions on finer and finer grids. For an electorate without indifferences between candidates, the limit can be beaten only by a pure candidate, and with three candidates it is maximal if it has no atoms away from the candidates. For a diffuse electorate, one in which the voters indifferent between two given lotteries always have measure zero, the limit is maximal, so a maximal lottery-lottery exists; this turns out to be a theorem of Kramer (1978) from the theory of electoral competition, to which the note connects the problem. Existence for finite electorates in general position is not settled, here or there. Statements are marked as cited, proved here, computed, or interpretation; all numbered statements and the counterexample are checked in Lean (`lean/LotteryLotteries.lean`, `lean/LotteryLimits.lean`, `lean/LotterySupport.lean`, `lean/LotteryDiffuse.lean`); the proofs have not been checked by others.*
+*Working note. Garrabrant's conjecture that a maximal lottery-lottery always exists has been refuted by an electorate in which three of four voters are indifferent between two candidates. This note asks what is left. It proves three things about the limit of the solutions on finer and finer grids. For an electorate without indifferences between candidates, the limit can be beaten only by a pure candidate, and with three candidates it is maximal if it has no atoms away from the candidates. For a diffuse electorate, one in which the voters indifferent between two given lotteries always have measure zero, the limit is maximal, so a maximal lottery-lottery exists; this turns out to be a theorem of Kramer (1978) from the theory of electoral competition, to which the note connects the problem. Existence for finite electorates in general position is not settled, here or there. Statements are marked as cited, proved here, computed, or interpretation; all numbered statements and the counterexample are checked in Lean (`lean/Consistency/LotteryLotteries.lean`, `lean/Consistency/LotteryLimits.lean`, `lean/Consistency/LotterySupport.lean`, `lean/Consistency/LotteryDiffuse.lean`); the proofs have not been checked by others.*
 
 ## 1. The problem
 
@@ -12,7 +12,7 @@ the weight of the voters who prefer A minus the weight of those who prefer B; an
 
 Garrabrant (2022b) showed that among the lottery-lotteries on any finite set of lotteries one dominates all others, since g is the payoff of a finite symmetric zero-sum game, and conjectured that a maximal lottery-lottery exists for every electorate. *(Cited.)*
 
-**The counterexample.** harfe (2026) gives an electorate without one: candidates x, y, z and voters with utilities (1, 0, 0), (1, 0, 1), (0, 1, ½), (0, 0, 1) and weights 10, 10, 10, 1, with a proof in Lean against a statement written beforehand. *(Cited. The arithmetic of the certificate was checked here independently in exact fractions, `scripts/lottery_lotteries/check_counterexample.py`; the published Lean proof was not built here. That the electorate has no maximal lottery-lottery is also checked in Lean in this project, from the same tests and weights, `lean/LotteryLotteries.lean` (`certificate`, `no_maximal`).)*
+**The counterexample.** harfe (2026) gives an electorate without one: candidates x, y, z and voters with utilities (1, 0, 0), (1, 0, 1), (0, 1, ½), (0, 0, 1) and weights 10, 10, 10, 1, with a proof in Lean against a statement written beforehand. *(Cited. The arithmetic of the certificate was checked here independently in exact fractions, `scripts/lottery_lotteries/check_counterexample.py`; the published Lean proof was not built here. That the electorate has no maximal lottery-lottery is also checked in Lean in this project, from the same tests and weights, `lean/Consistency/LotteryLotteries.lean` (`certificate`, `no_maximal`).)*
 
 An electorate is in **general position** if no voter is indifferent between two candidates. The counterexample is not: its first voter is indifferent between y and z, its second between x and z, its fourth between x and y.
 
@@ -28,7 +28,7 @@ which is the limit of g(A, B + δd) as δ → 0.
 
 **Lemma 1 (certificates).** If there are tests (B_k, d_k) and weights q_k ≥ 0 with F(A) = Σ_k q_k T(A; B_k, d_k) < 0 at every lottery A, the electorate has no maximal lottery-lottery.
 
-*Proof.* Let μ be any lottery-lottery and ν_δ the lottery-lottery with weight proportional to q_k on B_k + δd_k. Then g(μ, ν_δ) is the μ-average of a bounded function of A that converges pointwise to a positive multiple of F(A) as δ → 0. By dominated convergence g(μ, ν_δ) < 0 for small δ, so μ does not dominate ν_δ. ∎ *(Proved here; the counterexample's Lean proof rests on a statement of this kind. Checked in Lean, `lean/LotteryLotteries.lean` (`lemma1`), with the step towards a second lottery P, d = P − B.)*
+*Proof.* Let μ be any lottery-lottery and ν_δ the lottery-lottery with weight proportional to q_k on B_k + δd_k. Then g(μ, ν_δ) is the μ-average of a bounded function of A that converges pointwise to a positive multiple of F(A) as δ → 0. By dominated convergence g(μ, ν_δ) < 0 for small δ, so μ does not dominate ν_δ. ∎ *(Proved here; the counterexample's Lean proof rests on a statement of this kind. Checked in Lean, `lean/Consistency/LotteryLotteries.lean` (`lemma1`), with the step towards a second lottery P, d = P − B.)*
 
 **Remark (why steps are needed).** Without steps no certificate exists: F averaged over the tests themselves is Σ_{j,k} q_j q_k g(B_j, B_k) = 0 by antisymmetry, so F is not negative at every test. *(Proved here; checked in Lean, `no_unstepped`.)* A certificate therefore shows that the best that can be done is not attained, by tests that sit just beyond one another's indifference lines.
 
@@ -50,11 +50,11 @@ The first set on the right is closed and the second open, so by weak convergence
 
   0 ≤ g(μ, B) − Σ_i w_i · μ(H_i(B)) · sign(u_i(d)).
 
-The same with −d in place of d gives the other sign. ∎ *(Proved here; checked in Lean, `lean/LotteryLimits.lean` (`prop2`), with a continuous bound on the sign in place of the open and closed sets; the existence of the limit is `exists_limit`.)*
+The same with −d in place of d gives the other sign. ∎ *(Proved here; checked in Lean, `lean/Consistency/LotteryLimits.lean` (`prop2`), with a continuous bound on the sign in place of the open and closed sets; the existence of the limit is `exists_limit`.)*
 
 **Corollary 3.** In general position, g(μ, B) ≥ 0 for every lottery B that is not a pure candidate, for any number of candidates.
 
-*Proof.* B gives positive probability to at least two candidates x and y. The direction from y to x can be followed both ways at B, and in general position no voter's utility is constant along it, so it is a direction d as in Proposition 2. ∎ *(Proved here; checked in Lean, `lean/LotteryLimits.lean` (`cor3`, `cor3_exists`).)*
+*Proof.* B gives positive probability to at least two candidates x and y. The direction from y to x can be followed both ways at B, and in general position no voter's utility is constant along it, so it is a direction d as in Proposition 2. ∎ *(Proved here; checked in Lean, `lean/Consistency/LotteryLimits.lean` (`cor3`, `cor3_exists`).)*
 
 So in general position the limit of the grid solutions can fail to be maximal only by losing to one of the candidates themselves.
 
@@ -68,7 +68,7 @@ At a candidate v the directions point one way only, and Proposition 2 does not a
 
   ∫_{B ∈ S} ∫_{A ∉ S} g(A, B) dμ_n(A) dμ_n(B) = 0.
 
-*Proof.* The μ_n-average of g(μ_n, B) is g(μ_n, μ_n) = 0 by antisymmetry, and every term is ≥ 0. The part of μ_n in S ties with itself, again by antisymmetry. ∎ *(Proved here; the first statement is the usual complementary slackness of a finite zero-sum game. Checked in Lean, `lean/LotteryLotteries.lean` (`lemma4_support`, `lemma4_part`), for any finite set of lotteries.)*
+*Proof.* The μ_n-average of g(μ_n, B) is g(μ_n, μ_n) = 0 by antisymmetry, and every term is ≥ 0. The part of μ_n in S ties with itself, again by antisymmetry. ∎ *(Proved here; the first statement is the usual complementary slackness of a finite zero-sum game. Checked in Lean, `lean/Consistency/LotteryLotteries.lean` (`lemma4_support`, `lemma4_part`), for any finite set of lotteries.)*
 
 Let the electorate be finite and in general position. A voter who ranks v first or last is indifferent to v only at v. For a voter i who ranks v in between, the line H_i(v) crosses the simplex; write m_i(v) = μ(H_i(v) ∖ {v}) for the mass the limit puts on it away from v.
 
@@ -80,11 +80,11 @@ Let the electorate be finite and in general position. A voter who ranks v first 
 
 where |R_n| ≤ Σ_i w_i μ_n(A ∉ S, |u_i(A) − u_i(v)| ≤ Lε). Divide by μ_n(S) and let n → ∞, then ε → 0. The first sum tends to Σ_i w_i (μ(u_i > u_i(v)) − μ(u_i < u_i(v))) = g(μ, v). In R_n, for a voter who ranks v first or last the set lies within a multiple of ε of v and outside S, and its mass tends to 0; for a voter in between, the upper limit of the mass is at most that of the closed strip without the open ball, which tends to m_i(v).
 
-If v is not in the support, some ball around v has μ-measure zero, g(μ_n, v) ≥ 0, and the terms of g(μ_n, v) and g(μ, v) differ in the limit by at most the mass near the lines H_i(v), which gives the second bound. ∎ *(Proved here; checked in Lean, `lean/LotterySupport.lean` (`prop5_support`, `prop5_lower`), with a continuous weight in place of the ball.)*
+If v is not in the support, some ball around v has μ-measure zero, g(μ_n, v) ≥ 0, and the terms of g(μ_n, v) and g(μ, v) differ in the limit by at most the mass near the lines H_i(v), which gives the second bound. ∎ *(Proved here; checked in Lean, `lean/Consistency/LotterySupport.lean` (`prop5_support`, `prop5_lower`), with a continuous weight in place of the ball.)*
 
 *Remark.* The first part of the proof works at any lottery B in the support of μ, candidate or not, and gives |g(μ, B)| ≤ Σ_i w_i μ(H_i(B) ∖ {B}), the sum now over all voters. A lottery in the support that lies on no line carrying mass, apart from its own, has margin exactly 0. *(Proved here; checked in Lean, `prop5_support`, without general position.)*
 
-**Corollary 6.** In general position, if the limit μ puts no mass on the indifference lines through the candidates, away from the candidates, it is a maximal lottery-lottery. *(Checked in Lean, `lean/LotterySupport.lean`, `cor6`.)*
+**Corollary 6.** In general position, if the limit μ puts no mass on the indifference lines through the candidates, away from the candidates, it is a maximal lottery-lottery. *(Checked in Lean, `lean/Consistency/LotterySupport.lean`, `cor6`.)*
 
 The mass that piles up next to a candidate itself does no harm: by Lemma 4 it tests the rest of μ_n, and in the limit that test is the candidate.
 
@@ -96,7 +96,7 @@ Two such lines meet in at most one point, and none passes through a second candi
 
   ∫_{B not a candidate} g(μ, B) dμ(B) ≥ Σ_{v,i} w_i (p_v + m_i(v)) m_i(v).
 
-By antisymmetry g(μ, μ) = 0, so the left side equals −Σ_v p_v g(μ, v), which by Proposition 5 is at most Σ_{v,i} p_v w_i m_i(v). Hence Σ_{v,i} w_i m_i(v)² ≤ 0, every m_i(v) is zero, and Corollary 6 applies. ∎ *(Proved here; checked in Lean, `lean/LotterySupport.lean`, `thm7`.)*
+By antisymmetry g(μ, μ) = 0, so the left side equals −Σ_v p_v g(μ, v), which by Proposition 5 is at most Σ_{v,i} p_v w_i m_i(v). Hence Σ_{v,i} w_i m_i(v)² ≤ 0, every m_i(v) is zero, and Corollary 6 applies. ∎ *(Proved here; checked in Lean, `lean/Consistency/LotterySupport.lean`, `thm7`.)*
 
 What is left open is whether the limit can have atoms away from the candidates: on an edge, or where two of the lines through candidates cross. At such points the accounting above does not close.
 
@@ -112,9 +112,9 @@ Let B be in the support. Take S the lotteries within ε of B and K > 1. For A fu
 
   | ∫_{|A − B| > Kε} g(A, B) dμ_n(A) | ≤ ω(c/K) + μ_n(ε < |A − B| ≤ Kε).
 
-Let n → ∞, with radii whose spheres have μ-measure zero, then ε → 0: the left side tends to |g(μ, B)| and the last term to 0. Then K → ∞ gives g(μ, B) = 0. ∎ *(Proved here; checked in Lean, `lean/LotteryDiffuse.lean` (`thm8`, `thm8_exists`).)*
+Let n → ∞, with radii whose spheres have μ-measure zero, then ε → 0: the left side tends to |g(μ, B)| and the last term to 0. Then K → ∞ gives g(μ, B) = 0. ∎ *(Proved here; checked in Lean, `lean/Consistency/LotteryDiffuse.lean` (`thm8`, `thm8_exists`).)*
 
-*Remark.* That the margin depends only on the direction is not needed. The statement holds for every bounded antisymmetric payoff on a compact metric space that is continuous away from the diagonal. *(Checked in Lean, `lean/LotteryDiffuse.lean`, `limit_solution`; the proof there keeps a radius around B fixed while the weight around B shrinks.)*
+*Remark.* That the margin depends only on the direction is not needed. The statement holds for every bounded antisymmetric payoff on a compact metric space that is continuous away from the diagonal. *(Checked in Lean, `lean/Consistency/LotteryDiffuse.lean`, `limit_solution`; the proof there keeps a radius around B fixed while the weight around B shrinks.)*
 
 The diagonal, where the margin is discontinuous for every electorate, is harmless: a cluster of mass around a point ties with itself. What defeats existence is a positive mass of voters with a common indifference line. The counterexample has such voters by construction, and so does every finite electorate.
 

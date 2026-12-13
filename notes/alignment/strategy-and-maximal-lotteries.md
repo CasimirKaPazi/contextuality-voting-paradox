@@ -1,6 +1,6 @@
 # Strategy and the Maximal Lottery
 
-*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 to 3 are proved here and checked in Lean (`lean/StrategyLottery.lean`); the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 asks how badly exact play can turn out (one small statement proved, the rest computed, with short searches that can show what exists and not what does not); Section 7 is interpretation.*
+*Working note. It concerns section 4 of* The Floor and the Open Question, *which conjectures that strategic voting settles on the maximal lottery. A simple model of strategic approval voting with a memory of polls is set up. The rule by which voters answer a poll, the leader rule, is an assumption about their behaviour and not a consequence of rationality; Section 2 says why. Propositions 1 to 3 are proved here and checked in Lean (`lean/Alignment/StrategyLottery.lean`); the convergence is computed, on 240 random profiles and a few cyclic ones, and is not proved; it does not survive when voters depart from the leader rule (Section 4, computed). Section 5 runs the play with exact best replies and compares its welfare with the maximal lottery (computed, on samples of 40 profiles); Section 6 asks how badly exact play can turn out (one small statement proved, the rest computed, with short searches that can show what exists and not what does not); Section 7 is interpretation.*
 
 ## 1. The question
 
@@ -25,7 +25,7 @@ Let π(L, R) be the frequency of the poll (L, R) in the history and q_L = Σ_R �
 
 *Proof.* A voter who recalls a poll led by L ≠ x approves x when she prefers x to L; there are (n + m_xL)/2 such voters. A voter who recalls a poll (x, R) approves x when she prefers x to R; there are (n + m_xR)/2. Summing with the frequencies gives the claim. ∎
 
-**Proposition 2 (maximal lotteries can rest).** Let q be a maximal lottery. If its support has more than one candidate, challengers can be assigned so that h_x = 0 for every x, and with any such history all candidates in the support have score n/2 and all others at most n/2. If its support is a single candidate, no candidate has a higher score than that one, whoever the challenger is; scores can be equal when margins are zero. *(Proved here; checked in Lean as `prop2_many` and `prop2_single` in `lean/StrategyLottery.lean`.)*
+**Proposition 2 (maximal lotteries can rest).** Let q be a maximal lottery. If its support has more than one candidate, challengers can be assigned so that h_x = 0 for every x, and with any such history all candidates in the support have score n/2 and all others at most n/2. If its support is a single candidate, no candidate has a higher score than that one, whoever the challenger is; scores can be equal when margins are zero. *(Proved here; checked in Lean as `prop2_many` and `prop2_single` in `lean/Alignment/StrategyLottery.lean`.)*
 
 *Proof.* Maximality means g_y ≤ 0 for every y, with g_x = 0 on the support. For x in the support, g_x = 0 is a weighted sum of the margins of x against the other candidates of the support, with positive weights. So either all these margins vanish, or x beats one and loses to another, and a mixture of those two as challengers gives h_x = 0. Candidates outside the support never lead, so their h is zero and their score is n/2 + g_y/2. A single candidate x in the support loses to no one, so h_x ≥ 0 and g_y = m_yx ≤ 0 for all others. ∎
 
@@ -138,7 +138,7 @@ The term g is what the classical procedure of fictitious play would use in the g
 
 ## 9. For Lean
 
-In place: Propositions 1 to 3 and the example showing that the converse of Proposition 2 fails (`lean/StrategyLottery.lean`). The convergence is open, holds only under the leader rule, and is not a target.
+In place: Propositions 1 to 3 and the example showing that the converse of Proposition 2 fails (`lean/Alignment/StrategyLottery.lean`). The convergence is open, holds only under the leader rule, and is not a target.
 
 ## Computations
 

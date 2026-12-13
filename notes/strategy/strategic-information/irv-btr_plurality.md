@@ -21,7 +21,7 @@ The ties that would change the order by first preferences are neglected in the c
 
 ## 3. Best replies
 
-**Proposition 1 (corner).** A best reply ranks the preferred of S and T above the other, ranks S above o exactly when the voter prefers L to Wo (if L ≠ Wo), and ranks o and T sincerely; if L = Wo it is the sincere ranking. *(Proved. Checked in Lean, `lean/BTRPlurality.lean`: `best_reply`, through a check of all rankings, `ord_best`; a best reply exists, `exists_best`.)*
+**Proposition 1 (corner).** A best reply ranks the preferred of S and T above the other, ranks S above o exactly when the voter prefers L to Wo (if L ≠ Wo), and ranks o and T sincerely; if L = Wo it is the sincere ranking. *(Proved. Checked in Lean, `lean/Information/BTRPlurality.lean`: `best_reply`, through a check of all rankings, `ord_best`; a best reply exists, `exists_best`.)*
 
 *Proof.* The first two follow from F and E′. For o and T: the two constraints fix S against T and S against o. If S stands above both or below both, o against T is free and the tie-break makes it sincere. If L = Wo, E′ decides nothing and the tie-break makes the whole ballot sincere. Otherwise S may stand between the two, as T > S > o (the voter prefers T to S and L to Wo) or o > S > T (S to T and Wo to L). Going through the three remaining polls (L, Wo) = (S, T), (S, o), (T, o): for (S, T) each of the two ballots requires both a preference and its reverse between S and T; for (S, o) a voter who preferred the candidate the ballot puts last to the one it puts first would have cyclic preferences; for (T, o) the ballot's order of o and T is the voter's own preference between them. ∎
 
@@ -31,7 +31,7 @@ The first preference is not chosen for its own sake in the corner; it follows fr
 
 A poll is self-confirming if the strategic ballots reproduce the order T > M > B by first preferences, S beating o, L winning S against T, and Wo winning o against T (all strictly).
 
-**Proposition 2.** In the corner, the winner L of every self-confirming poll is the Condorcet winner. In particular there is no self-confirming poll without a Condorcet winner. *(Proved. Checked in Lean, `lean/BTRPlurality.lean` (`condorcet`).)*
+**Proposition 2.** In the corner, the winner L of every self-confirming poll is the Condorcet winner. In particular there is no self-confirming poll without a Condorcet winner. *(Proved. Checked in Lean, `lean/Information/BTRPlurality.lean` (`condorcet`).)*
 
 *Proof.* Let c be the Condorcet winner. The final pair is ranked sincerely, so if c is S or T it wins the final and c = L. Otherwise c = o. By Proposition 1, o and T are ranked sincerely, so Wo = c. At E′ every voter who prefers c to L ranks o above S, and these are a majority, so o beats S, which contradicts the poll.
 
