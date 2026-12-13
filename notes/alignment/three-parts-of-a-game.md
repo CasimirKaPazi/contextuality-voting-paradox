@@ -98,7 +98,7 @@ So an open future and consent agree up to the threshold and part above it. Whoev
 
 The first two change the game; the harmonic part shrinks in proportion and is gone when positions are wholly open or regard is equal. The third leaves the game as it is and works where positions are known and nobody regards anybody, which is the case the project argues from. This places the three cases of the overview on one scale, the openness θ: a common aim at θ = 1, the mixture between, and at θ = 0 opposed positions, where what is left is the floor and what consent can add to it.
 
-For the mixed case with private information, key question 3 of the alignment roadmap, this suggests what is uncertain: not only whether an adviser is sound, but how open its own future is. An adviser who may yet find itself among those it advises has, to that degree, their aim. The model of *Advice When a Conflict of Interests Is Possible* has the two ends, a sound adviser and one whose interest is fixed; the scale between is not worked out here.
+For the mixed case with private information, key question 3 of the alignment roadmap, this suggests what is uncertain: not only whether an adviser is sound, but how open its own future is. An adviser who may yet find itself among those it advises has, to that degree, their aim. The model of *Advice When a Conflict of Interests Is Possible* has the two ends, a sound adviser and one whose interest is fixed. The scale between is worked out in Section 6a there: an adviser is sound exactly when the weight it gives the others is at least κ/(1 + κ), with κ what it gains for each unit they lose, a threshold that belongs to the decision and not to the size of the stake.
 
 ## 6. What is not shown
 

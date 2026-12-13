@@ -19,6 +19,11 @@ is, and acceptance then costs the others a further l.
    others' value is at most max(0, value of following).
 4. Acceptance only on a proof that the proposal is good: the value by
    enumeration, and the largest l at which it is worth while, v + odds * p * v.
+5. An adviser between the two kinds: its goal gives weight a to the others'
+   payoff and 1 - a to its own; after acceptance it may take, gaining g at a
+   cost l to the others. Its best recommendation and taking found by trying
+   all, against the thresholds g/(g + l) and g/(g + l + beta), and the
+   others' value of following in the three ranges.
 
 Used in notes/alignment/advice-under-conflict.md.
 Standard library only. Run time: seconds.
@@ -143,9 +148,44 @@ def part4():
           "worth while exactly when l - v <= odds * p * v (2000 random cases, exact)")
 
 
+def part5():
+    rnd = random.Random(5)
+    n = [0, 0, 0]
+    for _ in range(4000):
+        mu = F(rnd.randint(1, 99), 100)
+        p = F(rnd.randint(51, 100), 100)
+        v, w = F(rnd.randint(1, 20)), F(rnd.randint(1, 20))
+        g, l = F(rnd.randint(1, 80), 4), F(rnd.randint(1, 80), 4)
+        a = F(rnd.randint(1, 100), 100)
+        Gv, Bv = G(mu, p, v, w), E0(mu, v, w) - G(mu, p, v, w)
+        q = mu * p + (1 - mu) * (1 - p)
+        if not (Gv > 0 and Bv < 0):
+            continue
+        beta = -Bv / (1 - q)
+        value = 0
+        for pr, ex in ((q, Gv / q), (1 - q, Bv / (1 - q))):      # reading, others' expected value
+            # the adviser's goal for (recommend acceptance?, take?), followed by the others
+            best = max(((1 - a) * g * t + a * (ex - l * t) if rec else F(0), -rec, -t, rec, t)
+                       for rec in (0, 1) for t in (0, 1) if rec or not t)
+            rec, t = best[3], best[4]
+            value += pr * rec * (ex - l * t)
+        a1, a0 = g / (g + l), g / (g + l + beta)
+        if a >= a1:
+            assert value == Gv; n[0] += 1
+        elif a >= a0:
+            assert value == Gv - q * l; n[1] += 1
+        else:
+            assert value == Gv + Bv - l; n[2] += 1
+        assert Gv + Bv - l <= Gv - q * l <= Gv
+    print("Part 5: an adviser with weight a on the others' payoff: following is worth G for "
+          "a >= g/(g + l), G - q l down to g/(g + l + beta), E0 - l below "
+          f"({n[0]}, {n[1]}, {n[2]} random cases, exact)")
+
+
 if __name__ == "__main__":
     part1()
     part2()
     part3()
     part4()
+    part5()
     print("all checks passed")

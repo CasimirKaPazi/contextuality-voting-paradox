@@ -1,6 +1,6 @@
 # Advice When a Conflict of Interests Is Possible
 
-*Working note. It takes up the first item that* When the Refusal of Takeover Is Forced *lists as not shown (Section 7 there): a decision that mixes a common aim with a possible conflict of interests, where those who decide cannot tell which of the two they face. The model is the smallest one with both components: one proposal, and an adviser who is either sound or follows an interest of its own. Propositions 1 to 5 are proved here and are elementary; they are checked by enumeration (`scripts/takeover/mixed_decision.py`) and in Lean (`lean/MixedDecision.lean`). The model is a small case of advice from a sender whose incentives are uncertain, which has a literature; no claim is made that the propositions are new. Section 7 is interpretation, and Section 8 lists what the model leaves out.*
+*Working note. It takes up the first item that* When the Refusal of Takeover Is Forced *lists as not shown (Section 7 there): a decision that mixes a common aim with a possible conflict of interests, where those who decide cannot tell which of the two they face. The model is the smallest one with both components: one proposal, and an adviser who is either sound or follows an interest of its own. Propositions 1 to 6 are proved here and are elementary; they are checked by enumeration (`scripts/takeover/mixed_decision.py`) and in Lean (`lean/MixedDecision.lean`). The model is a small case of advice from a sender whose incentives are uncertain, which has a literature; no claim is made that the propositions are new. Section 7 is interpretation, and Section 8 lists what the model leaves out.*
 
 ## 1. The question
 
@@ -86,6 +86,28 @@ What the adviser reports of itself, where a sound one and the other kind would r
 
 **What can be undone.** If the others can undo an acceptance once a private component shows, after a share s of ℓ is lost, then ℓ is replaced by sℓ in Proposition 2 and the bound on ℓ is divided by s. *(Arithmetic.)* For a decision that can be undone at once there is no bound; for one that cannot be undone the bound is that of Proposition 2.
 
+## 6a. An adviser between the two kinds
+
+The model has two kinds of adviser. Put a scale between them. Let the adviser's goal give weight a to the others' payoff and 1 − a to its own, with 0 < a ≤ 1; for two parties this is an open future of degree 2a, the adviser's chance of finding itself among those it advises (*The Three Parts of a Game*, Section 5). Its own payoff comes from one thing: after an acceptance it may *take*, gaining g > 0 at a cost ℓ > 0 to the others. Write q for the probability that it reads "good" (the a of Proposition 1) and β = −B/(1 − q) > 0 for what accepting costs the others, in expectation, when it reads "bad".
+
+**Proposition 6.** Let the others follow the recommendation.
+(a) The adviser takes exactly when a < g/(g + ℓ).
+(b) With a at or above that threshold it does not take and recommends what it reads: it is the sound adviser, and following is worth G.
+(c) With g/(g + ℓ + β) ≤ a < g/(g + ℓ) it takes, and still recommends what it reads. Following is worth G − qℓ.
+(d) Below g/(g + ℓ + β) it takes and recommends acceptance whatever it reads: it is the other kind of the model, and following is worth E₀ − ℓ.
+(e) The values are in this order, E₀ − ℓ ≤ G − qℓ ≤ G. If the adviser gains κ for each unit the others lose, g = κℓ, the threshold of soundness is κ/(1 + κ) whatever the stake, and the lower threshold κℓ/((1 + κ)ℓ + β) rises to it as the stake grows.
+
+*Proof.* Taking adds (1 − a)g − aℓ to the adviser's goal. One that does not take has a times the others' payoff as its goal. One that takes gains (1 − a)g − aℓ − aβ from an acceptance after reading "bad", and more after reading "good". The values follow by cases, and the order from B ≤ 0 and q ≤ 1. ∎ *(Proved here; Lean, `take_iff`, `mislead_iff`, `threshold_of_rate`, `between_le`, `between_ge`; script, Part 5, where the adviser's best recommendation and taking are found by trying all, on 1826 random cases with exact fractions.)*
+
+Four things follow.
+
+- **Soundness is a threshold of regard, and the threshold belongs to the decision.** It is set by how much of what is taken arrives: κ/(1 + κ). For a pure transfer it is 1/2, equal weight, which for two parties is a wholly open future. For a taking that destroys most of what it takes, little regard suffices.
+- **The threshold does not depend on the size of the stake, and the bound of Proposition 2 remains.** With π the probability that a is at or above the threshold, following is worth at least πG + (1 − π)(E₀ − ℓ) and at most πG + (1 − π)(G − qℓ). Both fall without limit in ℓ, so a decision that could take without limit is refused unless the threshold is met for certain.
+- **The model with two kinds is the case of large stakes.** The kind between, which takes and still advises truthfully, occupies a range of a that closes as the stake grows.
+- **A recommendation not to accept no longer proves soundness,** only that a is at least g/(g + ℓ + β). This costs nothing, since a recommendation not to accept is followed without risk.
+
+In the terms of *The Three Parts of a Game*: what a taking does to the others lies in their part without strategic effect, which the adviser's own incentive does not contain. Regard, or an open future, puts it there with weight a, and (a) says how much weight is enough. Where the weight cannot be known, what is left is the third way of that note, a fallback that the others hold alone, and the bound of Proposition 2 is its size.
+
 ## 7. Reading
 
 *Interpretation.*
@@ -100,17 +122,17 @@ What the adviser reports of itself, where a sound one and the other kind would r
 - **Others with knowledge of their own.** The others here know only the prior. Overseers with readings of their own could accept only when they agree with the recommendation, which lowers how often a taking succeeds and not what it takes. The joint rule of adviser and overseers, as in the weighted majority of *When the Refusal of Takeover Is Forced*, Section 3, is not worked out.
 - **An interest in either direction.** The adviser's possible interest favours acceptance, and the others know this. If it could as well favour the default, neither recommendation would prove soundness.
 - **Repetition.** One decision. Over many, a record forms, and an adviser with an interest of its own can build trust on small stakes and spend it on a large one. This is known for advice of this kind (Sobel 1985). It suggests that the bound has to be applied to each decision at its own stake, and it is not analysed here.
-- **Degrees of interest.** The adviser is of one kind or the other. An adviser that shares the common aim and also leans towards acceptance is the case of Crawford and Sobel (1982), where advice becomes coarse instead of being ignored.
+- **Degrees of interest.** Section 6a puts one scale between the two kinds, with a taking that is all or nothing. An adviser that shares the common aim and also leans towards acceptance by degrees is the case of Crawford and Sobel (1982), where advice becomes coarse instead of being ignored. Private information of the adviser about a or about κ, and others who learn about a over several decisions, are not treated.
 - **Who sets ℓ.** What a decision could take is treated as known. Estimating it is itself a judgment on which the adviser may know more.
 - **Splitting a proposal.** That the common component can be decided apart from the private one is assumed in the reading, not modelled.
 
 ## 9. For Lean
 
-In place (`lean/MixedDecision.lean`): Propositions 1 to 5 as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. Not formalised: the probability space behind the expressions (the script enumerates it), that a sound adviser does best by recommending what it reads, and the step from Lemma 3 to the hypothesis of Proposition 5.
+In place (`lean/MixedDecision.lean`): Propositions 1 to 5, and the inequalities of Proposition 6, as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. Not formalised: the probability space behind the expressions (the script enumerates it), that a sound adviser does best by recommending what it reads, and the step from Lemma 3 to the hypothesis of Proposition 5.
 
 ## Computations
 
-`scripts/takeover/mixed_decision.py`: the cases (kind of adviser, proposal, reading) enumerated with exact fractions for Propositions 1, 2 and 4; the table of Section 4; random uses of three messages for Proposition 3.
+`scripts/takeover/mixed_decision.py`: the cases (kind of adviser, proposal, reading) enumerated with exact fractions for Propositions 1, 2 and 4; the table of Section 4; random uses of three messages for Proposition 3; for Proposition 6 the adviser's best recommendation and taking by trying all.
 
 ## References
 
@@ -119,4 +141,4 @@ Entries marked † are cited from memory or from the abstract and were not read 
 - Crawford, V. P. and Sobel, J. (1982). Strategic information transmission. *Econometrica* 50, 1431–1451. †
 - Morgan, J. and Stocken, P. C. (2003). An analysis of stock recommendations. *RAND Journal of Economics* 34, 183–203. † Advice from an analyst whose incentives the readers do not know.
 - Sobel, J. (1985). A theory of credibility. *Review of Economic Studies* 52, 557–573. †
-- *When the Refusal of Takeover Is Forced* (`refusing-takeover.md`); *The Floor and the Open Question* (`the-floor-and-the-open-question.md`).
+- *When the Refusal of Takeover Is Forced* (`refusing-takeover.md`); *The Floor and the Open Question* (`the-floor-and-the-open-question.md`); *The Three Parts of a Game* (`three-parts-of-a-game.md`).

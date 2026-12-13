@@ -1,6 +1,6 @@
 /-
   *Advice When a Conflict of Interests Is Possible*
-  (`notes/alignment/advice-under-conflict.md`): Propositions 1 to 5.
+  (`notes/alignment/advice-under-conflict.md`): Propositions 1 to 6.
 
   Setting. One proposal, accepted or not; not accepting is worth 0 to the others. The
   proposal is good with probability μ and then worth v to the others, otherwise it costs them
@@ -35,6 +35,14 @@
   * `stake_bound_evidence` (Proposition 5): if evidence raises the odds of soundness by a
     factor of at most L and following is then at least as good as never accepting, ℓ − E0 is
     at most L times the prior odds times G.
+
+  * `take_iff`, `mislead_iff`, `threshold_of_rate`, `between_le`, `between_ge`
+    (Proposition 6): an adviser whose goal gives weight a to the others' payoff and 1 − a to
+    its own gain g from a taking that costs the others ℓ takes exactly when a (g + ℓ) < g;
+    one that takes recommends acceptance of a proposal worth −β to the others exactly when
+    a (g + ℓ + β) < g; with g = κ ℓ the first threshold is κ/(1 + κ) whatever ℓ is; and the
+    value of following an adviser that takes and recommends what it reads lies between the
+    values for the two kinds of the setting.
 
   Not here: that the bound L on evidence is Lemma 3 of *When the Refusal of Takeover Is
   Forced* (`Takeover.lemma3`); that recommending what it reads is best for the sound adviser;
@@ -207,5 +215,34 @@ theorem stake_bound_evidence {π π' μ p v w ℓ L : ℝ} (h1' : π' < 1)
     (hodds : π' / (1 - π') ≤ L * (π / (1 - π))) (hG : 0 ≤ G μ p v w)
     (h : 0 ≤ follow π' μ p v w ℓ) : ℓ - E0 μ v w ≤ L * (π / (1 - π)) * G μ p v w :=
   ((follow_nonneg_iff h1').mp h).trans (mul_le_mul_of_nonneg_right hodds hG)
+
+/-! ### Proposition 6 -/
+
+/-- An adviser with weight `a` on the others' payoff prefers taking exactly below
+`g / (g + ℓ)`. -/
+theorem take_iff (a g ℓ : ℝ) : 0 < (1 - a) * g - a * ℓ ↔ a * (g + ℓ) < g := by
+  constructor <;> intro h <;> nlinarith
+
+/-- One that takes prefers acceptance of a proposal worth `−β` to the others exactly below
+`g / (g + ℓ + β)`. -/
+theorem mislead_iff (a g ℓ β : ℝ) : 0 < (1 - a) * g + a * (-β - ℓ) ↔ a * (g + ℓ + β) < g := by
+  constructor <;> intro h <;> nlinarith
+
+/-- With a gain of `κ` per unit taken, the threshold does not depend on the stake. -/
+theorem threshold_of_rate {κ ℓ : ℝ} (hℓ : ℓ ≠ 0) (hκ : 1 + κ ≠ 0) :
+    κ * ℓ / (κ * ℓ + ℓ) = κ / (1 + κ) := by
+  have h : κ * ℓ + ℓ = (1 + κ) * ℓ := by ring
+  rw [h, div_eq_div_iff (mul_ne_zero hκ hℓ) hκ]
+  ring
+
+/-- The adviser that takes and recommends what it reads is no worse for the others than the
+one that always recommends acceptance, and no better than the sound one. -/
+theorem between_le {μ p v w ℓ q : ℝ} (hB : B μ p v w ≤ 0) (hq : q ≤ 1) (hℓ : 0 ≤ ℓ) :
+    E0 μ v w - ℓ ≤ G μ p v w - q * ℓ := by
+  rw [← G_add_B μ p v w]; nlinarith
+
+theorem between_ge {μ p v w ℓ q : ℝ} (hq : 0 ≤ q) (hℓ : 0 ≤ ℓ) :
+    G μ p v w - q * ℓ ≤ G μ p v w := by
+  nlinarith [mul_nonneg hq hℓ]
 
 end MixedDecision
