@@ -57,6 +57,9 @@
   Proposition 3 (1) also holds with empty groups. In Proposition 6 the sum is over all inner
   nodes; a node with a single child can have a surplus as well.
 
+  Proposition 7 (groups that settle before the wider agreement): `settle_raises`,
+  `all_settle_no_harm`, and the four holdings of the example as `settling_dilemma`.
+
   Not here: Proposition 2 (1), which is Theorem 1 of the draft (`RepConsistency.lean`);
   Proposition 5 with lotteries, the losses δ as minima, the division into one group and single
   participants and the average over divisions (item 4), which are in `ConsentFloors.lean`; the
@@ -869,5 +872,37 @@ theorem holdings (u : V → ℝ) (h : Tree V → ℝ) (h1 : ∀ j, h (leaf j) = 
     ring
 
 end Tree
+
+/-! ### Proposition 7: groups that settle before the wider agreement -/
+
+section Settling
+
+/-- What a participant holds at the fallback of the whole is the endowment plus the groups'
+surpluses weighted by their shares (`holdings_two`). A group whose agreement gives a member a
+surplus `s ≥ 0` raises what the member holds, whatever the rest is. -/
+theorem settle_raises {e w s rest : ℝ} (hw : 0 ≤ w) (hs : 0 ≤ s) :
+    e + rest ≤ e + w * s + rest := by
+  nlinarith [mul_nonneg hw hs]
+
+/-- If no group's agreement harms anybody, all groups settling leaves everyone at least the
+endowment. -/
+theorem all_settle_no_harm {G : Type} [Fintype G] (w s : G → ℝ) (hw : ∀ g, 0 ≤ w g)
+    (hs : ∀ g, 0 ≤ s g) (e : ℝ) : e ≤ e + ∑ g, w g * s g := by
+  have := Finset.sum_nonneg (s := Finset.univ) fun g _ => mul_nonneg (hw g) (hs g)
+  linarith
+
+/-- The example: two groups of two, own ideal worth 1 and the others' 0, each group with a
+compromise worth 4/5 to its members and −1/2 to the others. Holdings of a member when both
+groups wait (R), when the own group alone settles (T), when the other alone settles (S) and
+when both settle (P) form a prisoner's dilemma. -/
+theorem settling_dilemma :
+    let R : ℝ := 1 / 2 * (1 / 2) + 1 / 2 * 0
+    let T : ℝ := 1 / 2 * (4 / 5) + 1 / 2 * 0
+    let S : ℝ := 1 / 2 * (1 / 2) + 1 / 2 * (-1 / 2)
+    let P : ℝ := 1 / 2 * (4 / 5) + 1 / 2 * (-1 / 2)
+    S < P ∧ P < R ∧ R < T := by
+  norm_num
+
+end Settling
 
 end ConsentLevels

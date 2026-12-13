@@ -153,6 +153,22 @@ against e(V) + Σ_{S ⊆ V} s(S) / C(n, |S|) for the sequential variant in the w
 
 **A delegate who decides for themselves.** The groups above pass on a mandate. If instead one member of each group is drawn and takes a seat with their own preferences, this is a stratified sample. A participant is then the last one left with probability (1/n_G) times the chance of the group's seat, so the benchmark of the CORE paper (Proposition 5 there) is kept exactly when a seat's chance is proportional to the size of its group, in particular for groups of equal size. Everything else is as in the paper's Section 13.1: those not drawn stand where removed participants stand. *(The first statement proved here in one line; the rest cited.)*
 
+## 5a. Groups that settle before the wider agreement
+
+Does a group gain by settling among its members before the whole agrees? Call what a participant *holds* the value of the fallback F of the second stage: it is what the participant has if the whole does not agree, and the least that any agreement of the whole gives.
+
+**Proposition 7.**
+1. *Settling raises what the members hold.* If a group adopts a lottery that all its members weakly prefer to its random ballot, every member holds at least as much as if the group had waited, whatever the other groups do: by Proposition 4 the difference is (n_G / n) s_i(G) ≥ 0.
+2. *No agreement of the whole is lost for good.* Whatever the groups have adopted, some lottery that every participant weakly prefers to F is Pareto optimal. Settling moves the point from which the whole bargains and leaves in place what the whole can reach.
+3. *All groups settling can leave everyone below the endowment.* Four participants in two groups of two; one's own ideal is worth 1 and the others' ideals 0; each group has a compromise worth 4/5 to its two members and −1/2 to the other two. A member holds 1/4 if both groups wait, 2/5 if the own group alone settles, 0 if the other alone does, and 3/20 if both do. In what they hold the groups are in a prisoner's dilemma.
+4. *When this cannot happen.* If no group can harm an outsider at one step, all groups settling leaves every participant at least the endowment e_i(V). So the criterion of Proposition 5, item 3, decides here too.
+
+*Proof.* 1 and 4 are read off Proposition 4. 2: the lotteries that all weakly prefer to F form a closed bounded set that contains F, and one that maximises the sum of the utilities over it is Pareto optimal. 3 by computing the four fallbacks. ∎ *(Proved here; Lean, `settle_raises`, `all_settle_no_harm` and `settling_dilemma`, for the inequalities and the four numbers; `scripts/core/settling_early.py`, with the example in exact fractions, item 1 on 300 random instances, and outcomes on a line: with loss equal to distance nobody is below the endowment in 400 cases, with squared distance somebody is in 133 and everybody in 1, by at most 0.035 of the squared range.)*
+
+So a group gains by settling early in the one sense that does not depend on how the whole bargains: its members hold more. What they end with depends on which agreement the whole then chooses, and this note leaves that open. In the example, once both groups have settled, the random ballot of the whole is still accepted by all and has the largest total, so the whole can undo the loss; but the most a single participant can end with has risen from 1/4 to 11/20, because everyone else now holds less. Settling early does not destroy value if the whole agrees. It lowers what everyone holds while that agreement is outstanding, and widens what the agreement has to decide.
+
+This is the dilemma of this project's other notes one level up: the groups are the players, to settle is to defect, and the gain from waiting lies in what the others' choices do to a group, not in what its own choice does. A hierarchy in which groups pass on mandates and do not settle (Section 4, first consequence of Proposition 4) is the profile in which both cooperate. It is not at rest unless no group can harm an outsider, or the whole agrees soon enough that holdings do not matter.
+
 ## 6. Reading
 
 *(Interpretation.)*
@@ -168,7 +184,7 @@ The difference to majority is in kind. A majority of majorities can be a minorit
 
 ## 7. What is not shown
 
-- Whether a group gains by settling early. A group's members compare what they hold with and without their agreement given what the whole will do afterwards; this is a question about bargaining at the second stage and is not treated.
+- What a group ends with after settling early. Section 5a answers the question for what its members hold. What they end with depends on the rule by which the whole chooses among the agreements open to it, and no such rule is fixed here.
 - The second stage as the sequential variant among the groups, with a group's seats removed one at a time.
 - The floor against rational others for three or more levels, beyond the one direction stated in Section 5.
 - Delegation by passing a seat to a person of one's choice (CORE paper, Section 13.2), where the composition of the body may drift.
@@ -176,11 +192,11 @@ The difference to majority is in kind. A majority of majorities can be a minorit
 
 ## 8. For Lean
 
-Propositions 1 to 6 are checked in `lean/ConsentLevels.lean`, on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
+Propositions 1 to 6, and the inequalities and the example of Proposition 7, are checked in `lean/ConsentLevels.lean`, on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
 
 ## Computations
 
-`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once.
+`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once. `scripts/core/settling_early.py`: Proposition 7.
 
 ## References
 
