@@ -2,3 +2,4 @@
 *.patch
 __pycache__/
 papers/drafts/*.pdf
+.claude/
