@@ -79,7 +79,7 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 - **T2.** The table of conflicts has every row placed. Mongin's conflict under the strong Pareto condition is of two kinds: at level 1, by eleven acts, where the members order a pair of consequences oppositely, and without any conflict on finitely many acts where they order all consequences alike, the impossibility resting there on Savage's divisibility postulate. One case in between is settled only in an example: a member indifferent between two consequences that another orders.
 - **T5.** The remaining computation on small cases of how manipulable each fallback is.
 - **T7.** The first step: the existing measures compared on common examples.
-- **Lean.** The tables on blocs of *When the Refusal of Takeover Is Forced* could be checked as decidable statements.
+- **Lean.** The tables on blocs of *When the Refusal of Takeover Is Forced* are checked in whole numbers (`lean/BlocsTables.lean`). What remains is the identity between the binomial formula they are checked against and the chance defined over all votes, for all sizes.
 
 ### Longer, or open-ended
 
