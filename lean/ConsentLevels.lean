@@ -57,6 +57,9 @@
   Proposition 3 (1) also holds with empty groups. In Proposition 6 the sum is over all inner
   nodes; a node with a single child can have a surplus as well.
 
+  Proposition 8 (1), the second stage as the sequential variant among seats:
+  `seats_decomposition`, from `CoreDraw.holdings_decomposition`, with sets of seats as stages.
+
   Proposition 7 (groups that settle before the wider agreement): `settle_raises`,
   `all_settle_no_harm`, and the four holdings of the example as `settling_dilemma`.
 
@@ -872,6 +875,34 @@ theorem holdings (u : V → ℝ) (h : Tree V → ℝ) (h1 : ∀ j, h (leaf j) = 
     ring
 
 end Tree
+
+/-! ### Proposition 8: the second stage as the sequential variant among seats -/
+
+section Seats
+
+open CoreDraw (avg surplusSum holdings_decomposition)
+
+variable {V G : Type} [Fintype V] [Fintype G] [DecidableEq G] [DecidableEq V]
+
+/-- **Proposition 8 (1).** Let every participant hold a seat, let `h S` be the value of the
+process when the seats in `S` are left, and let a single seat `j` be worth the result `hG (g j)`
+of its group. Then the value at the start is the fallback of the second stage, the groups'
+results mixed by their shares, plus the surpluses of the sets of seats of two or more over
+their calls, each divided by the number of sets of its size. -/
+theorem seats_decomposition [Nonempty V] (g : V → G) (hG : G → ℝ) (h : Finset V → ℝ)
+    (h1 : ∀ j, h {j} = hG (g j)) :
+    h univ = ∑ c, share g c * hG c + surplusSum h univ := by
+  rw [holdings_decomposition (fun j => hG (g j)) h h1 univ univ_nonempty, avg_groups g]
+  congr 1
+  refine sum_congr rfl fun c _ => ?_
+  rw [share_mul_avg]
+  have : ∑ j ∈ members g c, hG (g j) = ((members g c).card : ℝ) * hG c := by
+    rw [sum_congr rfl (fun j hj => by
+      have : g j = c := by simpa [members] using hj
+      rw [this]), sum_const, nsmul_eq_mul]
+  rw [this]; unfold share; ring
+
+end Seats
 
 /-! ### Proposition 7: groups that settle before the wider agreement -/
 

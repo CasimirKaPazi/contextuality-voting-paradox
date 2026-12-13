@@ -169,6 +169,29 @@ So a group gains by settling early in the one sense that does not depend on how 
 
 This is the dilemma of this project's other notes one level up: the groups are the players, to settle is to defect, and the gain from waiting lies in what the others' choices do to a group, not in what its own choice does. A hierarchy in which groups pass on mandates and do not settle (Section 4, first consequence of Proposition 4) is the profile in which both cooperate. It is not at rest unless no group can harm an outsider, or the whole agrees soon enough that holdings do not matter.
 
+## 5b. The second stage as the sequential variant
+
+In Section 4 the whole either agrees or falls back at once. Let the second stage instead be CORE's sequential variant among the groups. Every group G has adopted a lottery L_G and holds a seat for each member. A call removes one seat, drawn uniformly among those left; a group without seats is out of the deliberation, and its members keep their stake. When only one group has seats left, its lottery is enacted. At a state k, the numbers k_G of seats left, the groups present may agree on a lottery, and a group accepts what all its members accept. The last seat is a uniformly drawn one, so if nobody agrees the result is the fallback F of Section 4.
+
+For a behaviour of the groups, write s(k) for the surplus of the state k over its call, as in *CORE and the Formal Results*, Section 3a.
+
+**Proposition 8.**
+1. *Holdings.* For every participant i, the value at the start is
+
+  e_i(V) + Σ_G (n_G / n) s_i(G) + Σ_k P(k) s_i(k),  P(k) = Π_G C(n_G, k_G) / C(n, |k|),
+
+  the last sum over the states with two or more groups present. P(k) is the probability that the removals pass through k. With an agreement only at the start this is Proposition 4, and with groups of one it is the decomposition of holdings of CORE's sequential variant.
+2. *Being represented.* With m seats left, a participant's group is without a seat with probability C(n − n_G, m) / C(n, m). In the sequential variant of the whole a participant has been removed by then with probability (n − m)/n, which is larger for every group of two or more.
+3. *On a line, nothing depends on the hierarchy.* Let the outcomes be points on a line with loss proportional to distance and every peak an outcome. Whatever the groups adopt at the first stage and at the later states, as long as every agreement is one its members weakly prefer to their fallback, an agreement at the start that is efficient gives every participant the value of the mean of all peaks. This is what the one-shot variant and the sequential variant of the whole give (*CORE and the Formal Results*, Section 3d).
+
+*Proof.* 1. Unfold the value at a state into its surplus and its call, and the call into the states one seat fewer, down to the states with one group present. A state k is passed with the probability that a uniformly drawn set of |k| seats has k_G seats of each group. The states with one group present contribute the lottery of the group of the last seat, which is F, and F is the first two terms by Proposition 4. 2. The probability that m uniformly drawn seats avoid a group of n_G. 3. By induction the call at every state is a lottery inside the interval of the peaks of the members of the groups present, with mean the mean of the groups' means weighted by their seats: a group's lottery has the mean of its members' peaks by the proposition cited, and removing a seat uniformly averages the weighted means to the weighted mean. The argument of that proposition then applies at every state. At the start the weighted mean is the mean of all peaks and everyone is a member. ∎
+
+*(Proved here. Lean, `seats_decomposition`, for item 1 in the form with sets of seats: the value at the start is the groups' results mixed by their shares plus the surpluses of the sets of seats of two or more, each divided by the number of sets of its size; the count that turns this into P(k) is not formalised. Computed, `scripts/core/seats_sequential.py`: item 1 on 60 random instances with random agreements, item 3 on 40.)*
+
+So delegation with seats is CORE's sequential variant with fewer stages at which a participant has no voice: a participant is heard as long as any seat of the group is left. For a group of 3 among 9, with 4 seats left the group is absent with probability 0.12, against 0.56 for a single participant. What is given up is inside the group, where a member is bound to what the group has adopted.
+
+For the question of Section 5a, what a group ends with after settling early: on a line with loss proportional to distance, the same as without. In general the sequential variant fixes the fallbacks and not which agreements are reached at the states, so the question remains one of selection, as it is in the CORE paper for the variant of the whole. Whether settling still raises what the members hold, now the value of a call at the start, is not shown: the surpluses of the later states depend on what the group has adopted.
+
 ## 6. Reading
 
 *(Interpretation.)*
@@ -185,18 +208,18 @@ The difference to majority is in kind. A majority of majorities can be a minorit
 ## 7. What is not shown
 
 - What a group ends with after settling early. Section 5a answers the question for what its members hold. What they end with depends on the rule by which the whole chooses among the agreements open to it, and no such rule is fixed here.
-- The second stage as the sequential variant among the groups, with a group's seats removed one at a time.
+- For the second stage as the sequential variant (Section 5b): the floor against rational others, which as in the variant of the whole is a linear program over the states; and whether settling early raises the value of a call at the start.
 - The floor against rational others for three or more levels, beyond the one direction stated in Section 5.
 - Delegation by passing a seat to a person of one's choice (CORE paper, Section 13.2), where the composition of the body may drift.
 - The lottery rules without the support condition in general (open problem 1 of *Representative Consistency with Lotteries*). Proposition 2, item 2, is one case of it.
 
 ## 8. For Lean
 
-Propositions 1 to 6, and the inequalities and the example of Proposition 7, are checked in `lean/ConsentLevels.lean`, on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
+Propositions 1 to 6, the inequalities and the example of Proposition 7, and item 1 of Proposition 8 in the form with sets of seats, are checked in `lean/ConsentLevels.lean`, on the profiles and two-stage procedure of `lean/RepConsistency.lean` and the averages of `lean/CoreDraw.lean`. Proposition 2, item 1, is Theorem 1 of the draft. In Proposition 5 the losses δ are given numbers there; Proposition 5 with lotteries and the losses as minima is in `lean/ConsentFloors.lean`. That accepting does not help a participant (the "no more" of items 1 and 2 beyond the refusal) is not formalised.
 
 ## Computations
 
-`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once. `scripts/core/settling_early.py`: Proposition 7.
+`scripts/core/consent_levels.py`: part 1, unanimity with a default under every partition of up to six voters, and the exhaustive search behind Proposition 1; part 2, lotteries as default, exactly; part 3, mandates and decisions for all choice functions; part 4, the identity of Proposition 4, the floor of Proposition 5 against a linear program, the average over divisions, the line with distance and squared distance, and groups counted once. `scripts/core/settling_early.py`: Proposition 7. `scripts/core/seats_sequential.py`: Proposition 8.
 
 ## References
 
