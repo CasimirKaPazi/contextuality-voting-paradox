@@ -1,5 +1,6 @@
 /-
-  *Probabilistic Models of a Loop* (`notes/loop-models.md`).
+  *Runs, Models and Grounds of a Loop* (`notes/runs-models-grounds.md`), Section 4,
+  Proposition 5 and Theorem 6.
 
   Setting. One finite value set `V` for all variables. A model of a loop of n contexts is a
   family `e i : V → V → ℝ` of distributions on consecutive pairs. A path is a function

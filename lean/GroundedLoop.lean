@@ -1,5 +1,6 @@
 /-
-  *A Loop with a Ground at a Random Depth* (`notes/grounded-loop.md`).
+  *Runs, Models and Grounds of a Loop* (`notes/runs-models-grounds.md`), Section 6,
+  Theorem 10.
 
   Setting. A finite value set `V`, a channel `K : V → V → ℝ` (non-negative, rows summing to
   one), the monodromy of a loop with probabilities; a lottery `g`, the ground; and a number ε.

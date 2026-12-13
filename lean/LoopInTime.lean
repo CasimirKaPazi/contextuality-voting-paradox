@@ -8,7 +8,8 @@ public import LoopsInSystems
 /-!
 # A loop placed in time
 
-The statements of the working note *A Loop Placed in Time* (`notes/loop-in-time.md`).
+The statements of Sections 1 to 3 of the working note *Runs, Models and Grounds of a Loop*
+(`notes/runs-models-grounds.md`).
 
 A loop of contexts enters through its monodromy `M : V → V → Prop`, as in `LoopsInSystems.lean`.
 A *run* is a sequence of values in which each is allowed by `M` after the one before: the loop

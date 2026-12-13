@@ -4,7 +4,7 @@ A program answers outright by a lottery g with probability eps and otherwise
 goes once around a loop with channel K and asks again.  The law x of its
 answer solves  x = eps g + (1 - eps) x K.
 
-Checked here (see notes/grounded-loop.md):
+Checked here (see notes/runs-models-grounds.md, Section 6):
 
 1.  The solution is  sum_t eps (1 - eps)^t g K^t,  a lottery, and the answers
     given within k rounds have total probability 1 - (1 - eps)^k.

@@ -1,5 +1,6 @@
 /-
-  *The Ground of a Loop* (`notes/loop-ground.md`): two programs that answer what the other
+  *Runs, Models and Grounds of a Loop* (`notes/runs-models-grounds.md`), Sections 5 and 7,
+  Propositions 7 to 9 and 12: two programs that answer what the other
   does to them, followed by nested runs with a bound.
 
   Setting. A program is known through its response `r : V → V`, the answer it gives to what

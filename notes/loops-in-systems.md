@@ -94,7 +94,7 @@ Let a group G act on V, let the action be free, and let the monodromy be the sin
 
 *Proof.* The step of a row r is the row h·r, taken at every input. If h^k·r = r, then h^k fixes a value and is the identity, since the action is free. ∎
 
-The rows r, h·r, h²·r, … are the levels of a hierarchy (read one after another they are a process, *A Loop Placed in Time*; with two programs that each run the other one level down, *The Ground of a Loop*): each is the previous one seen through one more turn of the loop. The hierarchy is the cover of the loop, laid out in the system. It closes after k levels exactly when the loop has a section on the k-fold cover (Proposition 2 there), and never when the holonomy has infinite order. *(The proposition is proved; the direction used is in Lean, `row_orbit`. That hierarchies of truth predicates are of this kind is a reading: there each level speaks about the one below and no level about itself, which is the loop unrolled into a line, where sections exist.)*
+The rows r, h·r, h²·r, … are the levels of a hierarchy (read one after another they are a process, and two programs that each run the other one level down both claim the upper one: *Runs, Models and Grounds of a Loop*, Propositions 2 and 9): each is the previous one seen through one more turn of the loop. The hierarchy is the cover of the loop, laid out in the system. It closes after k levels exactly when the loop has a section on the k-fold cover (Proposition 2 there), and never when the holonomy has infinite order. *(The proposition is proved; the direction used is in Lean, `row_orbit`. That hierarchies of truth predicates are of this kind is a reading: there each level speaks about the one below and no level about itself, which is the loop unrolled into a line, where sections exist.)*
 
 ## 7. What is needed, and what the statement does not cover
 
@@ -107,7 +107,7 @@ Each assumption of Theorem 1 is needed.
 The statement has four limits.
 
 - It concerns single loops and their monodromy. Scenarios whose contexts do not form a loop, as in Arrow's theorem, are not covered; whether they reduce to loops is open question 2 of *Loops of Relations*.
-- It is possibilistic. For probabilistic models of a single loop see *Probabilistic Models of a Loop*: the noncontextual fraction is the largest probability with which a run returns, and the counterpart of Theorem 1 is given there as a reading.
+- It is possibilistic. For probabilistic models of a single loop see *Runs, Models and Grounds of a Loop*, Sections 4 and 6: the noncontextual fraction is the largest probability with which a run returns, and a program that draws at random and goes around the loop on its own diagonal answers with at most that probability.
 - In Theorem 3 of *Walls and Strategy* the diagonal is the smaller part. That a procedure without a dictator leaves some participant without a dominant strategy is Gibbard's theorem. For three alternatives it is itself a statement about loops, though not about a single one, and Section 9 joins it to the diagonal. For more alternatives and for game forms in general it is not derived here.
 - It gives the direction from a diagonal argument to a loop for arguments of this form only. That every undecidability result is of this form is not claimed.
 
