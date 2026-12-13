@@ -24,11 +24,17 @@ Checked here:
     part, for any utilities) and under plurality with three sides of which
     any two outnumber the third (the shares of the three parts, for opposed,
     cyclic and agreeing preferences).
+4.  Floors: what a side can secure with a lottery over its own choices is at
+    least the least value of its nonstrategic part; under the random ballot
+    it exceeds it by the side's share times (best - mean utility) and equals
+    share * best + (1 - share) * worst; under plurality with three sides it
+    is the side's worst outcome.
 
-Needs numpy.
+Needs numpy and scipy.
 """
 import itertools
 import numpy as np
+from scipy.optimize import linprog
 
 
 def parts(us):
@@ -63,6 +69,17 @@ def shares(us):
     N, P, H, _ = parts(cen)
     tot = size(N) + size(P) + size(H)
     return size(N) / tot, size(P) / tot, size(H) / tot, abs(size(cen) - tot)
+
+
+def security(u, m):
+    """What player m can secure with a lottery over her own choices."""
+    A = np.moveaxis(u, m, 0)
+    h = A.shape[0]
+    A = A.reshape(h, -1)
+    c = np.zeros(h + 1); c[-1] = -1
+    res = linprog(c, A_ub=np.hstack([-A.T, np.ones((A.shape[1], 1))]), b_ub=np.zeros(A.shape[1]),
+                  A_eq=[np.append(np.ones(h), 0)], b_eq=[1], bounds=[(0, None)] * h + [(None, None)])
+    return -res.fun
 
 
 def main():
@@ -171,6 +188,34 @@ def main():
     print("   two sides of 60 and 40 per cent, two options, plurality: of the smaller side's payoff,")
     print("     nonstrategic %.2f, potential %.2f, harmonic %.2f" % (((N[1] - us[1].mean()) ** 2).sum() / tot, (P[1] ** 2).sum() / tot, (H[1] ** 2).sum() / tot))
     ok &= (P[1] ** 2).sum() + (H[1] ** 2).sum() < 1e-12
+    # 4. floors
+    print("4. floors (what a side secures) against the least value of its nonstrategic part:")
+    worst_ge = worst_rb = worst_pl = 0.0
+    for _ in range(60):
+        k = 3
+        U = rng.random((3, k)); ww = rng.dirichlet(np.ones(3) * 4)
+        while ww.max() >= 0.5:
+            ww = rng.dirichlet(np.ones(3) * 4)
+        for rule in ('ballot', 'plurality'):
+            us = vote_game(U, rule, ww)
+            N = parts(us)[0]
+            for m in range(3):
+                sec = security(us[m], m)
+                worst_ge = max(worst_ge, N[m].min() - sec)
+                if rule == 'ballot':
+                    worst_rb = max(worst_rb, abs(sec - (ww[m] * U[m].max() + (1 - ww[m]) * U[m].min())),
+                                   abs(sec - N[m].min() - ww[m] * (U[m].max() - U[m].mean())))
+                else:
+                    worst_pl = max(worst_pl, abs(sec - U[m].min()), abs(N[m].min() - U[m].min()))
+    print("   60 random cases of three sides, none a majority: floor >= least nonstrategic value (largest violation %.1e);" % max(worst_ge, 0))
+    print("   random ballot: floor = share * best + (1 - share) * worst = least nonstrategic value + share * (best - mean), error %.1e;" % worst_rb)
+    print("   plurality: floor = least nonstrategic value = the side's worst outcome, error %.1e" % worst_pl)
+    ok &= worst_ge < 1e-8 and worst_rb < 1e-8 and worst_pl < 1e-8
+    for rule in ('ballot', 'plurality'):
+        us = vote_game(cases['cyclic (a>b>c, b>c>a, c>a>b)'], rule, w)
+        N = parts(us)[0]
+        print("   cyclic preferences, %s: floors %s, least nonstrategic values %s"
+              % (rule, np.round([security(us[m], m) for m in range(3)], 3), np.round([N[m].min() for m in range(3)], 3)))
     print("all checks passed" if ok else "A CHECK FAILED")
 
 
