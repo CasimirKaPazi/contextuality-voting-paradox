@@ -41,6 +41,9 @@ Results, by their names here:
 * `row_orbit` (Proposition 6, one direction): with single moves of a group acting freely, the
   rows reached from one row by stepping return to it exactly after multiples of the order of
   the holonomy.
+* `invariant_circle`, `no_invariant_lottery_line`, `window_moved` (Proposition 11): the uniform
+  lottery is the only one fixed by a step on a circle of m places; on the line none is, and the
+  uniform lottery on a window of N places is moved at two places by 1 / N.
 * `selfDiverges`, `no_universal_total`, `halting_from_liar`: the same for the partial recursive
   functions of Mathlib: the staircase loop gives a program that diverges on itself and excludes
   a computable enumeration of the total computable functions; the Liar loop gives the
@@ -295,6 +298,55 @@ theorem row_orbit [Nonempty A] (hfree : ∀ (g : G) (v : V), g • v = v → g =
     rw [orderOf_dvd_iff_pow_eq_one.mp hk, one_smul]
 
 end Orbit
+
+/-! ## Lotteries fixed by a step: on a circle and on the line -/
+
+section Invariant
+
+/-- On a circle of `m` places, a weighting that one step leaves in place gives every place the
+same weight: the uniform lottery is the only lottery fixed by the step. -/
+theorem invariant_circle (m : ℕ) [NeZero m] (p : ZMod m → ℝ) (h : ∀ x, p (x + 1) = p x)
+    (x : ZMod m) : p x = p 0 := by
+  have hn : ∀ n : ℕ, p (n : ZMod m) = p 0 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Nat.cast_succ, h, ih]
+  rw [← ZMod.natCast_zmod_val x]
+  exact hn x.val
+
+/-- On the line a weighting that one step leaves in place is constant as well. -/
+theorem invariant_line (p : ℤ → ℝ) (h : ∀ x, p (x + 1) = p x) (x : ℤ) : p x = p 0 := by
+  induction x using Int.induction_on with
+  | zero => rfl
+  | succ n ih => rw [h, ih]
+  | pred n ih =>
+    have := h (-(n : ℤ) - 1)
+    rw [sub_add_cancel] at this
+    rw [← this, ih]
+
+/-- So on the line no lottery is fixed by the step: constant weights do not add up to one. -/
+theorem no_invariant_lottery_line :
+    ¬ ∃ p : ℤ → ℝ, HasSum p 1 ∧ ∀ x, p (x + 1) = p x := by
+  rintro ⟨p, hsum, h⟩
+  have hconst : p = fun _ => p 0 := funext (invariant_line p h)
+  have h0 : p 0 = 0 := by
+    have hs : Summable (fun _ : ℤ => p 0) := hconst ▸ hsum.summable
+    exact (summable_const_iff (p 0)).1 hs
+  rw [hconst, h0] at hsum
+  exact one_ne_zero (hsum.unique hasSum_zero)
+
+/-- The uniform lottery on a window of `N` consecutive places is moved by one step at two
+places only, by `1 / N` at each: it is fixed up to `2 / N`. -/
+theorem window_moved (N : ℕ) (x : ℤ) :
+    (if 0 ≤ x - 1 ∧ x - 1 < N then (1 : ℝ) / N else 0) - (if 0 ≤ x ∧ x < N then (1 : ℝ) / N else 0)
+      = if x = N then (1 : ℝ) / N else if x = 0 then -(1 : ℝ) / N else 0 := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  have hN' : (0 : ℤ) < N := by exact_mod_cast hN
+  split_ifs <;> first | (exfalso; omega) | ring
+
+end Invariant
 
 /-! ## The partial recursive functions -/
 
