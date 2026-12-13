@@ -94,7 +94,7 @@ Let a group G act on V, let the action be free, and let the monodromy be the sin
 
 *Proof.* The step of a row r is the row h·r, taken at every input. If h^k·r = r, then h^k fixes a value and is the identity, since the action is free. ∎
 
-The rows r, h·r, h²·r, … are the levels of a hierarchy: each is the previous one seen through one more turn of the loop. The hierarchy is the cover of the loop, laid out in the system. It closes after k levels exactly when the loop has a section on the k-fold cover (Proposition 2 there), and never when the holonomy has infinite order. *(The proposition is proved; the direction used is in Lean, `row_orbit`. That hierarchies of truth predicates are of this kind is a reading: there each level speaks about the one below and no level about itself, which is the loop unrolled into a line, where sections exist.)*
+The rows r, h·r, h²·r, … are the levels of a hierarchy (read one after another they are a process, *A Loop Placed in Time*): each is the previous one seen through one more turn of the loop. The hierarchy is the cover of the loop, laid out in the system. It closes after k levels exactly when the loop has a section on the k-fold cover (Proposition 2 there), and never when the holonomy has infinite order. *(The proposition is proved; the direction used is in Lean, `row_orbit`. That hierarchies of truth predicates are of this kind is a reading: there each level speaks about the one below and no level about itself, which is the loop unrolled into a line, where sections exist.)*
 
 ## 7. What is needed, and what the statement does not cover
 
