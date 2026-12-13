@@ -1,6 +1,6 @@
 # The Three Parts of a Game
 
-*Working note for key question 3 of the alignment roadmap and thread T7, and for the division into three cases (a common aim, opposed positions, a mixture) that the overview names as the next thing to work out. It takes the first step proposed in* Outside Work and Possible Lean Targets, *Section 2.7: the decomposition of a game into a potential part, a harmonic part and a part without strategic effect (Candogan, Menache, Ozdaglar and Parrilo 2011, read for the definitions, formula (31) and Theorem 5.4) is computed for games that occur in the notes. The result corrects the reading with which that section starts. The harmonic part is not "the conflict" and the potential part is not "the common interest": the prisoner's dilemma has no harmonic part at all. Each of the three parts does correspond to something this project already has. Propositions 1 to 5 are proved here; 1 and 2 are checked in Lean as far as stated (`lean/GameParts.lean`), all by computation (`scripts/strategy/game_parts.py`). Section 4 is interpretation.*
+*Working note for key question 3 of the alignment roadmap and thread T7, and for the division into three cases (a common aim, opposed positions, a mixture) that the overview names as the next thing to work out. It takes the first step proposed in* Outside Work and Possible Lean Targets, *Section 2.7: the decomposition of a game into a potential part, a harmonic part and a part without strategic effect (Candogan, Menache, Ozdaglar and Parrilo 2011, read for the definitions, formula (31) and Theorem 5.4) is computed for games that occur in the notes. The result corrects the reading with which that section starts. The harmonic part is not "the conflict" and the potential part is not "the common interest": the prisoner's dilemma has no harmonic part at all. Each of the three parts does correspond to something this project already has. Propositions 1 to 6 are proved here; 1, 2 and 6 are checked in Lean as far as stated (`lean/GameParts.lean`), all by computation (`scripts/strategy/game_parts.py`). Sections 4 and 5 are interpretation where marked.*
 
 ## 1. The decomposition
 
@@ -69,13 +69,38 @@ The three cases of the overview are then not the three parts. A common aim is a 
 
 For thread T7 this suggests two numbers and not one: the share of the harmonic part, which says how far a procedure fails to settle and needs lotteries, and the weight of the part without strategic effect against the potential part, which says how much there is to gain by agreement and how much a participant can lose without having a say.
 
-## 5. What is not shown
+## 5. An open future, regard and consent
+
+The overview's first case is that of participants who do not yet know their positions. Give this a degree. Let the positions be drawn afresh, uniformly, with probability θ after the choices are made. Each participant is then paid (1 − θ) times her own payoff plus θ times the mean payoff of all. With two participants this is the same as each giving the other's payoff the weight θ/2, the regard of *Cooperation and Regard*, Section 3.2, returned in kind.
+
+**Proposition 6 (an open future).**
+(a) The harmonic part of the game with openness θ is (1 − θ) times the harmonic part of the game. At θ = 1 there is none: everyone is paid the mean, the game has the mean as its potential, and a profile that maximises the total is at rest.
+(b) What changes in a participant's incentive is this: to her own gain from a change of her choice, the game adds θ/n times the change that her choice makes to the payoffs of the others, and takes away the same fraction of her own. The change her choice makes to another's payoff contains that other's part without strategic effect, which before entered nobody's incentive.
+(c) In the prisoner's dilemma, mutual cooperation is at rest exactly when θ ≥ 2(T − R)/(T − S). At θ = 1 this is 2R ≥ T + S: the condition under which two sides of equal size accept cooperation for certain in place of the random ballot (*When the Refusal of Takeover Is Forced*, Proposition 8 (3)).
+*(Proved: (a) because the decomposition is linear and a game in which all are paid the same function is a potential game; (b) by writing out the payoff; (c) by comparing R with (1 − θ)T + θ(T + S)/2. Lean, `harmonic_scales`, `regard_cooperate_iff`, `veil_iff`, for the algebra of (a) at one profile and for (c). Computed on 60 random games and 2000 random dilemmas. With plurality among three sides and cyclic preferences the squared size of the harmonic part falls as (1 − θ)²: 1, 0.56, 0.25, 0.06, 0.)*
+
+That the two conditions in (c) agree is no accident. The random ballot is the lottery over who decides; to be paid by it is to not know one's position. Accepting an agreement in place of the random ballot is preferring it to the veil.
+
+*(Interpretation.)* So there are three ways in which the part without strategic effect, which play cannot see, comes to count:
+
+| | what it does | what it needs |
+|---|---|---|
+| an open future | puts what a participant's choice does to others into her own incentive, because she may be one of them | that positions are in fact not yet known |
+| regard | the same, because she gives their payoff weight | that the weight is returned (one-sided it hands the goal over) |
+| consent | exchanges it: each gives up something of her own for something only the others control | a fallback that each can hold alone, the floor |
+
+The first two change the game; the harmonic part shrinks in proportion and is gone when positions are wholly open or regard is equal. The third leaves the game as it is and works where positions are known and nobody regards anybody, which is the case the project argues from. This places the three cases of the overview on one scale, the openness θ: a common aim at θ = 1, the mixture between, and at θ = 0 opposed positions, where what is left is the floor and what consent can add to it.
+
+For the mixed case with private information, key question 3 of the alignment roadmap, this suggests what is uncertain: not only whether an adviser is sound, but how open its own future is. An adviser who may yet find itself among those it advises has, to that degree, their aim. The model of *Advice When a Conflict of Interests Is Possible* has the two ends, a sound adviser and one whose interest is fixed; the scale between is not worked out here.
+
+## 6. What is not shown
 
 - The readings of Section 4 are not theorems. A first form of the reading of floors, as a bound on the part without strategic effect, was wrong and is replaced by Proposition 5: the floor is the least value of that part plus what the own choice safely adds. The rational floor of CORE, which holds against others who act rationally and so against fewer profiles, is not placed.
 - The decomposition depends on the scale of each participant's utilities and treats them as comparable in size.
 - Only small games are computed. The voting games are among sides that each name one option; games among many voters with ballots, and the dilemma put to a vote as a game among the members, are not.
 - What learning does in each part (the second group of outside results in Section 2.7) is not taken up; for the game of margins it is the convergence question of key question 1 of the main roadmap.
-- Lean has the properties of the two games of Proposition 1 and the potential of Proposition 2, not the decomposition theorem.
+- Lean has the properties of the two games of Proposition 1, the potential of Proposition 2 and the algebra of Proposition 6, not the decomposition theorem.
+- In Section 5 the positions are drawn uniformly. With sides of unequal size and positions drawn by size, the counterpart of Proposition 6 (c) for the threshold (R − S)/(T − S) of the dilemma put to a vote was not worked out.
 
 ## References
 

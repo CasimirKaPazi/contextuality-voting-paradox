@@ -20,6 +20,14 @@
     own choice plus a term that depends on the others' alone (as under the random ballot) has
     the sum of the own terms as a potential.
 
+  * `regard_cooperate_iff`: in the prisoner's dilemma with weight θ on the mean payoff of the
+    two, cooperating against a cooperator is at least as good as defecting exactly when
+    θ (T − S) ≥ 2 (T − R). `veil_iff`: at θ = 1 this is 2R ≥ T + S.
+  * `harmonic_scales`: if the gains of all unilateral changes add up to zero in a game, they
+    still do after every payoff is multiplied by a constant; and adding to every player the
+    same payoff adds, at each profile, gains that are differences of one function. Stated for
+    the sums at one profile of a game of two players.
+
   Not here: the decomposition of games in general and its uniqueness (Candogan, Menache,
   Ozdaglar and Parrilo 2011), from which it follows that these are the potential and the
   harmonic part; the note cites it and checks it by computation.
@@ -108,5 +116,26 @@ theorem separable_potential {A B : Type*} (f : A → ℝ) (g : B → ℝ) (e₁ 
     ((f a' + e₁ b) - (f a + e₁ b) = (f a' + g b) - (f a + g b)) ∧
       ((g b' + e₂ a) - (g b + e₂ a) = (f a + g b') - (f a + g b)) := by
   constructor <;> ring
+
+/-- The prisoner's dilemma with weight θ on the mean payoff: cooperating against a cooperator
+pays `R`, defecting pays `(1 − θ) T + θ (T + S)/2`. -/
+theorem regard_cooperate_iff (T R S θ : ℝ) :
+    (1 - θ) * T + θ * ((T + S) / 2) ≤ R ↔ 2 * (T - R) ≤ θ * (T - S) := by
+  constructor <;> intro h <;> nlinarith
+
+theorem veil_iff (T R S : ℝ) :
+    (1 - 1) * T + 1 * ((T + S) / 2) ≤ R ↔ T + S ≤ 2 * R := by
+  constructor <;> intro h <;> linarith
+
+/-- Scaling keeps the harmonic condition, and a common payoff contributes only differences of
+one function. For two players at one profile. -/
+theorem harmonic_scales {A B : Type*} [Fintype A] [Fintype B] (u₁ u₂ : A → B → ℝ) (a : A) (b : B)
+    (k : ℝ) (h : (∑ a', (u₁ a b - u₁ a' b)) + ∑ b', (u₂ a b - u₂ a b') = 0) :
+    (∑ a', (k * u₁ a b - k * u₁ a' b)) + ∑ b', (k * u₂ a b - k * u₂ a b') = 0 := by
+  have h1 : ∑ a', (k * u₁ a b - k * u₁ a' b) = k * ∑ a', (u₁ a b - u₁ a' b) := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+  have h2 : ∑ b', (k * u₂ a b - k * u₂ a b') = k * ∑ b', (u₂ a b - u₂ a b') := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+  rw [h1, h2, ← mul_add, h, mul_zero]
 
 end GameParts

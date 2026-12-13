@@ -30,6 +30,14 @@ Checked here:
     share * best + (1 - share) * worst; under plurality with three sides it
     is the side's worst outcome.
 
+5.  An open future: with probability theta the positions are drawn afresh
+    after the choices, so each participant is paid (1 - theta) times her own
+    payoff plus theta times the mean payoff.  The harmonic part shrinks by
+    the factor 1 - theta; in the prisoner's dilemma mutual cooperation is an
+    equilibrium exactly from theta = 2 (T - R)/(T - S) on, and at theta = 1
+    exactly when 2R >= T + S, the condition under which both sides of equal
+    size accept cooperation in place of the random ballot.
+
 Needs numpy and scipy.
 """
 import itertools
@@ -216,6 +224,38 @@ def main():
         N = parts(us)[0]
         print("   cyclic preferences, %s: floors %s, least nonstrategic values %s"
               % (rule, np.round([security(us[m], m) for m in range(3)], 3), np.round([N[m].min() for m in range(3)], 3)))
+    # 5. an open future
+    def veiled(us, theta):
+        mean = sum(us) / len(us)
+        return [(1 - theta) * u + theta * mean for u in us]
+
+    worst = 0.0
+    for _ in range(60):
+        n = int(rng.integers(2, 4)); h = int(rng.integers(2, 4))
+        us = [rng.normal(size=(h,) * n) for _ in range(n)]
+        H0 = parts(us)[2]
+        for theta in (0.0, 0.3, 0.7, 1.0):
+            Ht = parts(veiled(us, theta))[2]
+            worst = max(worst, max(np.abs(a - (1 - theta) * b).max() for a, b in zip(Ht, H0)))
+    print("5. open future: harmonic part of the game with weight theta on the mean payoff = (1 - theta) times the harmonic part,")
+    print("   60 random games of two and three players: largest difference %.1e" % worst)
+    ok &= worst < 1e-9
+    bad = 0
+    for _ in range(2000):
+        S_, P_, R_, T_ = np.sort(rng.random(4))
+        if not 2 * R_ > T_ + S_:
+            continue
+        A = np.array([[R_, S_], [T_, P_]])
+        for theta in rng.random(5):
+            us = veiled([A, A.T], theta)
+            eq = us[0][0, 0] >= us[0][1, 0] - 1e-12        # (C, C): no gain from defecting
+            bad += eq != (theta >= 2 * (T_ - R_) / (T_ - S_) - 1e-12)
+    print("   prisoner's dilemma, 2000 random payoffs: mutual cooperation an equilibrium exactly for theta >= 2 (T - R)/(T - S): %d exceptions" % bad)
+    ok &= bad == 0
+    us0 = vote_game(cases['cyclic (a>b>c, b>c>a, c>a>b)'], 'plurality', w)
+    h0 = size(parts(us0)[2])
+    row = ["theta %.2f: %.2f" % (th, size(parts(veiled(us0, th))[2]) / h0) for th in (0, 0.25, 0.5, 0.75, 1)]
+    print("   plurality among three sides with cyclic preferences, squared size of the harmonic part relative to theta = 0: " + ", ".join(row))
     print("all checks passed" if ok else "A CHECK FAILED")
 
 
