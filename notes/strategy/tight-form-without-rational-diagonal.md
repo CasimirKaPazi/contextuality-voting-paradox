@@ -51,7 +51,7 @@ The script checks the table for both players against the matrix, checks tightnes
 ## 3. How small it is
 
 - Deleting any row or column destroys the property (computed).
-- Earlier searches found no counterexample among all tight forms up to 4 × 4 and 3 × 5 with three outcomes (`scan.py`), and none in about 430,000 random tight forms up to 5 × 5 (`randtight.py`).
+- Earlier searches found no counterexample among all tight forms up to 4 × 4 and 3 × 5 with three outcomes (`scan.py`), and none in about 430,000 random tight forms up to 5 × 5 (the script for the random forms is not kept).
 - Forms with a c-border, as here, are tight whatever the inside. An exhaustive scan of the inner forms found no example with an inner part of size 4 × 4, 4 × 5, 3 × 5, 3 × 6, 2 × 7 or 2 × 8 (computed; `border_scan.cpp`; 4 × 5 alone has about 3.5 billion inner forms). The property is symmetric under transposing, so 5 × 4 and the other transposed sizes are covered too. In particular, no square form with a c-border smaller than 6 × 6 is an example.
 
 By Theorem A of Section 5 an example with three outcomes has a common veto, so after reordering it has a c-border. And none has fewer than six strategies for either player, whatever the number of the other's:

@@ -41,12 +41,9 @@ rows for player 1, columns for player 2. Preferences are strict rankings.
 
 ## Structured and random families
 
-- `randtight.py m1 m2 k seed seconds` — random tight forms (no failure in
-  about 430,000 forms up to 5 × 5).
-- `veto.py seed` — two-player veto voting forms, tight when total veto
-  resistance minus total veto cards is 1 (no failure).
-- `trees.py seed count maxcells` — normal forms of random perfect-information
-  game trees (no failure in 8,568 forms).
+Random tight forms up to 5 × 5 (about 430,000), two-player veto voting forms
+and normal forms of random perfect-information game trees (8,568) were also
+tried, without a failure; the scripts for these are not kept.
 
 ## A tight form without a rational diagonal
 
