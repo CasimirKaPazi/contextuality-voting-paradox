@@ -56,7 +56,7 @@ Three things follow.
 
 **At the bottom.** A default at a fixed depth, Section 3. The pair plays the ground it reaches. Which ground that is depends on the bounds, and with different defaults one side can be exploited.
 
-**At a random depth.** A program that cooperates outright with a small probability ε and otherwise runs its opponent and copies it (*Cooperation and Regard*, Proposition 2d, after Oesterheld). The outright answer is a ground met at a random depth. It is met with probability one, its value is C, and two such programs cooperate for certain. The price is ε to an opponent that never cooperates. A random depth removes the parity of Proposition 3: there is no last level.
+**At a random depth.** A program that cooperates outright with a small probability ε and otherwise runs its opponent and copies it (*Cooperation and Regard*, Proposition 2d, after Oesterheld). The outright answer is a ground met at a random depth. It is met with probability one, its value is C, and two such programs cooperate for certain. The price is ε to an opponent that never cooperates. A random depth removes the parity of Proposition 3: there is no last level. For any loop the answer is then the run from the ground averaged with geometric weights (*A Loop with a Ground at a Random Depth*).
 
 **None: a proof.** A program that cooperates if it finds a proof that the other cooperates with it never runs the other. Two such programs cooperate by Löb's theorem (*Cooperation and Regard*, Proposition 1a, after Barasz et al.). Here a section is certified without a descent.
 
