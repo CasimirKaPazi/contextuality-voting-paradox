@@ -1,6 +1,6 @@
 # The Three Parts of a Game
 
-*Working note for key question 3 of the alignment roadmap and thread T7, and for the division into three cases (a common aim, opposed positions, a mixture) that the overview names as the next thing to work out. It takes the first step proposed in* Outside Work and Possible Lean Targets, *Section 2.7: the decomposition of a game into a potential part, a harmonic part and a part without strategic effect (Candogan, Menache, Ozdaglar and Parrilo 2011, read for the definitions, formula (31) and Theorem 5.4) is computed for games that occur in the notes. The result corrects the reading with which that section starts. The harmonic part is not "the conflict" and the potential part is not "the common interest": the prisoner's dilemma has no harmonic part at all. Each of the three parts does correspond to something this project already has. Propositions 1 to 6 are proved here; 1, 2 and 6 are checked in Lean as far as stated (`lean/GameParts.lean`), all by computation (`scripts/strategy/game_parts.py`). Sections 4 and 5 are interpretation where marked.*
+*Working note for key question 3 of the alignment roadmap and thread T7, and for the division into three cases (a common aim, opposed positions, a mixture) that the overview names as the next thing to work out. It takes the first step proposed in* Outside Work and Possible Lean Targets, *Section 2.7: the decomposition of a game into a potential part, a harmonic part and a part without strategic effect (Candogan, Menache, Ozdaglar and Parrilo 2011, read for the definitions, formula (31) and Theorem 5.4) is computed for games that occur in the notes. The result corrects the reading with which that section starts. The harmonic part is not "the conflict" and the potential part is not "the common interest": the prisoner's dilemma has no harmonic part at all. Each of the three parts does correspond to something this project already has. Propositions 1 to 7 are proved here; 1, 2, 6 and 7 are checked in Lean as far as stated (`lean/GameParts.lean`), all by computation (`scripts/strategy/game_parts.py`). Sections 4 and 5 are interpretation where marked.*
 
 ## 1. The decomposition
 
@@ -81,6 +81,13 @@ The overview's first case is that of participants who do not yet know their posi
 
 That the two conditions in (c) agree is no accident. The random ballot is the lottery over who decides; to be paid by it is to not know one's position. Accepting an agreement in place of the random ballot is preferring it to the veil.
 
+**Proposition 7 (sides of unequal size).** Let two sides have shares p ≥ 1/2 and 1 − p, let positions be drawn by size with probability θ, and write b = (R − S)/(T − S), the threshold of Proposition 8 of *When the Refusal of Takeover Is Forced*.
+(a) Cooperation is at rest for a member of a side exactly when the probability that she finds herself on the other side is at least 1 − b = (T − R)/(T − S). For the larger side that probability is θ(1 − p). With positions wholly open this is p ≤ b, the condition of Proposition 8 (3) there.
+(b) For p > b, with positions wholly open, the lottery that is best for every member lets the larger side defect for certain. Under consent above the random ballot the larger side defects with a probability between (p − b)/(1 − b) and 1 − (1 − p)/b, and the upper end is below one for every p < 1. The range is not empty because 2R ≥ T + S, that is b ≥ 1/2.
+*(Proved: (a) by comparing R with (1 − θ)T + θ(pT + (1 − p)S); (b) because pT + (1 − p)S > R exactly when p > b, and from the two conditions of acceptance. Lean, `sides_cooperate_iff`, `small_accepts_iff`. Computed on 3000 random cases.)*
+
+So an open future and consent agree up to the threshold and part above it. Whoever does not know her position wants the larger total, and above the threshold the larger total is the larger side's defection: before positions are known the smaller side's loss is a risk that everyone shares and accepts. Under consent the smaller side keeps its share after positions are known, and that caps what the larger side can ask for at 1 − (1 − p)/b. The difference between the two is the persistent minority: an open future has none. This is what a majority can ask for under consent (key question 6 of the alignment roadmap) set against what it gets behind a veil.
+
 *(Interpretation.)* So there are three ways in which the part without strategic effect, which play cannot see, comes to count:
 
 | | what it does | what it needs |
@@ -100,7 +107,7 @@ For the mixed case with private information, key question 3 of the alignment roa
 - Only small games are computed. The voting games are among sides that each name one option; games among many voters with ballots, and the dilemma put to a vote as a game among the members, are not.
 - What learning does in each part (the second group of outside results in Section 2.7) is not taken up; for the game of margins it is the convergence question of key question 1 of the main roadmap.
 - Lean has the properties of the two games of Proposition 1, the potential of Proposition 2 and the algebra of Proposition 6, not the decomposition theorem.
-- In Section 5 the positions are drawn uniformly. With sides of unequal size and positions drawn by size, the counterpart of Proposition 6 (c) for the threshold (R − S)/(T − S) of the dilemma put to a vote was not worked out.
+- Proposition 7 treats two sides whose members act as one. Whether its bounds on what the larger side can ask for coincide with those already in the notes for key question 6 was not compared line by line.
 
 ## References
 

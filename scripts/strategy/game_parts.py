@@ -38,6 +38,14 @@ Checked here:
     exactly when 2R >= T + S, the condition under which both sides of equal
     size accept cooperation in place of the random ballot.
 
+6.  Two sides of shares p and 1 - p, positions drawn by size: cooperation
+    is at rest for the larger side exactly when theta (1 - p) >=
+    (T - R)/(T - S).  With positions wholly open and p above
+    b = (R - S)/(T - S) the best lottery for everyone lets the larger side
+    defect for certain; under consent above the random ballot the larger
+    side defects with probability between (p - b)/(1 - b) and
+    1 - (1 - p)/b.
+
 Needs numpy and scipy.
 """
 import itertools
@@ -256,6 +264,35 @@ def main():
     h0 = size(parts(us0)[2])
     row = ["theta %.2f: %.2f" % (th, size(parts(veiled(us0, th))[2]) / h0) for th in (0, 0.25, 0.5, 0.75, 1)]
     print("   plurality among three sides with cyclic preferences, squared size of the harmonic part relative to theta = 0: " + ", ".join(row))
+    # 6. two sides of unequal size
+    bad = bad2 = 0
+    for _ in range(3000):
+        S_, P_, R_, T_ = np.sort(rng.random(4))
+        if not 2 * R_ > T_ + S_:
+            continue
+        p = rng.uniform(0.5, 1); theta = rng.random()
+        b = (R_ - S_) / (T_ - S_)
+        # larger side: defect against a cooperating smaller side?
+        coop = R_
+        defect = (1 - theta) * T_ + theta * (p * T_ + (1 - p) * S_)
+        bad += (coop >= defect - 1e-12) != (theta * (1 - p) >= (T_ - R_) / (T_ - S_) - 1e-12)
+        if p > b + 1e-9:
+            # lotteries (1 - d) cooperation + d (larger side defects); acceptance against the random ballot
+            ds = np.linspace(0, 1, 2001)
+            large = (1 - ds) * R_ + ds * T_ >= p * T_ + (1 - p) * S_ - 1e-12
+            small = (1 - ds) * R_ + ds * S_ >= p * S_ + (1 - p) * T_ - 1e-12
+            acc = ds[large & small]
+            lo, hi = (p - b) / (1 - b), 1 - (1 - p) / b
+            if len(acc):
+                bad2 += abs(acc.min() - lo) > 1e-3 or abs(acc.max() - hi) > 1e-3
+            else:
+                bad2 += hi - lo > 1e-3
+            # behind the veil by size the mean payoff is largest at d = 1
+            mean = (1 - ds) * R_ + ds * (p * T_ + (1 - p) * S_)
+            bad2 += mean.argmax() != len(ds) - 1
+    print("6. two sides of unequal size, 3000 random cases: threshold theta (1 - p) >= (T - R)/(T - S): %d exceptions;" % bad)
+    print("   above the share b: veil gives defection for certain, consent between (p - b)/(1 - b) and 1 - (1 - p)/b: %d exceptions" % bad2)
+    ok &= bad == 0 and bad2 == 0
     print("all checks passed" if ok else "A CHECK FAILED")
 
 

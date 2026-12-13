@@ -23,6 +23,11 @@
   * `regard_cooperate_iff`: in the prisoner's dilemma with weight θ on the mean payoff of the
     two, cooperating against a cooperator is at least as good as defecting exactly when
     θ (T − S) ≥ 2 (T − R). `veil_iff`: at θ = 1 this is 2R ≥ T + S.
+  * `sides_cooperate_iff`: for a side of share p with positions drawn by size, cooperating
+    against a cooperator is at least as good as defecting exactly when
+    θ (1 − p) (T − S) ≥ T − R. `small_accepts_iff`: the smaller side accepts the lottery that
+    lets the larger side defect with probability d, in place of the random ballot, exactly
+    when d (R − S) ≤ R − (p S + (1 − p) T).
   * `harmonic_scales`: if the gains of all unilateral changes add up to zero in a game, they
     still do after every payoff is multiplied by a constant; and adding to every player the
     same payoff adds, at each profile, gains that are differences of one function. Stated for
@@ -126,6 +131,14 @@ theorem regard_cooperate_iff (T R S θ : ℝ) :
 theorem veil_iff (T R S : ℝ) :
     (1 - 1) * T + 1 * ((T + S) / 2) ≤ R ↔ T + S ≤ 2 * R := by
   constructor <;> intro h <;> linarith
+
+theorem sides_cooperate_iff (T R S θ p : ℝ) :
+    (1 - θ) * T + θ * (p * T + (1 - p) * S) ≤ R ↔ T - R ≤ θ * (1 - p) * (T - S) := by
+  constructor <;> intro h <;> nlinarith
+
+theorem small_accepts_iff (T R S p d : ℝ) :
+    p * S + (1 - p) * T ≤ (1 - d) * R + d * S ↔ d * (R - S) ≤ R - (p * S + (1 - p) * T) := by
+  constructor <;> intro h <;> nlinarith
 
 /-- Scaling keeps the harmonic condition, and a common payoff contributes only differences of
 one function. For two players at one profile. -/
