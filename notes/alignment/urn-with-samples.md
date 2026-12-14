@@ -94,6 +94,7 @@ In the second electorate a Condorcet winner is chosen for certain with two draws
 - Uniqueness of the equilibrium for K ≥ 3, and attraction in general. Both are computed on small profiles only.
 - Convergence of the urn with a finite number of balls. Brandl and Brandt prove it for K = 2 with mutations. For K ≥ 3 only the mean motion was looked at, and one simulation.
 - What a voter gains by not taking her favourite among the draws. For K = 2 the choice between two draws is the only place where she acts and she has no reason to misreport a pair at one step, but she can gain by steering the urn; for large K the rule is the random ballot, where she cannot gain. Whether the room for manipulation shrinks with K all the way was not examined.
+- Draws that have to differ. If the voter is shown two different candidates, the urn rests at another lottery and no longer circles; with K different candidates the scale runs from that lottery to the random ballot (*The Pair Lottery*, `pair-lottery.md`, Proposition 2 and Section 4).
 - Efficiency along the scale. The second electorate shows a Condorcet winner losing weight from K = 3 on.
 - The relation to the loop frame is only this: the urn is a run whose stages answer the average of the earlier stages, and its resting point is a lottery that the answering leaves in place (*Runs, Models and Grounds of a Loop*, Section 3). No statement about loops is made here.
 
