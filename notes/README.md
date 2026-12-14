@@ -8,7 +8,7 @@ Notes are revised as the picture becomes clearer. Each opens with a short statem
 |---|---|
 | [`roadmap.md`](roadmap.md) | Threads, status, suggested order |
 | [`alignment/roadmap.md`](alignment/roadmap.md) | Which part of the alignment question social choice can make precise, what is in hand, and the threads that follow |
-| [`open-problems.md`](open-problems.md) | Three open questions stated for a reader from outside, each with statement, motivation, what is known and difficulty: whether the leader rule with memory reaches the maximal lottery, whether maximal lottery-lotteries exist in general position, and whether four states have an apportionment rule within quota and without the population paradox |
+| [`open-problems.md`](open-problems.md) | Eight open questions stated for a reader from outside, each with statement, motivation, what is known and difficulty. Three of this repository: whether the leader rule with memory reaches the maximal lottery, whether maximal lottery-lotteries exist in general position, and whether four states have an apportionment rule within quota and without the population paradox. Five from the literature, with what the repository has on each: the metric distortion of rules with chance, the Condorcet dimension, a consistent rule inside the core of committee elections, the core with costs, and EFX for four agents |
 
 ## Consistency and contextuality (`consistency/`)
 
