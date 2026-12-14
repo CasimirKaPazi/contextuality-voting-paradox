@@ -1,6 +1,6 @@
 # Agreement between Views: A First Frame
 
-*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Nothing new is proved here. Every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Nothing new is proved here. Every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Sections 3a and 3b, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
 
 ## 1. The situation
 
@@ -32,7 +32,7 @@ The aim is therefore not to avoid stepping outside. It is to count the step: des
 
 These are the same infinity, kept outside or kept inside. Lawvere's fixed-point theorem, read as an alternative, states exactly this: if a collection of things can be applied to itself with values in Y, then either some function into Y is not given by any of them, or every map of Y to itself has a fixed point (Lawvere 1969; Yanofsky 2003). In this repository both halves are proved for loops: the function that would go around a loop without section on the diagonal is not a row of the system, it is a row of a larger system whose own diagonal is outside again; and where programs need not halt, "does not halt" is the value that the step leaves in place (*Loops inside a System*, Theorems 3 and 4; checked in Lean). *(The theorem is standard. Reading it as "an outside or a hole", and as the central law of a theory of views, is a proposal.)*
 
-Complete and consistent together is possible only where nothing refers to itself, and then nothing is said. Between the two payments there are degrees: where the values are chances, "not" leaves one half in place, and a hole can be as small or as spread out as the view is certain (Section 9, last row).
+Complete and consistent together is possible only where nothing refers to itself. Between the two payments there are degrees: where the values are chances, "not" leaves one half in place, and a hole can be as small or as spread out as the view is certain. Section 3a takes this as the model to start from.
 
 Three consequences.
 
@@ -48,7 +48,7 @@ So a theory under this condition is not a final description. It is a form that h
 
 *(The picture in this section is interpretation. It guides the rest and is not derived. The second part says what the notes have of it.)*
 
-A view cannot be defined from outside: a definition that took it in fully would be that view. Yet it is not nothing. What it knows is how it stands to everything else, and there is no more to it than that. One may think of it as a distribution of weight over everything that could be the case.
+A view cannot be defined from outside: a definition that took it in fully would be that view. Yet it is not nothing. What it knows is how it stands to everything else, and there is no more to it than that. One may think of it as a distribution of weight over everything that could be the case; Section 3a takes this literally.
 
 - A view with no relation to anything could not be known of and plays no part.
 - With relations in one direction only, nothing returns, and so nothing can fail to close.
@@ -62,6 +62,82 @@ The smallest cycle is a view relating to itself, and there the law of Section 2 
 - *The cycle out and back is a loop of two contexts.* Let the view have the values V and the rest the values E, with a relation from V to E (how the rest stands, given the view) and one from E to V (how the view stands, given the rest). An agreement is a value that the composite of the two leaves in place (*Loops of Relations*, Proposition 1). This is the loop of length two of that note's Section 3, where the view is a strategist and the rest are the other players. There the rest choose their edge, and the question becomes whether a value stays in place for every choice they may make. In the terms of the picture, the strategic obstruction is the basic cycle with an outside that answers.
 - *The smallest cycle.* A loop has a global section exactly when some system of programs contains a program that goes around it on the system's own diagonal: applying a program to itself supplies the point where the loop closes (*Loops inside a System*, Theorem 1).
 - *A distribution over what could be.* The models of a loop are the lotteries that the loop leaves in place (*Runs, Models and Grounds of a Loop*, Proposition 5). A rigorous proposal that takes the state of an observer as primary and puts a universal distribution over what it sees next is in Section 10.
+
+## 3a. A model to start from: a view is a distribution
+
+*(Proposal. The single facts used are standard or cited; putting them together as a model of a view is ours, and nothing in this section has been computed. Test 8 of Section 12 is the first check.)*
+
+**The model.** A view is a distribution of chances over what could be observed. It does not have this distribution as something it could inspect from outside; it is this information. Three things follow.
+
+- *Certainty has a fixed total.* What a view is sure of is exactly what its distribution carries, and the chances sum to one. This is the natural unit. A measurement is a passage to another view, and in it some things become more certain and others less.
+- *A paradox is a claim to more certainty than the distribution holds.* Complete certainty about everything is the extreme case.
+- *Combining views loses particulars.* A view that takes in several others cannot keep all that each of them carries. How much it loses is a quantity (below).
+
+**Being, not knowing.** The model does not say that a view knows its own distribution. That would be the self-relation of Section 2 again, and it has the same limit: a language can contain a function that gives the probabilities of its own sentences, and can be certain of each of these probabilities to within any open interval however small, but not exactly; exact knowledge is contradicted by a sentence that says its own probability is below a bound (Christiano and others 2013). So the smallest cycle, too, is a matter of degree.
+
+**Coordinates relative to a reference.** Chances cannot be negative only when the point of reference is "nothing happens". Measured against a reference distribution, a chance can lie below the reference as well as above it. Write each chance as the reference times a factor and take the logarithm of the factor. Then:
+
+- every real number is allowed, and the coordinates are fixed only up to one common constant, which is the freedom in "the chances sum to one";
+- changing the reference changes every coordinate and no fact, so the reference is a re-description in the sense of Section 7;
+- chance zero and chance one are not points of the space. They lie infinitely far out.
+
+*The Liar in these coordinates.* One sentence has one coordinate θ, the logarithm of the odds that it is true. "Not" is the reflection θ ↦ −θ. Its resting point is θ = 0, chance one half. True and false are the two ends of the line. The hole of Section 2 is the origin; the two truth values are the points at infinity that the reflection exchanges; a missing fixed point and a fixed point at infinity (*The Line and the Circle*) are here the same line seen from its middle and from its ends. For a turn of k places, the coordinates form a space of dimension k − 1, the turn permutes the axes, and its resting point is the origin, the uniform lottery.
+
+**Two ways of combining.** Let views be given on overlapping contexts.
+
+- *Adding coordinates.* The log-coordinates of the views can be added. If every view gives positive chance to everything it allows, the sum is a distribution over the whole. This always works. But what this whole shows on each context is in general not the view that was given there.
+- *Demanding the views back.* Asking for a whole that shows on every context exactly the given view is the question of a global section, and it can fail.
+
+So the two payments reappear as the two ways: a whole always exists if the views need not be recovered exactly, and the exact views can always be kept if no whole is demanded. *(The first is how a distribution is built from local factors in statistical physics and in graphical models; the comparison of the two is the subject of the work on pseudo-marginals cited in* Covers and Division, *Section 3.)* The case that fails outright is the one at infinity: where views give chance zero, as in the Liar with definite truth values, the coordinates are not finite and the sum may allow nothing at all.
+
+**The loss as a quantity.** The least divergence between the given views and what any whole shows on their contexts measures how much combining must lose. It is zero exactly when a whole exists, it is counted in bits, and it varies continuously with the views. A measure of this kind is known as the relative entropy of contextuality (Grudka and others 2014). Whether it equals the log k of Section 7 on a loop that closes after k turns, and how it relates to the non-contextual fraction, is test 8.
+
+**Positivity as a bound.** If chances below zero are allowed, every family of views that agree on their overlaps comes from a whole: this is a theorem (Abramsky and Brandenburger 2011, for the scenarios treated there). In the present terms a deviation below the reference is not forbidden; it is limited by the size of the reference, since a chance cannot fall below zero. Contextuality is then a demand for more deviation than the reference has room for. This is the second item above, "more certainty than the distribution holds", in a form in which it is a known theorem. *(The reading is ours.)*
+
+**The same in physics.** *(Abstracts and extracts.)*
+
+- *Certainty with a fixed total.* Brukner and Zeilinger (1999) define the information in one measurement and sum it over a complete set of mutually complementary measurements. The sum does not depend on the set chosen and is conserved in time; an experimenter can gain certainty about one variable only at the expense of others; and an elementary system carries one bit. Their measure is quadratic in the chances and is not Shannon's; a later paper derives the quadratic form from the invariance. So if this is the right notion of total certainty, the unit of the model is the sum of squared chances, and the logarithmic measures above are a second, different way of counting. Which belongs where is open.
+- *A balance of knowledge is not enough.* Spekkens (2007) builds a toy theory on the principle that in a state of maximal knowledge what is known equals what is not known. It reproduces many quantum phenomena and, being local and non-contextual, not the violation of Bell's inequalities or the Kochen–Specker theorem. A fixed total of certainty alone therefore does not give the obstruction. In the present frame the obstruction needs a cycle (Section 3).
+- *Divergence from a symmetry.* For a group acting on states, the asymmetry of a state is the entropy of its average over the group minus its own entropy (Vaccaro and others 2008); it equals the relative entropy to the nearest symmetric state, and it bounds how much can be learned about the group element from the state (Gour, Marvian and Spekkens 2009). For a definite position in an orbit of k positions this is log k. So the count of Section 7 is, in the simplest case, this known measure, and its reading as information about which element of the group relates two frames is the "whose bits" of that section.
+- *Translations between views without a view from outside.* In the work on quantum reference frames each system describes the others, and the theory consists of the changes of perspective (Giacomini, Castro-Ruiz and Brukner 2019). One formulation has a perspective-neutral structure that contains all perspectives at once and through which they are changed; it comes with a redundancy in the description, and a measurement can be formulated only after reduction to a perspective (Vanrietvelde and others 2020; Yang 2020). So the neutral structure is not itself a view. This is close to Section 8, and the several formulations in use do not agree in all cases (Castro-Ruiz, Galley and Loveridge 2025).
+
+**Strategy.** *What Cannot Be Defined from Inside* states the limit of Section 2 for shared goals: a participant without a universally correct strategist is a view that cannot contain its outside when the outside answers. Its second theorem already has lotteries as outcomes. The model would add a quantity to it: how far a strategy is from safe, in bits. *(Not worked out.)*
+
+## 3b. From distributions to amplitudes
+
+*(Proposal. Section 3a takes a view to be a distribution. This section asks whether the amplitude of quantum theory is the better starting point, and what an amplitude is in the present terms. The single facts are standard or cited; the reading is ours; nothing is computed. Test 9 of Section 12 is the first check.)*
+
+**What an amplitude is.** It has a size and a phase, and in this frame the two are different kinds of thing.
+
+- *The size is the natural coordinate of a distribution.* Besides chances and logarithms (Section 3a) there is a third way to write a distribution: by the square roots of its chances. In it the distributions lie on a sphere, and the distance on the sphere counts how many distributions in between can be told apart by sampling. For the states of quantum theory this statistical distance is the angle between them (Wootters 1981). Chances and logarithms are the two coordinates that belong to the two ways of combining in Section 3a; the square root stands between them. *(The last statement is from information geometry, †.)* So the size of an amplitude is already in the model of Section 3a.
+- *The phase belongs to a passage.* The phase of a single view can be changed at will without changing any fact; it is a re-description in the sense of Section 7. An amplitude is therefore not a property of a view. It is given for a pair: for one view and another to which one passes.
+
+**Loops of amplitudes.** What re-descriptions cannot change is the product of amplitudes around a closed path.
+
+- *Out and back.* The amplitude from a to b times the amplitude from b to a is a real number that is not negative. It is the probability. So a probability is the loop of length two, the basic cycle of Section 3 between a view and what is outside it, and this is where the square in the rule for probabilities comes from.
+- *Three or more.* The product around a loop of three or more views is a complex number. Its phase is the geometric phase of the loop and does not depend on any re-description (Mukunda and Simon 1993; the products are known as Bargmann invariants). This is the twist of Section 7 in continuous form.
+
+A view is then its amplitudes to all other views. The distribution it is, in the sense of Section 3a, is the collection of its loops of length two. What a distribution cannot hold is the phases of the longer loops.
+
+**What changes.**
+
+- *The hole is no longer a special point.* With chances, the resting point of "not" is one half, the state of least certainty. With amplitudes, it is a state as sharp as "true" and "false", certain of another question (compare the title of Szangolies 2020). Every sharp state is fully certain of something. This is "certainty has a fixed total" in an exact form, and it is the quadratic total of Brukner and Zeilinger.
+- *Values below zero need no reference.* They are there from the start.
+- *Passages can be continuous.* The reversible maps of distributions on finitely many outcomes are the permutations. Between any two sharp states of quantum theory there is a continuous reversible path, and Hardy (2001) derives quantum theory from five axioms of which this is the only one that classical probability does not satisfy.
+- *The number system matters, and it is the ladder.* Amplitudes can be real, complex or quaternionic. The sharp states of the simplest system then form a circle, a sphere of dimension two, or one of dimension four †, in line with the remark on spheres in Section 11. Only with complex amplitudes is the state of a composite fixed by what is seen on its parts together with their correlations; with real amplitudes pairs of parts are needed as well (Hardy and Wootters 2012). This is a statement about combining views, and it singles out one step of the ladder.
+
+**The state of the whole is the view.** With amplitudes a whole always exists where it need not exist for distributions: the joint state. This is not a view from nowhere. It is the view's own account of everything else, to the best of what the view is. "Global" here means: all that is outside, as seen from here. Two things follow, and both are the law of Section 2.
+
+- The account does not contain the view itself in full (Breuer 1995, Section 10).
+- Two views each have such a whole, and each whole contains the other view. That the two need not combine is the content of the thought experiment of Wigner's friend: the friend assigns a definite outcome, Wigner assigns a superposition to the friend and the system, and under assumptions of locality and free choice there is no theory in which the facts of both are jointly facts for everyone (Brukner 2018). The question of a whole returns one level up, between wholes.
+
+**What amplitudes do not hold.** *(Known results; the application to the loops of this repository is to be worked out.)*
+
+- *Three.* With sharp measurements, three questions that can be asked two at a time can be asked all at once †, so a loop of three contexts has no contextual model in quantum theory. The inequalities of the cycle scenarios are violated by quantum theory from four contexts on (Araújo and others 2013). The Liar on a triangle (*Covers and Division*, Section 2) and the majority cycle of three alternatives (*Loops of Relations*, Section 2) are loops of three contexts. So, read in this way, the smallest paradox of voting lies outside what amplitudes with sharp measurements hold. Whether unsharp measurements change this for the cases needed here is part of test 9 †.
+- *A bound from four on.* For each cycle there is a largest violation that quantum theory reaches, below what views that merely agree on overlaps would allow (the Tsirelson bound; Araújo and others 2013). The Liar with definite truth values is beyond it.
+- So amplitudes mark a region between distributions and signed measures (Section 3a). The model makes a claim that can fail: it says how much more than a distribution a view can hold.
+
+**Not settled.** Why complex numbers, and why these rules, has derivations from axioms and no agreed answer. We know of no formulation in which amplitudes are given only between views, with no state of the whole written down by anyone; relational quantum mechanics has the aim (Rovelli 1996 †).
 
 ## 4. Three words, tried on two paradoxes
 
@@ -134,7 +210,7 @@ A lossy compression goes below this. It can do so only by option 2 of the last s
 
 One bit for the Liar. log n for a dictator among n voters, and for the random dictatorship that is their average. No finite amount for a majority cycle placed on an unbounded line, where the motion never returns. *(Proposal. Elementary in the case described; not written out or checked. The third item is Proposition 6 of* Loops inside a System. *A memory cost of this kind is defined for quantum contextuality by Kleinmann and others 2011.)*
 
-**Whose bits.** By Section 2 this number cannot belong to the system alone, and it does not. A view that respects the symmetry sees one orbit and has no question to ask. A view that names the positions sees a definite one and has no paradox. The log k is what the second knows and the first does not: it is information of one view relative to another. It exists between them and in neither. This is the sense in which naming the copies removes a paradox (*Covers and Division*, Section 5).
+**Whose bits.** By Section 2 this number cannot belong to the system alone, and it does not. A view that respects the symmetry sees one orbit and has no question to ask. A view that names the positions sees a definite one and has no paradox. The log k is what the second knows and the first does not: it is information of one view relative to another. It exists between them and in neither. This is the sense in which naming the copies removes a paradox (*Covers and Division*, Section 5). In physics the same number is the asymmetry of a state with respect to a group (Section 3a).
 
 So the natural measures of this theory sit on passages between views and add up along a path of passages. Whether such a measure comes from a quantity that each view has by itself, so that only differences are ever seen, is once more the question whether a whole exists. A theory of agreement should therefore expect its own measures to lack an absolute form, and should treat a measure that has one as a special case. *(Proposal.)* There is a precedent to check against: in the information cohomology of Baudot and Bennequin, Shannon entropy is characterised by such a rule of addition along refinements of observables, on an object of the same kind as Abramsky's scenarios. *(Abstracts only.)* Wolpert's inference devices make a related point from physics: information is always that of some device about the universe that contains it.
 
@@ -161,7 +237,7 @@ Each piece below does one of the things the language has to do. None has been tr
 | say that the whole has no property that sets it apart | reflection principles in set theory: whatever holds of the universe already holds of a part of it † |
 | have degrees between the discrete values | a language cannot contain its own truth predicate, but it can contain its own probability function, which knows its own values up to open intervals (Christiano, Yudkowsky, Herreshoff and Barasz 2013); reflective oracles (cited in *Where the Symmetry Goes*); in this repository, a program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) |
 
-What none of them has is the boundary that is at once a relation, with certainty as a continuous quantity on it. For the discrete skeleton there are tools, and for degrees there is a beginning. The pieces do not yet form one language.
+What none of them has is the boundary that is at once a relation, with certainty as a continuous quantity on it. For the discrete skeleton there are tools. For degrees, Section 3a proposes the model, and physics has most of its parts. The pieces do not yet form one language.
 
 ## 10. Related work
 
@@ -177,15 +253,17 @@ What none of them has is the boundary that is at once a relation, with certainty
 
 **A calculus that begins with a distinction.** Spencer-Brown (1969) takes the drawing of a distinction as the only primitive and lets a form re-enter its own space; the value of such a form oscillates. Varela (1975) extends the calculus by a third value for self-reference. Kauffman develops both, with the fixed point of an observer's operation as an "eigenform" and the oscillation between +1 and −1, seen from its two starting points, as a model of the imaginary unit. Of everything found, this is closest to the picture of Section 3, where a boundary and a relation are one thing; it is discrete, and we have not worked in it.
 
-**Not found.** A theory that has all of: describing as an operation, sameness relative to a view, measures on passages, and degrees. The pieces exist in separate fields that mostly do not cite one another.
+**In physics.** Observation as an operation, symmetry as what is the same across passages, and divergence from a symmetry as a measure are all present there; the sources are in Section 3a.
+
+**Not found.** A theory that has all of: describing as an operation, sameness relative to a view, measures on passages, and degrees, and that covers aggregation as well as measurement. Physics comes closest. The pieces exist in separate fields that mostly do not cite one another.
 
 ## 11. Where the frame is expected to break
 
-- **Positivity.** Chances cannot be negative, and the motion of a majority cycle on a line is a whole cone of steps downward and not one step (*Loops of Relations*, open question 1). The well-developed mathematics of twists uses numbers that can be subtracted, and the standard cohomological test of contextuality is known to miss cases, Hardy's paradox among them. Whether the invariant announced by Abramsky and Carù closes this is to be checked. For values with an order or a cone we know of no standard theory.
+- **Positivity.** The motion of a majority cycle on a line is a whole cone of steps downward and not one step (*Loops of Relations*, open question 1). The well-developed mathematics of twists uses numbers that can be subtracted, and the standard cohomological test of contextuality is known to miss cases, Hardy's paradox among them. Section 3a turns positivity into a bound on deviations from a reference, with certainty at infinity. Whether this gives a theory for values with an order or a cone, and whether the invariant announced by Abramsky and Carù closes the gap, is to be checked.
 - **Motions that fix some points.** The count of Section 7 needs every position to move. The permutations of voters already leave the unanimous profiles in place.
 - **"For every" against "for some".** Aggregation fails when no agreement exists; strategy fails when none survives every reply. Reading the second as a larger thing that acts (Section 5), or as the basic cycle with an outside that answers (Section 3), is untested.
-- **More than loops.** Beyond three alternatives the rankings form a sphere and not a circle, and what replaces a single turn is open (*Loops inside a System*, Section 7).
-- **Degrees.** The law of Section 2 and the three words of Section 4 are discrete. Views differ by degrees of certainty, and the hole of a view can be spread out.
+- **More than loops.** Beyond three alternatives the rankings form a sphere and not a circle (*Loops inside a System*, Section 7). A sphere of dimension two is a loop one dimension higher: what a turn around a circle is for three alternatives, a wrapping of the sphere is for four. This is where the normed division algebras enter. The circle is the unit complex numbers and carries a multiplication; the sphere of dimension two carries none, and a unanimous continuous rule on it has a homological dictator; the next spheres with a multiplication are those of five and nine alternatives (*A Ladder of Lost Properties*, "The dimensions in the sphere of rankings"). What the monodromy of a loop becomes one dimension up, and whether the law of Section 2 has a form there, is open. *(The facts are in that note; that this is the right continuation of the frame is a conjecture.)*
+- **Degrees.** The law of Section 2 and the three words of Section 4 are discrete. Sections 3a and 3b are models with degrees; they are not yet joined to the three words. There are two candidate measures of certainty, a quadratic and a logarithmic one, and two candidates for what a view is, a distribution and a collection of amplitudes. The second holds less than agreement on overlaps allows, and at three contexts no more than a distribution.
 - **Counting the step.** The note is written from outside. That is not a fault in itself (Section 2), but the frame does not yet treat its own describing as the operation it says describing is. Test 4 below is the first attempt.
 - **What it does not say.** The frame describes how combining fails. It does not decide whether the world is one thing. It is compatible with the claim that it need not be.
 
@@ -200,6 +278,8 @@ Each can fail.
 5. State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
 6. Find the smooth form of the two payments: a family between "an outside" and "a hole" in which the values are chances. Starting points are in the last row of the table in Section 9.
 7. Write the loop of two contexts of Section 3 in the calculus of indications, and see whether re-entry and the monodromy of *Loops of Relations* are the same operation.
+8. Compute the model of Section 3a on the Liar and on the majority cycle of three: the views in coordinates relative to a reference, the whole obtained by adding coordinates, and the least divergence between the views and any whole. Compare this loss with the log k of Section 7 and with the non-contextual fraction (*Runs, Models and Grounds of a Loop*, Theorem 6). If they differ, say which measure belongs to which pair of views. Do the same with the quadratic measure of Brukner and Zeilinger.
+9. For the loops of this repository (the Liar, the majority cycles of three and of four alternatives, the loop of two contexts with an adversary), find which models amplitudes can hold: with sharp measurements, with unsharp ones, and with real, complex and quaternionic amplitudes. Compare the largest violation they reach with the loss of test 8.
 
 ## References
 
@@ -212,28 +292,44 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Abramsky, S. and Carù, G. (2019). Non-locality, contextuality and valuation algebras: a general theory of disagreement. *Philosophical Transactions of the Royal Society A* 377, 20190036. arXiv:1911.03521. [Abstract and introduction. The complete invariant: abstract of a talk by the authors.]
 - Aczel, P. (1988). *Non-Well-Founded Sets*. CSLI Lecture Notes 14. [Through accounts of its use by Barwise.]
 - Barwise, J. and Etchemendy, J. (1987). *The Liar: An Essay on Truth and Circularity*. Oxford University Press. [Publisher's synopsis and two secondary accounts.]
+- Araújo, M., Quintino, M. T., Budroni, C., Terra Cunha, M. and Cabello, A. (2013). All noncontextuality inequalities for the n-cycle scenario. *Physical Review A* 88, 022118. arXiv:1206.3212. [Abstract and the statement of Theorem 3.]
 - Baudot, P. and Bennequin, D. (2015). The homological nature of entropy. *Entropy* 17, 3253–3318. [Abstract; and the abstracts of Vigneaux's papers on it.]
 - Breuer, T. (1995). The impossibility of accurate state self-measurements. *Philosophy of Science* 62, 197–214. [Abstract.]
+- Brukner, Č. (2018). A no-go theorem for observer-independent facts. *Entropy* 20, 350. arXiv:1804.00749. [Abstract and introduction.]
+- Brukner, Č. and Zeilinger, A. (1999). Operationally invariant information in quantum measurements. *Physical Review Letters* 83, 3354–3357. arXiv:quant-ph/0005084. And Brukner, Č. and Zeilinger, A. (2009). Information invariance and quantum probabilities. *Foundations of Physics* 39, 677–689. arXiv:0905.0653. [Abstracts and extracts; journal details of the second †.]
+- Castro-Ruiz, E., Galley, T. D. and Loveridge, L. (2025). Interpreting quantum reference frame transformations through a simple example. arXiv:2508.09540. [Abstract.]
 - Christiano, P., Yudkowsky, E., Herreshoff, M. and Barasz, M. (2013). Definability of truth in probabilistic logic. Manuscript, Machine Intelligence Research Institute. [The institute's summary and a walkthrough.]
 - Dalla Chiara, M. L. (1977). Logical self-reference, set theoretical paradoxes and the measurement problem. *Journal of Philosophical Logic* 6, 331–347. [Title, through Breuer.]
 - Dieks, D. (2022). Perspectival quantum realism. arXiv:2211.05674. [Extract.]
 - Dummett, M. (1963). The philosophical significance of Gödel's theorem. *Ratio* 5, 140–155. [Through later accounts of indefinite extensibility.]
 - Fine, K. (2005). Tense and reality. In *Modality and Tense: Philosophical Papers*, Oxford University Press, 261–320. [Through accounts by Lipman and others.]
+- Giacomini, F., Castro-Ruiz, E. and Brukner, Č. (2019). Quantum mechanics and the covariance of physical laws in quantum reference frames. *Nature Communications* 10, 494. [Through Vanrietvelde and others and Yang; title †.]
+- Gour, G., Marvian, I. and Spekkens, R. W. (2009). Measuring the quality of a quantum reference frame: the relative entropy of frameness. *Physical Review A* 80, 012307. arXiv:0901.0943. [Abstract and extracts.]
+- Grudka, A., Horodecki, K., Horodecki, M., Horodecki, P., Horodecki, R., Joshi, P., Kłobus, W. and Wójcik, A. (2014). Quantifying contextuality. *Physical Review Letters* 112, 120401. arXiv:1209.3745. [Abstract; the definition through later papers.]
 - Gupta, A. and Belnap, N. (1993). *The Revision Theory of Truth*. MIT Press. [Through the entry "The Revision Theory of Truth", *Stanford Encyclopedia of Philosophy*.]
+- Hardy, L. (2001). Quantum theory from five reasonable axioms. arXiv:quant-ph/0101012. [Abstract.]
+- Hardy, L. and Wootters, W. K. (2012). Limited holism and real-vector-space quantum theory. *Foundations of Physics* 42, 454–473. arXiv:1005.4870. [Abstract and introduction; journal details †.]
 - Janzen, A. Thesis on the inclosure schema and self-negation, University of Amsterdam, ILLC. [Abstract; year not seen.]
 - Kauffman, L. H. Eigenform; Reflexivity and eigenform (arXiv:1109.1892); Laws of Form: an exploration in mathematics and foundations. [Extracts.]
 - Kleinmann, M., Gühne, O., Portillo, J. R., Larsson, J.-Å. and Cabello, A. (2011). Memory cost of quantum contextuality. *New Journal of Physics* 13, 113011. [Abstract and conclusions.]
 - Kripke, S. (1975). Outline of a theory of truth. *Journal of Philosophy* 72, 690–716. [Through the same encyclopedia entry.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
+- Mukunda, N. and Simon, R. (1993). Quantum kinematic approach to the geometric phase. *Annals of Physics* 228, 205–268. [Through later papers by Mukunda and co-authors; details †.]
 - Müller, M. P. (2020). Law without law: from observer states to physics via algorithmic information theory. *Quantum* 4, 301. arXiv:1712.01826. [Abstract.]
 - Priest, G. (2002). *Beyond the Limits of Thought*, second edition. Oxford University Press. [Through a review and later papers.]
+- Rovelli, C. (1996). Relational quantum mechanics. *International Journal of Theoretical Physics* 35, 1637–1678. †
 - Russell, B. (1906). On some difficulties in the theory of transfinite numbers and order types. *Proceedings of the London Mathematical Society* 4, 29–53. [One quoted sentence.]
+- Spekkens, R. W. (2007). Evidence for the epistemic view of quantum states: a toy theory. *Physical Review A* 75, 032110. arXiv:quant-ph/0401052. [Abstract and extracts; journal details †.]
 - Spencer-Brown, G. (1969). *Laws of Form*. Allen and Unwin. [Through Kauffman and Varela.]
 - Szangolies, J. (2018). Epistemic horizons and the foundations of quantum mechanics. *Foundations of Physics* 48, 1669–1697. arXiv:1805.10668. And (2020): Epistemic horizons: this sentence is (|true⟩ + |false⟩)/√2. arXiv:2007.14909. [Abstracts and an extract.]
 - Tarski, A. (1936). Der Wahrheitsbegriff in den formalisierten Sprachen. *Studia Philosophica* 1, 261–405. †
+- Vaccaro, J. A., Anselmi, F., Wiseman, H. M. and Jacobs, K. (2008). Tradeoff between extractable mechanical work, accessible entanglement, and ability to act as a reference system, under arbitrary superselection rules. *Physical Review A* 77, 032114. [Through Gour and others; title †.]
+- Vanrietvelde, A., Höhn, P. A., Giacomini, F. and Castro-Ruiz, E. (2020). A change of perspective: switching quantum reference frames via a perspective-neutral framework. *Quantum* 4, 225. arXiv:1809.00556. [Abstract.]
 - Varela, F. J. (1975). A calculus for self-reference. *International Journal of General Systems* 2, 5–24. [Abstract.]
 - Vorob'ev, N. N. (1962). Consistent families of measures and their extensions. *Theory of Probability and Its Applications* 7, 147–163. [As used in the other notes.]
 - Wolpert, D. H. (2008). Physical limits of inference. *Physica D* 237, 1257–1281. arXiv:0708.1362. [Abstract and extracts.]
 - Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. *Bulletin of Symbolic Logic* 9, 362–386. [As used in *Loops inside a System*.]
+- Wootters, W. K. (1981). Statistical distance and Hilbert space. *Physical Review D* 23, 357–362. [Abstract.]
+- Yang, J. M. (2020). Switching quantum reference frames for quantum measurement. *Quantum* 4, 283. arXiv:1911.04903. [Abstract.]
 - That the cohomological test misses Hardy's paradox: stated in arXiv:2212.09382, Section 2.4.4, with reference to Carù.
-- *Loops of Relations*; *Loops inside a System*; *Runs, Models and Grounds of a Loop*; *The Line and the Circle*; *The Switch Between Fixed Point and No Fixed Point*; *Where the Symmetry Goes*; *Covers and Division* (working notes, this repository); *Four Levels of Obstruction in Social Choice* (draft, this repository).
+- *Loops of Relations*; *Loops inside a System*; *Runs, Models and Grounds of a Loop*; *The Line and the Circle*; *The Switch Between Fixed Point and No Fixed Point*; *Where the Symmetry Goes*; *Covers and Division*; *A Ladder of Lost Properties*; *What Cannot Be Defined from Inside* (working notes, this repository); *Four Levels of Obstruction in Social Choice* (draft, this repository).
