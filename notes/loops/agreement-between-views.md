@@ -1,0 +1,239 @@
+# Agreement between Views: A First Frame
+
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Nothing new is proved here. Every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+
+## 1. The situation
+
+Several views are given. Each is consistent in itself, and any two that overlap agree on what they share. The question is whether there is a whole of which they are the views.
+
+Sometimes there is none.
+
+- A cycle of sentences, each saying of the next that it is false, with an odd number of them. Any two neighbours can be given truth values; all of them together cannot.
+- Three voters with the rankings abc, bca, cab. Each pair of alternatives has a majority; the majorities together are not a ranking.
+- Measurements in quantum physics. Each set of measurements that can be made together has outcomes with definite statistics; no assignment of outcomes to all measurements at once gives these statistics.
+- A program that is run on itself and then contradicted. Every single computation is fine; no program computes the table of all of them.
+
+That one mathematics describes the first three is the work of Abramsky and his co-authors. That the fourth belongs with them is, for single loops, a theorem of this repository (Section 5). The intuition behind this note is that this is no accident: these are attempts to combine limited views into one whole, and they fail for one reason. The whole does not have to be a single thing that is there independently of who looks.
+
+## 2. The condition that comes first: a description is a view
+
+This is the hardest part, and it constrains everything after it.
+
+A theory of views would seem to need a place to stand from which all views are visible: the list of standpoints, what is seen from each, how they overlap. Taking that place is an act, and the act makes something: one more view, which the collection described did not contain. The collection of all sets is the familiar case. If it were a set, it would contain the set of all sets that are not members of themselves, and that set cannot exist. So there is no description from outside that is complete, and the reason is the subject matter itself and not a lack of effort.
+
+Ordinary mathematics is written from outside, and this is how it stays clear of paradox in the usual case: what it describes does not include the describing. The paradoxes appear when mathematics speaks about itself, or about something that does. Then the limits of the view show. Going beyond them leads to a higher level, where the same thing happens, without end.
+
+The aim is therefore not to avoid stepping outside. It is to count the step: describing is an operation, and it yields a new object. And there is a place to start, because **this limitation holds for every view**, the new one included. What all views have in common is that they are views. That is a statement which can be made from any of them. A language for the theory has to be a language that describes its own limits.
+
+**The law.** A view that takes itself in pays in one of two ways.
+
+- *An outside.* Something about it is not in it. This is incompleteness: the true sentence that is not provable, the function that is not a row of the table, the richer language in which truth is defined.
+- *A hole.* Its values contain a point that "not" leaves in place: a sentence with no truth value, a program that does not halt, a singularity.
+
+These are the same infinity, kept outside or kept inside. Lawvere's fixed-point theorem, read as an alternative, states exactly this: if a collection of things can be applied to itself with values in Y, then either some function into Y is not given by any of them, or every map of Y to itself has a fixed point (Lawvere 1969; Yanofsky 2003). In this repository both halves are proved for loops: the function that would go around a loop without section on the diagonal is not a row of the system, it is a row of a larger system whose own diagonal is outside again; and where programs need not halt, "does not halt" is the value that the step leaves in place (*Loops inside a System*, Theorems 3 and 4; checked in Lean). *(The theorem is standard. Reading it as "an outside or a hole", and as the central law of a theory of views, is a proposal.)*
+
+Complete and consistent together is possible only where nothing refers to itself, and then nothing is said. Between the two payments there are degrees: where the values are chances, "not" leaves one half in place, and a hole can be as small or as spread out as the view is certain (Section 9, last row).
+
+Three consequences.
+
+**The paradox is only visible one level up.** From inside a single view nothing is wrong. That the views do not combine is seen from a view that takes in all of them, and from there it is an ordinary fact. That view was made by the act of describing, and it has its own outside. This is the form of Tarski's theorem: the truth of a language can be defined in a richer language and not in itself, and there is no richest one.
+
+**Every measure is taken from somewhere.** Information is what one view can learn about another. So a quantity such as "how much is lost" does not belong to a system of views by itself. It belongs to a pair: a view, and the view from which it is assessed. Section 7 makes one case of this exact.
+
+**Every definition limits.** A definition of "view" fixes what counts as one, and so is a view of views that leaves some out. The word is left undefined in this project (*The Line and the Circle*, Section 2). What follows is a model of it and does not bound it.
+
+So a theory under this condition is not a final description. It is a form that holds at every level and that still holds when it is applied to its own description. Section 8 comes back to this.
+
+## 3. One view and its outside
+
+*(The picture in this section is interpretation. It guides the rest and is not derived. The second part says what the notes have of it.)*
+
+A view cannot be defined from outside: a definition that took it in fully would be that view. Yet it is not nothing. What it knows is how it stands to everything else, and there is no more to it than that. One may think of it as a distribution of weight over everything that could be the case.
+
+- A view with no relation to anything could not be known of and plays no part.
+- With relations in one direction only, nothing returns, and so nothing can fail to close.
+- With relations in both directions, paths can return, and there are cycles.
+
+The smallest cycle is a view relating to itself, and there the law of Section 2 applies. Whether there is a cycle is a matter of yes or no. But a view that relates to "everything else", when everything else relates back, already has a cycle: out and back. So having an outside is having one basic cycle, and this cycle is the relation and the boundary between the view and the rest.
+
+**What the notes have of this.**
+
+- *No cycle, no obstruction.* On contexts without a cycle, views that agree where they overlap always have a whole (Vorob'ev 1962; the first of the three mechanisms in *The Switch Between Fixed Point and No Fixed Point*). So the yes or no of a cycle is exactly where a paradox can begin.
+- *The cycle out and back is a loop of two contexts.* Let the view have the values V and the rest the values E, with a relation from V to E (how the rest stands, given the view) and one from E to V (how the view stands, given the rest). An agreement is a value that the composite of the two leaves in place (*Loops of Relations*, Proposition 1). This is the loop of length two of that note's Section 3, where the view is a strategist and the rest are the other players. There the rest choose their edge, and the question becomes whether a value stays in place for every choice they may make. In the terms of the picture, the strategic obstruction is the basic cycle with an outside that answers.
+- *The smallest cycle.* A loop has a global section exactly when some system of programs contains a program that goes around it on the system's own diagonal: applying a program to itself supplies the point where the loop closes (*Loops inside a System*, Theorem 1).
+- *A distribution over what could be.* The models of a loop are the lotteries that the loop leaves in place (*Runs, Models and Grounds of a Loop*, Proposition 5). A rigorous proposal that takes the state of an observer as primary and puts a universal distribution over what it sees next is in Section 10.
+
+## 4. Three words, tried on two paradoxes
+
+A language for this needs few words at first. Three are tried here.
+
+- **View.** Left undefined.
+- **Describing.** From a view that takes some views as a whole, a new view. Never the last one.
+- **The same, as seen from.** Two things are the same for a view if that view cannot tell them apart. Sameness is relative to who compares.
+
+**Russell.** Let U be any universe of sets, and let R_U be the members of U that are not members of themselves. Then R_U is not in U: if it were, it would be a member of itself exactly when it is not. So describing U yields an object outside U. What that object looks like depends on U. If no member of U contains itself, R_U is all of U. If every member of U contains itself, R_U is empty. "The set of all sets that are not members of themselves" is therefore everything in one view and nothing in another, and in every view it is outside. The paradox arises only when a single view is asked to be the last one. *(The first statement is the standard proof that there is no universal set, and the standard example of an indefinitely extensible concept, Section 9. The reading is ours.)*
+
+**The Liar.** Take the two truth values and the sentence that says of itself that it is false.
+
+- *Paying with a hole:* a third value that "not" leaves in place, or no value.
+- *Paying with an outside:* the sentence is not true in the view it speaks about, and that fact belongs to a larger view, about which a new such sentence can be made.
+- *Kept as it is:* the sentence is a sequence, true, false, true, false, and so on, each step the "not" of the one before. Nothing is wrong with the sequence.
+
+The third word then says what the paradox was. A view that looks at every second step sees a constant: always true. The view that looks at the other steps sees always false. Each is consistent, and for each the sentence has a definite value. A view that looks at every step sees the two apart and has no single value to report. The demand for one value at once is the demand that these three views be the same view. This is the loop that closes after two turns, of *Loops of Relations*, Proposition 2, and the single "not" that no description makes smaller.
+
+**What the trial shows.** Both paradoxes come out as one sentence each, and the same two payments and the same relativity appear in both. The three ways with the Liar are three known theories of truth (Section 6). What the three words do not yet carry is degree: how far apart two views are, and how certain. The words are discrete; the thing is not.
+
+## 5. The frame
+
+**A shape of standpoints.** There are standpoints, and ways of passing from one to another: restricting to a smaller view, going one step around a loop, renaming things by a symmetry, moving one stage forward in time, answering what another has done. Passages can be followed one after another.
+
+**Values.** Each standpoint has a space of values: what can be the case from there. A passage carries values of one standpoint to values of the next. It may be a function, a relation, or a channel with probabilities.
+
+**Agreement.** A choice of a value at every standpoint that every passage respects. Where passages return to where they started, this is a value that they leave in place.
+
+In this frame four central statements of the repository are one question: something acts on a space of values; does it leave a point in place? Only what acts is different.
+
+| What acts | A point left in place is | Where |
+|---|---|---|
+| One turn around a loop of contexts | a global section of the loop | *Loops of Relations*, Proposition 1 (Lean) |
+| The renamings under which a profile stays the same | an answer that respects the symmetry | *Where the Symmetry Goes*, the isotropy lemma (Lean) |
+| Every reply the opponents are allowed | a strategy that is right whatever they do | *Loops of Relations*, Proposition 3 (Lean) |
+| The loops of a scenario, acting on the consistent histories over a cover | a non-contextual model | *Covers and Division*, Propositions 2 to 4 (partly Lean) |
+
+*Status.* Each row is proved where named. That the rows are instances of one definition is a proposal. For the third row it rests on reading the opponents as a larger thing that acts, a family of motions that must have a common resting point; this reading is ours and is untested.
+
+## 6. What can be done when nothing stays in place
+
+When a motion has no resting point there are three things to do on its own level.
+
+1. **Keep the orbit.** The answer is the whole set of positions and the motion among them. The majority relation at a cycle is this, and so is the Liar as a sequence.
+2. **Pick a point.** One position is chosen. Nothing in the views justifies which, so something from outside them decides: an agenda, a tie-breaking order, a dictator.
+3. **Enlarge the space until something rests.** The uniform lottery over a cycle is left in place by the turn; so is the centre of a disc by a rotation, a third truth value by negation, "does not halt" by the step of a diagonal program. This is the hole of Section 2, kept inside.
+
+These are the three placements of *Where the Symmetry Goes*, where the known impossibility theorems are sorted by them. The fourth thing is to step outside, which is the other payment of Section 2 and leads to the next level.
+
+The third does not end the matter. The enlarged space has motions of its own without resting points, and the step repeats. A missing fixed point, a fixed point infinitely far away and a fixed point one level up are one situation seen from three standpoints (*The Line and the Circle*, with its tests, most of which are met by statements checked in Lean).
+
+Running through the orbit in time is the first option spread out. A loop that closes after k turns is a consistent history over k rounds, and a model of it is the average of such histories (*Covers and Division*, Section 5).
+
+**The same moves, found separately.** The theory of truth has them as rival schools for the Liar: Tarski's hierarchy of languages is the outside; Kripke's construction with sentences that are neither true nor false is the hole; the revision theory of Herzberger, Gupta and Belnap follows the sequence of revised values and is the orbit. The calculus of indications has two of them for a form that re-enters itself: Spencer-Brown reads it as an oscillation in time, and Varela adds a third, "autonomous" value beside marked and unmarked. *(From the Stanford Encyclopedia entry on the revision theory and from accounts of the other two, Section 10. That they are one set of moves is our reading.)*
+
+## 7. Compression, and a measure that knows where it stands
+
+Finding one explanation for many views is compression: one thing from which each view can be read off. The ideal compression keeps everything that cannot be reduced to something else and nothing twice.
+
+What is redundant can be said exactly. A view can be re-described, its values renamed, without changing how it meets its neighbours. Whatever such re-descriptions can remove was never information about the whole. What they cannot remove is the twist that is found on going around: the motion of Section 5. A loop in the data that returns turned is an irreducible symmetry. Two programs each defined as the opposite of the other are not two things and not one thing; they are one "not" that no description makes smaller.
+
+A lossy compression goes below this. It can do so only by option 2 of the last section, and has to choose what to break.
+
+**How much.** Take the simplest case: finitely many positions, and the motion moves every one of them. Let k be the size of an orbit. Then the three options have the same price in three currencies:
+
+- picking a point needs log k bits that the views do not supply;
+- the lottery that the motion leaves in place has entropy log k;
+- running through the orbit needs a memory of k states, that is log k bits.
+
+One bit for the Liar. log n for a dictator among n voters, and for the random dictatorship that is their average. No finite amount for a majority cycle placed on an unbounded line, where the motion never returns. *(Proposal. Elementary in the case described; not written out or checked. The third item is Proposition 6 of* Loops inside a System. *A memory cost of this kind is defined for quantum contextuality by Kleinmann and others 2011.)*
+
+**Whose bits.** By Section 2 this number cannot belong to the system alone, and it does not. A view that respects the symmetry sees one orbit and has no question to ask. A view that names the positions sees a definite one and has no paradox. The log k is what the second knows and the first does not: it is information of one view relative to another. It exists between them and in neither. This is the sense in which naming the copies removes a paradox (*Covers and Division*, Section 5).
+
+So the natural measures of this theory sit on passages between views and add up along a path of passages. Whether such a measure comes from a quantity that each view has by itself, so that only differences are ever seen, is once more the question whether a whole exists. A theory of agreement should therefore expect its own measures to lack an absolute form, and should treat a measure that has one as a special case. *(Proposal.)* There is a precedent to check against: in the information cohomology of Baudot and Bennequin, Shannon entropy is characterised by such a rule of addition along refinements of observables, on an object of the same kind as Abramsky's scenarios. *(Abstracts only.)* Wolpert's inference devices make a related point from physics: information is always that of some device about the universe that contains it.
+
+For a measure that varies smoothly the repository has one case: the non-contextual fraction of a model of a loop is the largest probability with which a path around it returns (*Runs, Models and Grounds of a Loop*, Theorem 6).
+
+## 8. When two paradoxes are the same
+
+To say that the paradox of voting and the paradox of physics are one needs a meaning for "the same". So far the notes show that things have the same shape. The one place where a map carries an obstruction from one setting to another is the reduction that counts steps mod 2 and turns a majority cycle into a Liar cycle (*Loops of Relations*, Section 2).
+
+The proposal is to take such maps as the basic notion: a translation from one system of views to another that carries agreements to agreements. An obstruction that survives a translation is then shared, and two systems are the same when each translates into the other. Work of this kind exists for the physical case: Abramsky, Barbosa, Karvonen and Mansfield (2019) define simulations between empirical models and show that they match the operations that a resource theory counts as free. Abramsky and Carù (2019) go the other way round and start from disagreement: in the general setting of valuation algebras, contextuality is the case of sources of information that agree locally and disagree globally, and theorems and algorithms pass between the two fields.
+
+This, too, is from a standpoint. Which translations are admitted is a choice, and with other translations other things are the same. And it is where the frame meets itself: formalisations of agreement are views, translations are the passages between them, and nothing promises a formalisation into which all others translate. If the frame is right, the general theory will be a way of passing between descriptions and not a description that replaces them.
+
+## 9. Pieces of a language that exist
+
+Each piece below does one of the things the language has to do. None has been tried on the material of this repository, so this is a list of places to look. Entries marked † are from memory.
+
+| The language must | A piece that exists |
+|---|---|
+| say something once for every level, with no top level | universe polymorphism in type theory, which Lean has †; Russell's typical ambiguity † |
+| treat describing as an operation that yields a new object | *Indefinite extensibility:* a concept such that from any definite totality of things falling under it one can form a further thing falling under it (Dummett 1963, after Russell's "self-reproductive" classes of 1906). *The inclosure schema* of Priest: a totality Ω and a diagonaliser δ which, applied to a subset x of Ω, gives something not in x (transcendence) and in Ω (closure). *Productive sets* in the theory of computation † |
+| let a thing be given by its relations, loops included, with "the same" meaning "not told apart by any observation" | non-well-founded sets (Aczel 1988), where a set may be a member of itself, and coalgebra with bisimulation †, where the Liar is a sequence |
+| make truth relative to a situation, with no total situation | Barwise and Etchemendy (1987): a proposition is about a situation, and on this account the Liar is a diagonal argument. That the Liar's falsity is then a fact outside the situation it is about is how we remember the book † |
+| say that the whole has no property that sets it apart | reflection principles in set theory: whatever holds of the universe already holds of a part of it † |
+| have degrees between the discrete values | a language cannot contain its own truth predicate, but it can contain its own probability function, which knows its own values up to open intervals (Christiano, Yudkowsky, Herreshoff and Barasz 2013); reflective oracles (cited in *Where the Symmetry Goes*); in this repository, a program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) |
+
+What none of them has is the boundary that is at once a relation, with certainty as a continuous quantity on it. For the discrete skeleton there are tools, and for degrees there is a beginning. The pieces do not yet form one language.
+
+## 10. Related work
+
+*(Abstracts, extracts or summaries only, unless said otherwise. The search was several queries per topic and is not exhaustive.)*
+
+**Disagreement as a general notion.** Abramsky and Carù (2019), named above, is the closest in aim: a general theory of disagreement between sources of information, with quantum contextuality as a special case. A talk by the same authors announces a complete cohomological invariant for contextuality built on this framework; if it holds, it bears on the gap named first in Section 11. Abramsky (2017) and Abramsky and others (2015) relate contextuality to Liar cycles; the notes build on these.
+
+**Self-reference as the limit of an observer.** Breuer (1995) shows that an observer cannot distinguish all states of a system in which it is contained, whether the system is classical or quantum; he cites Dalla Chiara (1977) on self-reference and the measurement problem. Szangolies (2018, 2020) applies Lawvere's theorem to measurement and obtains bounds on what can be known of a system, which he calls epistemic horizons, and discusses the paradoxes of Hardy and of Frauchiger and Renner as inconsistent combinations of information from incompatible contexts. Wolpert (2008) defines inference devices, proves impossibility results for them that do not depend on the laws of physics and are akin to the halting theorem, and remarks that two devices cannot both observe everything. These are the law of Section 2 met in physics. None of them, as far as we saw, joins it to aggregation.
+
+**The first person as the starting point.** Müller (2020) starts from the state of an observer and one postulate, that universal induction gives the chances of what the observer sees next, and derives that it appears to observers as if there were a world with simple laws. This is the nearest formal counterpart we found to "a distribution over everything that could be the case" (Section 3). In philosophy, the fragmentalism of Fine (2005) holds that reality is constituted by facts that are incompatible across perspectives and do not compose one coherent whole, with no perspective privileged; Dieks (2022) uses it for quantum mechanics.
+
+**The structure of the paradoxes.** Lawvere (1969) and Yanofsky (2003) for the diagonal argument as one theorem. Priest's inclosure schema claims one structure for the paradoxes of self-reference; it is disputed whether the Liar fits it, and one alternative puts self-negation, a statement equivalent to its own negation, at the centre (Janzen), which is the move of order two of *Loops of Relations*. For the three theories of truth see Section 6.
+
+**A calculus that begins with a distinction.** Spencer-Brown (1969) takes the drawing of a distinction as the only primitive and lets a form re-enter its own space; the value of such a form oscillates. Varela (1975) extends the calculus by a third value for self-reference. Kauffman develops both, with the fixed point of an observer's operation as an "eigenform" and the oscillation between +1 and −1, seen from its two starting points, as a model of the imaginary unit. Of everything found, this is closest to the picture of Section 3, where a boundary and a relation are one thing; it is discrete, and we have not worked in it.
+
+**Not found.** A theory that has all of: describing as an operation, sameness relative to a view, measures on passages, and degrees. The pieces exist in separate fields that mostly do not cite one another.
+
+## 11. Where the frame is expected to break
+
+- **Positivity.** Chances cannot be negative, and the motion of a majority cycle on a line is a whole cone of steps downward and not one step (*Loops of Relations*, open question 1). The well-developed mathematics of twists uses numbers that can be subtracted, and the standard cohomological test of contextuality is known to miss cases, Hardy's paradox among them. Whether the invariant announced by Abramsky and Carù closes this is to be checked. For values with an order or a cone we know of no standard theory.
+- **Motions that fix some points.** The count of Section 7 needs every position to move. The permutations of voters already leave the unanimous profiles in place.
+- **"For every" against "for some".** Aggregation fails when no agreement exists; strategy fails when none survives every reply. Reading the second as a larger thing that acts (Section 5), or as the basic cycle with an outside that answers (Section 3), is untested.
+- **More than loops.** Beyond three alternatives the rankings form a sphere and not a circle, and what replaces a single turn is open (*Loops inside a System*, Section 7).
+- **Degrees.** The law of Section 2 and the three words of Section 4 are discrete. Views differ by degrees of certainty, and the hole of a view can be spread out.
+- **Counting the step.** The note is written from outside. That is not a fault in itself (Section 2), but the frame does not yet treat its own describing as the operation it says describing is. Test 4 below is the first attempt.
+- **What it does not say.** The frame describes how combining fails. It does not decide whether the world is one thing. It is compatible with the claim that it need not be.
+
+## 12. First tests
+
+Each can fail.
+
+1. Derive Propositions 1 and 3 of *Loops of Relations* and the isotropy lemma from one lemma about a point left in place.
+2. Prove the count of Section 7 for motions that move every point, state it as information of one view relative to another, and check it on the Liar, the turn of m places and random dictatorship.
+3. State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should.
+4. Turn the frame on itself: take two formalisations of one paradox as two views and find what, if anything, is not carried by the translation between them. Then say which of the two payments of Section 2 the frame itself makes.
+5. State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
+6. Find the smooth form of the two payments: a family between "an outside" and "a hole" in which the values are chances. Starting points are in the last row of the table in Section 9.
+7. Write the loop of two contexts of Section 3 in the calculus of indications, and see whether re-entry and the monodromy of *Loops of Relations* are the same operation.
+
+## References
+
+How far each was read is said in brackets. † cited from memory, not looked up.
+
+- Abramsky, S. (2017). Contextuality: at the borders of paradox. In *Categories for the Working Philosopher*, ed. E. Landry, Oxford University Press. arXiv:2011.04899. [As used in the other notes.]
+- Abramsky, S. and Brandenburger, A. (2011). The sheaf-theoretic structure of non-locality and contextuality. *New Journal of Physics* 13, 113036. [As used in the other notes.]
+- Abramsky, S., Barbosa, R. S., Kishida, K., Lal, R. and Mansfield, S. (2015). Contextuality, cohomology and paradox. *CSL 2015*. arXiv:1502.03097. [Abstract.]
+- Abramsky, S., Barbosa, R. S., Karvonen, M. and Mansfield, S. (2019). A comonadic view of simulation and quantum resources. *LICS 2019*. arXiv:1904.10035. [Abstract and extracts.]
+- Abramsky, S. and Carù, G. (2019). Non-locality, contextuality and valuation algebras: a general theory of disagreement. *Philosophical Transactions of the Royal Society A* 377, 20190036. arXiv:1911.03521. [Abstract and introduction. The complete invariant: abstract of a talk by the authors.]
+- Aczel, P. (1988). *Non-Well-Founded Sets*. CSLI Lecture Notes 14. [Through accounts of its use by Barwise.]
+- Barwise, J. and Etchemendy, J. (1987). *The Liar: An Essay on Truth and Circularity*. Oxford University Press. [Publisher's synopsis and two secondary accounts.]
+- Baudot, P. and Bennequin, D. (2015). The homological nature of entropy. *Entropy* 17, 3253–3318. [Abstract; and the abstracts of Vigneaux's papers on it.]
+- Breuer, T. (1995). The impossibility of accurate state self-measurements. *Philosophy of Science* 62, 197–214. [Abstract.]
+- Christiano, P., Yudkowsky, E., Herreshoff, M. and Barasz, M. (2013). Definability of truth in probabilistic logic. Manuscript, Machine Intelligence Research Institute. [The institute's summary and a walkthrough.]
+- Dalla Chiara, M. L. (1977). Logical self-reference, set theoretical paradoxes and the measurement problem. *Journal of Philosophical Logic* 6, 331–347. [Title, through Breuer.]
+- Dieks, D. (2022). Perspectival quantum realism. arXiv:2211.05674. [Extract.]
+- Dummett, M. (1963). The philosophical significance of Gödel's theorem. *Ratio* 5, 140–155. [Through later accounts of indefinite extensibility.]
+- Fine, K. (2005). Tense and reality. In *Modality and Tense: Philosophical Papers*, Oxford University Press, 261–320. [Through accounts by Lipman and others.]
+- Gupta, A. and Belnap, N. (1993). *The Revision Theory of Truth*. MIT Press. [Through the entry "The Revision Theory of Truth", *Stanford Encyclopedia of Philosophy*.]
+- Janzen, A. Thesis on the inclosure schema and self-negation, University of Amsterdam, ILLC. [Abstract; year not seen.]
+- Kauffman, L. H. Eigenform; Reflexivity and eigenform (arXiv:1109.1892); Laws of Form: an exploration in mathematics and foundations. [Extracts.]
+- Kleinmann, M., Gühne, O., Portillo, J. R., Larsson, J.-Å. and Cabello, A. (2011). Memory cost of quantum contextuality. *New Journal of Physics* 13, 113011. [Abstract and conclusions.]
+- Kripke, S. (1975). Outline of a theory of truth. *Journal of Philosophy* 72, 690–716. [Through the same encyclopedia entry.]
+- Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
+- Müller, M. P. (2020). Law without law: from observer states to physics via algorithmic information theory. *Quantum* 4, 301. arXiv:1712.01826. [Abstract.]
+- Priest, G. (2002). *Beyond the Limits of Thought*, second edition. Oxford University Press. [Through a review and later papers.]
+- Russell, B. (1906). On some difficulties in the theory of transfinite numbers and order types. *Proceedings of the London Mathematical Society* 4, 29–53. [One quoted sentence.]
+- Spencer-Brown, G. (1969). *Laws of Form*. Allen and Unwin. [Through Kauffman and Varela.]
+- Szangolies, J. (2018). Epistemic horizons and the foundations of quantum mechanics. *Foundations of Physics* 48, 1669–1697. arXiv:1805.10668. And (2020): Epistemic horizons: this sentence is (|true⟩ + |false⟩)/√2. arXiv:2007.14909. [Abstracts and an extract.]
+- Tarski, A. (1936). Der Wahrheitsbegriff in den formalisierten Sprachen. *Studia Philosophica* 1, 261–405. †
+- Varela, F. J. (1975). A calculus for self-reference. *International Journal of General Systems* 2, 5–24. [Abstract.]
+- Vorob'ev, N. N. (1962). Consistent families of measures and their extensions. *Theory of Probability and Its Applications* 7, 147–163. [As used in the other notes.]
+- Wolpert, D. H. (2008). Physical limits of inference. *Physica D* 237, 1257–1281. arXiv:0708.1362. [Abstract and extracts.]
+- Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. *Bulletin of Symbolic Logic* 9, 362–386. [As used in *Loops inside a System*.]
+- That the cohomological test misses Hardy's paradox: stated in arXiv:2212.09382, Section 2.4.4, with reference to Carù.
+- *Loops of Relations*; *Loops inside a System*; *Runs, Models and Grounds of a Loop*; *The Line and the Circle*; *The Switch Between Fixed Point and No Fixed Point*; *Where the Symmetry Goes*; *Covers and Division* (working notes, this repository); *Four Levels of Obstruction in Social Choice* (draft, this repository).
