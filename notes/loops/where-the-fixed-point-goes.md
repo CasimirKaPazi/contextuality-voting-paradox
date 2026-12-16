@@ -1,6 +1,6 @@
 # Where the Fixed Point Goes
 
-*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. The theorems are cited, the classification and all readings are proposals and are marked, and nothing new is proved. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
+*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. Section 2a gives the bookkeeping: a count that is additive, so that the same total is found at every level and is only distributed differently. The theorems are cited, the classification and all readings are proposals and are marked, and nothing new is proved. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
 
 ## 1. The claim
 
@@ -24,6 +24,46 @@ So the closed ball has total 1, the sphere of dimension two has 2 for maps that 
 
 *Reading.* Under a deformation fixed points move, merge, and cancel in pairs of opposite index, but index does not vanish from a compact region without crossing its boundary. To ask where the fixed point goes is to ask by which way index can leave, and Section 3 lists the ways. The third property has a counterpart here: a loop of contexts can be composed starting from any of its contexts, the monodromies so obtained are composites in different orders, and whether one of them has a fixed point does not depend on the start (*Loops of Relations*, Proposition 1).
 
+## 2a. The same total, distributed differently
+
+*(Cited theorems and elementary sums. The reading of the sums as levels is a proposal.)*
+
+The total of Section 2 belongs to a compact space. To follow a fixed point out of a space one needs a count that also makes sense for the pieces: for a line without its ends, for what lies between two truth values, for a space with a point removed. There is one.
+
+**The count.** For sets that can be cut into finitely many cells (polyhedral sets, or the sets definable in an o-minimal structure) there is exactly one way of assigning whole numbers that is additive and multiplicative: the count of a set is the count of a part plus the count of the rest, and the count of a product is the product of the counts. A point counts 1 and an open cell of dimension d counts (−1)^d, so an open interval counts −1 and an open disc 1 (Hadwiger and Lenz for polyhedral sets; Schanuel 1991; van den Dries 1998). On compact sets it is the Euler characteristic. Off them it differs: a line is contractible and has Euler characteristic 1, and it counts −1.
+
+Schanuel's reading is that this is the notion of number of elements that admits negative values, and that an open interval is a set with −1 elements. In the present terms, what separates two truth values is a negative set.
+
+**The sums.** Each step from one level to the next adds one piece, and the counts add.
+
+| Level | plus what is added | Sum | Next level |
+|---|---|---|---|
+| a line | the point at infinity | −1 + 1 | a circle: 0 |
+| a line | its two ends | −1 + 2 | a closed interval: 1 |
+| two truth values | what lies between them | 2 + (−1) | a closed interval: 1 |
+| a circle | the open disc it bounds | 0 + 1 | a closed disc: 1 |
+| a closed disc | a second open disc | 1 + 1 | a sphere: 2 |
+
+So the relation looked for has the form
+
+*count of the space at one level + count of what is added = count of the space at the next level,*
+
+where what is added is the boundary in a wide sense: the part that makes the next level different, which may be a point at infinity, a filling, or whatever lies between two separate values. Nothing has to be said about what is outside the next level. That is a further step of the same kind.
+
+The pieces added are cells of rising dimension, and their sign alternates. This is why a forced fixed point comes and goes with parity along the tower of *The Line and the Circle*, Step 6: spheres of even dimension count 2, and spheres of odd dimension count 0 and can be moved along themselves with nothing left in place.
+
+**The same for maps.** If a map sends a closed part A of a space X into itself, the Lefschetz number of the map on X is its number on A plus its number on the pair, and if the number on the pair is not zero there is a fixed point in the closure of what lies outside A (Bowszyc 1968). For negation on the closed interval, with the two truth values as A: on A the two values are exchanged and the number is 0; on the whole interval it is 1; so the pair carries 1, and the fixed point, one half, lies between the values. This is the third row of the table of sums, for a map.
+
+**The same total in three distributions.** On the sphere the total is 2 for every motion that can be deformed to rest. A turn has two fixed points of index 1. A flow from one pole to the other has a source and a sink, of index 1 each. A slide has one fixed point, of index 2 †. These are the three rows of the table in *The Line and the Circle*, Step 5, and the three kinds of end in *Fixed Points Seen from Inside the Flow*: one quantity, placed in three ways.
+
+**The price of an assumption.** For the first row of the table in Section 3 the loss is now a number. Removing a point from a space lowers its count by 1, removing an open cell of dimension d changes it by (−1)^d, and adding them back restores it. For the second row it is the count of the filling. For the third and fourth rows we know of no such number (Section 3a is a first step for the third).
+
+**A complement needs a context.** The relation also holds in the form first thought of: the count of a space plus the count of its complement is the count of the context in which the complement is taken. The count of the complement then depends on the context. A line in a plane and a line in space have complements with different counts. A complement that needs no context would be a complement in everything, and "everything" has no count: a description of everything would have to include itself, which is the situation of *Agreement between Views*, Section 2. So the absolute form of the relation is undefined, and the relative form, level by level, is the theorem. *(The sums are elementary; the last two sentences are a reading.)*
+
+**One notion of size.** That cardinality and Euler characteristic are one notion goes further. The universal count for which "the whole is a closed part plus the rest" holds takes values in the Grothendieck ring of varieties, of which the Euler characteristic with compact support is one image (Bittner 2004). Leinster's magnitude is a single definition of size for enriched categories that gives cardinality for sets, the Euler characteristic for ordered sets and for categories, and a new invariant for metric spaces, and it obeys rules of inclusion and exclusion (Leinster 2013). The last is the place to look for a count that also has degrees.
+
+**What the count does not see.** It is a whole number, and an obstruction of order two, as for the Liar, is not fully described by one. It is not preserved by deformation: an open interval can be shrunk to a point and counts −1 against 1. What preserves it is stated in Section 3a.
+
 ## 3. Where it goes, by the assumption that fails
 
 Brouwer's theorem needs four things: a space that is compact, a space without holes, a map that is continuous, and one map. Each can be dropped alone.
@@ -44,6 +84,29 @@ Brouwer's theorem needs four things: a space that is compact, a space without ho
 The second and third rows meet in one theorem of social choice. A rule for combining preferences that is continuous, treats the voters alike and respects unanimity exists for every number of voters exactly when the space of preferences is contractible (Chichilnisky and Heal 1983). So on a space with a hole a fair rule must have a jump, and the jump is where ties are broken.
 
 **One map.** Each map of a family may have its fixed point and the family none in common. For maps that commute and respect mixtures there is a common one (Markov and Kakutani). For a group acting in this way on a compact convex set there is always a common one exactly when the group is amenable, and the free group on two generators is not (Day 1961). In this repository this is the adversary: a strategy that is right for every answer of the others is a common fixed point of a family (*Loops of Relations*, Proposition 3), and passing to lotteries helps a rule and not a participant (*The Line and the Circle*, where the tests stand, 2). *(Open: the answers of an adversary are a family of maps and in general not a group. Whether a condition of the kind of amenability, on the family generated by the loops of a scenario, decides when lotteries suffice has not been examined. Loops that do not commute are the case to look at first.)*
+
+## 3a. The cut as an element
+
+*(The proposal of this section is that a tear can be treated as one more element, which stays in place. One form of this is exact and is elementary; the other is a convention, and its limits are stated.)*
+
+Take a map of a country drawn on a sheet, and a second copy laid on it. Mirror the copy in a line: the line stays where it was, point by point. Now cut the copy along the same line and exchange the two pieces. No point of either piece is where it was. But the cut is still along the same line. If the cut counts as an object, it has stayed in place.
+
+In one dimension: the interval from −1 to 1, cut at 0, with the pieces exchanged, so that x goes to x + 1 on the left and to x − 1 on the right.
+
+**Exact form: the filled map.** At the cut the map jumps from 1 to −1. Fill the jump, as in the third row of Section 3, by giving the cut point the whole set of values between. Then the cut point is among its own values, and it is the only fixed point of the filled map. On the sheet, every point of the cut line is among its own values. So the mirror and the cut have the same fixed set, the line: fixed point by point for the mirror, and fixed in the sense of Kakutani for the cut. *(Elementary; the filled map satisfies the conditions of Kakutani's theorem.)*
+
+**Form as a count.** Both maps exchange the two open halves, and a piece that is moved off itself contributes nothing to a total. So in both cases the whole total sits on what divides the halves, together with the edges. For the mirror the dividing point is fixed and carries 1, the two ends are exchanged and carry 0, and the total is 1, the count of the interval. If the cut is kept as an element that stays, the same sum holds for the cut.
+
+This second form has limits, and they show what the proposal amounts to.
+
+- As a map of points the exchange has to send the cut point and the two ends somewhere, and it can send them around in a circle with none left in place. The total is then 0. The count does not forbid this.
+- If the cut is opened, so that it has two faces, the space is two closed intervals with count 2, they are exchanged, the total is 0, and nothing is forced to stay.
+
+So "the cut stays in place" is a theorem for the filled map, and for the count it is a choice of how the torn map is completed. The choice that keeps the total is the one that treats the cut as one element.
+
+**What is preserved under cutting.** For spaces the count of Section 2a is preserved by more than continuous reshaping. Two definable sets can be matched by a definable one-to-one map, which need not be continuous, exactly when they have the same count and the same dimension (van den Dries 1998). So cutting into finitely many pieces and rearranging does not change the count. This is what the count is invariant under, in place of deformation.
+
+*Reading.* The four repairs of Section 3 then have one form: something is added that was not a point of the space, and it stays in place. The point at infinity, the filling of a hole, the values in a jump and the cut are elements of this kind. Whether the fourth row has such an element is not known to us. *(Proposal; test 6.)*
 
 ## 4. Where the simple picture stops
 
@@ -98,6 +161,10 @@ Each can fail.
 4. **Contraction in the notes.** A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
 5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
 
+6. **A total for maps with cuts.** Define a Lefschetz number for maps that are continuous on finitely many pieces, with each cut as an element, so that it equals the count of the space for every map that can be reached from the identity by deformations and cuts. Check it on the exchange of two halves of an interval and on the Liar, and decide whether the cut must be kept as one element for this to hold. We have not found this in the literature and have not searched for it thoroughly.
+7. **The count on the loops of the notes.** Take the values of a loop of contexts as a finite set, the lotteries over them as the next level, and compute the two counts and the count of what is added. Compare the result for a cycle of m places with the statement that the turn leaves exactly one lottery in place, and say what the sum becomes as m grows and the cycle turns into the line.
+8. **Degrees.** Replace the count by a magnitude in Leinster's sense on the same examples, and see whether the relation of Section 2a survives with numbers that are not whole.
+
 ## References
 
 How far each was read is said in brackets. † cited from memory, not looked up.
@@ -108,16 +175,23 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Bauer, A. and Hanson, J. E. (2024). The countable reals. arXiv:2404.01256. [Abstract and the statement of Theorem 7.1.]
 - Bernardi, C. (1976). The uniqueness of the fixed point in every diagonalizable algebra. *Studia Logica* 35, 335–343. [Through later papers.]
 - Birkedal, L., Møgelberg, R. E., Schwinghammer, J. and Støvring, K. (2012). First steps in synthetic guarded domain theory: step-indexing in the topos of trees. *Logical Methods in Computer Science* 8(4). arXiv:1208.3596. [Extract with the statement of Theorem 2.9; journal details †.]
+- Bittner, F. (2004). The universal Euler characteristic for varieties of characteristic zero. *Compositio Mathematica* 140, 1011–1032. arXiv:math/0111062. [Abstract.]
 - Boolos, G. (1993). *The Logic of Provability*. Cambridge University Press. Chapter 8. [Opening of the chapter, for de Jongh and Sambin.]
+- Bowszyc, C. (1968). Fixed point theorems for the pairs of spaces. *Bulletin de l'Académie Polonaise des Sciences* 16, 845–850. [Through Arkowitz and Brown, Corollary 2.3, and a later statement of the theorem; title and journal details †.]
 - Chichilnisky, G. and Heal, G. (1983). Necessary and sufficient conditions for a resolution of the social choice paradox. *Journal of Economic Theory* 31, 68–87. [Abstract and later statements of the theorem.]
 - Day, M. M. (1961). Fixed-point theorems for compact convex sets. *Illinois Journal of Mathematics* 5, 585–590. [Through lecture notes and later papers.]
+- van den Dries, L. (1998). *Tame Topology and O-minimal Structures*. Cambridge University Press. [Through later papers that state its Chapter 4 results.]
+- Hadwiger and Lenz: the unique valuation on polyhedral sets. [Through Propp's notes; original papers not seen.]
 - Higuchi, J. R. (2025). A survey on Lawvere's fixed-point theorem. arXiv:2503.13536. [Abstract and the section on topological variants.]
 - Kakutani, S. (1941). A generalization of Brouwer's fixed point theorem. *Duke Mathematical Journal* 8, 457–459. [As used in *Where the Symmetry Goes*.]
 - Kuperberg, K. (1994). A smooth counterexample to the Seifert conjecture. *Annals of Mathematics* 140, 723–732. [Through surveys by Hurder and Rechtman; journal details †.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
 - Lefschetz, S. (1926). Intersections and transformations of complexes and manifolds. *Transactions of the American Mathematical Society* 28, 1–49. [Through accounts of the theorem; details †.]
+- Leinster, T. (2013). The magnitude of metric spaces. *Documenta Mathematica* 18, 857–905. arXiv:1012.5857. [Abstract and introduction.]
 - Löb, M. H. (1955). Solution of a problem of Leon Henkin. *Journal of Symbolic Logic* 20, 115–118. †
 - McCallum, R. (2020). Brouwer fixed point theorem as a corollary of Lawvere. arXiv:2005.01563. [Abstract and introduction.]
-- That a compact space has an invariant lottery for every continuous map (Krylov and Bogolyubov), the theorem of Markov and Kakutani in its usual form, the theorem of Poincaré and Hopf, and Kleene's theorem for ordered sets: standard, †.
+- Propp, J. (2002). Euler measure as generalized cardinality. arXiv:math/0203289. [Introduction.]
+- Schanuel, S. H. (1991). Negative sets have Euler characteristic and dimension. *Lecture Notes in Mathematics* 1488, 379–385. [Through Propp, Beke and Leinster.]
+- That a compact space has an invariant lottery for every continuous map (Krylov and Bogolyubov), the theorem of Markov and Kakutani in its usual form, the theorem of Poincaré and Hopf, the index 2 of the fixed point of a slide of the sphere, and Kleene's theorem for ordered sets: standard, †.
 - *Fixed Points Seen from Inside the Flow* (working note, repository ways-of-looking-at-physics).
 - *The Line and the Circle*; *The Switch Between Fixed Point and No Fixed Point*; *Loops of Relations*; *Runs, Models and Grounds of a Loop*; *Agreement between Views*; *Where the Symmetry Goes*; *Cooperation and Regard* (working notes, this repository).
