@@ -89,14 +89,56 @@ For loops whose edges are functions, existential and universal fixed points coin
 2. **Going around twice.** A holonomy of finite order k closes on the k-fold cover (Proposition 2). The Liar is the case k = 2. Proposition 1(c) says that on finite value sets this is the only kind of contextual loop. Canning's alternating hierarchy has the same two-step shape, but it does not fit Proposition 2 directly, since R is a map on sets of programs, not a group action. *(Analogy.)*
 3. **Adding a value.** Proposition 2 assumes a free action. A value fixed by the holonomy restores a section: the truth-value gap is fixed by negation, the centre of the disc by rotation, the uniform lottery by renaming the alternatives.
 
-## 5. Open questions
+## 5. One lemma for a point left in place
+
+Three statements of the notes say that something exists exactly when a motion leaves a point in place: Proposition 1 (a) for one loop, the isotropy lemma of *Where the Symmetry Goes*, Section 7, for a symmetry, and Proposition 3 for an adversary. This section derives them from one lemma and says what each adds to it.
+
+**The setting.** Contexts are joined by relations as in Section 1, now with several loops. One context is the *root*, with values Y. Some contexts are *junctions*: the value at the junction j follows from the value at the root by a function t_j, and the root is a junction with t the identity. All other contexts lie on *arcs*, chains of relations from one junction to another, and no two arcs share a context other than a junction. Write M_f for the relations along the arc f composed, from the junction s(f) to the junction e(f).
+
+**Lemma 4.** Global sections with the value y at the root exist exactly when (t_{s(f)}(y), t_{e(f)}(y)) ∈ M_f for every arc f. So they exist for some y exactly when the arcs, carried back to the root, have a common fixed point.
+
+*Proof.* In a section the junctions have the values t_j(y), and the values along an arc are a witness for its relation. Conversely, set the junctions to t_j(y) and choose a witness along each arc. The choices do not interfere, since arcs share only junctions. ∎
+
+**The three cases.**
+
+- *One loop.* One junction, the root, and one arc, the monodromy. This is Proposition 1 (a).
+- *A symmetry.* Let a group act on profiles and on outcomes, and look for a neutral rule on the orbit of a profile p. The contexts are the profiles of the orbit. For each profile q choose a renaming c_q that carries p to q; then neutrality gives the value at q from the value at p, and all profiles are junctions. The arcs are all renamings g from q to gq. Carried back to p, such an arc is the renaming c_{gq}⁻¹ g c_q, which leaves p in place, and every renaming that leaves p in place arises. So the lemma says that a neutral rule with the outcome y at p exists exactly when every renaming that leaves p in place leaves y in place. This is the isotropy lemma on one orbit.
+- *An adversary.* Every function f the opponents may play gives one loop through the strategist's context, with the monodromy M_f = "b′ is a best reply to f(b)". These loops share only the root. So a section of all of them at once is a strategy that is right whatever the opponents play, the universal fixed point.
+
+*(Checked in Lean, `lean/Loops/CommonPoint.lean`: `junctions`, with one relation for each arc, `loop_case`, `orbit_case`; the admissible outcomes of the isotropy lemma are a restriction on y.)*
+
+**Where the lemma stops.** If two loops share an arc given by a relation and not by a function, each can close without both closing together. Let x be true or false, let the root allow both, and let one loop return only from x true and the other only from x false. Both monodromies leave the root's single value in place, and there is no section. So for scenarios whose loops share more than junctions the motions at the root do not suffice. *(Checked in Lean, `shared_arc`.)*
+
+**What the adversary adds.** Proposition 3 says more than the lemma: if no point is common, the opponents have a *single* function that leaves no point in place. That does not hold for families in general. It holds because the opponents choose their answer to each strategy separately. Call a family of relations on Y *spliced* if, for every choice of a member f_b for each b, some member relates each b to what f_b relates it to.
+
+**Proposition 5.** In a spliced family a common fixed point exists exactly when every member has a fixed point.
+
+*Proof.* If no point is common, choose for each b a member f_b that does not leave b in place. The member that follows f_b at each b leaves no point in place. The other direction is immediate. ∎
+
+The loops with an adversary are spliced, since a function that follows f_b at b takes the allowed value f_b(b) there; this gives Proposition 3. A symmetry is at the other end. Three pairs of points, with a first renaming that exchanges the points in the first and second pair, a second that does so in the first and third, and their product, which does so in the second and third: each leaves two points in place, and no point is common, although the renamings commute. And a spliced family of permutations that contains the identity contains nothing else, since following g at one point that it moves and the identity elsewhere sends two points to one. *(Checked in Lean: `spliced_common`, `adversary_spliced`, `adversary_case`, `klein`, `spliced_perm`.)*
+
+So "for some" against "for every" is not a difference in what a resting point is. Both ask for a common fixed point. The difference is in the family: the renamings are tied together by the group, the answers of an adversary are independent of each other.
+
+**One level up.** Let Y be finite and let each member of the family be a channel, which gives every b a lottery over Y. A family of channels is spliced if any choice of a member for each b is followed, row by row, by one member. In work on robust Markov decision processes this property is called rectangularity, and it describes an adversary that chooses separately in each state (Grand-Clément 2026).
+
+**Proposition 6.** A spliced family of channels on a finite set has a lottery that all members leave in place exactly when there is a non-empty set S of values at which all members have the same row and from which they do not lead out.
+
+*Proof.* Let μ be left in place by all, with μ(b) > 0, and let f and g be members. The member that follows g at b and f elsewhere leaves μ in place as f does. Subtracting the two equations leaves μ(b) times the difference of the rows of g and f at b, so the rows are equal. What b leads to has positive probability under μ, so the set where μ is positive does not lead out of itself. Conversely, on S all members are one channel of S to itself, and a channel on a finite set leaves some lottery in place. ∎ *(Checked in Lean, `splicedK_common`, `agree_common`, except that a finite channel leaves a lottery in place, which is standard.)*
+
+Every single member leaves some lottery in place, so Proposition 5 has no counterpart for lotteries: each member has one, and a common one exists only where the opponents' choice makes no difference. For a finite group of renamings it is the reverse. The average over the group is left in place by all, whatever the renamings do. This is why passing to lotteries repairs a missing symmetric answer and does not repair a missing strategy that is always right.
+
+For the loop with an adversary, let the strategist answer c with a lottery β(c) over best replies to c, so that the member f has the row β(f(b)) at b. If the opponents can answer anything, a lottery left in place by all requires β(c) to be the same for every c (`unrestricted` in Lean), and then every strategy in its support is a best reply to everything, hence dominant. So nothing is gained, in agreement with Theorem 9 of *Loops inside a System*. If the answers are restricted, a common lottery can exist without a universal fixed point: when the opponents have one allowed answer to each strategy in S, the play runs around in S. Such a lottery describes the rounds of a play that turns, not a strategy that is right.
+
+*Reading.* The condition asked for in *Where the Fixed Point Goes*, test 2, can therefore be stated without naming the game: the family is spliced. It is not a kind of amenability. Amenability says when a family tied together by composition has a common lottery; splicing says that the members are not tied together at all. Families between the two, such as opponents who can vary their answers only jointly, are not covered by either statement. *(Interpretation; the two propositions are proved.)*
+
+## 6. Open questions
 
 The frame is continued in *Loops inside a System*, which places the loop inside a system of programs: a section exists exactly when some system can go around the loop on its own diagonal, and Proposition 3 becomes the diagonal lemma with the opponents' edge inside an allowed relation.
 
 1. *Set-valued holonomy.* Ghrist and Cooperband treat visual paradoxes as torsors with a holonomy element. The Condorcet cycle on the line has a holonomy *set*, a cone in an ordered group. Is there a cohomology with coefficients in pairs (G, cone) whose class vanishes exactly when e ∈ H?
 2. *Beyond single loops.* The contexts of Arrow's scenario are triples, and their nerve is not a single loop. Atserias and Kolaitis reduce cyclic hypergraphs to modular counting around cycles. Do the levels of *Four Levels* reduce to the loops of Proposition 1 in the same way?
 3. *Universal fixed points on tight forms.* This is open problem 1 of *Walls and Strategy*, stated as a fixed-point question: in which tight forms does every pair of strict preferences give each player a strategy that is a fixed point for every admissible reply of the opponent? For three outcomes the answer is exact (*A tight form without a rational diagonal*, Section 5); for four or more it is open.
-4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/Loops/LoopsOfRelations.lean`. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Strategy/Diagonal.lean`.
+4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/Loops/LoopsOfRelations.lean`, Lemma 4 and Propositions 5 and 6 in `lean/Loops/CommonPoint.lean`, as far as said in Section 5. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Strategy/Diagonal.lean`.
 
 ## References
 
@@ -104,6 +146,7 @@ The frame is continued in *Loops inside a System*, which places the loop inside 
 - Atserias, A. and Kolaitis, P. G. (2020). Consistency, acyclicity, and positive semirings. arXiv:2009.09488.
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
 - Ghrist, R. and Cooperband, Z. (2025). Obstructions to reality: torsors and visual paradox. arXiv:2507.01226.
+- Grand-Clément, J. (2026). Robust Markov decision processes: an introduction using convex optimization and game theory. arXiv:2611.06672. [The definition of rectangularity.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145.
 - Vorob'ev, N. N. (1962). Consistent families of measures and their extensions. *Theory of Probability and Its Applications* 7, 147–163.
 - *Cycles and Twists*; *Walls and Strategy*; *Four Levels of Obstruction in Social Choice* (drafts, this repository); *The Switch Between Fixed Point and No Fixed Point* (working note, this repository).
