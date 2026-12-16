@@ -1,0 +1,123 @@
+# Where the Fixed Point Goes
+
+*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. The theorems are cited, the classification and all readings are proposals and are marked, and nothing new is proved. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
+
+## 1. The claim
+
+Every continuous map of a closed ball to itself has a fixed point (Brouwer). A torus can be moved along itself with no point left in place. An unbounded cylinder can be shifted along its axis, and a line can be shifted, with none.
+
+The usual reading is that the theorem fails for these spaces. The reading proposed here is another: the torus has a hole, and the fixed point is in the hole. The shift of the line has its fixed point at infinity. What a fixed-point theorem states is then not "there is a fixed point" but "this space has no place to put it other than in itself". A space without that property has a shape that allows the fixed point to be avoided, and the shape says where it went.
+
+This is the picture of the line, the circle and the point (*The Line and the Circle*, Step 5), taken as a programme: follow the fixed point as the assumptions of the theorems are violated one at a time.
+
+## 2. A quantity that is conserved
+
+*(Cited theorems. The reading at the end is ours.)*
+
+That a fixed point can be followed at all rests on a fact of topology: fixed points carry a whole number, the index, and the indices add up to a number that the space and the map determine in advance.
+
+- For a continuous map f of a compact polyhedron to itself, the Lefschetz number L(f) is computed from what f does on homology. If L(f) is not zero, f and every map into which it can be deformed has a fixed point. For the identity, L is the Euler characteristic.
+- If the fixed points are finitely many, their indices sum to L(f) (Lefschetz and Hopf). For the zeros of a vector field on a closed manifold the sum is the Euler characteristic (Poincaré and Hopf †).
+- The index is additive over separate regions, does not change under deformation as long as no fixed point crosses the boundary of the region, and is the same for a composite fg as for gf.
+
+So the closed ball has total 1, the sphere of dimension two has 2 for maps that can be deformed to the identity, and the circle and the torus have 0. A total of zero is exactly the "shape that allows avoiding it".
+
+*Reading.* Under a deformation fixed points move, merge, and cancel in pairs of opposite index, but index does not vanish from a compact region without crossing its boundary. To ask where the fixed point goes is to ask by which way index can leave, and Section 3 lists the ways. The third property has a counterpart here: a loop of contexts can be composed starting from any of its contexts, the monodromies so obtained are composites in different orders, and whether one of them has a fixed point does not depend on the start (*Loops of Relations*, Proposition 1).
+
+## 3. Where it goes, by the assumption that fails
+
+Brouwer's theorem needs four things: a space that is compact, a space without holes, a map that is continuous, and one map. Each can be dropped alone.
+
+| Dropped | The fixed point goes | Simplest case | Brought back by | Theorem behind the repair |
+|---|---|---|---|---|
+| compact | to infinity, or onto a boundary that is missing | the shift of a line; halving on the interval without 0 | adding the points at the ends | compactness itself; for invariant lotteries Krylov and Bogolyubov † |
+| no holes | into the hole | the turn of a circle; the opposite-point map of a sphere | filling the hole | Brouwer on the filled space |
+| continuous | into the jump | negation on two values | filling the jump with the values between | Kakutani, for maps whose values are convex sets |
+| one map | nowhere in common | two maps that do not commute | restricting the family | Markov and Kakutani for commuting maps; Day for amenable groups |
+
+**Compact.** The shift of the line moves every point. Add one point at infinity or two ends, and they are left in place. Halving moves every point of the interval from 0 to 1 without 0; the fixed point is the missing 0. In the flow's own measure of distance the two cases are the same, since there a point at which the flow rests is infinitely far (*Fixed Points Seen from Inside the Flow*). In this repository this is the majority cycle on an unbounded line: no section on any cover, and the lottery that would rest is approached and not attained (*The Line and the Circle*, where the tests stand, 1).
+
+**No holes.** A turn of the circle moves every point and leaves the centre of the disc in place. The map of a sphere that sends each point to the opposite one moves every point and leaves the centre of the ball in place. Filling the hole is here the same as passing to mixtures: the centre of the disc is the average of the circle. So this row is the third placement of *Where the Symmetry Goes*, a target that keeps the symmetry and has a fixed point, and the uniform lottery over a cycle is the point in the hole.
+
+**Continuous.** Negation on the two truth values has no fixed point, and two separate points are a space with a jump between them. Fill the jump with the interval and negation fixes one half. For maps with jumps in general, Kakutani's theorem gives a fixed point once every value is replaced by the convex set of values near it. In this repository this is the third truth value, the tie, and mixed strategies (*The Switch Between Fixed Point and No Fixed Point*, third mechanism).
+
+The second and third rows meet in one theorem of social choice. A rule for combining preferences that is continuous, treats the voters alike and respects unanimity exists for every number of voters exactly when the space of preferences is contractible (Chichilnisky and Heal 1983). So on a space with a hole a fair rule must have a jump, and the jump is where ties are broken.
+
+**One map.** Each map of a family may have its fixed point and the family none in common. For maps that commute and respect mixtures there is a common one (Markov and Kakutani). For a group acting in this way on a compact convex set there is always a common one exactly when the group is amenable, and the free group on two generators is not (Day 1961). In this repository this is the adversary: a strategy that is right for every answer of the others is a common fixed point of a family (*Loops of Relations*, Proposition 3), and passing to lotteries helps a rule and not a participant (*The Line and the Circle*, where the tests stand, 2). *(Open: the answers of an adversary are a family of maps and in general not a group. Whether a condition of the kind of amenability, on the family generated by the loops of a scenario, decides when lotteries suffice has not been examined. Loops that do not commute are the case to look at first.)*
+
+## 4. Where the simple picture stops
+
+- **What comes back need not be a point.** A shift of the torus has no fixed point. Fill one of its two holes and the result is a solid ring, in which the shift leaves a closed curve in place, the core of the ring, and still no point. So a fixed point at one resolution can be a loop at the next, as in *Fixed Points Seen from Inside the Flow*. *(Elementary.)*
+- **Not even a loop is promised.** On the sphere of dimension three there are smooth flows with no point at rest and no closed orbit (K. Kuperberg 1994, answering a question of Seifert).
+- **A lottery is promised.** What a compact space always has is an invariant lottery †, and for a group acting on a compact space an invariant lottery exists for every such action exactly when the group is amenable (Day). So the object that the conservation of Section 2 guarantees in general is a lottery, and a point or a loop only in favourable cases. This agrees with the role of lotteries throughout the notes.
+- **Zero by cancellation.** A total index of zero can also come from two fixed points that have cancelled. The shape then allows avoidance and does not say how it came about.
+- **The index is for maps of spaces.** The obstructions of the notes that are relations and not maps (*Loops of Relations*, Section 1), and the scenarios that are not single loops, are not covered by Section 2.
+
+## 5. Lawvere and Brouwer
+
+The diagonal arguments of logic and the fixed-point theorems of topology are both about maps without fixed points, and one would like them to be one theorem. What is known is partial, and the partial results fit the classification.
+
+**Lawvere's theorem.** In a setting where function spaces exist, if the points of some A cover all the maps from A to Y, then every map of Y to itself has a fixed point (Lawvere 1969). Read backwards it is the diagonal argument: negation has no fixed point, so no set covers its own set of subsets. Read forwards it gives fixed points, and classically it has no examples of the forward kind beyond trivial ones (Bauer 2017).
+
+**The direct route to Brouwer is closed, and the reason is the outside.** McCallum (2020) asks in what sense Brouwer's theorem is a corollary of Lawvere's. The natural attempt is to find a space A and a continuous map of A onto the space of maps from A to the interval. He shows there is none for which that space of maps has its required topology. A version with two topologies on A, one finer than the other, does lead to Brouwer once a suitable map is constructed. *(Abstract.)* In the terms of *Agreement between Views*, Section 2: the interval has the fixed points that Lawvere's theorem would give, but not because some space takes itself in. Classically the space of maps is always outside.
+
+**In another universe the route is open.** Bauer and Hanson (2024) construct a topos in which the real numbers are countable: a sequence of reals covers the unit interval, and it cannot be diagonalised because the maps available in that universe are restricted. There the Hilbert cube is countable as well, and Brouwer's theorem does follow from Lawvere's. *(Abstract and one extract.)* So whether the two theorems are one depends on the universe in which the question is asked, which is the statement of that Section 2 once more.
+
+**Where the two are literally one: a value for "undefined".** Take a set of values and add one element below all others, "undefined". On the ordered sets so obtained that are complete for increasing sequences, every continuous map has a least fixed point, the limit of what the map makes of "undefined" when applied again and again (Kleene; the setting is Scott's). In synthetic computability, such ordered sets that are countably generated are countable, Lawvere's theorem applies to them, and every map on them has a fixed point (Bauer 2017). This is the hole of *Agreement between Views*, Section 2, as a construction.
+
+*Reading.* Adding "undefined" below a set of values and filling a circle to a disc are the same kind of step: one new point is joined to every point there was, and the result has no holes †. In topology the step is called the cone, and the new point is its tip. So the second and third rows of the table and the "hole" of the logical side would be one construction, a fixed point at the tip of a cone, and the first row would be the "outside": the point at infinity, which is not in the space and is reached by no finite number of steps. *(Proposal. That a space with a least point is contractible is elementary; that this is more than a likeness is not shown, and test 3 below asks for it.)*
+
+## 6. Gödel and Löb
+
+*(Cited theorems; the placement in the table is a proposal.)*
+
+**Gödel, in the table.** In arithmetic the fixed point always exists as a sentence: for every property of sentences there is a sentence that says of itself that it has it. What fails is on the side of the values. Exchange "provable" and "refutable", two values with a jump between them, and the sentence that says "I am not provable" can take neither. It lands in the jump: undecided. Its truth is settled from outside, in a stronger system, and there the same happens again. So Gödel's sentence is the third row with the repair refused, and its truth is the first row. In the notes: the sentence that says of itself that it is not provable can only be true and not provable (*Runs, Models and Grounds of a Loop*, Proposition 12).
+
+**Löb is another kind of theorem.** Brouwer's theorem gives a fixed point from the shape of a space and says nothing about how many. A second kind of theorem gives one from the map: a map that brings all points closer together has exactly one fixed point, provided the space is complete (Banach †). Löb's theorem is of this second kind.
+
+- In the logic of provability, every formula in which the unknown occurs only inside "it is provable that" has a fixed point, which can be written down and is unique up to equivalence (de Jongh and Sambin; uniqueness also Bernardi). Löb's principle and the existence of these fixed points imply each other over a weak base.
+- In the topos of trees there is an internal form of Banach's theorem, every contractive map on an inhabited object has exactly one fixed point, and it is proved by Löb's rule (Birkedal and others 2012).
+
+So reference to oneself through "it is provable that" is a contraction, and what is a matter of choice in the first kind is decided in the second. This is the difference the notes found between a loop with two sections of which nothing chooses and the same loop for provability, where Löb's theorem excludes one (*Runs, Models and Grounds of a Loop*, the table after Proposition 12), and it is why two programs that cooperate if they can prove the other does need no outside to coordinate them (*Cooperation and Regard*, Proposition 1).
+
+The second kind has its own first row. Halving on the interval without 0 is a contraction with no fixed point, because the space is not complete: the fixed point is the limit that is missing. So for both kinds, what is dropped last is the same assumption, and the fixed point goes to the same place.
+
+| Kind | Gives | Needs | When it fails, the fixed point is |
+|---|---|---|---|
+| by shape (Brouwer, Lefschetz, Kakutani) | at least one, with a conserved total | compact, no holes, continuous, one map | at infinity, in the hole, in the jump, not common |
+| by contraction (Banach, Löb) | exactly one | a contraction, a complete space | at the missing limit |
+| by covering (Lawvere) | one for every map | something that takes itself in | outside, or the tip of a cone |
+
+## 7. Tests
+
+Each can fail.
+
+1. **The index on a loop of contexts.** For a loop whose values are a finite set and whose monodromy is a map, the fixed points have index 1 each and the total is the number of fixed points, so nothing is conserved. Find the setting in which a loop of the notes has a total that is fixed in advance: lotteries over the values, where the total is 1, are the first candidate. Then say what "index leaving" is when the values are extended from a cycle of m places to the unbounded line.
+2. **The adversary as a family.** For the loop of two contexts with an adversary (*Loops of Relations*, Section 3), write the family of maps on lotteries. Decide whether the condition for a common fixed point is a property of the family that can be stated without naming the game, and whether it is of the kind of amenability.
+3. **The cone.** State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
+4. **Contraction in the notes.** A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
+5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
+
+## References
+
+How far each was read is said in brackets. † cited from memory, not looked up.
+
+- Arkowitz, M. and Brown, R. F. (2004). The Lefschetz–Hopf theorem and axioms for the Lefschetz number. *Fixed Point Theory and Applications* 2004, 465090. arXiv:math/0403421. [Abstract and extracts; for the properties of the index.]
+- Banach, S. (1922). Sur les opérations dans les ensembles abstraits et leur application aux équations intégrales. *Fundamenta Mathematicae* 3, 133–181. †
+- Bauer, A. (2017). On fixed-point theorems in synthetic computability. *Tbilisi Mathematical Journal* 10(3), 167–181. [Abstract and the author's summary.]
+- Bauer, A. and Hanson, J. E. (2024). The countable reals. arXiv:2404.01256. [Abstract and the statement of Theorem 7.1.]
+- Bernardi, C. (1976). The uniqueness of the fixed point in every diagonalizable algebra. *Studia Logica* 35, 335–343. [Through later papers.]
+- Birkedal, L., Møgelberg, R. E., Schwinghammer, J. and Støvring, K. (2012). First steps in synthetic guarded domain theory: step-indexing in the topos of trees. *Logical Methods in Computer Science* 8(4). arXiv:1208.3596. [Extract with the statement of Theorem 2.9; journal details †.]
+- Boolos, G. (1993). *The Logic of Provability*. Cambridge University Press. Chapter 8. [Opening of the chapter, for de Jongh and Sambin.]
+- Chichilnisky, G. and Heal, G. (1983). Necessary and sufficient conditions for a resolution of the social choice paradox. *Journal of Economic Theory* 31, 68–87. [Abstract and later statements of the theorem.]
+- Day, M. M. (1961). Fixed-point theorems for compact convex sets. *Illinois Journal of Mathematics* 5, 585–590. [Through lecture notes and later papers.]
+- Higuchi, J. R. (2025). A survey on Lawvere's fixed-point theorem. arXiv:2503.13536. [Abstract and the section on topological variants.]
+- Kakutani, S. (1941). A generalization of Brouwer's fixed point theorem. *Duke Mathematical Journal* 8, 457–459. [As used in *Where the Symmetry Goes*.]
+- Kuperberg, K. (1994). A smooth counterexample to the Seifert conjecture. *Annals of Mathematics* 140, 723–732. [Through surveys by Hurder and Rechtman; journal details †.]
+- Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
+- Lefschetz, S. (1926). Intersections and transformations of complexes and manifolds. *Transactions of the American Mathematical Society* 28, 1–49. [Through accounts of the theorem; details †.]
+- Löb, M. H. (1955). Solution of a problem of Leon Henkin. *Journal of Symbolic Logic* 20, 115–118. †
+- McCallum, R. (2020). Brouwer fixed point theorem as a corollary of Lawvere. arXiv:2005.01563. [Abstract and introduction.]
+- That a compact space has an invariant lottery for every continuous map (Krylov and Bogolyubov), the theorem of Markov and Kakutani in its usual form, the theorem of Poincaré and Hopf, and Kleene's theorem for ordered sets: standard, †.
+- *Fixed Points Seen from Inside the Flow* (working note, repository ways-of-looking-at-physics).
+- *The Line and the Circle*; *The Switch Between Fixed Point and No Fixed Point*; *Loops of Relations*; *Runs, Models and Grounds of a Loop*; *Agreement between Views*; *Where the Symmetry Goes*; *Cooperation and Regard* (working notes, this repository).

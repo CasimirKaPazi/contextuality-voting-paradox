@@ -196,7 +196,7 @@ When a motion has no resting point there are three things to do on its own level
 2. **Pick a point.** One position is chosen. Nothing in the views justifies which, so something from outside them decides: an agenda, a tie-breaking order, a dictator.
 3. **Enlarge the space until something rests.** The uniform lottery over a cycle is left in place by the turn; so is the centre of a disc by a rotation, a third truth value by negation, "does not halt" by the step of a diagonal program. This is the hole of Section 2, kept inside.
 
-These are the three placements of *Where the Symmetry Goes*, where the known impossibility theorems are sorted by them. The fourth thing is to step outside, which is the other payment of Section 2 and leads to the next level.
+These are the three placements of *Where the Symmetry Goes*, where the known impossibility theorems are sorted by them. The fourth thing is to step outside, which is the other payment of Section 2 and leads to the next level. *Where the Fixed Point Goes* sorts these ways by the assumption of a fixed-point theorem that fails.
 
 The third does not end the matter. The enlarged space has motions of its own without resting points, and the step repeats. A missing fixed point, a fixed point infinitely far away and a fixed point one level up are one situation seen from three standpoints (*The Line and the Circle*, with its tests, most of which are met by statements checked in Lean).
 
