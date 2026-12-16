@@ -1,6 +1,6 @@
 # Where the Fixed Point Goes
 
-*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. Section 2a gives the bookkeeping: a count that is additive, so that the same total is found at every level and is only distributed differently. The theorems are cited, the classification and all readings are proposals and are marked, and nothing new is proved. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
+*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. Section 2a gives the bookkeeping: a count that is additive, so that the same total is found at every level and is only distributed differently. The theorems are cited, and the classification and all readings are proposals and are marked. Section 5a proves one statement about the new points: what a third truth value, "undefined" and the uniform lottery share, and which passages each of them survives. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
 
 ## 1. The claim
 
@@ -128,7 +128,62 @@ The diagonal arguments of logic and the fixed-point theorems of topology are bot
 
 **Where the two are literally one: a value for "undefined".** Take a set of values and add one element below all others, "undefined". On the ordered sets so obtained that are complete for increasing sequences, every continuous map has a least fixed point, the limit of what the map makes of "undefined" when applied again and again (Kleene; the setting is Scott's). In synthetic computability, such ordered sets that are countably generated are countable, Lawvere's theorem applies to them, and every map on them has a fixed point (Bauer 2017). This is the hole of *Agreement between Views*, Section 2, as a construction.
 
-*Reading.* Adding "undefined" below a set of values and filling a circle to a disc are the same kind of step: one new point is joined to every point there was, and the result has no holes †. In topology the step is called the cone, and the new point is its tip. So the second and third rows of the table and the "hole" of the logical side would be one construction, a fixed point at the tip of a cone, and the first row would be the "outside": the point at infinity, which is not in the space and is reached by no finite number of steps. *(Proposal. That a space with a least point is contractible is elementary; that this is more than a likeness is not shown, and test 3 below asks for it.)*
+*Reading.* Adding "undefined" below a set of values and filling a circle to a disc are the same kind of step: one new point is joined to every point there was, and the result has no holes †. In topology the step is called the cone, and the new point is its tip. So the second and third rows of the table and the "hole" of the logical side would be one construction, a fixed point at the tip of a cone, and the first row would be the "outside": the point at infinity, which is not in the space and is reached by no finite number of steps. *(Proposal. That a space with a least point is contractible is elementary; how far this is more than a likeness is the subject of Section 5a.)*
+
+## 5a. The cone: one construction, and how far each new point reaches
+
+*(Propositions 1 to 4 are elementary and proved here; checked in Lean, `lean/Loops/Cone.lean`. The readings are marked.)*
+
+Section 5 ends with the proposal that a third truth value, "undefined" and the uniform lottery are one construction. They are, up to a point, and what separates them can be said exactly.
+
+**The object.** An *enlargement* T gives to every set Y of values a larger set TY, and to every function from X to Y a function from TX to TY, so that composites go to composites (a functor). A loop of contexts joined by functions, and any other scenario joined by functions, is then enlarged with all its passages. Three enlargements:
+
+- *Undefined.* TY is Y with one more point, and every function sends the new point to the new point. For the two truth values and negation this is the third truth value, read as "neither".
+- *Any value.* TY is the non-empty sets of values, and a function sends a set to its image. The point to look at is the whole set Y, which for the truth values reads as "both".
+- *Lotteries.* TY is the lotteries on Y, and the point to look at is the uniform one.
+
+In each the single values are contained, as y, {y} and the certain lottery. For a loop of functions, the sections of the enlarged loop are in the second case the families of sets that give compatible models (*Loops of Relations*, Proposition 1 (b)) and in the third the probabilistic models (*Runs, Models and Grounds of a Loop*, Proposition 5).
+
+**Proposition 1 (what they share).** For two or more values, each of the three enlargements has exactly one point that every renaming of the values leaves in place: "undefined", the whole set, the uniform lottery. *(Lean: `option_symmetric`, `set_symmetric`, `lottery_symmetric`.)*
+
+*Proof.* A single value, a set that is not the whole, or a lottery that is not uniform is changed by exchanging two values that it treats differently. ∎
+
+So if every passage of a loop is one-to-one and onto, as for negation and the turn, the monodromy leaves the new point in place, in all three cases and for one reason. This is the statement the test asked for.
+
+**Proposition 2 (what separates them).** The new point is carried to the new point
+
+| Enlargement | by a function from X to Y exactly when | Information in the new point |
+|---|---|---|
+| undefined | always | none: no value is named |
+| any value | it is onto | which values there are |
+| uniform lottery (finite sets) | it takes every value equally often | which values there are, and how many |
+
+*(Lean: `undefined_all`, `whole_iff`, `uniform_iff`.)* And no lottery on two or more values is left in place by all functions, since the function that always gives a allows only the certain lottery on a (`no_lottery_for_all`). Two such constant functions are the smallest adversary of *Loops of Relations*, Proposition 6.
+
+**Proposition 3 (why "undefined" reaches everywhere).** Let T be any enlargement. The ways of choosing a point in every TY such that every function carries the chosen points to each other correspond to the elements of T∅, the enlargement of the empty set. Such a choice is a section of every scenario whose contexts are joined by functions, whether or not it is a loop.
+
+*Proof.* The empty set has exactly one function into every Y. So the chosen point in TY is the image of the chosen point in T∅, and every element of T∅ gives a choice in this way. The chosen points agree along every passage, which is what a section is. ∎ *(Lean: `natural_of_empty`, `empty_of_natural`, `natural_section`. The fact is standard, a case of Yoneda's lemma.)*
+
+For "undefined", T∅ has one element. For non-empty sets and for lotteries it has none, since without values there is nothing to choose and nothing to draw. If the empty set is admitted as a set of values, or total probability below one as a lottery, T∅ has one element again, the empty set or the weight zero, and it is "undefined" once more.
+
+*Reading.* A point that stays in place under every passage is made without using any value. It repairs every loop because it answers none. The uniform lottery is an answer, since a value can be drawn from it, and it is bought with a condition on the passages: they must not prefer any value. In the terms of *Agreement between Views*, Section 2, the hole that is always available is the one with nothing in it. *(Interpretation.)*
+
+**The cone itself.** Join every value y to a new point by a segment, and let a function move along the segments and keep the tip. This cone is an enlargement in the sense above, and the tip is carried along by every function. A point of the segment of y at distance t from y can be read as a program that answers y with probability 1 − t and otherwise does not answer. Two maps lead out of it.
+
+- *To "undefined".* Forget the probability: everything off the value itself counts as undefined. This commutes with every function.
+- *To lotteries.* Complete the missing probability by the uniform lottery: (1 − t) times the certain lottery on y plus t times the uniform one. The tip goes to the uniform lottery. This commutes with renamings and not with functions in general. *(Lean, for answers with total probability at most one: `fill_zero`, `fill_perm`, `fill_not_natural`.)*
+
+For two values the cone is the closed interval, and the second map is one-to-one and onto: the lotteries on two values are the cone. So for the Liar the jump of the third row and the hole of the second row in Section 3 are filled by the same thing. For m ≥ 3 values the cone is a star with m legs, which lies inside the lotteries as a part of them. Both contain the centre, and the turn leaves nothing else in place in either. In the count of Section 2a the sum is the same for both: m values, plus 1 − m for what is added, give 1. *(The tip and m open segments count 1 − m; the lotteries form a closed simplex, which counts 1.)*
+
+**Steps that need not keep "undefined".** A program may answer without asking. Then the step on Y with "undefined" is not the enlargement of a function on Y, and one asks only that it respects information: more input never takes an answer back.
+
+**Proposition 4.** Such a step leaves "undefined" in place or is constant. In the second case its constant is the only point left in place. *(Lean: `flat_step`, `flat_fixed`.)*
+
+*Proof.* If the step gives a value on "undefined", it must give the same value on everything that says more, and everything says more than "undefined". ∎
+
+So a loop of such steps either has "undefined" as a section, or contains a place that answers without asking, a ground in the sense of *Runs, Models and Grounds of a Loop*, Section 5, which then determines the rest. Kleene's least fixed point is the tip in the first case and the value of the ground in the second.
+
+**Where the construction stops.** The passages are functions. For relations the three points part further. On the cycle of "greater than" on a finite chain of values, no non-empty set is carried to itself by going around, so there is no compatible model, with sets or with lotteries, and only "undefined" is left. For the slide of the unbounded line, "undefined" and the whole set stay in place and no lottery does (*The Line and the Circle*, where the tests stand, 1). The first row of Section 3 is thus seen in the third enlargement only. The fourth row is not of this kind at all: what is missing there is not a point but the agreement of the members of the family.
 
 ## 6. Gödel and Löb
 
@@ -157,7 +212,7 @@ Each can fail.
 
 1. **The index on a loop of contexts.** For a loop whose values are a finite set and whose monodromy is a map, the fixed points have index 1 each and the total is the number of fixed points, so nothing is conserved. Find the setting in which a loop of the notes has a total that is fixed in advance: lotteries over the values, where the total is 1, are the first candidate. Then say what "index leaving" is when the values are extended from a cycle of m places to the unbounded line.
 2. **The adversary as a family.** *(Answered for the loop of two contexts: the condition is that the family is closed under choosing a member separately at each point, and it is not of the kind of amenability;* Loops of Relations, *Section 5.)* For the loop of two contexts with an adversary (*Loops of Relations*, Section 3), write the family of maps on lotteries. Decide whether the condition for a common fixed point is a property of the family that can be stated without naming the game, and whether it is of the kind of amenability.
-3. **The cone.** State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
+3. **The cone.** *(Answered for passages that are functions, Section 5a: one construction, with one symmetric point each, and the difference is which functions carry the point along.)* State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
 4. **Contraction in the notes.** A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
 5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
 
