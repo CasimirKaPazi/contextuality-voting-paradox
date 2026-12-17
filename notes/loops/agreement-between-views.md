@@ -1,6 +1,6 @@
 # Agreement between Views: A First Frame
 
-*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Nothing new is proved here. Every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Sections 3a and 3b, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 7a, which computes the loss and the price on loops, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Sections 3a and 3b, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
 
 ## 1. The situation
 
@@ -65,7 +65,7 @@ The smallest cycle is a view relating to itself, and there the law of Section 2 
 
 ## 3a. A model to start from: a view is a distribution
 
-*(Proposal. The single facts used are standard or cited; putting them together as a model of a view is ours, and nothing in this section has been computed. Test 8 of Section 12 is the first check.)*
+*(Proposal. The single facts used are standard or cited; putting them together as a model of a view is ours, and the loss is computed for loops in Section 7a.)*
 
 **The model.** A view is a distribution of chances over what could be observed. It does not have this distribution as something it could inspect from outside; it is this information. Three things follow.
 
@@ -90,7 +90,7 @@ The smallest cycle is a view relating to itself, and there the law of Section 2 
 
 So the two payments reappear as the two ways: a whole always exists if the views need not be recovered exactly, and the exact views can always be kept if no whole is demanded. *(The first is how a distribution is built from local factors in statistical physics and in graphical models; the comparison of the two is the subject of the work on pseudo-marginals cited in* Covers and Division, *Section 3.)* The case that fails outright is the one at infinity: where views give chance zero, as in the Liar with definite truth values, the coordinates are not finite and the sum may allow nothing at all.
 
-**The loss as a quantity.** The least divergence between the given views and what any whole shows on their contexts measures how much combining must lose. It is zero exactly when a whole exists, it is counted in bits, and it varies continuously with the views. A measure of this kind is known as the relative entropy of contextuality (Grudka and others 2014). Whether it equals the log k of Section 7 on a loop that closes after k turns, and how it relates to the non-contextual fraction, is test 8.
+**The loss as a quantity.** The least divergence between the given views and what any whole shows on their contexts measures how much combining must lose. It is zero exactly when a whole exists, it is counted in bits, and it varies continuously with the views. A measure of this kind is known as the relative entropy of contextuality (Grudka and others 2014). On a loop it is not the log k of Section 7: it counts the contexts and not the turns (Section 7a).
 
 **Positivity as a bound.** If chances below zero are allowed, every family of views that agree on their overlaps comes from a whole: this is a theorem (Abramsky and Brandenburger 2011, for the scenarios treated there). In the present terms a deviation below the reference is not forbidden; it is limited by the size of the reference, since a chance cannot fall below zero. Contextuality is then a demand for more deviation than the reference has room for. This is the second item above, "more certainty than the distribution holds", in a form in which it is a known theorem. *(The reading is ours.)*
 
@@ -218,13 +218,73 @@ A lossy compression goes below this. It can do so only by option 2 of the last s
 - the lottery that the motion leaves in place has entropy log k;
 - running through the orbit needs a memory of k states, that is log k bits.
 
-One bit for the Liar. log n for a dictator among n voters, and for the random dictatorship that is their average. No finite amount for a majority cycle placed on an unbounded line, where the motion never returns. *(Proposal. Elementary in the case described; not written out or checked. The third item is Proposition 6 of* Loops inside a System. *A memory cost of this kind is defined for quantum contextuality by Kleinmann and others 2011.)*
+One bit for the Liar. log n for a dictator among n voters, and for the random dictatorship that is their average. No finite amount for a majority cycle placed on an unbounded line, where the motion never returns. *(Proved for orbits of equal size in Section 7a, Proposition 3. The third item is Proposition 6 of* Loops inside a System. *A memory cost of this kind is defined for quantum contextuality by Kleinmann and others 2011.)*
 
 **Whose bits.** By Section 2 this number cannot belong to the system alone, and it does not. A view that respects the symmetry sees one orbit and has no question to ask. A view that names the positions sees a definite one and has no paradox. The log k is what the second knows and the first does not: it is information of one view relative to another. It exists between them and in neither. This is the sense in which naming the copies removes a paradox (*Covers and Division*, Section 5). In physics the same number is the asymmetry of a state with respect to a group (Section 3a).
 
 So the natural measures of this theory sit on passages between views and add up along a path of passages. Whether such a measure comes from a quantity that each view has by itself, so that only differences are ever seen, is once more the question whether a whole exists. A theory of agreement should therefore expect its own measures to lack an absolute form, and should treat a measure that has one as a special case. *(Proposal.)* There is a precedent to check against: in the information cohomology of Baudot and Bennequin, Shannon entropy is characterised by such a rule of addition along refinements of observables, on an object of the same kind as Abramsky's scenarios. *(Abstracts only.)* Wolpert's inference devices make a related point from physics: information is always that of some device about the universe that contains it.
 
 For a measure that varies smoothly the repository has one case: the non-contextual fraction of a model of a loop is the largest probability with which a path around it returns (*Runs, Models and Grounds of a Loop*, Theorem 6).
+
+## 7a. Three numbers on a loop: the loss, the price and the resting states
+
+*(Tests 2, 3 and 8, for finite loops. Proved here unless marked; the steps named are checked in Lean, `lean/Loops/LoopMeasures.lean`; computed in `scripts/contextuality/loop_measures.py`.)*
+
+**The loss.** Take a loop of n contexts on finite value sets and a model e of it, a distribution e_C for every context, agreeing on shared variables. A whole is a distribution p over global assignments, with marginals p_C. The *loss* of e is the least mean, over the contexts, of the divergence of e_C from p_C, in bits. It is the uniform relative entropy of contextuality of Grudka and others (2014).
+
+**Proposition 1.** Let φ be the non-contextual fraction of e. Then
+
+loss(e) ≤ (1 − φ) · log (n / (n − 1)),
+
+and the loss reaches log (n / (n − 1)) exactly when φ = 0.
+
+*Proof.* *Every model stays within the bound.* Cut the loop at one context C. What is left is a line, and on a line there is a law of assignments that shows e on every context other than C (*Runs, Models and Grounds of a Loop*, Section 4). Let p be the average of these laws over the n places to cut. In every context p_C is at least (n − 1)/n times e_C, so each divergence is at most log (n/(n − 1)) *(Lean, `div_le`)*. *With the fraction.* Write e as φ times a model with a whole plus 1 − φ times a model e′. Mix the whole of the first with the p just built for e′. Divergence is convex in both arguments together, so the bound follows. *If φ = 0.* Then every global assignment misses the support of e in at least one context, so the probabilities that p gives to the supports add up to at most n − 1. A distribution carried by a set of probability q under p_C has divergence at least log (1/q), and the mean of these is least when all q are (n − 1)/n *(Lean, `div_ge`, `loss_ge`)*. If φ > 0 the first part gives less. ∎
+
+For two values and one reversed context the value log (n/(n − 1)) is in Grudka and others (2014, Appendix D), with the observation that it tends to zero as n grows. The argument above is for any number of values and any model.
+
+The four numbers asked for, for a loop of one-to-one steps that closes after k ≥ 2 turns, with uniform lotteries:
+
+| | Liar on three sentences | three steps that close after k turns | n contexts, k turns |
+|---|---|---|---|
+| log k | 1 | log k | log k |
+| loss per context | log 3/2 = 0.585 | 0.585 | log n/(n − 1) |
+| non-contextual fraction | 0 | 0 | 0 |
+| quadratic loss per context | 1/9 | 2/(9k) | 2/(n²k) |
+
+*(The last row is computed for seven cases with n ≤ 5 and k ≤ 5; that it is not more follows from the whole that misses one context at random. The quadratic loss is the sum of squared differences in a context.)*
+
+None of them is log k. The loss does not depend on k at all, and it agrees with the non-contextual fraction on the two ends, no loss and full loss, and is smaller than in proportion between them: with three sentences, each the opposite of the next with probability 0.9, it is 0.216 and the bound 0.410. So the loss counts contexts: one of n has to be given up, and it does not matter which. Log k counts turns.
+
+**Adding coordinates gives the nearest whole.** Soften the views, so that each context gives the pairs it forbids a small chance ε, and add the log-coordinates (Section 3a). An assignment that misses j contexts then has a weight proportional to ε^j, up to factors that tend to one. As ε goes to zero the sum is spread evenly over the assignments that miss exactly one context, and this is a whole with the least loss. So the two ways of combining in Section 3a meet here: the whole that always exists is the best one when the views cannot be kept. *(For loops of one-to-one steps with uniform lotteries.)*
+
+**The majority cycle.** On the line the cycle has no model, so it has no loss either. On m places its three steps close after k = m/gcd(3, m) turns: for m = 3 there is a whole, and for every m that 3 does not divide the loss is log 3/2, whatever m. The cycle has another reading, which is closer to voting. Let the three views be "a above b", "b above c" and "c above a", each certain, and let a whole be a distribution over rankings, which is an electorate.
+
+**Proposition 2.** The electorate nearest to a certain majority cycle is the Condorcet electorate: one third each of abc, bca and cab, and no other. Each of the three statements then holds for two thirds of the voters, and the loss is log 3/2 per statement.
+
+*Proof.* A ranking satisfies at most two of the three statements. So the shares of voters who agree with them add up to at most 2, and the mean of log (1/share) is least when each is 2/3 *(Lean, `loss_ge`)*. This needs an electorate of rankings that satisfy two of them, which are abc, bca and cab, and shares of 2/3 for all three statements make their weights equal. ∎
+
+So the profile that shows the paradox is also the best that any electorate can do for it. The majority relation says with certainty what its electorate says with two thirds, and log 3/2 is the certainty it adds. This is "a claim to more certainty than the distribution holds" of Section 3a, with a number. *(The last sentence is a reading.)*
+
+**The price.** Section 7 proposed that for a motion with orbits of size k three prices are log k.
+
+**Proposition 3.** Let a motion act on a finite set so that every orbit has k points.
+(a) A certain position has divergence log k from the average over its orbit, and a lottery p on one orbit has log k minus the entropy of p.
+(b) Every lottery that the motion leaves in place has entropy at least log k, with equality exactly for the uniform lottery on one orbit.
+(c) A machine that gives out the positions of an orbit in turn has at least k states, and k suffice.
+
+*Proof.* (a) is a computation *(Lean, `div_uniform`)*. (b) A lottery left in place gives all points of an orbit the same weight, so it is a mixture of uniform lotteries on orbits, and its entropy is log k plus the entropy of the mixture. *(Lean, `entropy_ge`, for the inequality.)* (c) Different positions need different states. ∎
+
+So the three currencies agree, and the divergence in (a) is the asymmetry of Section 3a. For the Liar this is one bit, and for a dictator among n voters, with random dictatorship as the resting lottery, log n. If the orbits differ in size, the price belongs to an orbit and not to the motion: it is zero at a point left in place, and one counter that serves orbits of two and three points needs six states.
+
+**Two different prices.** Forcing the views into one whole costs at most log n/(n − 1) per context, never more than a bit. Keeping them all exact and telling the turns apart costs log k and has no bound. The first is paid by changing the views and the second by adding to them. These are the two payments of Section 2 with amounts. *(The last sentence is a reading.)*
+
+**Resting states.** With amplitudes in place of chances, let the turn act on the amplitudes over m places.
+
+**Proposition 4.** (a) Up to a factor, exactly m states are only multiplied by a number: the waves with the value λ^x at the place x, one for each λ with λ^m = 1. (b) On the line the shift multiplies no state by a phase. *(Lean: `circle_states`, `circle_state_exists`, `line_states`.)*
+
+*Proof.* If a step multiplies the amplitudes by λ, they are λ^x times the amplitude at 0. Going once around gives λ^m = 1. On the line all places have the same size of amplitude, so the squares have no finite total unless all vanish. ∎
+
+Does the reduction mod m carry resting states to resting states? Not downwards: on the line there are none to carry. Upwards a resting state on the circle becomes a wave on the line that the shift still only multiplies *(Lean, `pull_back`)*, and it is no longer a state, since its total is infinite. The Liar has two resting states, the constant and the alternating one, and the staircase has none. So resting states tell the two apart, as test 3 asked, and a translation "each into the other" that had to preserve them does not exist.
 
 ## 8. When two paradoxes are the same
 
@@ -282,13 +342,13 @@ What none of them has is the boundary that is at once a relation, with certainty
 Each can fail.
 
 1. *Done.* Propositions 1 (a) and 3 of *Loops of Relations* and the isotropy lemma follow from one lemma about a point left in place (Section 5 there); Proposition 3 needs in addition that the opponents choose their answers independently.
-2. Prove the count of Section 7 for motions that move every point, state it as information of one view relative to another, and check it on the Liar, the turn of m places and random dictatorship.
-3. State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should. Section 3b gives a sharper form to check against: with amplitudes over the places of a loop, the turn of the Liar has two states it leaves in place up to a phase, and the shift of the staircase has none. Write both down, with the k resting states of a loop that closes after k turns, and see whether a translation in the sense of Section 8 carries resting states to resting states.
+2. *Done (Section 7a, Proposition 3).* Prove the count of Section 7 for motions that move every point, state it as information of one view relative to another, and check it on the Liar, the turn of m places and random dictatorship.
+3. *The resting states are done (Section 7a, Proposition 4); the translations are open.* State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should. Section 3b gives a sharper form to check against: with amplitudes over the places of a loop, the turn of the Liar has two states it leaves in place up to a phase, and the shift of the staircase has none. Write both down, with the k resting states of a loop that closes after k turns, and see whether a translation in the sense of Section 8 carries resting states to resting states.
 4. Turn the frame on itself: take two formalisations of one paradox as two views and find what, if anything, is not carried by the translation between them. Then say which of the two payments of Section 2 the frame itself makes.
 5. State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
 6. Find the smooth form of the two payments: a family between "an outside" and "a hole" in which the values are chances. Starting points are in the last row of the table in Section 9.
 7. Write the loop of two contexts of Section 3 in the calculus of indications, and see whether re-entry and the monodromy of *Loops of Relations* are the same operation.
-8. Compute the model of Section 3a on the Liar and on the majority cycle of three: the views in coordinates relative to a reference, the whole obtained by adding coordinates, and the least divergence between the views and any whole. Compare this loss with the log k of Section 7 and with the non-contextual fraction (*Runs, Models and Grounds of a Loop*, Theorem 6). If they differ, say which measure belongs to which pair of views. Do the same with the quadratic measure of Brukner and Zeilinger.
+8. *Done for loops (Section 7a, Propositions 1 and 2); whether the quadratic loss has a meaning of its own is open.* Compute the model of Section 3a on the Liar and on the majority cycle of three: the views in coordinates relative to a reference, the whole obtained by adding coordinates, and the least divergence between the views and any whole. Compare this loss with the log k of Section 7 and with the non-contextual fraction (*Runs, Models and Grounds of a Loop*, Theorem 6). If they differ, say which measure belongs to which pair of views. Do the same with the quadratic measure of Brukner and Zeilinger.
 9. For the loops of this repository (the Liar, the majority cycles of three and of four alternatives, the loop of two contexts with an adversary), find which models amplitudes can hold: with sharp measurements, with unsharp ones, and with real, complex and quaternionic amplitudes. Compare the largest violation they reach with the loss of test 8.
 
 ## References

@@ -127,6 +127,8 @@ A **grounded program** on a loop with channel K has a number ε between 0 and 1 
 
 *Proof.* (a) A channel keeps total weight, so the weights m_k of a_k follow m_{k+1} = ε + (1 − ε) m_k. (b) The series solves the equation, term by term. If x and x′ solve it, d = x − x′ satisfies d = (1 − ε) dK, and a channel does not increase Σ|d|, so d = 0. (c) From the equation, x − xK = ε (g − xK), and g and xK are lotteries. (d) Put g in. ∎
 
+The proof of uniqueness says that the map x ↦ εg + (1 − ε) x K brings any two lotteries closer by the factor 1 − ε, so (b) is a case of Banach's theorem (*Where the Fixed Point Goes*, Section 6).
+
 So the answer of a grounded program is the run of the loop started at the ground, averaged with weights that fall off geometrically: the program stops t turns down with probability ε(1 − ε)^t, finds the ground there, and carries it t times around. Part (c) is Proposition 4 with geometric weights in place of equal ones and 1/ε in place of N.
 
 - **Two programs.** If p and q have responses R_p, R_q (channels), grounds g_p, g_q and numbers ε_p, ε_q, and each asks the other, the laws of their answers satisfy c_p = ε_p g_p + (1 − ε_p) c_q R_p and the same with p and q exchanged. Putting one in the other gives the equation of Theorem 10 for the loop K = R_q R_p with ε = 1 − (1 − ε_p)(1 − ε_q) and a ground mixed from the two. One of the two numbers being positive is enough. *(By hand; computed on 100 random pairs, `scripts/contextuality/grounded_loop.py`.)* The table of probabilities and the equation c(g, q) = ε + (1 − ε) c(q, g), from which *Cooperation and Regard*, Proposition 2d, starts (the program of Oesterheld that cooperates outright with a small probability), are this for the response "copy" and the ground C.

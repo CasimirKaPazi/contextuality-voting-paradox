@@ -64,6 +64,26 @@ The pieces added are cells of rising dimension, and their sign alternates. This 
 
 **What the count does not see.** It is a whole number, and an obstruction of order two, as for the Liar, is not fully described by one. It is not preserved by deformation: an open interval can be shrunk to a point and counts −1 against 1. What preserves it is stated in Section 3a.
 
+## 2b. The count on a loop
+
+*(Test 7. Elementary; the sum over faces computed for all permutations of up to six values, `scripts/contextuality/loop_measures.py`.)*
+
+Take m values, and as the next level the lotteries over them, a closed simplex. What is added are the open faces with two or more values.
+
+| | values | added | lotteries |
+|---|---|---|---|
+| count, m = 2 | 2 | −1 | 1 |
+| count, m = 3 | 3 | −2 | 1 |
+| count, general m | m | 1 − m | 1 |
+| number for the turn, every m ≥ 2 | 0 | 1 | 1 |
+| number for a monodromy with s fixed points | s | 1 − s | 1 |
+
+The last two rows are Lefschetz numbers. On finitely many values the number is the count of fixed points, which are the sections of the loop. On the lotteries it is 1 for every map, since the simplex can be shrunk to a point. So the part that is added carries 1 − s, and it carries the whole total exactly when the loop has no section. For the turn this is "exactly one lottery is left in place, and it is not a value".
+
+This also answers test 1. On the values nothing is fixed in advance; on the lotteries the total is 1 whatever the loop.
+
+*The limit.* As m grows the count of what is added goes to −∞, and the numbers for the turn stay 0, 1, 1. So the total gives no warning of the line. What changes is where the resting lottery is: it gives every place 1/m, and on the line there is nothing left for it to be. The lotteries over the whole numbers are not compact and have infinitely many faces, so they have no count, and the slide leaves none of them in place. The fixed point leaves by the first row of Section 3, through the loss of compactness, with its index unchanged up to the end.
+
 ## 3. Where it goes, by the assumption that fails
 
 Brouwer's theorem needs four things: a space that is compact, a space without holes, a map that is continuous, and one map. Each can be dropped alone.
@@ -198,6 +218,8 @@ So a loop of such steps either has "undefined" as a section, or contains a place
 
 So reference to oneself through "it is provable that" is a contraction, and what is a matter of choice in the first kind is decided in the second. This is the difference the notes found between a loop with two sections of which nothing chooses and the same loop for provability, where Löb's theorem excludes one (*Runs, Models and Grounds of a Loop*, the table after Proposition 12), and it is why two programs that cooperate if they can prove the other does need no outside to coordinate them (*Cooperation and Regard*, Proposition 1).
 
+**The ground as a contraction.** A program that answers from a ground g with probability ε and otherwise asks one turn back has the equation x = εg + (1 − ε) xK (*Runs, Models and Grounds of a Loop*, Theorem 10). The right side, as a map on lotteries, brings any two of them closer by the factor 1 − ε, in the sum of absolute differences, because a channel does not increase that sum. For the turn, and for every channel that permutes the values, the factor is exact. The lotteries on a finite set are complete, so Banach's theorem gives exactly one solution, and k rounds from any start come within 2(1 − ε)^k of it. *(Proved; Lean, `step_contracts`, `step_contracts_iterate`, `step_perm` in `lean/Loops/LoopMeasures.lean`.)* So a rare ground stands with Löb's theorem in the second kind, and ε = 0, where no answer is grounded, is the first kind again: the map no longer brings points closer, and it has a fixed point by shape and possibly many. This answers test 4.
+
 The second kind has its own first row. Halving on the interval without 0 is a contraction with no fixed point, because the space is not complete: the fixed point is the limit that is missing. So for both kinds, what is dropped last is the same assumption, and the fixed point goes to the same place.
 
 | Kind | Gives | Needs | When it fails, the fixed point is |
@@ -210,14 +232,14 @@ The second kind has its own first row. Halving on the interval without 0 is a co
 
 Each can fail.
 
-1. **The index on a loop of contexts.** For a loop whose values are a finite set and whose monodromy is a map, the fixed points have index 1 each and the total is the number of fixed points, so nothing is conserved. Find the setting in which a loop of the notes has a total that is fixed in advance: lotteries over the values, where the total is 1, are the first candidate. Then say what "index leaving" is when the values are extended from a cycle of m places to the unbounded line.
+1. **The index on a loop of contexts.** *(Answered, Section 2b.)* For a loop whose values are a finite set and whose monodromy is a map, the fixed points have index 1 each and the total is the number of fixed points, so nothing is conserved. Find the setting in which a loop of the notes has a total that is fixed in advance: lotteries over the values, where the total is 1, are the first candidate. Then say what "index leaving" is when the values are extended from a cycle of m places to the unbounded line.
 2. **The adversary as a family.** *(Answered for the loop of two contexts: the condition is that the family is closed under choosing a member separately at each point, and it is not of the kind of amenability;* Loops of Relations, *Section 5.)* For the loop of two contexts with an adversary (*Loops of Relations*, Section 3), write the family of maps on lotteries. Decide whether the condition for a common fixed point is a property of the family that can be stated without naming the game, and whether it is of the kind of amenability.
 3. **The cone.** *(Answered for passages that are functions, Section 5a: one construction, with one symmetric point each, and the difference is which functions carry the point along.)* State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
-4. **Contraction in the notes.** A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
+4. **Contraction in the notes.** *(Answered: it is, with the factor 1 − ε; Section 6.)* A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
 5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
 
 6. **A total for maps with cuts.** Define a Lefschetz number for maps that are continuous on finitely many pieces, with each cut as an element, so that it equals the count of the space for every map that can be reached from the identity by deformations and cuts. Check it on the exchange of two halves of an interval and on the Liar, and decide whether the cut must be kept as one element for this to hold. We have not found this in the literature and have not searched for it thoroughly.
-7. **The count on the loops of the notes.** Take the values of a loop of contexts as a finite set, the lotteries over them as the next level, and compute the two counts and the count of what is added. Compare the result for a cycle of m places with the statement that the turn leaves exactly one lottery in place, and say what the sum becomes as m grows and the cycle turns into the line.
+7. **The count on the loops of the notes.** *(Answered, Section 2b.)* Take the values of a loop of contexts as a finite set, the lotteries over them as the next level, and compute the two counts and the count of what is added. Compare the result for a cycle of m places with the statement that the turn leaves exactly one lottery in place, and say what the sum becomes as m grows and the cycle turns into the line.
 8. **Degrees.** Replace the count by a magnitude in Leinster's sense on the same examples, and see whether the relation of Section 2a survives with numbers that are not whole.
 
 ## References
