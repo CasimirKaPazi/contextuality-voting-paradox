@@ -8,7 +8,7 @@ public import Mathlib
 # Bounds on the loss of approval voters who reply to beliefs about ties
 
 The statements of *Bounds on the Loss from Rankings* (`notes/alignment/bounds-on-the-loss.md`,
-Sections 4b to 4d). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
+Sections 4b to 4e). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
 weight of a tie between `x` and `y` is `P x y`. A voter's approvals `app i` are a best reply when
 every approved candidate is at least as good, and every other at most as good, as the average of
 its rivals weighted with the ties (`Reply`).
@@ -29,6 +29,10 @@ its rivals weighted with the ties (`Reply`).
   are nearly indifferent between the two first can add.
 * `leave_reply`, `leave_loss` (Proposition 12): a family in which every camp leaves out one
   candidate, with separated tallies and a loss near `1 - 1 / m`.
+* `leaveD_reply`, `leaveD_honest` (Proposition 13, Section 4e): with enough candidates added whom
+  everybody values at 0, the poll of that family is the honest one.
+* `condorcet_stays` (Proposition 14): a poll led by a Condorcet winner, with separated tallies and
+  no voter nearly indifferent, is answered by one that the Condorcet winner leads.
 -/
 
 namespace ApprovalLoss
@@ -618,5 +622,151 @@ theorem leave_loss (h : ℝ) (a : S) :
   ring
 
 end LeaveOne
+
+/-! ### The honest poll, and a poll led by a Condorcet winner -/
+
+section Honest
+
+variable {S D : Type*} [Fintype S] [DecidableEq S] [Fintype D]
+
+/-- The camps of `leave`, with further candidates `D` whom everybody values at 0. -/
+def leaveD (h : ℝ) (c : Option S) : Option S ⊕ D → ℝ
+  | .inl x => leave h c x
+  | .inr _ => 0
+
+/-- The ballot of a camp: everybody but its own candidate and those in `D`. -/
+def leaveBallot (c : Option S) : Option S ⊕ D → Prop
+  | .inl x => x ≠ c
+  | .inr _ => False
+
+omit [Fintype S] in
+theorem leave_nonneg {h : ℝ} (h0 : 0 < h) (c x : Option S) : 0 ≤ leave h c x := by
+  rcases c with _ | c <;> rcases x with _ | x <;> simp only [leave] <;> try split_ifs
+  all_goals linarith
+
+omit [Fintype S] in
+theorem leave_own (h : ℝ) (c : Option S) : leave h c c = 0 := by
+  rcases c with _ | c <;> simp [leave]
+
+/-- **Proposition 13 (a).** With the added candidates the ballots are still the only best replies. -/
+theorem leaveD_reply {P : Option S ⊕ D → Option S ⊕ D → ℝ} (hpos : ∀ x y, 0 < P x y) {h : ℝ}
+    (h0 : 0 < h) (h1 : h < 1) [Nonempty S]
+    (hrare : ∀ x c : S, x ≠ c →
+      P (.inl (some x)) (.inl none) * (1 - h) < P (.inl (some x)) (.inl (some c)) * h)
+    (c : Option S) (y : Option S ⊕ D) :
+    (leaveBallot c y → 0 < ∑ z, P y z * (leaveD h c y - leaveD h c z)) ∧
+      (¬ leaveBallot c y → ∑ z, P y z * (leaveD h c y - leaveD h c z) < 0) := by
+  rw [Fintype.sum_sum_type]
+  rcases y with y | d
+  · have key := leave_reply (P := fun x y => P (.inl x) (.inl y)) (fun _ _ => hpos _ _) h0 h1 hrare c y
+    simp only [leaveBallot, leaveD, sub_zero]
+    refine ⟨fun hy => add_pos_of_pos_of_nonneg (key.1 hy)
+      (sum_nonneg fun z _ => mul_nonneg (hpos _ _).le (leave_nonneg h0 c y)), fun hy => ?_⟩
+    have hy' : y = c := not_not.1 hy
+    have := key.2 hy'
+    subst hy'
+    simpa [leave_own] using this
+  · refine ⟨fun hy => hy.elim, fun _ => ?_⟩
+    simp only [leaveD, sub_self, mul_zero, sum_const_zero, add_zero, zero_sub, mul_neg,
+      sum_neg_distrib, neg_lt_zero]
+    obtain ⟨s⟩ := ‹Nonempty S›
+    refine sum_pos' (fun z _ => mul_nonneg (hpos _ _).le (leave_nonneg h0 c z)) ?_
+    rcases c with _ | c
+    · exact ⟨some s, mem_univ _, mul_pos (hpos _ _) h0⟩
+    · exact ⟨none, mem_univ _, mul_pos (hpos _ _) one_pos⟩
+
+/-- **Proposition 13 (b).** With enough added candidates, approving what is above one's own mean is
+the same ballot. -/
+theorem leaveD_honest {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
+    (hD : 1 - 2 * h < Fintype.card D * h) (c : Option S) (y : Option S ⊕ D) :
+    leaveBallot c y ↔
+      ∑ z : Option S ⊕ D, leaveD h c z < Fintype.card (Option S ⊕ D) * leaveD h c y := by
+  have hcard : (Fintype.card (Option S ⊕ D) : ℝ) = Fintype.card S + 1 + Fintype.card D := by
+    simp [Fintype.card_sum, Fintype.card_option]
+  have hsum : ∑ z, leaveD (D := D) h c z = ∑ z, leave h c z := by
+    rw [Fintype.sum_sum_type]; simp [leaveD]
+  have hq : (0 : ℝ) ≤ Fintype.card S := Nat.cast_nonneg _
+  have hd : (0 : ℝ) ≤ Fintype.card D := Nat.cast_nonneg _
+  have hle : ∑ z, leave h c z < (Fintype.card S + 1 + Fintype.card D) * h := by
+    rw [Fintype.sum_option]
+    rcases c with _ | c
+    · simp only [leave, sum_const, card_univ, nsmul_eq_mul]
+      nlinarith [mul_nonneg hd h0.le]
+    · have : ∑ x, leave h (some c) (some x) = Fintype.card S * h - h := by
+        have e : ∀ x, leave h (some c) (some x) = h - if x = c then h else 0 := fun x => by
+          simp only [leave]; split_ifs <;> ring
+        rw [sum_congr rfl fun x _ => e x, sum_sub_distrib, sum_ite_eq' univ c]
+        simp
+      rw [this]
+      simp only [leave]
+      linarith
+  have hge : 0 ≤ ∑ z, leave h c z := sum_nonneg fun z _ => leave_nonneg h0 c z
+  rw [hsum, hcard]
+  have hC : (0 : ℝ) < Fintype.card S + 1 + Fintype.card D := by linarith
+  rcases y with y | d
+  · simp only [leaveBallot, leaveD]
+    constructor
+    · intro hy
+      have hy2 : h ≤ leave h c y := by
+        rcases c with _ | c <;> rcases y with _ | y
+        · exact absurd rfl hy
+        · simp [leave]
+        · simpa [leave] using h1.le
+        · have : y ≠ c := fun e => hy (by rw [e])
+          simp [leave, this]
+      exact hle.trans_le (mul_le_mul_of_nonneg_left hy2 hC.le)
+    · rintro hlt rfl
+      rw [leave_own, mul_zero] at hlt
+      linarith
+  · simp only [leaveBallot, leaveD, mul_zero, false_iff, not_lt]
+    exact hge
+
+/-- **Proposition 14.** Let nearly all ties of every other candidate be with `c`, and nearly all ties
+of `c` with the runner-up `r`, up to the share `η`. If no voter is within `η` of indifference between
+`c` and another candidate, and `c` is preferred to each of them by more than half, then the replies
+give `c` more than half and every other candidate less than half. -/
+theorem condorcet_stays {X : Type*} [Fintype X] [DecidableEq X] {P : X → X → ℝ}
+    (hP : ∀ x y, 0 ≤ P x y) {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) {u : I → X → ℝ}
+    (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1) {app : I → X → Bool}
+    (hr : ∀ i, Reply P (u i) (app i)) {c r : X} {η : ℝ} (hrc : r ≠ c)
+    (hcr : 0 < P c r) (sc : ∑ z, P c z ≤ (1 + η) * P c r)
+    (hz : ∀ z, z ≠ c → 0 < P z c ∧ ∑ y, P z y ≤ (1 + η) * P z c)
+    (hgap : ∀ i z, z ≠ c → η < |u i c - u i z|)
+    (hmaj : ∀ z, z ≠ c → 1 / 2 < ∑ i, w i * if u i z < u i c then 1 else 0) :
+    1 / 2 < tally w app c ∧ ∀ z, z ≠ c → tally w app z < 1 / 2 := by
+  constructor
+  · refine (hmaj r hrc).trans_le (sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (hw i))
+    split_ifs with h
+    · cases hB : app i c
+      · have h2 := ((hr i) c).2 hB
+        have := near (u := fun x => 1 - u i x) (fun x => by have := h1 i x; linarith)
+          (fun x => by have := h0 i x; linarith) hP hcr sc (by
+            have e : ∀ z, P c z * ((1 - u i c) - (1 - u i z)) = -(P c z * (u i c - u i z)) :=
+              fun z => by ring
+            simp only [e, sum_neg_distrib]; linarith)
+        have h3 := hgap i r hrc
+        rw [abs_of_pos (by linarith)] at h3
+        linarith
+      · simp [ind]
+    · cases app i c <;> simp [ind]
+  · intro z hzc
+    have h2 : tally w app z ≤ ∑ i, w i * (1 - if u i z < u i c then 1 else 0) := by
+      refine sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (hw i)
+      split_ifs with h
+      · cases hB : app i z
+        · simp [ind]
+        · have h3 := near (h0 i) (h1 i) hP (hz z hzc).1 (hz z hzc).2 (((hr i) z).1 hB)
+          have h4 := hgap i z hzc
+          rw [abs_of_pos (by linarith)] at h4
+          linarith
+      · cases app i z <;> simp [ind]
+    have h3 : ∑ i, w i * (1 - if u i z < u i c then (1 : ℝ) else 0)
+        = 1 - ∑ i, w i * if u i z < u i c then (1 : ℝ) else 0 := by
+      simp only [mul_sub, mul_one, sum_sub_distrib, hw1]
+    rw [h3] at h2
+    have := hmaj z hzc
+    linarith
+
+end Honest
 
 end ApprovalLoss
