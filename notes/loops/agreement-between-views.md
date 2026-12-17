@@ -1,6 +1,6 @@
 # Agreement between Views: A First Frame
 
-*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 7a, which computes the loss and the price on loops, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 2a, which states the law for every level, and Section 7a, which computes the loss and the price on loops, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
 
 ## 1. The situation
 
@@ -42,7 +42,46 @@ Three consequences.
 
 **Every definition limits.** A definition of "view" fixes what counts as one, and so is a view of views that leaves some out. The word is left undefined in this project (*The Line and the Circle*, Section 2). What follows is a model of it and does not bound it.
 
-So a theory under this condition is not a final description. It is a form that holds at every level and that still holds when it is applied to its own description. Section 8 comes back to this.
+So a theory under this condition is not a final description. It is a form that holds at every level and that still holds when it is applied to its own description. Section 2a makes this exact, and Section 8 comes back to it.
+
+## 2a. The law at every level
+
+*(Test 5. Everything in the propositions is proved and checked in Lean, `lean/Loops/EveryLevel.lean`. The proofs are short; the diagonal step is the standard one, and the parts about levels are elementary. The readings are marked.)*
+
+Let a system be a set A of programs, which are also the inputs, with the value T(a, a′) that a returns on a′. A *level* is any set S of programs. Let N be a step on the values, such as "not", given as a relation. A program b *describes* the level S if, for every a in S, its value on a is one that N allows after the value of a on itself. So b goes one step beyond everything that S says about itself.
+
+**Proposition 1 (the law).** If b describes S, then b is not in S, or N leaves the value of b on itself in place.
+
+*Proof.* If b is in S, the condition for a = b says that N allows T(b, b) after T(b, b). ∎
+
+No level is mentioned, so the statement holds for a system, for the description of the system, and for the description of that. "An outside" is the first half and "a hole" the second.
+
+**Proposition 2 (the levels).** Let N leave no value in place, and allow some value after every value. Write S < S′ if S is part of S′ and some program in S′ describes S.
+(a) This is a strict order: what describes a description describes what was described, and no level is below itself. The level of all programs is below none.
+(b) Every system is part of a larger one in which it is described. So is every family of systems, one for each member of any set, all by one program.
+
+*Proof.* (a) The program that describes S′ describes every part of S′. The rest is Proposition 1. (b) Add one program whose value on a is one that N allows after T(a, a), and any value on itself. ∎
+
+So there is always a next level, also after infinitely many, and never a last. A program that describes a whole hierarchy is outside the whole of it.
+
+**Proposition 3 (the hole, and what it cannot say).** Let M be a step that leaves no value in place and allows some value after every value. Add the value "undefined".
+(a) Let the step leave "undefined" in place. Then a program in the level it describes is undefined on itself. And every system is part of one with a program that describes everything, itself included, in which no value is undefined that was not so before, apart from values of the new program and values on it.
+(b) Let the step answer "undefined" with a value. Then no program is in the level it describes.
+
+*Proof.* (a) "Undefined" is the only value left in place, so the first part is Proposition 1. For the second, add one program as before and let it be undefined on itself. (b) Nothing is left in place. ∎
+
+So the hole is cheap and has a condition. One undefined point pays for a complete description, as long as the description passes over what is undefined. A view that also reports where it is undefined has only the outside left. This is the form of the strengthened Liar, "this sentence is false or undefined", known in the literature as the revenge problem (Murzi and Rossi 2020 †). In the terms of *Where the Fixed Point Goes*, Section 5a: "undefined" survives the passages that carry it along, and reporting it is one that does not.
+
+**What "level" has to mean.** In Proposition 2 a lower level is contained in the higher one, the same programs with the same values. If a copy is enough, the order is lost.
+
+**Proposition 4 (copies).** Let N be "not" on two values.
+(a) There is an infinite system that contains an exact copy of itself and a program that describes the copy.
+(b) No finite system does, for any step that leaves no value in place.
+(c) If programs with the same value on themselves may be identified, one system with three programs describes every system with values true and false, itself included.
+
+*Proof.* (a) Take the whole numbers from 0 on, and let a return "true" on a′ exactly when a′ ≤ a. Moving every program up by one changes no value. Every program is true on itself, and 0 is false on all the others, which are the copy. (b) A copy of a finite system inside itself is the whole system, so the describing program is in it. (c) Take one program that is always true, one that is always false, and one that returns the opposite of these on them. Send every program to the one with its value on itself. ∎
+
+The law is not broken in (a): the describing program is outside the copy. But the outside need not lie on another level. It can be one place further along in the same system, and then a system describes something of exactly its own form, as a staircase has the same staircase above its first step. *(Reading.)* So "no view describes itself" is true of this very view and not of its form, unless the view is finite. This is the exact sense in which a theory of views can hold for its own description: the description is one more view, of the same form, and outside the one described.
 
 ## 3. One view and its outside: the model
 
@@ -322,7 +361,7 @@ Each can fail.
 2. *Done (Section 7a, Proposition 3).* Prove the count of Section 7 for motions that move every point, state it as information of one view relative to another, and check it on the Liar, the turn of m places and random dictatorship.
 3. *The resting states are done (Section 7a, Proposition 4); the translations are open.* State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should. Section 3 gives a sharper form to check against: with amplitudes over the places of a loop, the turn of the Liar has two states it leaves in place up to a phase, and the shift of the staircase has none. Write both down, with the k resting states of a loop that closes after k turns, and see whether a translation in the sense of Section 8 carries resting states to resting states.
 4. Turn the frame on itself: take two formalisations of one paradox as two views and find what, if anything, is not carried by the translation between them. Then say which of the two payments of Section 2 the frame itself makes.
-5. State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
+5. *Done (Section 2a).* State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
 6. Find the smooth form of the two payments: a family between "an outside" and "a hole" in which the values are chances. Starting points are in the last row of the table in Section 9.
 7. Write the loop of two contexts of Section 3 in the calculus of indications, and see whether re-entry and the monodromy of *Loops of Relations* are the same operation.
 8. *Done for loops (Section 7a, Propositions 1 and 2); whether the quadratic loss has a meaning of its own is open.* Compute the model of Section 3 on the Liar and on the majority cycle of three: the views in coordinates relative to a reference, the whole obtained by adding coordinates, and the least divergence between the views and any whole. Compare this loss with the log k of Section 7 and with the non-contextual fraction (*Runs, Models and Grounds of a Loop*, Theorem 6). If they differ, say which measure belongs to which pair of views. Do the same with the quadratic measure of Brukner and Zeilinger.
@@ -362,6 +401,7 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Kripke, S. (1975). Outline of a theory of truth. *Journal of Philosophy* 72, 690–716. [Through the same encyclopedia entry.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
 - Mukunda, N. and Simon, R. (1993). Quantum kinematic approach to the geometric phase. *Annals of Physics* 228, 205–268. [Through later papers by Mukunda and co-authors; details †.]
+- Murzi, J. and Rossi, L. (2020). Generalized revenge. *Australasian Journal of Philosophy* 98, 153–177. *(Found in a search, not read; † for the citation.)*
 - Müller, M. P. (2020). Law without law: from observer states to physics via algorithmic information theory. *Quantum* 4, 301. arXiv:1712.01826. [Abstract.]
 - Priest, G. (2002). *Beyond the Limits of Thought*, second edition. Oxford University Press. [Through a review and later papers.]
 - Rovelli, C. (1996). Relational quantum mechanics. *International Journal of Theoretical Physics* 35, 1637–1678. †
