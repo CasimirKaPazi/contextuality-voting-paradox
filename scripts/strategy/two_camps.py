@@ -1,6 +1,6 @@
 """Two camps: strategic approval voting where a dominated candidate stays in the race.
 
-Used in notes/alignment/bounds-on-the-loss.md, Section 4c. Candidates a, b and k others. One camp
+Used in notes/strategy/strategic-information/loss-under-approval.md, Section 2. Candidates a, b and k others. One camp
 values the others at 1, b at k/(k+1) - eps and a at 0; the other values b at 1, a at 1/(k+1) + eps
 and the others at 0. Everybody prefers b to a, and b is the Condorcet winner if the second camp is
 larger.

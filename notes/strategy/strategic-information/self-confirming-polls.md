@@ -145,7 +145,7 @@ That stable equilibria of approval with three candidates leave one candidate out
 - **Finite electorates,** where indifferent voters have to divide, and the electorates of *The Smooth Model across Methods*.
 - **More than three candidates, and other methods.** For plurality the corner has a self-confirming poll for every pair of candidates of which one beats the other, and several fixed points are to be expected; this was not computed.
 - **The limit of sharp beliefs, in part.** For uniform values and fixed points with three candidates in contention the limits of the tallies, the shares, the scaled tallies, the leader and the lottery of winners are proved (Section 6). This assumes that (*) has one solution, which the computation finds but does not prove. Not shown: that the fixed points have limits at all; which of the two kinds of Corollary 2 occurs; and values that are not uniform, where the shares are not 1 minus the thresholds and the identity fails.
-- **Worst cases.** The largest losses are the largest among sixty electorates per cell. With errors of one shape the leader loses at most three quarters, and at most one half unless the best candidate comes last (*Bounds on the Loss from Rankings*, Corollary 8); a search in the model of Section 1 finds losses up to 0.46.
+- **Worst cases.** The largest losses are the largest among sixty electorates per cell. With errors of one shape the leader loses at most three quarters, and at most one half unless the best candidate comes last (*What a Leader Can Lose under Approval*, Corollary 3); a search in the model of Section 1 finds losses up to 0.46.
 - **The walk beyond stability.** Where it goes when the fixed point is unstable was not computed.
 
 ## For Lean

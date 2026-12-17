@@ -1,5 +1,5 @@
-"""Bounds on the loss of approval voters who reply to beliefs about ties (Bounds on the Loss from
-Rankings, Section 4b).
+"""Bounds on the loss of approval voters who reply to beliefs about ties (What a Leader Can
+Lose under Approval, Section 1).
 
 A voter approves y when the sum over z of P(y ties z)(u_y - u_z) is positive. The candidate a has at
 least the tally of b, the candidate with the largest total utility.

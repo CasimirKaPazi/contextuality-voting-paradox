@@ -1,6 +1,6 @@
 """The loss of the leader under approval voting when the tallies are separated.
 
-Used in notes/alignment/bounds-on-the-loss.md, Section 4d. Candidates s_1, ..., s_q and b. The camp
+Used in notes/strategy/strategic-information/loss-under-approval.md, Section 3. Candidates s_1, ..., s_q and b. The camp
 of s_i values b at 1, s_i at 0 and the others at h; the camp of b values b at 0 and the others at h.
 Each camp approves everybody but its own candidate.
 

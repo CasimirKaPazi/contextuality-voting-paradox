@@ -92,3 +92,41 @@ properties behind the working conditions, the search for the implications
 used in the proof, and a check of the chain lemma (`k3_chain.py`). The chain
 conjecture for more outcomes is checked by `chain_k.py` (random forms) and
 `tr_chain.cpp` (all reachable summaries); `k4_chainsearch.py` found it.
+
+The other scripts of `absorption/`:
+
+- `absorb.py`, `absmode.py`, `abs_tops.py`, `births.py`, `repair.py`, `canon_family.py`
+  — which working configurations survive when a line with a present outcome is
+  added, through which player, whether new ones arise, and whether top sets,
+  small moves or one order per top are enough to describe it.
+- `chain_atoms.py`, `chain_pairs.py`, `chain_triples.py`, `chain_mergecheck.py`
+  — the pieces of a proof of the chain conjecture: which of its four tests can
+  fail together, and the merging of adjacent outcomes.
+- `core_chain_starts.py`, `core_chain_cover.py` — starting summaries of the
+  cores for the chain, with any number of outcomes that nobody forces, and the
+  check that they cover every enumerated core.
+- `k3_feat.py`, `k3_cegar.py`, `k3_schemas.py`, `k3_minimise.py` — three
+  outcomes: the properties, the search for implications between them, their
+  grouping under renaming, and a smallest set.
+
+## Summaries of totally tight forms
+
+- `tr_automaton.py` — the search over finite summaries for totally reducible
+  forms with k outcomes; `tr_validate.py` checks it against the matrices, and
+  `tr_random.py` tries random forms with many outcomes.
+- `core_enum.py` — irreducible totally tight forms of a given size;
+  `core_profiles.py` and `core_summ.py` give their row profiles and summaries.
+- `core_struct.py`, `core_struct4.py` — summaries of the cores from their block
+  structure, for three outcomes and with a fourth that nobody can force;
+  `core_struct_check.py` and `core_struct_check4.py` check that they cover the
+  enumerated cores.
+
+## Games of perfect information (`perfect_information/`)
+
+- `pi_trees.py`, `pi_more.py`, `tree_summary.py` — normal forms of random game
+  trees: total tightness, the chain, a rational diagonal; summaries composed
+  node by node.
+- `recomb.py`, `recomb3.py` — the recombination property of game trees, and
+  the chain on forms with it and without it.
+- `tightforms.py`, `tight_pieces.py` — the chain and the proved pieces on random
+  tight forms that are not totally tight.

@@ -7,31 +7,31 @@ public import Mathlib
 /-!
 # Bounds on the loss of approval voters who reply to beliefs about ties
 
-The statements of *Bounds on the Loss from Rankings* (`notes/alignment/bounds-on-the-loss.md`,
-Sections 4b to 4e). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
+The statements of *What a Leader Can Lose under Approval*
+(`notes/strategy/strategic-information/loss-under-approval.md`). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
 weight of a tie between `x` and `y` is `P x y`. A voter's approvals `app i` are a best reply when
 every approved candidate is at least as good, and every other at most as good, as the average of
 its rivals weighted with the ties (`Reply`).
 
-* `loss_general` (Proposition 6): if `a` has at least the tally of `b`, and the tie of `a` and `b`
+* `loss_general` (Proposition 1): if `a` has at least the tally of `b`, and the tie of `a` and `b`
   has at least the share `κ > 0` of the ties of `a` and of the ties of `b`, then `b`'s utility
   exceeds `a`'s by at most `1 / (1 + κ)`. Any number of candidates.
-* `loss_second` (Proposition 7 (a)): with three candidates it is at most `max (1/2) (1 - κ)`.
-* `loss_third` (Proposition 7 (b)): with three candidates, if `b` has the lowest tally and its tie
+* `loss_second` (Proposition 2 (a)): with three candidates it is at most `max (1/2) (1 - κ)`.
+* `loss_third` (Proposition 2 (b)): with three candidates, if `b` has the lowest tally and its tie
   with `a` is at least as likely as its tie with `c`, it is at most `3/4`.
-* `loss_ordered` (Proposition 9, Section 4c): with `m ≥ 3` candidates and ties ordered as the
+* `loss_ordered` (Proposition 4, Section 2): with `m ≥ 3` candidates and ties ordered as the
   tallies, it is at most `1 - 1 / (m - 1) ^ 2`.
-* `camps_reply`, `camps_dominated`, `camps_loss` (Proposition 10): two camps of equal size and
+* `camps_reply`, `camps_dominated`, `camps_loss` (Proposition 5): two camps of equal size and
   `k + 2` candidates, all ties equally likely: the ballots are the only best replies, all tallies are
   one half, everybody prefers `b` to `a`, and `a` loses `1 - 1 / (k + 1) - e`.
-* `loss_separated` (Proposition 11, Section 4d): when the two first tie nearly only with each other
+* `loss_separated` (Proposition 6, Section 3): when the two first tie nearly only with each other
   and `κ` of the ties of `b` are with the leader, it is at most `1 - κ/2`, plus what the voters who
   are nearly indifferent between the two first can add.
-* `leave_reply`, `leave_loss` (Proposition 12): a family in which every camp leaves out one
+* `leave_reply`, `leave_loss` (Proposition 7): a family in which every camp leaves out one
   candidate, with separated tallies and a loss near `1 - 1 / m`.
-* `leaveD_reply`, `leaveD_honest` (Proposition 13, Section 4e): with enough candidates added whom
+* `leaveD_reply`, `leaveD_honest` (Proposition 8, Section 4): with enough candidates added whom
   everybody values at 0, the poll of that family is the honest one.
-* `condorcet_stays` (Proposition 14): a poll led by a Condorcet winner, with separated tallies and
+* `condorcet_stays` (Proposition 9): a poll led by a Condorcet winner, with separated tallies and
   no voter nearly indifferent, is answered by one that the Condorcet winner leads.
 -/
 
@@ -84,7 +84,7 @@ theorem not_approved [Fintype X] [DecidableEq X] {P : X → X → ℝ} (hP : ∀
     linarith)
   linarith
 
-/-- **Proposition 6.** -/
+/-- **Proposition 1.** -/
 theorem loss_general [Fintype X] [DecidableEq X] {P : X → X → ℝ} (hP : ∀ x y, 0 ≤ P x y)
     (hs : ∀ x y, P x y = P y x) {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
     {u : I → X → ℝ} (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1) {app : I → X → Bool}
@@ -153,7 +153,7 @@ theorem only_a {u : Fin 3 → ℝ} {s : Fin 3 → Bool} (hr : Reply P u s) (ha :
     nlinarith [mul_pos p01 (sub_pos.2 hlt), mul_nonneg p02.le (sub_nonneg.2 h)]
   nlinarith [mul_pos p01 (sub_pos.2 hlt), mul_pos p12 (sub_pos.2 (h3.trans hlt))]
 
-/-- **Proposition 7 (a).** -/
+/-- **Proposition 2 (a).** -/
 theorem loss_second {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) (h00 : ∀ x, P x x = 0)
     {u : I → Fin 3 → ℝ} (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1) {app : I → Fin 3 → Bool}
     (hr : ∀ i, Reply P (u i) (app i)) {κ : ℝ} (hκ1 : κ ≤ 1)
@@ -186,7 +186,7 @@ theorem loss_second {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 
     rw [this]
     linarith
 
-/-- **Proposition 7 (b).** -/
+/-- **Proposition 2 (b).** -/
 theorem loss_third {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
     {u : I → Fin 3 → ℝ} (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1) {app : I → Fin 3 → Bool}
     (hr : ∀ i, Reply P (u i) (app i)) (hbc : P 1 2 ≤ P 0 1)
@@ -267,7 +267,7 @@ theorem lowest {u : X → ℝ} (h0 : ∀ x, 0 ≤ u x) (hP : ∀ x y, 0 ≤ P x 
   have := nonneg_of_mul_nonneg_right h3 hxb
   linarith
 
-/-- **Proposition 9.** Let `S` be the candidates with at least the tally of `b`, with `a` among
+/-- **Proposition 4.** Let `S` be the candidates with at least the tally of `b`, with `a` among
 them. If the tie of `b` with `a` is the likeliest of `b`, and the tie of each candidate of `S` with
 `b` is at least as likely as its ties with the candidates below `b`, then `b`'s utility exceeds
 `a`'s by at most `1 - 1 / (m - 1) ^ 2`, with `m` the number of candidates. -/
@@ -428,7 +428,7 @@ def ballot (k : ℕ) : Bool → Bool ⊕ Fin k → Bool
   | c, .inl _ => c
   | c, .inr _ => !c
 
-/-- **Proposition 10.** When all ties are equally likely, the ballots of the two camps are the only
+/-- **Proposition 5.** When all ties are equally likely, the ballots of the two camps are the only
 best reply: each approval gains and each omission would lose. -/
 theorem camps_reply {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e) (he1 : e < 1) (c : Bool) (y : Bool ⊕ Fin k) :
     (ballot k c y = true → 0 < ∑ z, (camp k e c y - camp k e c z)) ∧
@@ -493,7 +493,7 @@ theorem near {u : X → ℝ} (h0 : ∀ x, 0 ≤ u x) (h1 : ∀ x, u x ≤ 1) (hP
   have := nonneg_of_mul_nonneg_right h3 hxy
   linarith
 
-/-- **Proposition 11.** Let nearly all ties of `a` be with `r` and nearly all ties of `r` with `a`
+/-- **Proposition 6.** Let nearly all ties of `a` be with `r` and nearly all ties of `r` with `a`
 (up to the share `η`), let `κ` of the ties of `b` be with `a`, and let `b` have at most the tallies
 of `a` and of `r`. Then `b`'s utility exceeds `a`'s by at most `1 - κ/2 + κν/2`, with `ν` the weight
 of the voters whose utilities for `a` and `r` differ by at most `η`. -/
@@ -557,7 +557,7 @@ def leave (h : ℝ) : Option S → Option S → ℝ
   | none, none => 0
   | none, some _ => h
 
-/-- **Proposition 12.** Each camp's only best reply is to approve everybody but its own candidate,
+/-- **Proposition 7.** Each camp's only best reply is to approve everybody but its own candidate,
 if for `x` and `c` in `S` the tie of `x` with `b` is rare enough against the tie of `x` with `c`. -/
 theorem leave_reply {P : Option S → Option S → ℝ} (hpos : ∀ x y, 0 < P x y) {h : ℝ} (h0 : 0 < h)
     (h1 : h < 1) [Nonempty S]
@@ -648,7 +648,7 @@ omit [Fintype S] in
 theorem leave_own (h : ℝ) (c : Option S) : leave h c c = 0 := by
   rcases c with _ | c <;> simp [leave]
 
-/-- **Proposition 13 (a).** With the added candidates the ballots are still the only best replies. -/
+/-- **Proposition 8 (a).** With the added candidates the ballots are still the only best replies. -/
 theorem leaveD_reply {P : Option S ⊕ D → Option S ⊕ D → ℝ} (hpos : ∀ x y, 0 < P x y) {h : ℝ}
     (h0 : 0 < h) (h1 : h < 1) [Nonempty S]
     (hrare : ∀ x c : S, x ≠ c →
@@ -675,7 +675,7 @@ theorem leaveD_reply {P : Option S ⊕ D → Option S ⊕ D → ℝ} (hpos : ∀
     · exact ⟨some s, mem_univ _, mul_pos (hpos _ _) h0⟩
     · exact ⟨none, mem_univ _, mul_pos (hpos _ _) one_pos⟩
 
-/-- **Proposition 13 (b).** With enough added candidates, approving what is above one's own mean is
+/-- **Proposition 8 (b).** With enough added candidates, approving what is above one's own mean is
 the same ballot. -/
 theorem leaveD_honest {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
     (hD : 1 - 2 * h < Fintype.card D * h) (c : Option S) (y : Option S ⊕ D) :
@@ -721,7 +721,7 @@ theorem leaveD_honest {h : ℝ} (h0 : 0 < h) (h1 : h < 1)
   · simp only [leaveBallot, leaveD, mul_zero, false_iff, not_lt]
     exact hge
 
-/-- **Proposition 14.** Let nearly all ties of every other candidate be with `c`, and nearly all ties
+/-- **Proposition 9.** Let nearly all ties of every other candidate be with `c`, and nearly all ties
 of `c` with the runner-up `r`, up to the share `η`. If no voter is within `η` of indifference between
 `c` and another candidate, and `c` is preferred to each of them by more than half, then the replies
 give `c` more than half and every other candidate less than half. -/

@@ -40,7 +40,7 @@ whichever of the two she approves. The leader has at least the weight of the sec
 
 **Between two rules.** With ρ₂ near 1 and ρ₁ small the weight of the leader goes to 1, and the rule is the leader rule: compare with the leader alone. That is the case of a second candidate who is level with the third. With both ρ small it is the rule of the mean. So the model does not need an assumption on which tie is likeliest: the tallies say it. In votes, ρ is about e^(−gap/variance), where the gap is from the candidate to the level and the variance is that of its tally. So ties of three matter when the gap is at least of the order of the *variance* of the tallies, as with independent mistakes in a large electorate. They do not matter when the uncertainty is wide and smooth, as with polls that miss by some per cent.
 
-Two earlier observations fall into place. In Laslier's model the ties of a third candidate with the leader and with the second stay of the same order (*The Common Rationale*, Section 3), and the ties of three are not smaller but larger than both, by about 1/ρ. And the electorate of *Bounds on the Loss from Rankings*, Section 4f, where exact play was not misled: the voters there value s₂ at 0.05, w at 0.3 and b at 0. Against b alone s₂ is approved, against the mean 0.15 of the two it is not.
+Two earlier observations fall into place. In Laslier's model the ties of a third candidate with the leader and with the second stay of the same order (*The Common Rationale*, Section 3), and the ties of three are not smaller but larger than both, by about 1/ρ. And the electorate of *What a Leader Can Lose under Approval*, Section 5, where exact play was not misled: the voters there value s₂ at 0.05, w at 0.3 and b at 0. Against b alone s₂ is approved, against the mean 0.15 of the two it is not.
 
 ## 3. What a leader can lose
 
@@ -48,7 +48,7 @@ Two earlier observations fall into place. In Laslier's model the ties of a third
 
 *Proof.* At most half of the voters approve b, since a and r share the voters between them. An approver of b loses at most 1 by a. A voter who does not approve b has u_b ≤ κu_a + 1 − κ, and loses at most 1 − κ. ∎
 
-This is Proposition 11 of *Bounds on the Loss from Rankings* without the voters who are nearly indifferent between the two first: in a race of two there is no reason to approve both. Under the rule of the mean κ is at least 1/(m − 1), so the leader of a resting poll loses at most 1 − 1/(2(m − 1)): 3/4 for three candidates, 5/6 for four.
+This is Proposition 6 of *What a Leader Can Lose under Approval* without the voters who are nearly indifferent between the two first: in a race of two there is no reason to approve both. Under the rule of the mean κ is at least 1/(m − 1), so the leader of a resting poll loses at most 1 − 1/(2(m − 1)): 3/4 for three candidates, 5/6 for four.
 
 **The bound is sharp under the rule of the mean.** Let one half of the voters value b at 1, a at a small h and the others at 0. Let the other half value a at 0, all others but b at 1, and b just below (m − 2)/(m − 1). With the order a, r, …, b the first half approves a and b, and the second half everybody but a and b. All tallies are one half, and small groups of voters put them into this order. The loss is near 1/2 + (m − 2)/(2(m − 1)), the bound. *(Proved here; with separated tallies computed for three to seven candidates.)* Nearly everybody prefers b to the leader. The second half leaves b out for the sake of r, because a vote for b is, in the tie that counts, also a vote against r. This is the dilemma of two allied candidates under approval voting known as the Burr dilemma (Nagel 2007†).
 
@@ -96,7 +96,7 @@ Then c beats z and r by 0.6 to 0.4, and under the rule of the mean no poll rests
 
 If c leads and z is second, r is better than their mean for 0.7 of the voters, and it passes both; the same with z and r exchanged. If c is third, 0.6 approve it, more than the second can have. So ties of three can make a cycle where the majorities have none. In exact replies to the latest poll, with 400 voters, z and r take the lead in turn and c, with its 240 votes, never leads again. If voters answer the average of all polls, c leads throughout: z and r then share the polls in which they are third, and neither passes c. *(Computed.)* The loss is small here, since z and r are liked nearly as much as c.
 
-This limits Proposition 14 of *Bounds on the Loss from Rankings*, that a Condorcet winner who leads stays. It assumes that the others tie nearly only with the leader. Where ties of three count, it can fail for voters who answer the latest poll.
+This limits Proposition 9 of *What a Leader Can Lose under Approval*, that a Condorcet winner who leads stays. It assumes that the others tie nearly only with the leader. Where ties of three count, it can fail for voters who answer the latest poll.
 
 ## 6. Reading
 
@@ -107,7 +107,7 @@ The rule of the mean has the honest approval ballot at one end: the cut at the m
 ## 7. What is not shown
 
 - **The limit in Proposition 1.** The step from the binomial law to the geometric one, with an estimate of the error; and the case ρ₂ ≥ 1, where the second need not fall.
-- **Other uncertainty.** With normal errors whose width is small against the gaps but large against one vote, ties of three have no weight of their own, though near ties of three do (*Bounds on the Loss from Rankings*, Section 4d). Errors that go together between candidates, as with an unknown number of voters, are not treated.
+- **Other uncertainty.** With normal errors whose width is small against the gaps but large against one vote, ties of three have no weight of their own, though near ties of three do (*What a Leader Can Lose under Approval*, Section 3). Errors that go together between candidates, as with an unknown number of voters, are not treated.
 - **Four and more candidates away from the limit.** The weights for a candidate behind three or more at given ρ are computed and not written as a formula.
 - **Resting polls in general.** Proposition 4 covers cycles of three camps. Which electorates with three candidates and all six rankings have a resting poll under the cut of Proposition 1 is open, and so is the choice among several.
 - **Play with memory.** For three candidates this is in [The Rule of the Mean with Memory](mean-with-memory.md); for more it is open.
@@ -127,4 +127,4 @@ Entries marked † are cited from memory or from the abstract.
 
 - Laslier, J.-F. (2009). The leader rule: a model of strategic approval voting in a large electorate. *Journal of Theoretical Politics* 21(1), 113–136.
 - Nagel, J. H. (2007). The Burr dilemma in approval voting. *Journal of Politics* 69(1), 43–58. †
-- *The Common Rationale*; *Self-Confirming Polls as Fixed Points*; *Bounds on the Loss from Rankings*; *The Leader Rule with Memory as Fictitious Play* (working notes, this repository).
+- *The Common Rationale*; *Self-Confirming Polls as Fixed Points*; *What a Leader Can Lose under Approval*; *The Leader Rule with Memory as Fictitious Play* (working notes, this repository).

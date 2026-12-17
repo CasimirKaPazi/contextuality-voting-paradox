@@ -71,7 +71,7 @@ The last row compares 38 electorates only. With uniform utilities the two losses
 - The end is free of the start only where most voters like their middle candidate. The maximal lottery is so, up to ties, in every electorate.
 - Where it is free of the start, it is worse in utility on average and loses Condorcet winners to a tie of three. Voters who approve their middle candidate freely make all tallies alike.
 
-So the maximal lottery keeps its place as the idealised outcome, and the way proposed in *Bounds on the Loss from Rankings*, Section 4e, to let strategic play correct it by intensities, gains nothing on average in these computations. What the form does tell is when strategic play has an outcome at all that a method could compute from honest utilities without choosing a start: if K, the share of voters who like their middle candidate better than the mean, is large enough.
+So the maximal lottery keeps its place as the idealised outcome, and the way proposed in *What a Leader Can Lose under Approval*, Section 4, to let strategic play correct it by intensities, gains nothing on average in these computations. What the form does tell is when strategic play has an outcome at all that a method could compute from honest utilities without choosing a start: if K, the share of voters who like their middle candidate better than the mean, is large enough.
 
 ## 5. What is not shown
 
@@ -94,4 +94,4 @@ So the maximal lottery keeps its place as the idealised outcome, and the way pro
 Entries marked † are cited from the abstract or from memory.
 
 - Hofbauer, J. and Sandholm, W. H. (2009). Stable games and their dynamics. *Journal of Economic Theory* 144(4), 1665–1693. †
-- *Ties of Three*; *The Leader Rule with Memory as Fictitious Play*; *Bounds on the Loss from Rankings* (working notes, this repository).
+- *Ties of Three*; *The Leader Rule with Memory as Fictitious Play*; *What a Leader Can Lose under Approval* (working notes, this repository).

@@ -1,6 +1,6 @@
 """Honest score ballots against honest approval ballots, as a count and as a first poll.
 
-Used in notes/alignment/bounds-on-the-loss.md, Section 4f. An honest score ballot with range R gives
+Used in notes/strategy/strategic-information/loss-under-approval.md, Section 5. An honest score ballot with range R gives
 every candidate her utility rounded to the nearest multiple of 1/R.
 
 1. The honest count: utility lost per voter by the winner on random electorates (101 voters, five

@@ -1,6 +1,6 @@
 """Can exact strategic approval play reach a bad poll from an honest one?
 
-Used in notes/alignment/bounds-on-the-loss.md, Section 4e. The exact play is that of exact_play.py
+Used in notes/strategy/strategic-information/loss-under-approval.md, Section 4. The exact play is that of exact_play.py
 (marks lost with probability 1/20, every tie counted, every voter answers the average of all earlier
 polls). Candidates without votes are left out when winners are computed; they win only if every
 mark is lost. Three first polls are compared:
