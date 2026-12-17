@@ -110,7 +110,7 @@ The rule of the mean has the honest approval ballot at one end: the cut at the m
 - **Other uncertainty.** With normal errors whose width is small against the gaps but large against one vote, ties of three have no weight of their own, though near ties of three do (*Bounds on the Loss from Rankings*, Section 4d). Errors that go together between candidates, as with an unknown number of voters, are not treated.
 - **Four and more candidates away from the limit.** The weights for a candidate behind three or more at given ρ are computed and not written as a formula.
 - **Resting polls in general.** Proposition 4 covers cycles of three camps. Which electorates with three candidates and all six rankings have a resting poll under the cut of Proposition 1 is open, and so is the choice among several.
-- **Play with memory.** Where it goes under the rule of the mean, and whether some lottery takes the place that the maximal lottery has under the leader rule.
+- **Play with memory.** For three candidates this is in [The Rule of the Mean with Memory](mean-with-memory.md); for more it is open.
 - **Literature.** Two searches found no rule of this kind. Laslier (2009) states that ties of three are neglected by assumption and shows by an example that this does not follow from the model.
 
 ## For Lean
