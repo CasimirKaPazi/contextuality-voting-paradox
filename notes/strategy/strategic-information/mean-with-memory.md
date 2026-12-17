@@ -55,11 +55,11 @@ In general the sum of the coefficients is K − 1/2, with K the share of the vot
 
 | | form positive | one end | end is a tie of three | Condorcet winner leads, where there is one and one end | mean loss at the end | mean loss of the maximal lottery |
 |---|---|---|---|---|---|---|
-| uniform | 137 | 1339 | 18 | 1245 of 1249 | 0.0036 | 0.0036 |
-| middle liked | 1500 | 1500 | 768 | 732 of 1357 | 0.0095 | 0.0047 |
-| middle disliked | 0 | 33 | 0 | 33 of 33 | 0.0013 | 0.0013 |
+| uniform | 135 | 1310 | 28 | 1217 of 1223 | 0.0037 | 0.0039 |
+| middle liked | 1500 | 1500 | 765 | 735 of 1368 | 0.0097 | 0.0050 |
+| middle disliked | 0 | 38 | 0 | 38 of 38 | 0.0037 | 0.0037 |
 
-The last row compares 33 electorates only. Where the middle candidates are liked, the end does not depend on the start, but it is a tie of three in half of the electorates, also with a Condorcet winner, and the loss is twice that of the maximal lottery. Where they are disliked, nearly every electorate has several ends.
+The last row compares 38 electorates only. With uniform utilities the two losses are nearly the same, and which is smaller changes with the sample. Where the middle candidates are liked, the end does not depend on the start, but it is a tie of three in half of the electorates, also with a Condorcet winner, and the mean loss is about twice that of the maximal lottery. Where they are disliked, nearly every electorate has several ends.
 
 **Exact replies** that count every tie, with memory, 400 voters and one mark in 100 lost, 300 rounds from three starts *(computed)*. In the cycle above the average poll is within four votes of the predicted tie (221.8) from each start, and the lottery of winners under the mistakes is 0.47, 0.27 to 0.29 and 0.25 to 0.26. With the middle candidate at 0.3 the play rests, at two different polls for different starts. In the electorate without a resting poll the Condorcet winner wins from each start, while the two others stay at 162 to 167 in place of 220. Near a tie the marks are no longer rare against the gaps, and the rule of the mean is only an approximation there.
 
