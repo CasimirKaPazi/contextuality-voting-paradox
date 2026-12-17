@@ -1,6 +1,6 @@
 # Agreement between Views: A First Frame
 
-*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 2a, which states the law for every level, and Sections 7a and 7b, which compute the loss and the price on loops, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 2a, which states the law for every level, Sections 7a and 7b, which compute the loss and the price on loops, and Section 8a, on translations between loops, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
 
 ## 1. The situation
 
@@ -370,11 +370,53 @@ The difference is in the unit. For wires the total 3/2 is itself an amount of in
 
 ## 8. When two paradoxes are the same
 
-To say that the paradox of voting and the paradox of physics are one needs a meaning for "the same". So far the notes show that things have the same shape. The one place where a map carries an obstruction from one setting to another is the reduction that counts steps mod 2 and turns a majority cycle into a Liar cycle (*Loops of Relations*, Section 2).
+To say that the paradox of voting and the paradox of physics are one needs a meaning for "the same". So far the notes show that things have the same shape. The one place where a map carries an obstruction from one setting to another is the reduction that counts steps mod 2 and turns a majority cycle with steps of exactly one into a Liar cycle (*Loops of Relations*, Section 2; Section 8a says why the steps have to be of one height).
 
 The proposal is to take such maps as the basic notion: a translation from one system of views to another that carries agreements to agreements. An obstruction that survives a translation is then shared, and two systems are the same when each translates into the other. Work of this kind exists for the physical case: Abramsky, Barbosa, Karvonen and Mansfield (2019) define simulations between empirical models and show that they match the operations that a resource theory counts as free. Abramsky and Carù (2019) go the other way round and start from disagreement: in the general setting of valuation algebras, contextuality is the case of sources of information that agree locally and disagree globally, and theorems and algorithms pass between the two fields.
 
 This, too, is from a standpoint. Which translations are admitted is a choice, and with other translations other things are the same. And it is where the frame meets itself: formalisations of agreement are views, translations are the passages between them, and nothing promises a formalisation into which all others translate. If the frame is right, the general theory will be a way of passing between descriptions and not a description that replaces them.
+
+## 8a. Translations between loops
+
+*(Proved here; the steps named are checked in Lean, `lean/Loops/Translations.lean`; computed in `scripts/contextuality/translations.py`. Propositions are numbered on from Section 7b.)*
+
+**The class.** Let S and T be systems of contexts with relations. A *translation* from S to T says for every variable of T which variable of S it reads, so that the variables of a context read variables that lie in one context, and how the value read is turned into a value of its own, so that allowed pairs become allowed pairs. These are the deterministic maps between scenarios of Abramsky and others (2019), in the simplest form, in which a variable reads one variable. Two maps of the notes are of this kind:
+
+- *reduction mod m*: the variables stay, and the values are read mod m;
+- *passing to a cover*: the values stay, and the variables of the cover read those below them.
+
+A translation goes from what is harder to satisfy to what is easier. A section of S is turned into a section of T. So a paradox in T comes from one in S, and a paradox in S need not arrive. With chances, a model of S becomes a model of T. The non-contextual fraction does not fall. The largest loss over all weights does not rise: send the best whole along, and read the weights of the contexts of T as weights on those of S. With Proposition 8 (c) this has a short consequence: no contextual model on finite values can be translated into two independent copies of itself, since these lose twice as much. *(That contextuality cannot be copied is known, for the wider class with protocols that adapt; Karvonen 2021.)*
+
+**Two things decide for loops of one-to-one steps.** Say that a loop *closes after j turns* if the loop run j times has a section.
+
+**Proposition 10.** Let S and T be loops of n and n′ contexts, at least three each, with one-to-one steps, finitely or infinitely many values, and without section. A translation from S to T exists exactly when
+
+1. T has at least as many contexts as S, n ≤ n′, and
+2. T closes after every number of turns after which S closes.
+
+*Proof.* Write h and g for the monodromies. *Same length, variables kept.* Since the steps are one-to-one, the value map at one variable fixes the others, and a translation is a map f with f ∘ h = g ∘ f. If one exists and h^j x = x, then g^j f(x) = f(x), so condition 2 holds. Conversely choose a value x in every orbit of h. If the orbit has k values, then g^k has a fixed point w, by condition 2; if it is infinite, take any w. Send h^i x to g^i w. This is well defined and as required *(Lean, `equivariant_iff`)*. *More contexts.* If n′ > n, let the variables of T that are too many read the same variable of S as a neighbour. *Necessity.* The variables read by T, taken around, are a closed walk on the cycle of S that goes around some number d of times, with |d| n ≤ n′. If d = 0, the steps of S taken along the walk cancel, and any value of S gives a section of T. So d ≠ 0, which gives n ≤ n′, and f ∘ h^d = g ∘ f. If S closes after j turns, h^j fixes a value, so does h^{dj}, and so does g^j. ∎
+
+The first condition is the loss and the second the turns: by Proposition 1 the loss of a loop without section is log (n/(n − 1)), so condition 1 says that T loses no more per context than S. The two numbers of Section 7a, which had nothing to do with each other there, are together all that a translation respects.
+
+For single orbits condition 2 says that the turns of T divide those of S. So for loops of equal length the order is that of divisibility, with the staircase, which never closes, before all others:
+
+- the staircase translates into every turn, and no turn into the staircase;
+- a turn of six places translates into the Liar and into the turn of three, and these two do not translate into each other;
+- two loops translate into each other exactly when they close after the same numbers of turns. So the Liar and the staircase are not the same, as Proposition 4 found for resting states.
+
+**What is preserved.** The closings, forwards. Lotteries left in place also go forwards, and the staircase has none to send. The numbers by which waves are multiplied go backwards: a wave on the places of T, read through f, is a wave on S with the same number. For single orbits the numbers of T are then among those of S, the m-th roots of one among all numbers of size one for the reduction mod m. So the reduction is a translation, and what it preserves is the number of a wave and not the property of being a state. This settles what Proposition 4 left open.
+
+**The majority cycle in full.** The staircase has steps of exactly one. A majority cycle says only "above", and allows steps of any height.
+
+**Proposition 11.** Let S be the cycle of n ≥ 3 statements "x_i is above x_{i+1}" on an ordered set of levels.
+(a) If there are at least three levels and the steps of T are functions, a translation from S to T along the same loop exists only if T has a section.
+(b) If the levels are infinitely many, and T is any system with finitely many variables and values, on a loop or not, a translation exists only if T has a section. If T is on the same loop, n|W| + 1 levels are enough, where W is the set of values at one variable of T.
+
+*Proof.* (a) Let 0, 1, 2 be levels in rising order, f_i the value maps and σ_i the steps of T. Since 2 is above 0 and above 1, f_{i+1}(0) = σ_i(f_i(2)) = f_{i+1}(1), for every i. Since 1 is above 0, f_{i+1}(0) = σ_i(f_i(1)). Together f_{i+1}(1) = σ_i(f_i(1)), which is a section *(Lean, `order_three_levels`)*. (b) Give each level the list of the values into which the variables of T turn it. There are finitely many lists, so two levels have the same one, and this list is a section of T: a context of T reads "x above y", the higher of the two levels can stand at x and the lower at y, and the image is the part of the list in this context *(Lean, `order_any`)*. *The number on the same loop.* Among the levels 0, n, 2n, …, |W| n two have the same value under f₀, say x and y with y ≤ x − n. Go down from x by single steps, and with the last one to y. This is a path of allowed pairs, and its image returns to where it started *(Lean, `order_finite`, for the whole numbers)*. ∎
+
+So the Liar is a translation of the staircase and not of the majority cycle. *(By computation: on two levels the majority cycle of three still translates into the Liar, on three it does not. Into loops of three arbitrary relations on two values without section it translates on at most four levels.)* The staircase does translate into the majority cycle, since a step of exactly one is a step down. The two paradoxes have a common source, and neither is an image of the other: the Liar keeps of the staircase that it turns, the majority cycle that it goes down. The one that turns can be repaired by counting turns, and closes on a cover; the one that goes down cannot, and shows no trace in any system with finitely many values. *(The last two sentences are a reading.)*
+
+**Where the closings do not decide.** If the steps are not one-to-one, condition 2 is still necessary and no longer enough. "Different" on four values closes after the same numbers of turns as "different" on three, namely all but one, and a translation from the first to the second, with all other steps "equals", would be a colouring of four points, all joined, with three colours. In general the translations of such loops are the homomorphisms of directed graphs, for which no list of simple invariants is to be expected. *(That deciding them is hard in general is known; Hell and Nešetřil 1990.)*
 
 ## 9. Pieces of a language that exist
 
@@ -431,7 +473,7 @@ Each can fail.
 
 1. *Done.* Propositions 1 (a) and 3 of *Loops of Relations* and the isotropy lemma follow from one lemma about a point left in place (Section 5 there); Proposition 3 needs in addition that the opponents choose their answers independently.
 2. *Done (Section 7a, Proposition 3).* Prove the count of Section 7 for motions that move every point, state it as information of one view relative to another, and check it on the Liar, the turn of m places and random dictatorship.
-3. *The resting states are done (Section 7a, Proposition 4); the translations are open.* State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should. Section 3 gives a sharper form to check against: with amplitudes over the places of a loop, the turn of the Liar has two states it leaves in place up to a phase, and the shift of the staircase has none. Write both down, with the k resting states of a loop that closes after k turns, and see whether a translation in the sense of Section 8 carries resting states to resting states.
+3. *Done (Section 7a, Proposition 4, for the resting states; Section 8a for the translations).* State the reduction mod 2 and the division by a cover as translations, and see whether "each translates into the other" keeps the Liar and the unbounded staircase apart, as it should. Section 3 gives a sharper form to check against: with amplitudes over the places of a loop, the turn of the Liar has two states it leaves in place up to a phase, and the shift of the staircase has none. Write both down, with the k resting states of a loop that closes after k turns, and see whether a translation in the sense of Section 8 carries resting states to resting states.
 4. Turn the frame on itself: take two formalisations of one paradox as two views and find what, if anything, is not carried by the translation between them. Then say which of the two payments of Section 2 the frame itself makes.
 5. *Done (Section 2a).* State the law of Section 2 once for every level, in Lean, with the description of a system one level above the system.
 6. *Done in one case, where both payments have numbers (Section 7b, Proposition 6): the loss falls with every turn added, and drops to zero when the loop closes.* Find the smooth form of the two payments: a family between "an outside" and "a hole" in which the values are chances. Starting points are in the last row of the table in Section 9.
@@ -472,6 +514,8 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Hardy, L. (2001). Quantum theory from five reasonable axioms. arXiv:quant-ph/0101012. [Abstract.]
 - Hardy, L. and Wootters, W. K. (2012). Limited holism and real-vector-space quantum theory. *Foundations of Physics* 42, 454–473. arXiv:1005.4870. [Abstract and introduction; journal details †.]
 - Janzen, A. Thesis on the inclosure schema and self-negation, University of Amsterdam, ILLC. [Abstract; year not seen.]
+- Hell, P. and Nešetřil, J. (1990). On the complexity of H-coloring. *Journal of Combinatorial Theory, Series B* 48, 92–110. †
+- Karvonen, M. (2021). Neither contextuality nor nonlocality admits catalysts. *Physical Review Letters* 127, 160402. arXiv:2102.07637. [Abstract, and the author's slides for the statement on copies; journal details †.]
 - Kauffman, L. H. Eigenform; Reflexivity and eigenform (arXiv:1109.1892); Laws of Form: an exploration in mathematics and foundations. [Extracts.]
 - Kleinmann, M., Gühne, O., Portillo, J. R., Larsson, J.-Å. and Cabello, A. (2011). Memory cost of quantum contextuality. *New Journal of Physics* 13, 113011. [Abstract and conclusions.]
 - Kripke, S. (1975). Outline of a theory of truth. *Journal of Philosophy* 72, 690–716. [Through the same encyclopedia entry.]

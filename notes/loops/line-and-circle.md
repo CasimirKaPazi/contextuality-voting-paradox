@@ -65,6 +65,7 @@ No motion of this kind is without a resting point on the sphere † (the opposit
 | What forcing a whole costs | at most log n/(n − 1) per context, reached exactly without any common part | *Agreement between Views*, Section 7a | `Loops/LoopMeasures.lean`, `loss_ge`, `div_le` |
 | Counting the sections step by step | the trace of the product of the tables around the loop is the number of sections; for one-to-one steps the sum of the numbers by which the resting states are multiplied; for channels, weighted by the lottery, the chance that a run returns which forgets its start | same, Section 7b, Prop. 9 | `Loops/LossAsPrice.lean`, `trace_count`, `trace_sections` |
 | Two loops side by side | the loss of two independent models is the sum of their losses | same, Section 7b, Prop. 8 | `chain`, `loss_add` |
+| One loop read as another | for one-to-one steps, a translation exists exactly when the second has no fewer contexts and closes whenever the first does; the staircase goes to every turn, and "above" in full to none | same, Section 8a, Props. 10 and 11 | `Loops/Translations.lean`, `equivariant_iff`, `order_three_levels`, `order_any` |
 
 The notes close the line of a Condorcet cycle by *wrapping* it around a circle, so that a whole number of steps returns. The picture closes a line by *adding one point*. These are different constructions.
 

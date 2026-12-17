@@ -56,7 +56,7 @@ The cases of the drafts:
 On the line the reason is the order. The negative half-line is closed under addition, so a product of moves that each go down goes down and never returns to e. Every ordered group behaves this way. The circle group admits no compatible order, so going down repeatedly wraps around and reaches e.
 
 **Reduction.** A homomorphism φ: G → G′ with an equivariant map V → V′ sends sections to sections and holonomy sets to holonomy sets. So an obstruction downstairs implies one upstairs, and an obstruction upstairs can disappear downstairs.
-- **Reduction mod 2.** ℤ → ℤ/2 sends the unit step to negation. A Condorcet n-cycle with unit steps becomes a Liar cycle with n negations, and its obstruction survives exactly when n is odd. Every 3-cycle survives.
+- **Reduction mod 2.** ℤ → ℤ/2 sends the unit step to negation. A Condorcet n-cycle with unit steps becomes a Liar cycle with n negations, and its obstruction survives exactly when n is odd. Every 3-cycle survives. This needs the unit steps: with "above" in full, steps of any height, no such map exists from three levels on, and none into any system with finitely many values and no section (*Agreement between Views*, Section 8a, Proposition 11). When one loop of single moves can be carried into another is decided there by the number of contexts and the turns after which each closes (Proposition 10).
 - **Reduction mod m.** ℤ → ℤ/m closes the cycle exactly when m divides n.
 - **The covering of the circle by the line,** read upwards, is Proposition 4 of *Cycles and Twists*. A placement on the circle lifts exactly when its winding is zero.
 
