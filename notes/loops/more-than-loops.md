@@ -1,0 +1,136 @@
+# More than Loops
+
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+
+## 1. On a sphere, values at points show nothing
+
+The first attempt is to keep the loop's construction. Put a variable at every corner of a surface, a context on every line, and let the contexts be one-to-one steps. On a loop the steps need not close. On a surface ask that they close around every face, since otherwise the paradox is already in the loop around that face.
+
+**Proposition 1.** On a sphere, steps that close around every face have a section through every value at every corner.
+
+*Proof.* Every closed path on a sphere is made of boundaries of faces, so the steps close around every closed path. Carry a value from one corner to all others; the result does not depend on the path. ∎ *(Lean, `steps_close`, from the step on: what closes around every closed path has a section.)*
+
+So a sphere has no monodromy in the old sense. On other surfaces there is one, for the ways around that no faces fill, and then the paradox is again one of loops. What is new in dimension two has to sit elsewhere.
+
+## 2. One dimension up
+
+In the Liar the variables are the corners of a polygon and the contexts its sides, and every variable lies in exactly two contexts. Move both up by one: **the variables are the lines of a closed surface, the contexts its faces**, and again every variable lies in exactly two contexts. Let the variables have values in a commutative group A, and let each face v ask that the values on its lines, counted with the orientation, add up to a given c_v. For a loop this says x_{i+1} − x_i = c_i, the loops with steps in a group of *Loops of Relations*, Section 2.
+
+**Proposition 2.** Let finitely many contexts be connected by shared variables, each variable lying in two of them, once with + and once with −. All contexts can be satisfied exactly when the total Σ c_v is zero. All but any one can always be satisfied.
+
+*Proof.* Each variable counts once with + and once with −, so the sums of any assignment have the total zero. Conversely, changing one variable by a moves the amount a from one of its contexts to the other, and by connection from any context to any other. Move all that is asked for into one context. There it is c_o − Σ c_v, which is c_o exactly when the total is zero. ∎ *(Lean, `sum_total`, `move`, `all_but_one`, `solvable_iff`.)*
+
+So the total is what the monodromy becomes. Three remarks.
+
+- *It is seen by sweeping.* Let a growing patch of faces start at nothing and end at the whole sphere. The total over the patch is told by the variables on its rim. At the end the rim has shrunk to nothing and should tell zero, but it tells the total. On a loop the patch is a path and its rim the two ends. A sphere swept in this way is a loop whose points are loops. *(Elementary; the last sentence is a reading.)*
+- *The shape does not matter for sections.* The proposition holds for any connected arrangement: loop, sphere, torus, or a graph that is drawn on no particular surface, with contexts as points and variables as lines. A loop is the case in which every context has two variables.
+- *The order is gone.* Around a loop the steps come in an order, and their group need not be commutative. The lines of a face and the faces of a sphere come in no order, so only a commutative group can be used. This is the known fact that loops in a space form a group that may be non-commutative and spheres in it one that never is.
+
+On a surface with only one side no choice of signs gives every line a + and a −. A line can then be counted twice with the same sign, and the total counts only up to doubles. For A = ℤ/2, signs do not matter, and there is no difference.
+
+**The smallest case.** Four contexts, the faces of a tetrahedron, with six variables on its edges, each true or false. Three faces ask for an even number of "true", the fourth for an odd number. Any three can be satisfied and all four cannot. It is the Liar of the sphere.
+
+## 3. What carries over: the loss and the turns
+
+**Proposition 3.** Let A be finite, let the arrangement have n contexts and no section, and let it stay connected when any one context is taken out. With the uniform lottery on the allowed values in each context, the loss is log (n/(n − 1)) per context, also in the context that loses most.
+
+*Proof.* Every assignment misses a context, which gives "at least" (*Agreement between Views*, Section 7a, Proposition 1). For "at most", draw a context at random and then, uniformly, an assignment that satisfies all others. It shows in every other context C the uniform lottery: the assignments form a coset of those with all sums zero, and every choice of values in C with sum zero extends to such an assignment, by Proposition 2 for the arrangement without C. So every context is shown correctly with probability (n − 1)/n. ∎ *(Computed for the tetrahedron, the cube, the octahedron and the magic square.)*
+
+The cube and the magic square, a sphere and a torus with six contexts each, lose the same. The loss counts contexts and does not see the shape.
+
+**Proposition 4.** Take j copies of every context and connect them in any way that lies over the old arrangement. All can be satisfied exactly when j times the total is zero. *(Lean, `cover_iff`.)*
+
+So an arrangement closes after j "turns" exactly when the order of its total divides j, as for loops, and the price of telling the turns apart is log of this order. There is one difference in the picture. A sphere has no covers that are everywhere like itself. The copies of a sphere are joined like the sheets over a branch point: they wind around a corner. Since no variable sits at a corner, this does no harm. *(Elementary.)*
+
+**The line.** With whole numbers a total that is not zero closes after no number of turns. The lotteries that add up over finitely many pieces do here what they do for the line (*Where the Fixed Point Goes*, Section 5b), since whole-number assignments again form a commutative group †.
+
+## 4. What does not carry over: the bound for every model
+
+For loops the loss is at most log (n/(n − 1)) for every model, because a loop with one context taken out is a line, and on a line everything fits (*Agreement between Views*, Section 7a). A sphere with one face taken out is a disc, and discs still contain loops.
+
+*Example.* On the tetrahedron let the three edges of one face be certain to have the value 0. The other three faces then each have two open variables and form a Liar of three sentences. The loss per context is 3/4 · log (3/2) = 0.304, more than log (4/3) = 0.288. *(Computed, and immediate from the loss of the loop.)*
+
+So a paradox on the sphere can be worse than the sphere's own, when it hides a shorter loop.
+
+## 5. Loops go into spheres and not back
+
+Translations are those of *Agreement between Views*, Section 8a. A variable may also be a constant that reads nothing. For loops of one-to-one steps this changes nothing, since a constant at one place gives constants around the loop, and they are a section.
+
+**Proposition 5.** Let S be an arrangement as in Proposition 3, and T one with n′ contexts and without section, of any shape. If S translates into T, then n ≤ n′.
+
+*Proof.* The largest loss over all weights of the contexts does not rise under a translation. For S it is log (n/(n − 1)) by Proposition 3, and for T it is at least log (n′/(n′ − 1)). ∎
+
+**Proposition 6.** (a) Let T be an arrangement with the total c′, in which some closed path of contexts, none repeated, has at least n members. A loop of n contexts with steps in a group and the total c translates into T whenever a homomorphism sends c to c′. (b) If every context of S asks for a sum of three or more variables, S translates into no loop of one-to-one steps without section.
+
+*Proof.* (a) Off the path choose constants. By Proposition 2, with the path taken as one context, they can be chosen so that all contexts off the path are satisfied, and what is left to the contexts of the path then has the total c′. Along the path let the variables read those of the loop, some of them twice if the path is longer, through the homomorphism, and add constants to make the single steps agree. (b) Let two neighbouring variables of the loop read different variables of S. These lie in a context with a third, so they take all pairs of values. The step between the two is a function of the first and has an inverse, so both are constant, and then all are, which is a section. If no two neighbours read different variables, all read one, and any value of it gives a section. ∎
+
+*(Computed for the tetrahedron by trying all maps: the Liars of three and four sentences go into it, that of five does not, and it goes into no Liar with three to six.)*
+
+So the Liar of the sphere is not a loop in disguise. In the order of translations, where what comes first is harder to satisfy, it stands below the loops: each of its contexts asks for less, one condition on three variables instead of two. For the tetrahedron the two conditions, as many contexts and a total that can be sent on, decide for loops. In general the length of the paths through T matters as well.
+
+## 6. Where the shape matters: amplitudes
+
+For sections, the loss and the turns the shape is invisible. It is visible in what quantum measurements can do. Let the values be ±1 and ask for operators in place of values, such that those in one context commute and multiply to the sign asked for.
+
+**Theorem (Arkhipov 2012).** For a connected arrangement in which every variable lies in exactly two contexts, with total −1, such operators exist exactly when the graph with contexts as points and variables as lines cannot be drawn in the plane without crossings. *(Cited.)*
+
+A graph drawn in the plane is one drawn on the sphere. So the Liar of the sphere, and every loop, has no such operators, and the magic square of Mermin and Peres, which is drawn on a torus, has them. Okay and Raussendorf (2020) give the reason in a form that covers more: a paradox of this kind needs a space in which some loop cannot be contracted. Going round a sphere the operators can be rearranged until they cancel, as numbers do, and on a torus they cannot.
+
+So the two kinds of going around meet here. The total, which is of dimension two, makes the paradox. A loop that cannot be filled, which is of dimension one, lets amplitudes resolve it. On a sphere only the first is there. *(A reading of the two theorems.)* This is for operators that work in every state. With a particular state amplitudes can go beyond distributions on loops as well, from four contexts on, and what they can do on the sphere's Liar with a particular state is not looked at here.
+
+## 7. In voting
+
+**Comparisons and triples.** Four alternatives are the corners of a tetrahedron, their six comparisons its edges, their four triples its faces. Let m_ab be the margin of a over b, with m_ba = −m_ab. The *circulation* of a triple is c_abd = m_ab + m_bd + m_da. It is zero when the margins are differences of utilities, and at a Condorcet cycle all three terms have one sign.
+
+**Proposition 7.** Let a number c_abd be claimed for every triple, changing its sign with the orientation. There are margins with these circulations exactly when the claims add up to zero around every four alternatives.
+
+*Proof.* Every comparison lies in two of the four triples, with opposite signs. Conversely, choose an alternative o and put m_ab = c_oab. ∎ *(Lean, `circulation`. Standard: it is the second step of the calculus of gradient and curl that Jiang, Lim, Yao and Ye 2011 use for rankings.)*
+
+So there is a ladder, and on each step the same thing happens.
+
+| Views | Whole | What fails | It is a view on the next step, with the law |
+|---|---|---|---|
+| margins claimed for pairs | utilities of the alternatives | the circulation of a triple | the circulations of every four add up to zero |
+| circulations claimed for triples | margins of the pairs | the total of a quadruple | the totals of every five add up to zero |
+
+The first row is the majority cycle. The second is the Liar of the sphere: four claims about four triples, of which any three can hold. For instance, seen from outside the tetrahedron, not all four triples can have a positive circulation, however small. On the integers or the reals this does not close on any number of copies, as with "above" for the cycle.
+
+What is a paradox on one step, a circulation that should be zero and is not, is an ordinary quantity on the next, where it obeys a law of its own. This is the law of *Agreement between Views*, Section 2a, "every outside is the inside of the next level", with numbers: the hole in the triangle is filled by a face that carries the circulation. *(The last two sentences are a reading.)*
+
+**Cycles of four alternatives.** The law restricts the majority relation itself. Two cycles that share a pair run through it in the same direction, so seen from outside they turn opposite ways. Any two of the four triples share a pair, so at most one of them cycles one way and at most one the other way. This is why four alternatives have at most two cycles of three (*How Cycles Compose*, Section 3). *(Proved; checked on all 64 tournaments.)*
+
+**The degree of a rule.** For a local rule on four alternatives let one voter's ballot run over the sphere of rankings, with its 14 faces. Count for each face how often the result runs around one chosen face of the target. The total of these counts is the degree of that voter (*Equivariant Obstructions*, Section 6.5). It plays the part that the winding plays on the hexagon for three alternatives: it does not depend on the others' ballots, and unanimity makes the degrees add up to 1.
+
+So far circle and sphere agree. They part when two voters are taken together. On the circle several degrees can differ from zero, as (1, 1, −1) for a local unanimous rule of three voters. On the sphere two degrees cannot both differ from zero (Theorem 10 there). A single total does not show this. It is a statement about products of two totals, which have their place in dimension four, on the product of two spheres. This is where the normed division algebras enter (*A Ladder of Lost Properties*). *(Proved there; the placement is a reading.)*
+
+## 8. The comparison in one table
+
+| | Loop | Sphere |
+|---|---|---|
+| Variables, contexts | points, lines | lines, faces |
+| What decides | the monodromy, in any group | the total, in a commutative group |
+| Loss with uniform lotteries | log (n/(n − 1)) | the same, n the number of faces |
+| Bound for every model | the same number | larger, up to that of the loops inside |
+| Closes after j turns | when the order divides j | the same; the sheets wind around corners |
+| Translations | into spheres with long enough paths | not into loops |
+| Operators for every state | none | none; on the torus they exist |
+| In voting | margins that are not differences | circulations that are not those of margins |
+| Two voters | degrees can be combined | at most one is not zero |
+
+In higher dimensions Propositions 2 to 5 hold as they stand, for variables on cells of one dimension less than the contexts.
+
+## 9. What is not covered
+
+- Arrangements in which a variable lies in three or more contexts, as a comparison does with five or more alternatives. Proposition 7 covers sections there; the loss and the turns are not worked out.
+- Relations in place of sums. "Transitive", the condition on the three comparisons of a triple, is such a relation, and the majority cycle with "above" in full is one on the loop.
+- The scenario of Arrow's theorem, whose contexts are triples and whose variables are whole profiles of comparisons. The degree reads it as a map of spheres; whether it is an arrangement in the sense of Section 2 is not shown.
+
+## References
+
+How far each was read is said in brackets. † cited from memory, not looked up.
+
+- Arkhipov, A. (2012). Extending and characterizing quantum magic games. arXiv:1209.3819. [Definitions and the statements of the main theorems.]
+- Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. arXiv:0811.1067. [Abstract.]
+- Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
+- Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]
+- *Loops of Relations*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties* (working notes, this repository).

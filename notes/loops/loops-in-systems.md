@@ -106,7 +106,7 @@ Each assumption of Theorem 1 is needed.
 
 The statement has four limits.
 
-- It concerns single loops and their monodromy. Scenarios whose contexts do not form a loop, as in Arrow's theorem, are not covered; whether they reduce to loops is open question 2 of *Loops of Relations*.
+- It concerns single loops and their monodromy. Scenarios whose contexts do not form a loop, as in Arrow's theorem, are not covered; whether they reduce to loops is open question 2 of *Loops of Relations*; for surfaces in place of loops see *More than Loops*.
 - It is possibilistic. For probabilistic models of a single loop see *Runs, Models and Grounds of a Loop*, Sections 4 and 6: the noncontextual fraction is the largest probability with which a run returns, and a program that draws at random and goes around the loop on its own diagonal answers with at most that probability.
 - In Theorem 3 of *Walls and Strategy* the diagonal is the smaller part. That a procedure without a dictator leaves some participant without a dominant strategy is Gibbard's theorem. For three alternatives it is itself a statement about loops, though not about a single one, and Section 9 joins it to the diagonal. For more alternatives and for game forms in general it is not derived here.
 - It gives the direction from a diagonal argument to a loop for arguments of this form only. That every undecidability result is of this form is not claimed.

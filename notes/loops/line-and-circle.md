@@ -67,6 +67,7 @@ No motion of this kind is without a resting point on the sphere † (the opposit
 | Two loops side by side | the loss of two independent models is the sum of their losses | same, Section 7b, Prop. 8 | `chain`, `loss_add` |
 | One loop read as another | for one-to-one steps, a translation exists exactly when the second has no fewer contexts and closes whenever the first does; the staircase goes to every turn, and "above" in full to none | same, Section 8a, Props. 10 and 11 | `Loops/Translations.lean`, `equivariant_iff`, `order_three_levels`, `order_any` |
 | The resting point of the line | lotteries that add up over finitely many pieces only; every reduction carries them to the uniform lottery; for two free motions there is none | *Where the Fixed Point Goes*, Section 5b | `Loops/LineLottery.lean`, `exists_top`, `residue`, `no_share` |
+| A sphere in place of the circle | variables on lines, contexts on faces; all can be satisfied exactly when the total is zero, and all but one always | *More than Loops*, Prop. 2 | `Loops/MoreThanLoops.lean`, `solvable_iff`, `all_but_one` |
 
 The notes close the line of a Condorcet cycle by *wrapping* it around a circle, so that a whole number of steps returns. The picture closes a line by *adding one point*. These are different constructions.
 

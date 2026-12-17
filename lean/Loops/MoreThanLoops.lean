@@ -1,0 +1,142 @@
+/-
+  Paradoxes on surfaces and other shapes: *More than Loops*
+  (`notes/loops/more-than-loops.md`).
+
+  Contexts N and variables E, both finite. Every variable e lies in two contexts,
+  `src e` and `tgt e`, and has values in a commutative group A. An assignment x
+  gives each context the sum `total src tgt x v` of its variables, counted with
+  + in `src` and with − in `tgt`. The context v asks that this is c v. A loop is
+  the case in which every context has two variables; a closed oriented surface
+  has its edges as variables and its faces as contexts.
+
+  * `sum_total`: the sums of any assignment add up to zero.
+  * `solvable_iff`: if the contexts are connected, all can be satisfied exactly
+    when the numbers asked for add up to zero.
+  * `all_but_one`: all contexts but any given one can always be satisfied.
+  * `cover_iff`: if every context is taken j times, connected in any way, all can be
+    satisfied exactly when j times the sum is zero.
+  * `steps_close`: one-to-one steps that close around every closed path, as on a
+    sphere, give a section through every value at every place.
+  * `circulation`: numbers for the triples of a set come from numbers for its pairs
+    exactly when they add up to zero around every four.
+-/
+module
+
+public import Mathlib
+
+@[expose] public section
+
+open Finset
+
+namespace MoreThanLoops
+
+variable {N E A : Type*} [Fintype N] [DecidableEq N] [Fintype E] [AddCommGroup A]
+
+/-- The sum that the assignment x gives the context v. -/
+def total (src tgt : E → N) (x : E → A) (v : N) : A :=
+  ∑ e, ((if src e = v then x e else 0) - if tgt e = v then x e else 0)
+
+/-- Any two contexts are joined by a chain of shared variables. -/
+def Connected (src tgt : E → N) : Prop :=
+  ∀ u v, Relation.EqvGen (fun a b => ∃ e, src e = a ∧ tgt e = b) u v
+
+theorem sum_total (src tgt : E → N) (x : E → A) : ∑ v, total src tgt x v = 0 := by
+  simp only [total]
+  rw [sum_comm]
+  simp [sum_sub_distrib]
+
+omit [Fintype N] in
+theorem total_add (src tgt : E → N) (x y : E → A) (v : N) :
+    total src tgt (x + y) v = total src tgt x v + total src tgt y v := by
+  simp only [total, ← sum_add_distrib, Pi.add_apply]
+  refine sum_congr rfl fun e _ => ?_
+  split_ifs <;> abel
+
+omit [Fintype N] in
+theorem total_neg (src tgt : E → N) (x : E → A) (v : N) :
+    total src tgt (-x) v = -total src tgt x v := by
+  simp only [total, ← sum_neg_distrib, Pi.neg_apply]
+  refine sum_congr rfl fun e _ => ?_
+  split_ifs <;> abel
+
+omit [Fintype N] in
+/-- An amount a can be moved from any context to any other. -/
+theorem move [DecidableEq E] {src tgt : E → N} (h : Connected src tgt) (u v : N) (a : A) :
+    ∃ x : E → A, ∀ w, total src tgt x w = (if u = w then a else 0) - if v = w then a else 0 := by
+  have := h u v
+  induction this with
+  | rel u v huv =>
+    obtain ⟨e, rfl, rfl⟩ := huv
+    refine ⟨Pi.single e a, fun w => ?_⟩
+    rw [total, sum_eq_single e]
+    · simp
+    · intro b _ hb; simp [hb]
+    · simp
+  | refl u => exact ⟨0, fun w => by simp [total]⟩
+  | symm u v _ ih =>
+    obtain ⟨x, hx⟩ := ih
+    exact ⟨-x, fun w => by rw [total_neg, hx]; abel⟩
+  | trans u v t _ _ ih1 ih2 =>
+    obtain ⟨x, hx⟩ := ih1
+    obtain ⟨y, hy⟩ := ih2
+    exact ⟨x + y, fun w => by rw [total_add, hx, hy]; abel⟩
+
+theorem all_but_one {src tgt : E → N} (h : Connected src tgt) (c : N → A) (o : N) :
+    ∃ x : E → A, (∀ v, v ≠ o → total src tgt x v = c v) ∧
+      total src tgt x o = c o - ∑ v, c v := by
+  classical
+  choose X hX using fun v => move (A := A) h v o (c v)
+  have key : ∀ (s : Finset N) w, total src tgt (∑ v ∈ s, X v) w =
+      ∑ v ∈ s, ((if v = w then c v else 0) - if o = w then c v else 0) := by
+    intro s w
+    induction s using Finset.induction_on with
+    | empty => simp [total]
+    | insert a s ha ih => rw [sum_insert ha, total_add, ih, hX, sum_insert ha]
+  refine ⟨∑ v, X v, fun v hv => ?_, ?_⟩
+  · rw [key]; simp [Ne.symm hv]
+  · rw [key]; simp [sum_sub_distrib]
+
+theorem solvable_iff [Nonempty N] {src tgt : E → N} (h : Connected src tgt) (c : N → A) :
+    (∃ x : E → A, ∀ v, total src tgt x v = c v) ↔ ∑ v, c v = 0 := by
+  constructor
+  · rintro ⟨x, hx⟩
+    rw [← sum_total src tgt x]
+    exact sum_congr rfl fun v _ => (hx v).symm
+  · intro h0
+    obtain ⟨x, h1, h2⟩ := all_but_one h c (Classical.arbitrary N)
+    refine ⟨x, fun v => ?_⟩
+    by_cases hv : v = Classical.arbitrary N
+    · rw [hv, h2, h0, sub_zero]
+    · exact h1 v hv
+
+/-- N' lies over N with j contexts over each. -/
+theorem cover_iff {N' E' : Type*} [Fintype N'] [DecidableEq N'] [Nonempty N'] [Fintype E']
+    {src tgt : E' → N'} (h : Connected src tgt) (p : N' → N) {j : ℕ}
+    (hp : ∀ v, #{w | p w = v} = j) (c : N → A) :
+    (∃ x : E' → A, ∀ w, total src tgt x w = c (p w)) ↔ j • ∑ v, c v = 0 := by
+  rw [solvable_iff h, ← sum_fiberwise (g := p), smul_sum]
+  have : ∀ v, ∑ w with p w = v, c (p w) = j • c v := by
+    intro v
+    rw [sum_congr rfl fun w hw => by rw [(mem_filter.1 hw).2], sum_const, hp]
+  simp only [this]
+
+/-- Passages g u v between places; they close if going u, v, w is going u, w. -/
+theorem steps_close {P V : Type*} (g : P → P → V → V)
+    (hid : ∀ u x, g u u x = x) (hg : ∀ u v w x, g v w (g u v x) = g u w x) (o : P) (x : V) :
+    ∃ s : P → V, s o = x ∧ ∀ u v, g u v (s u) = s v :=
+  ⟨fun u => g o u x, hid o x, fun u v => hg o u v x⟩
+
+/-- m a b for pairs, c a b d for triples, the latter changing sign when the last two are exchanged. -/
+theorem circulation {X : Type*} [Nonempty X] (c : X → X → X → A)
+    (h2 : ∀ a b d, c a d b = -c a b d) :
+    (∃ m : X → X → A, (∀ a b, m b a = -m a b) ∧ ∀ a b d, m a b + m b d + m d a = c a b d) ↔
+      ∀ o a b d, c a b d = c o a b + c o b d + c o d a := by
+  constructor
+  · rintro ⟨m, hm, h⟩ o a b d
+    rw [← h, ← h, ← h, ← h, hm a o, hm b o, hm d o]
+    abel
+  · intro h
+    obtain ⟨o⟩ := ‹Nonempty X›
+    exact ⟨fun a b => c o a b, fun a b => h2 o a b, fun a b d => (h o a b d).symm⟩
+
+end MoreThanLoops
