@@ -8,7 +8,7 @@ public import Mathlib
 # Bounds on the loss of approval voters who reply to beliefs about ties
 
 The statements of *Bounds on the Loss from Rankings* (`notes/alignment/bounds-on-the-loss.md`,
-Sections 4b and 4c). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
+Sections 4b to 4d). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
 weight of a tie between `x` and `y` is `P x y`. A voter's approvals `app i` are a best reply when
 every approved candidate is at least as good, and every other at most as good, as the average of
 its rivals weighted with the ties (`Reply`).
@@ -24,6 +24,11 @@ its rivals weighted with the ties (`Reply`).
 * `camps_reply`, `camps_dominated`, `camps_loss` (Proposition 10): two camps of equal size and
   `k + 2` candidates, all ties equally likely: the ballots are the only best replies, all tallies are
   one half, everybody prefers `b` to `a`, and `a` loses `1 - 1 / (k + 1) - e`.
+* `loss_separated` (Proposition 11, Section 4d): when the two first tie nearly only with each other
+  and `κ` of the ties of `b` are with the leader, it is at most `1 - κ/2`, plus what the voters who
+  are nearly indifferent between the two first can add.
+* `leave_reply`, `leave_loss` (Proposition 12): a family in which every camp leaves out one
+  candidate, with separated tallies and a loss near `1 - 1 / m`.
 -/
 
 namespace ApprovalLoss
@@ -465,5 +470,153 @@ theorem camps_loss {k : ℕ} (e : ℝ) :
     ring
 
 end Camps
+
+/-! ### Separated tallies -/
+
+section Separated
+
+variable [Fintype X] [DecidableEq X] {P : X → X → ℝ}
+
+/-- If nearly all ties of `x` are with `y` and approving `x` pays, then `x` is nearly as good as
+`y`. -/
+theorem near {u : X → ℝ} (h0 : ∀ x, 0 ≤ u x) (h1 : ∀ x, u x ≤ 1) (hP : ∀ x y, 0 ≤ P x y) {x y : X}
+    {η : ℝ} (hxy : 0 < P x y) (hs : ∑ z, P x z ≤ (1 + η) * P x y)
+    (h : 0 ≤ ∑ z, P x z * (u x - u z)) : u y - u x ≤ η := by
+  rw [← add_sum_erase _ _ (mem_univ y)] at h hs
+  have h2 : ∑ z ∈ univ.erase y, P x z * (u x - u z) ≤ ∑ z ∈ univ.erase y, P x z :=
+    sum_le_sum fun z _ => by nlinarith [hP x z, h0 z, h1 x]
+  have h3 : 0 ≤ P x y * (η - (u y - u x)) := by linarith
+  have := nonneg_of_mul_nonneg_right h3 hxy
+  linarith
+
+/-- **Proposition 11.** Let nearly all ties of `a` be with `r` and nearly all ties of `r` with `a`
+(up to the share `η`), let `κ` of the ties of `b` be with `a`, and let `b` have at most the tallies
+of `a` and of `r`. Then `b`'s utility exceeds `a`'s by at most `1 - κ/2 + κν/2`, with `ν` the weight
+of the voters whose utilities for `a` and `r` differ by at most `η`. -/
+theorem loss_separated (hP : ∀ x y, 0 ≤ P x y) {w : I → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (hw1 : ∑ i, w i = 1) {u : I → X → ℝ} (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1)
+    {app : I → X → Bool} (hr : ∀ i, Reply P (u i) (app i)) {a r b : X} {η κ : ℝ}
+    (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (har : 0 < P a r) (hra : 0 < P r a) (hba : 0 < P b a)
+    (sa : ∑ z, P a z ≤ (1 + η) * P a r) (sr : ∑ z, P r z ≤ (1 + η) * P r a)
+    (sb : κ * ∑ z, P b z ≤ P b a)
+    (ha : tally w app b ≤ tally w app a) (hr' : tally w app b ≤ tally w app r) :
+    ∑ i, w i * (u i b - u i a)
+      ≤ 1 - κ / 2 + κ / 2 * ∑ i, w i * if |u i a - u i r| ≤ η then 1 else 0 := by
+  have key := sum_bound hw hw1 (K := 1 - κ / 2)
+    (f := fun i => u i b - u i a - κ / 2 * if |u i a - u i r| ≤ η then 1 else 0)
+    (g := fun i => κ / 2 * (ind (app i a) + ind (app i r) - 2 * ind (app i b))) (fun i => ?_) ?_
+  · have e : ∀ i, w i * (u i b - u i a - κ / 2 * if |u i a - u i r| ≤ η then 1 else 0)
+        = w i * (u i b - u i a) - κ / 2 * (w i * if |u i a - u i r| ≤ η then 1 else 0) :=
+      fun i => by ring
+    rw [sum_congr rfl fun i _ => e i, sum_sub_distrib, ← mul_sum] at key
+    linarith
+  · have a0 := h0 i a; have b1 := h1 i b; have a1 := h1 i a
+    have hnot : app i b = false → u i b - u i a ≤ 1 - κ := fun hB => by
+      have := not_approved hP (h1 i) hba sb (((hr i) b).2 hB)
+      nlinarith
+    have hboth : app i a = true → app i r = true → |u i a - u i r| ≤ η := fun hA hR => by
+      have h2 := near (h0 i) (h1 i) hP har sa (((hr i) a).1 hA)
+      have h3 := near (h0 i) (h1 i) hP hra sr (((hr i) r).1 hR)
+      rw [abs_le]; constructor <;> linarith
+    have hN : (0 : ℝ) ≤ if |u i a - u i r| ≤ η then 1 else 0 := by split_ifs <;> norm_num
+    have hN' := mul_nonneg (half_pos (zero_lt_one' ℝ)).le (mul_nonneg hκ0 hN)
+    have hone : app i a = true → app i r = true →
+        (if |u i a - u i r| ≤ η then (1 : ℝ) else 0) = 1 := fun hA hR => by simp [hboth hA hR]
+    cases hA : app i a <;> cases hR : app i r <;> cases hB : app i b <;>
+      simp only [ind, ite_true, Bool.false_eq_true, ite_false]
+    all_goals first
+      | (have h4 := hnot hB; rw [hone hA hR]; linarith)
+      | (rw [hone hA hR]; linarith)
+      | (have h4 := hnot hB; linarith)
+      | linarith
+  · have : ∑ i, w i * (κ / 2 * (ind (app i a) + ind (app i r) - 2 * ind (app i b)))
+        = κ / 2 * ((tally w app a - tally w app b) + (tally w app r - tally w app b)) := by
+      simp only [tally, ← sum_sub_distrib, ← sum_add_distrib, mul_sum]
+      exact sum_congr rfl fun i _ => by ring
+    rw [this]
+    exact mul_nonneg (by linarith) (by linarith)
+
+end Separated
+
+/-! ### Everybody leaves out one -/
+
+section LeaveOne
+
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+/-- The candidates are `b` (`none`) and the elements of `S`, and there is one camp for each. The camp
+of `c ∈ S` has `b` at 1, `c` at 0 and the others at `h`; the camp of `b` has `b` at 0 and the others
+at `h`. -/
+def leave (h : ℝ) : Option S → Option S → ℝ
+  | some _, none => 1
+  | some c, some x => if x = c then 0 else h
+  | none, none => 0
+  | none, some _ => h
+
+/-- **Proposition 12.** Each camp's only best reply is to approve everybody but its own candidate,
+if for `x` and `c` in `S` the tie of `x` with `b` is rare enough against the tie of `x` with `c`. -/
+theorem leave_reply {P : Option S → Option S → ℝ} (hpos : ∀ x y, 0 < P x y) {h : ℝ} (h0 : 0 < h)
+    (h1 : h < 1) [Nonempty S]
+    (hrare : ∀ x c : S, x ≠ c → P (some x) none * (1 - h) < P (some x) (some c) * h)
+    (c y : Option S) :
+    (y ≠ c → 0 < ∑ z, P y z * (leave h c y - leave h c z)) ∧
+      (y = c → ∑ z, P y z * (leave h c y - leave h c z) < 0) := by
+  obtain ⟨s⟩ := ‹Nonempty S›
+  rw [Fintype.sum_option]
+  rcases c with _ | c <;> rcases y with _ | y
+  · refine ⟨fun hn => absurd rfl hn, fun _ => ?_⟩
+    simp only [leave, sub_self, mul_zero, zero_add]
+    exact sum_neg (fun z _ => by nlinarith [hpos none (some z)]) ⟨s, mem_univ s⟩
+  · refine ⟨fun _ => ?_, fun hn => absurd hn (by simp)⟩
+    simp only [leave, sub_self, mul_zero, sum_const_zero, add_zero, sub_zero]
+    exact mul_pos (hpos _ _) h0
+  · refine ⟨fun _ => ?_, fun hn => absurd hn (by simp)⟩
+    simp only [leave, sub_self, mul_zero, zero_add]
+    refine sum_pos (fun z _ => mul_pos (hpos _ _) ?_) ⟨s, mem_univ s⟩
+    split_ifs <;> linarith
+  · constructor
+    · intro hn
+      have hyc : y ≠ c := fun e => hn (by rw [e])
+      have e : ∀ z, P (some y) (some z) * (leave h (some c) (some y) - leave h (some c) (some z))
+          = if z = c then P (some y) (some c) * h else 0 := fun z => by
+        by_cases hz : z = c
+        · subst hz; simp [leave, hyc]
+        · simp [leave, hyc, hz]
+      rw [sum_congr rfl fun z _ => e z, sum_ite_eq' univ c]
+      simp only [mem_univ, ite_true]
+      have e2 : leave h (some c) (some y) = h := by simp [leave, hyc]
+      have e3 : leave h (some c) none = 1 := rfl
+      rw [e2, e3]
+      have := hrare y c hyc
+      linarith
+    · intro hn
+      obtain rfl : y = c := by simpa using hn
+      have h2 : ∑ z, P (some y) (some z) * (leave h (some y) (some y) - leave h (some y) (some z))
+          ≤ 0 := sum_nonpos fun z _ => by
+        refine mul_nonpos_of_nonneg_of_nonpos (hpos _ _).le ?_
+        simp only [leave, ite_true]
+        split_ifs <;> linarith
+      have h3 : P (some y) none * (leave h (some y) (some y) - leave h (some y) none) < 0 := by
+        simp only [leave, ite_true]
+        nlinarith [hpos (some y) none]
+      linarith
+
+/-- With camps of equal size, `a ∈ S` loses `q (1 - h) / (q + 1)` against `b`, `q` the number of
+elements of `S`. -/
+theorem leave_loss (h : ℝ) (a : S) :
+    ∑ c : Option S, 1 / ((Fintype.card S : ℝ) + 1) * (leave h c none - leave h c (some a))
+      = Fintype.card S * (1 - h) / (Fintype.card S + 1) := by
+  have e : ∑ c : S, (leave h (some c) none - leave h (some c) (some a))
+      = Fintype.card S * (1 - h) + h := by
+    have : ∀ c : S, leave h (some c) none - leave h (some c) (some a)
+        = (1 - h) + if a = c then h else 0 := fun c => by
+      simp only [leave]; split_ifs <;> ring
+    rw [sum_congr rfl fun c _ => this c, sum_add_distrib, sum_ite_eq univ a]
+    simp [card_univ, mul_sub]
+  rw [← mul_sum, Fintype.sum_option, e]
+  simp only [leave]
+  ring
+
+end LeaveOne
 
 end ApprovalLoss
