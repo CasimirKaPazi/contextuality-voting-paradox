@@ -52,6 +52,7 @@ No motion of this kind is without a resting point on the sphere † (the opposit
 | How many turns until it closes | for a free move of order k the loop closes on the k-fold cover and on no smaller one; for infinite order never | same, Prop. 2 | `prop2_section`, `prop2_cover` |
 | A motion the others choose | they can leave no point in place exactly when no point stays for all their answers | same, Prop. 3 | `prop3` |
 | One lemma for loop, symmetry and adversary | sections over contexts joined at junctions are the common fixed points of the motions at the root | same, Section 5 | `Loops/CommonPoint.lean`, `junctions`, `spliced_common` |
+| What a lottery can repair | against opponents who see only a cell, a lottery guarantees what the best single cell does; for any family, a common lottery or a sure bet | same, Section 5a | `Loops/JointAnswers.lean`, `guarantee_cells`, `no_common_iff` |
 | A symmetry at one profile | a neutral answer exists exactly when the stabiliser of the profile leaves it in place | *Where the Symmetry Goes*, Section 7 | `Symmetry/Isotropy.lean`, `isotropy` |
 | The loop closed by a program run on itself | a loop has a section exactly when some system contains a program that goes around it on the diagonal; without one the diagonal leaves every system | *Loops inside a System*, Thms. 1 and 3 | `Loops/LoopsInSystems.lean`, `section_iff_realised`, `antidiagonal_not_row` |
 | "Does not halt" as the added point | a program that goes around a loop without section does not halt on itself | same, Thm. 4 | `diverges_of_realises` |

@@ -129,7 +129,63 @@ Every single member leaves some lottery in place, so Proposition 5 has no counte
 
 For the loop with an adversary, let the strategist answer c with a lottery β(c) over best replies to c, so that the member f has the row β(f(b)) at b. If the opponents can answer anything, a lottery left in place by all requires β(c) to be the same for every c (`unrestricted` in Lean), and then every strategy in its support is a best reply to everything, hence dominant. So nothing is gained, in agreement with Theorem 9 of *Loops inside a System*. If the answers are restricted, a common lottery can exist without a universal fixed point: when the opponents have one allowed answer to each strategy in S, the play runs around in S. Such a lottery describes the rounds of a play that turns, not a strategy that is right.
 
-*Reading.* The condition asked for in *Where the Fixed Point Goes*, test 2, can therefore be stated without naming the game: the family is spliced. It is not a kind of amenability. Amenability says when a family tied together by composition has a common lottery; splicing says that the members are not tied together at all. Families between the two, such as opponents who can vary their answers only jointly, are not covered by either statement. *(Interpretation; the two propositions are proved.)*
+*Reading.* The condition asked for in *Where the Fixed Point Goes*, test 2, can therefore be stated without naming the game: the family is spliced. It is not a kind of amenability. Amenability says when a family tied together by composition has a common lottery; splicing says that the members are not tied together at all. Families between the two, such as opponents who can vary their answers only jointly, are the subject of Section 5a. *(Interpretation; the two propositions are proved.)*
+
+## 5a. Opponents who can vary their answers only jointly
+
+*(Propositions 7, 8, 9 and 11 are proved and checked in Lean, `lean/Loops/JointAnswers.lean`; Corollary 10 is proved with two cited facts. Propositions 7, 8 and 9 and the corollary are also computed in `scripts/strategy/joint_opponents.py`. The readings are marked.)*
+
+Between a spliced family and one tied together by a group lies a family whose members can be chosen separately in some respects and not in others. The natural case is an opponent who cannot see everything. Divide the strategies into *cells*. The opponents see the cell of the strategy and not the strategy, so a plan of theirs gives one answer to each cell. In general, call a family *spliced over the cells* if, for every choice of a member for each cell, some member follows the chosen one on each cell. With cells of one point this is the spliced family of Section 5. With a single cell it is no condition at all.
+
+**Proposition 7.** Let a family of relations be spliced over the cells. Every member has a fixed point exactly when there is a cell in which every member has a fixed point.
+
+*Proof.* If each cell has a member without a fixed point in it, the member that follows these, cell by cell, has none anywhere. The other direction is immediate. ∎
+
+So the order of "for some" and "for every" can be exchanged as far as the cell and no further: some cell, for every member, some point in the cell. For cells of one point this is Proposition 5. What is lost with larger cells is that the opponents no longer have one plan against everything: each plan may leave some strategy right, and no strategy be right against all plans.
+
+*Permutations.* A family of permutations that is spliced over the cells and contains the identity carries every cell onto itself. *(Lean, `cells_perm`, for the part that no point leaves its cell.)* So the two ends of Section 5 fit together: independence between the cells, and any group inside each. If there is a finite group inside each cell, the uniform lottery on a cell is left in place by all.
+
+**Proposition 8.** Let a family of channels on a finite set be spliced over the cells. A lottery is left in place by all members exactly when it is left in place by one, and what flows out of each cell under it is the same for all members.
+
+*Proof.* Let μ be left in place by all. The member that follows g on the cell s and f elsewhere leaves μ in place as f does. Subtracting leaves the flow out of s under g minus that under f, which is therefore zero. Conversely, the flows out of the cells add up to the whole. ∎
+
+For cells of one point this is Proposition 6: all members have the same row. With larger cells the rows may differ, as long as the lottery inside the cell evens the difference out. So a lottery repairs exactly what it hides, the differences inside a cell.
+
+**What a lottery guarantees.** Let the strategy b against the answer c be worth u(b, c). The strategist draws from a lottery β, and the opponents know β and see the cell of the draw.
+
+**Proposition 9.** The best mean that a lottery can guarantee is the best, over the cells, of what a lottery inside that cell can guarantee against opponents who see nothing.
+
+*Proof.* Inside one cell the opponents have only one answer, so the guarantee of a lottery there is kept. Conversely, let no lottery inside a cell guarantee t. Given β, in every cell of positive probability some answer keeps the part of β in it below t. The plan of these answers keeps the whole below t. ∎
+
+So the guarantee runs from the best pure one (cells of one point: the largest, over b, of the least u(b, c)) up to the value of the game (one cell). Mixing between cells gains nothing, and mixing inside a cell gains what the game restricted to its rows gains. The distinction is known in work on robust Markov decision processes: if the adversary chooses for each state and action separately, a policy need not randomise, and if it chooses for each state and not for each action, all optimal policies may randomise (Wiesemann, Kuhn and Rustem 2013, as reported in later work). Proposition 9 is the same distinction for one decision and any cells, and is elementary.
+
+**To be right, hiding does not help.** Take for u the negative of the regret, the loss against the best reply to c. A lottery with zero mean regret against every fixed answer has in its support only strategies that are best replies to everything. *(Lean, `right_is_dominant`.)* So Theorem 9 of *Loops inside a System* holds for every division into cells: "right whatever the others do" is not repaired by a lottery, however little the others see. What a lottery improves is how wrong one is at worst.
+
+**Maximal lotteries.** Let the strategies be alternatives, let u(b, c) be the majority margin of b over c, and let a challenger propose c after a lottery has been drawn, seeing its cell. A lottery is maximal if no alternative beats it on average.
+
+**Corollary 10.** The guaranteed margin is at most zero. It is zero exactly when some maximal lottery has its support in one cell. If all margins are odd, this means that the support of *the* maximal lottery lies in one cell.
+
+*Proof.* The game of margins is symmetric and has the value zero, and fewer restrictions on the challenger give no more than that. By Proposition 9 with t = 0, zero is guaranteed exactly when a lottery inside a cell is beaten by no alternative on average. With odd margins the maximal lottery is unique (Laffond, Laslier and Le Breton 1997). ∎
+
+| Condorcet electorate (abc, bca, cab, one third each): the challenger sees | guaranteed margin |
+|---|---|
+| the alternative drawn | −1/3 |
+| whether it is c or not | −1/9 |
+| nothing | 0 |
+
+In the first row every result is beaten by two thirds to one third. In the second the best lottery is 2/3 on a and 1/3 on b. *(With margins as shares of the electorate; computed, and simple to check by hand.)*
+
+*Reading.* Between "a Condorcet winner exists" and "a maximal lottery always exists" lies a scale, and what moves along it is what can be told about the draw. The peace that a maximal lottery makes with majorities is a peace before the draw. It holds afterwards only as long as nobody can tell apart the alternatives in its support. For a decision that is announced, the cells are points, and the cycle is back. This is the difference between ex ante and ex post, with the steps between.
+
+**Any family.** For a family with no assumption on how its members are tied together there is still an exact condition. Let someone bet on the next value: with the stake h against the member f, the bettor gains, from the value b, the mean of h after f minus h(b). Bets against several members can be added.
+
+**Proposition 11.** For any family of channels on a finite set, either there is a lottery that all members leave in place, or there is a finite combination of bets with a positive gain at every value; never both.
+
+*Proof.* Under a lottery left in place every bet has mean gain zero, so no combination can win everywhere. If no combination wins everywhere, the linear space of the gains misses the open set of positive functions, and a hyperplane separates them. Its coefficients can be taken non-negative with sum one, and they are a lottery under which every bet has mean zero. ∎ *(Lean, `no_common_iff`. The argument is the standard one, as for the absence of arbitrage, and for one group it is a known criterion for amenability †.)*
+
+So this is the condition that covers both ends. For a group, adding the bets over the group shows that none wins everywhere; for an adversary with independent answers the bets win unless play can stay in a set of values where the choice of the opponents makes no difference (Proposition 6). It does not name the game, and it answers test 2 of *Where the Fixed Point Goes* for lotteries on finite sets.
+
+**What is not covered.** Opponents whose answers depend on the lottery itself, as rational ones do. There a lottery can help by steering (*Loops inside a System*, Section 10), which is not hiding: in the example there the opponent sees nothing of the draw, and what matters is that it wants to answer differently. Nor do the cells here depend on the strategist's choice of what to show.
 
 ## 6. Open questions
 
@@ -138,7 +194,7 @@ The frame is continued in *Loops inside a System*, which places the loop inside 
 1. *Set-valued holonomy.* Ghrist and Cooperband treat visual paradoxes as torsors with a holonomy element. The Condorcet cycle on the line has a holonomy *set*, a cone in an ordered group. Is there a cohomology with coefficients in pairs (G, cone) whose class vanishes exactly when e ∈ H?
 2. *Beyond single loops.* The contexts of Arrow's scenario are triples, and their nerve is not a single loop. Atserias and Kolaitis reduce cyclic hypergraphs to modular counting around cycles. Do the levels of *Four Levels* reduce to the loops of Proposition 1 in the same way?
 3. *Universal fixed points on tight forms.* This is open problem 1 of *Walls and Strategy*, stated as a fixed-point question: in which tight forms does every pair of strict preferences give each player a strategy that is a fixed point for every admissible reply of the opponent? For three outcomes the answer is exact (*A tight form without a rational diagonal*, Section 5); for four or more it is open.
-4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/Loops/LoopsOfRelations.lean`, Lemma 4 and Propositions 5 and 6 in `lean/Loops/CommonPoint.lean`, as far as said in Section 5. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Strategy/Diagonal.lean`.
+4. *Formal check.* Done: Propositions 1 to 3 are checked in `lean/Loops/LoopsOfRelations.lean`, Lemma 4 and Propositions 5 and 6 in `lean/Loops/CommonPoint.lean`, as far as said in Section 5, and Propositions 7, 8, 9 and 11 in `lean/Loops/JointAnswers.lean`. The formal version puts all variables in one value type and takes each V_i as a subset of it. Proposition 2 is stated in two parts: a section exists exactly when the identity lies in the holonomy set, and, for single moves, the loop run k times has a section exactly when the order of the holonomy divides k. Proposition 3 with A = B × C is the diagonal lemma of `lean/Strategy/Diagonal.lean`.
 
 ## References
 
@@ -147,6 +203,8 @@ The frame is continued in *Loops inside a System*, which places the loop inside 
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
 - Ghrist, R. and Cooperband, Z. (2025). Obstructions to reality: torsors and visual paradox. arXiv:2507.01226.
 - Grand-Clément, J. (2026). Robust Markov decision processes: an introduction using convex optimization and game theory. arXiv:2611.06672. [The definition of rectangularity.]
+- Laffond, G., Laslier, J.-F. and Le Breton, M. (1997). A theorem on symmetric two-player zero-sum games. *Journal of Economic Theory* 72, 426–431.
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145.
 - Vorob'ev, N. N. (1962). Consistent families of measures and their extensions. *Theory of Probability and Its Applications* 7, 147–163.
+- Wiesemann, W., Kuhn, D. and Rustem, B. (2013). Robust Markov decision processes. *Mathematics of Operations Research* 38, 153–183. *(Not read; cited from extracts of later work.)*
 - *Cycles and Twists*; *Walls and Strategy*; *Four Levels of Obstruction in Social Choice* (drafts, this repository); *The Switch Between Fixed Point and No Fixed Point* (working note, this repository).
