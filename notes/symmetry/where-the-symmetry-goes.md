@@ -10,7 +10,7 @@ A finite total order is *rigid*: its only symmetry is the identity. A cyclic ord
 
 ## 2. Three places it can go
 
-What happens depends on the kind of target the aggregation maps into.
+What happens depends on the kind of target the aggregation maps into. (The three placements are ways 1, 2 and 3 of the list in *Where the Fixed Point Goes*, Section 3; here they are stated for aggregation.)
 
 **(i) A target that keeps the symmetry.** If the target is itself cyclic — the alternatives with their cyclic order, or truth values with negation — it carries a self-map without a fixed point. This is the condition in Lawvere's fixed-point theorem: when the target has such a map, no structure that refers to itself through the target can be complete. The obstruction appears in the output, as a paradox: the Condorcet cycle, or the Liar.
 

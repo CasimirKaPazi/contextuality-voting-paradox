@@ -105,6 +105,20 @@ The second and third rows meet in one theorem of social choice. A rule for combi
 
 **One map.** Each map of a family may have its fixed point and the family none in common. For maps that commute and respect mixtures there is a common one (Markov and Kakutani). For a group acting in this way on a compact convex set there is always a common one exactly when the group is amenable, and the free group on two generators is not (Day 1961). In this repository this is the adversary: a strategy that is right for every answer of the others is a common fixed point of a family (*Loops of Relations*, Proposition 3), and passing to lotteries helps a rule and not a participant (*The Line and the Circle*, where the tests stand, 2). The answers of an adversary are not a group, and the condition that matters for them is not of the kind of amenability: the family is closed under choosing a member separately at each point. Then a common fixed point exists exactly when every member has one, and a common lottery exists only on a set where all members agree (*Loops of Relations*, Propositions 5 and 6). *(Open: families between a group and one of this kind.)*
 
+### The ways out, in one list
+
+The table says where the fixed point is. What can be done about it is a second question, and the notes have answered it several times under different names. This is the one list; the other tellings are named in the last column.
+
+| Way out | What is kept, what is paid | Example | Elsewhere |
+|---|---|---|---|
+| 0. Have no loop | no obstruction arises; some contexts may not be compared | contexts without a cycle (Vorob'ev) | first mechanism of *The Switch* |
+| 1. Keep the motion | the whole orbit is the answer, or a history over k rounds; no single answer | the majority relation at a cycle, the Liar as a sequence, the k-fold cover | second mechanism; placement (i) of *Where the Symmetry Goes* |
+| 2. Pick a point | a definite answer; the symmetry is broken by something the views do not supply, at the price log k | an agenda, a tie-breaking order, a dictator | placement (ii) |
+| 3. Add a point that stays | the symmetry and an answer, which is not one of the old values; what it still says is in Section 5a | a third truth value, "undefined", the uniform lottery | third mechanism; placement (iii); the "hole" of *Agreement between Views*, Section 2 |
+| 4. Step outside | the exact views and their level; the same question returns one level up | a richer language, a stronger system, a larger electorate | the "outside" of the same section |
+
+The four rows of the table above are four places at which way 3 puts its point or finds that it cannot: at infinity, in the hole, in the jump, or, for a family, nowhere in common. In the last case adding points does not help, and what remains is to restrict the family, which is way 0 or 2 for the adversary. For aggregation and for strategy ways 2 and 3 are not equally good: a lottery repairs a missing symmetric answer and not a missing strategy that is right whatever the others do (*Loops of Relations*, Section 5).
+
 ## 3a. The cut as an element
 
 *(The proposal of this section is that a tear can be treated as one more element, which stays in place. One form of this is exact and is elementary; the other is a convention, and its limits are stated.)*

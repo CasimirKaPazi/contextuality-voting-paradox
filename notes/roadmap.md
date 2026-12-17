@@ -46,10 +46,7 @@ These decide the shape of the whole. Three questions that are precise enough to 
     - *The adversary as a family* (*Where the Fixed Point Goes*, test 2): a condition for a common fixed point that does not name the game. *First step done* (*Loops of Relations*, Propositions 5 and 6): the family is closed under choosing a member separately at each point. Then a common fixed point exists exactly when every member has one, and a common lottery only where all members agree, the reverse of a finite group. *Remains:* families between the two, such as opponents who can vary their answers only jointly, and rational opponents who answer the lottery itself (*Loops inside a System*, Section 10).
     - *A total for maps with cuts* (same note, test 6): a Lefschetz number for maps continuous on finitely many pieces. First step: search the literature, which has not been done thoroughly.
     - *Degrees in the count* (same note, test 8), and *more than loops* (*Agreement between Views*, Section 11): what the monodromy of a loop becomes on a sphere of dimension two.
-  - *Chains to be shortened.* The same three ways out are told four times: as three mechanisms (*The Switch Between Fixed Point and No Fixed Point*, Section 5), three placements (*Where the Symmetry Goes*), three options (*Agreement between Views*, Section 6) and four rows (*Where the Fixed Point Goes*, Section 3).
-    - *One list.* Make the table of *Where the Fixed Point Goes*, Section 3, the place where the ways out are listed, with a column that names the other three tellings, and reduce those to a sentence that points there. Done when no note restates the list.
-    - *One dictionary.* The statements both new notes rest on are about a dozen (sections and fixed points of the monodromy; the three cases of a holonomy; the adversarial edge; a loop inside a system and its diagonal; the model as a fixed lottery; the non-contextual fraction; the ground at depth ε; the isotropy lemma; every model as a division on a cover). Give each one line, its note and its name in Lean, as new rows of the dictionary in *The Line and the Circle*, Section 3, and cite the dictionary from the new notes in place of chains of notes.
-    - *One note in place of sections grown by addition.* Sections 3, 3a and 3b of *Agreement between Views* were written in the order in which the picture became clear. After the small tasks above have results, rewrite them as one section that states the model with its results, and move the survey of physics to the related work.
+  - *Chains, shortened.* The ways out are listed once (*Where the Fixed Point Goes*, Section 3), and the other tellings point there; the statements the notes rest on have one line each, with their names in Lean, in the dictionary of *The Line and the Circle*, Section 3; and Section 3 of *Agreement between Views* states the model with its results, with the survey of physics in its Section 10.
 
 ### Can be finished soon
 
@@ -57,7 +54,6 @@ These decide the shape of the whole. Three questions that are precise enough to 
 - **The draft *Representative Consistency with Lotteries*** (thread E): its statements are now checked in Lean, apart from one corollary cited from Chambers, and it was waiting for that to be refined.
 - **The drafts that are almost finished**, as far as their formalisation goes: see the section of that name in `lean/roadmap.md`.
 - **Small items of the alignment threads**: listed in `notes/alignment/roadmap.md`, Section 4.
-- **The chains of K5**: one list of the ways out, one dictionary, and the rewriting of *Agreement between Views*, Sections 3 to 3b, for which the small tasks now have results.
 
 ### Longer, or open-ended
 

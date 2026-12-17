@@ -44,6 +44,24 @@ No motion of this kind is without a resting point on the sphere † (the opposit
 | Unreachable from inside, an ordinary point from outside | The best course exists and cannot be computed by those whose computation it concerns (*What Cannot Be Defined from Inside*, Section 4) | A reading |
 | No last level | Revising a rule by another fixed rule does not escape, to any finite depth (same note, Section 6) | A reading |
 
+**The statements the later notes rest on.** One line each, with the note and the name in Lean, so that other notes can cite this list and not a chain of notes.
+
+| In the picture | The statement | Where | In Lean (`lean/`) |
+|---|---|---|---|
+| A point the motion leaves in place | a loop has a section exactly when its monodromy has a fixed point | *Loops of Relations*, Prop. 1 | `Loops/LoopsOfRelations.lean`, `prop1a` |
+| How many turns until it closes | for a free move of order k the loop closes on the k-fold cover and on no smaller one; for infinite order never | same, Prop. 2 | `prop2_section`, `prop2_cover` |
+| A motion the others choose | they can leave no point in place exactly when no point stays for all their answers | same, Prop. 3 | `prop3` |
+| One lemma for loop, symmetry and adversary | sections over contexts joined at junctions are the common fixed points of the motions at the root | same, Section 5 | `Loops/CommonPoint.lean`, `junctions`, `spliced_common` |
+| A symmetry at one profile | a neutral answer exists exactly when the stabiliser of the profile leaves it in place | *Where the Symmetry Goes*, Section 7 | `Symmetry/Isotropy.lean`, `isotropy` |
+| The loop closed by a program run on itself | a loop has a section exactly when some system contains a program that goes around it on the diagonal; without one the diagonal leaves every system | *Loops inside a System*, Thms. 1 and 3 | `Loops/LoopsInSystems.lean`, `section_iff_realised`, `antidiagonal_not_row` |
+| "Does not halt" as the added point | a program that goes around a loop without section does not halt on itself | same, Thm. 4 | `diverges_of_realises` |
+| A lottery as the point off the loop | a model of a loop is a lottery that the monodromy leaves in place | *Runs, Models and Grounds of a Loop*, Prop. 5 | `Loops/LoopModels.lean`, `closes` |
+| How nearly it closes | the non-contextual fraction is the largest probability that a run returns | same, Thm. 6 | `returning_mass` (one half) |
+| A rare ground | an answer from a ground with probability ε gives one lottery, moved by at most 2ε | same, Thm. 10 | `Loops/GroundedLoop.lean`, `fixed_unique`, `moved_le` |
+| Every model as a history | every model of a loop is a mixture of sections of finite covers, divided by the turns | *Covers and Division*, Prop. 2 | `Consistency/CoversDecomp.lean`, `prop2` |
+| What kind of point is added | "undefined", any value and the uniform lottery are each the one symmetric point, and differ in the passages they survive | *Where the Fixed Point Goes*, Section 5a | `Loops/Cone.lean` |
+| What forcing a whole costs | at most log n/(n − 1) per context, reached exactly without any common part | *Agreement between Views*, Section 7a | `Loops/LoopMeasures.lean`, `loss_ge`, `div_le` |
+
 The notes close the line of a Condorcet cycle by *wrapping* it around a circle, so that a whole number of steps returns. The picture closes a line by *adding one point*. These are different constructions.
 
 ## 4. The question this serves, and what the picture lacks

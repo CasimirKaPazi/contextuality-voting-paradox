@@ -53,7 +53,7 @@ Canning's hierarchy of rational algorithms (*Walls and Strategy*, Section 3) app
 
 ## 5. What this suggests for a common statement
 
-*(Interpretation.)* The three mechanisms answer three different questions about one loop:
+*(Interpretation.)* The three mechanisms are ways 0, 1 and 3 of the list in *Where the Fixed Point Goes*, Section 3, which adds picking a point and stepping outside. They answer three different questions about one loop:
 
 1. **Is there a loop at all?** Without one, a global section always exists (Vorob'ev; Beeri et al.; Chichilnisky and Heal).
 2. **What does going around it do?** Compose the constraints around the loop. The composite, the monodromy, acts on the values at the starting point, and a global section exists exactly when it has a fixed point. Each kind of edge gives a kind of monodromy:
