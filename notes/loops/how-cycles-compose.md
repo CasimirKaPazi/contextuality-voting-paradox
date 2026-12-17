@@ -1,6 +1,6 @@
 # How Cycles Compose
 
-*Working note for thread C and key question K3 of the roadmap. A tie is a question between two alternatives, a Condorcet cycle one between three, and larger structures are composed of these in several ways. The note separates the questions that were one in "what replaces the circle of rankings beyond three alternatives", says where the repository has polytopes for each (Section 1), and goes through the ways in which cycles of three compose in tournaments with up to seven alternatives (Sections 2 to 4). The statements marked as proved are short; those named are checked in Lean, `lean/Loops/CyclesCompose.lean`. The computations are in `scripts/topology/cycles_compose.py`.*
+*Working note for thread C and key question K3 of the roadmap. A tie is a question between two alternatives, a Condorcet cycle one between three, and larger structures are composed of these in several ways. The note separates the questions that were one in "what replaces the circle of rankings beyond three alternatives", says where the repository has polytopes for each (Section 1), and goes through the ways in which cycles of three compose in tournaments with up to seven alternatives (Sections 2 to 4). The statements marked as proved are short; those named are checked in Lean, `lean/Loops/CyclesCompose.lean`. The computations are in `scripts/topology/cycles_compose.py`. Section 4a asks how far a tournament is from the nearest electorate.*
 
 ## 1. Three questions and their polytopes
 
@@ -88,6 +88,32 @@ So the answer depends on the contexts. If only the Condorcet cycles are looked a
 
 This sorts the answers of Section 1. The obstruction needs only three, if every three are seen together. The composition has forms of its own, and they are seen in which lotteries rest, which choices between cycles arise, and which loops exist that no small cycle fills.
 
+## 4a. What a tournament costs
+
+*(Computed in `scripts/contextuality/majority_loss.py`; proved where marked.)*
+
+A majority relation claims each of its comparisons with certainty. The electorate nearest to a Condorcet cycle of three is the Condorcet electorate, with 2/3 of the voters behind each claim and a total loss of 3 log 3/2 = 1.216 nats (*Agreement between Views*, Section 7a, Proposition 2). For a tournament on more alternatives, let the loss be the least sum, over its pairs, of log (1/share), where the share is that of the voters who agree with the pair.
+
+| Alternatives | Tournament | cycles of three | loss in nats |
+|---|---|---|---|
+| 3 | the cycle | 1 | 1.216 |
+| 4 | the only one that is strong | 2 | 1.809 |
+| 5 | the six that are strong | 3, 4, 5 | 2.178 to 3.670, the last in a circle |
+| 6 | the 35 that are strong | 4 to 8 | 2.446 to 5.572 |
+| 7 | the tournament of the torus | 14 | 8.515 = 21 log 3/2 |
+
+In the tournament of the torus every claim has 2/3 of the voters behind it, as in a single cycle, although every pair lies in two cycles.
+
+**Is the loss decided by the cycles of three?** By their number it is not: two tournaments with five alternatives and three cycles lose 2.178 and 2.537. By the conditions on triples it is, in all these cases. For every electorate and every three alternatives the shares of "x over y", "y over z" and "z over x" add up to at most 2, and the least loss over all shares with this property is the loss of the tournament. The triples that are not cycles are needed as well: with the conditions on the cycles alone the bound is too low, by up to 0.20 with five alternatives and 0.26 with six. For up to five alternatives this holds for all shares, since there the condition on triples describes exactly the shares that some electorate has (Dridi 1980). For six and for the tournament of seven it is a computation, and whether it holds for every tournament is not known here.
+
+**Shares that no triple shows to be impossible.** From six alternatives on there are more conditions (the shares that electorates have form the linear ordering polytope; with six alternatives it has five kinds of facets and not two). An example can be seen without this theory.
+
+**Proposition 3.** Let the alternatives be a₁, a₂, a₃ and b₁, b₂, b₃. Let all voters put b_j over a_i whenever i ≠ j, and let every other pair be tied. Every triple satisfies the condition, and no electorate has these shares.
+
+*Proof.* The b's are never certain to be beaten and the a's never certain to beat. So of the three shares "x over y", "y over z", "z over x" at most one is 1, and the others are at most 1/2: the sum is at most 2. In a ranking that puts b_j over a_i whenever i ≠ j, at most one a_i is over its own b_i, since a₁ over b₁ over a₂ over b₂ over a₁ would be a cycle. So the shares of "a_i over b_i" add up to at most 1 *(Lean, `fence`)*. The ties ask for 3/2. ∎
+
+The loss of these shares is 0.177 nats in all. Any five of the six alternatives have an electorate. So with shares in place of certainties something is hidden that no triple shows, nor any five of the six. This is the contrast to Proposition 2 (a), where conditions that close on every triple close everywhere. A majority relation and a pattern of "same" and "not" have their obstruction in three; a table of shares need not.
+
 ## 5. What is open
 
 1. **Ties between cycles in the glued case.** At which margins on the tournament of seven does the uniform lottery give way to smaller cycles, and to which? The walls are the Pfaffians of its groups of four and six.
@@ -97,6 +123,8 @@ This sorts the answers of Section 1. The obstruction needs only three, if every 
 
 ## References
 
+- Doignon, J.-P. and Rexhep, S. (2016). Primary facets of order polytopes. *Journal of Mathematical Psychology* 75, 231–245. arXiv:1511.00314. *(Extracts: the numbers of facets and the attribution to Dridi. Journal details †.)*
+- Dridi, T. (1980). Sur les distributions binaires associées à des distributions ordinales. *Mathématiques et Sciences humaines* 69, 15–31. *(Through Doignon and Rexhep.)*
 - Govc, D., Levi, R. and Smith, J. P. (2021). Complexes of tournaments, directionality filtrations and persistent homology. *Journal of Applied and Computational Topology*. arXiv:2003.00324. *(Abstract only. Complexes with whole tournaments as simplices, a different construction; one search found nothing on the complex of cycles of three.)*
 - Laffond, G., Laslier, J.-F. and Le Breton, M. (1997). A theorem on symmetric two-player zero-sum games. *Journal of Economic Theory* 72, 426–431.
 - *The Global Form*; *Equivariant Obstructions*; *Equality of Voters and Alternatives*; *Covers and Division*; *The Ballot Polytope*; *Loops inside a System* (working notes) and *Cycles and Twists* (draft), this repository.

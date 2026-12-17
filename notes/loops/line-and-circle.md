@@ -63,6 +63,8 @@ No motion of this kind is without a resting point on the sphere † (the opposit
 | What kind of point is added | "undefined", any value and the uniform lottery are each the one symmetric point, and differ in the passages they survive | *Where the Fixed Point Goes*, Section 5a | `Loops/Cone.lean` |
 | Every outside is the inside of the next level | what describes a level is outside it or has a value that the step leaves in place; levels are strictly ordered and there is no last one | *Agreement between Views*, Section 2a | `Loops/EveryLevel.lean`, `outside_or_fixed`, `below_irrefl`, `exists_common_extension` |
 | What forcing a whole costs | at most log n/(n − 1) per context, reached exactly without any common part | *Agreement between Views*, Section 7a | `Loops/LoopMeasures.lean`, `loss_ge`, `div_le` |
+| Counting the sections step by step | the trace of the product of the tables around the loop is the number of sections; for one-to-one steps the sum of the numbers by which the resting states are multiplied; for channels, weighted by the lottery, the chance that a run returns which forgets its start | same, Section 7b, Prop. 9 | `Loops/LossAsPrice.lean`, `trace_count`, `trace_sections` |
+| Two loops side by side | the loss of two independent models is the sum of their losses | same, Section 7b, Prop. 8 | `chain`, `loss_add` |
 
 The notes close the line of a Condorcet cycle by *wrapping* it around a circle, so that a whole number of steps returns. The picture closes a line by *adding one point*. These are different constructions.
 
