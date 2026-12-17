@@ -1,6 +1,6 @@
 # Where the Fixed Point Goes
 
-*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. Section 2a gives the bookkeeping: a count that is additive, so that the same total is found at every level and is only distributed differently. The theorems are cited, and the classification and all readings are proposals and are marked. Section 5a proves one statement about the new points: what a third truth value, "undefined" and the uniform lottery share, and which passages each of them survives. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
+*Working note. The fixed-point theorems say that under certain assumptions a map leaves a point in place. This note turns the question around: when an assumption is dropped and the fixed point is gone from the space, where is it? The proposal is that it is never simply absent. It lies at infinity, in a hole, in a jump, or it is split among the members of a family, and each of these has a known way of bringing it back. This gives a classification of obstructions by the assumption that fails, of which the obstructions of this repository are cases. Section 2a gives the bookkeeping: a count that is additive, so that the same total is found at every level and is only distributed differently. The theorems are cited, and the classification and all readings are proposals and are marked. Section 5a proves one statement about the new points: what a third truth value, "undefined" and the uniform lottery share, and which passages each of them survives. Section 5b finds the resting lottery of the line, at infinity, and shows that two free motions have none there either. Literature was read as abstracts or extracts in December 2026; how far is said in the references, and † marks what is cited from memory. The note continues* The Line and the Circle *and* The Switch Between Fixed Point and No Fixed Point, *and takes its starting remark from the note* Fixed Points Seen from Inside the Flow *in the repository ways-of-looking-at-physics.*
 
 ## 1. The claim
 
@@ -82,7 +82,7 @@ The last two rows are Lefschetz numbers. On finitely many values the number is t
 
 This also answers test 1. On the values nothing is fixed in advance; on the lotteries the total is 1 whatever the loop.
 
-*The limit.* As m grows the count of what is added goes to −∞, and the numbers for the turn stay 0, 1, 1. So the total gives no warning of the line. What changes is where the resting lottery is: it gives every place 1/m, and on the line there is nothing left for it to be. The lotteries over the whole numbers are not compact and have infinitely many faces, so they have no count, and the slide leaves none of them in place. The fixed point leaves by the first row of Section 3, through the loss of compactness, with its index unchanged up to the end.
+*The limit.* As m grows the count of what is added goes to −∞, and the numbers for the turn stay 0, 1, 1. So the total gives no warning of the line. What changes is where the resting lottery is: it gives every place 1/m, and on the line there is nothing left for it to be. The lotteries over the whole numbers are not compact and have infinitely many faces, so they have no count, and the slide leaves none of them in place. Where its resting point is, is said in Section 5b. The fixed point leaves by the first row of Section 3, through the loss of compactness, with its index unchanged up to the end.
 
 ## 3. Where it goes, by the assumption that fails
 
@@ -90,7 +90,7 @@ Brouwer's theorem needs four things: a space that is compact, a space without ho
 
 | Dropped | The fixed point goes | Simplest case | Brought back by | Theorem behind the repair |
 |---|---|---|---|---|
-| compact | to infinity, or onto a boundary that is missing | the shift of a line; halving on the interval without 0 | adding the points at the ends | compactness itself; for invariant lotteries Krylov and Bogolyubov † |
+| compact | to infinity, or onto a boundary that is missing | the shift of a line; halving on the interval without 0 | adding the points at the ends | compactness itself; for invariant lotteries Krylov and Bogolyubov †; for the line, lotteries that add up over finitely many pieces (Section 5b) |
 | no holes | into the hole | the turn of a circle; the opposite-point map of a sphere | filling the hole | Brouwer on the filled space |
 | continuous | into the jump | negation on two values | filling the jump with the values between | Kakutani, for maps whose values are convex sets |
 | one map | nowhere in common | two maps that do not commute | restricting the family | Markov and Kakutani for commuting maps; Day for amenable groups |
@@ -219,6 +219,50 @@ So a loop of such steps either has "undefined" as a section, or contains a place
 
 **Where the construction stops.** The passages are functions. For relations the three points part further. On the cycle of "greater than" on a finite chain of values, no non-empty set is carried to itself by going around, so there is no compatible model, with sets or with lotteries, and only "undefined" is left. For the slide of the unbounded line, "undefined" and the whole set stay in place and no lottery does (*The Line and the Circle*, where the tests stand, 1). The first row of Section 3 is thus seen in the third enlargement only. The fourth row is not of this kind at all: what is missing there is not a point but the agreement of the members of the family.
 
+## 5b. A resting lottery for the line
+
+*(Proved here or cited, as marked; the steps named are checked in Lean, `lean/Loops/LineLottery.lean`; illustrated in `scripts/contextuality/line_lottery.py`.)*
+
+The slide of the line leaves no lottery in place (Section 2b). A lottery gives every set of whole numbers a share, and has to add up over countably many pieces. Ask only that it adds up over finitely many, and call this a *finite lottery*.
+
+**Proposition 5.** (a) There are finite lotteries that the slide leaves in place. (b) Each of them gives every finite set the share 0 and every residue class mod m the share 1/m. (c) They do not agree on everything: the numbers from 0 on can have any share from 0 to 1.
+
+*Proof.* (a) Take the share of a set among the numbers 0, …, N, and let N grow along an ultrafilter that contains no finite set. The limits add up over finitely many pieces, and the slide changes the share in a window by at most 1/(N + 1). *(Lean, `exists_top`. Known since Banach; it says that the whole numbers are an amenable group.)* (b) The m residue classes are carried into each other and add up to 1. A single number lies in a class of share 1/m for every m. *(Lean, `residue`, `point_null`.)* (c) The windows above give the numbers from 0 on the share 1, windows on the other side give 0 *(Lean, `exists_bottom`)*, and mixtures everything between. ∎
+
+**Is this where the fixed point of the line is?** Yes, and it is the first row of the table. By (b) the whole share lies outside every finite set, so at infinity. The finite lotteries form a compact convex set, which the lotteries do not, and the theorem of Markov and Kakutani then gives the resting point. The windows and the grounded programs of *Runs, Models and Grounds of a Loop*, which "approach a resting lottery that is not attained", approach these: every limit of them is one. And every reduction mod m carries each of them to the uniform lottery, the centre of the circle of m places. So the point to which the centres go as m grows, in *Loops inside a System*, Section 11, is not one point but this set, and it is seen from every circle as the centre.
+
+**A lottery at infinity, and not an end.** Adding two ends to the line also gives points left in place. But an end in the fine sense, one that answers every question "is the value in A?" by yes or no, is never left in place: the slide exchanges the even and the odd numbers *(Lean, `no_fixed_end`)*. This is the translation of the staircase into the Liar (*Agreement between Views*, Section 8a). The two ends that one draws are left in place because they do not answer the question about parity.
+
+**"Above" in full has an end.** Here the majority cycle and the staircase part again. Let U be such a fine end at the top of the line, one that contains all numbers above any given one, and let every variable have the value "U": a set of values has the share 1 if it belongs to U and 0 otherwise.
+
+**Proposition 6.** Let n ≥ 3 variables on the whole numbers have the contexts "x_i is above x_{i+1}".
+(a) There is a model with finite lotteries in which every context is certain, and one finite lottery over assignments that agrees with it on all questions about the values of single variables, asked together in any context.
+(b) No finite lottery over assignments makes all n statements certain.
+
+*Proof.* (a) Draw the variables one after the other, the last first, each "near U" and above the one before: a set of pairs has the share 1 if, for U-most y, U-most x are paired with y. Then x is above y with share 1, since U contains all numbers above y. For a set of the form "x in A and y in B" the share is 1 exactly if A and B both belong to U, in whatever order the two are drawn. Drawing all n in this way gives a lottery over assignments that shows every context except the last, and in the last the right answers to all questions of that form. (b) Finitely many sets of share 1 have points in common, and no assignment satisfies all n statements. ∎
+
+So the majority cycle has a resting point at infinity as long as one asks only where each alternative stands, and not how two of them compare. All stand at the same place, at the top, and each is above the next. What exposes the cycle is the comparison itself. This is the other side of *Agreement between Views*, Proposition 11: no finite system of questions about single values shows the cycle. *(The first three sentences are a reading.)* For the staircase this does not work, as its steps of one show in the residues.
+
+**The loss of the staircase.** With finite lotteries the staircase has a model, and so it has a loss, if divergences are taken as the largest over all divisions of the values into finitely many sets. The loss is log (n/(n − 1)) per context, as for every loop of one-to-one steps without section. *(Proof of Proposition 1 of* Agreement between Views*: the whole that cuts the loop at a random place exists as before, and reduction to a circle of m places, m not a divisor of n, shows that no whole does better.)* Its price log k is without bound, since the uniform lotteries on all circles are seen in it.
+
+**"Cannot be written down".** The existence in (a) uses the axiom of choice. Without it, in set theory with dependent choices only, one cannot prove that any finite lottery on the whole numbers gives every single number the share 0 (Solovay; Pincus and Solovay 1977), so by (b) none that the slide leaves in place. Is this the form that the outside takes here? We think not, for three reasons.
+
+1. *What the resting lotteries have in common can be written down.* A set has the same share under all of them exactly when its share in windows of N neighbouring numbers tends to one value wherever the windows stand, and this value is the share (Lorentz 1948, for the numbers from 0 on). The residue classes are such sets. The half-line is not.
+2. *What cannot be written down is only the rest*, the answers to questions for which the line itself has no frequency. It has to be chosen and not found, as a section of a loop with several sections is chosen. That is way 2 of the list in Section 3, a choice that the views do not supply, and it comes after the fixed point has been brought back by way 3.
+3. *The other rows have nothing of the kind.* The centre of a disc or the tip of a cone can be written down. So the feature belongs to this repair and not to repairs in general.
+
+What the repair costs can be said exactly. Each single number has the share 0 and all together have the share 1. So the pieces agree over every finite division and do not add up over the division into single points. The failure to glue has not gone; it has moved from the loop to the division of the line into its places. *(The last sentence is a reading.)*
+
+**Two motions.** Let the free group on two generators a and b move its own elements, which are the words in a, b and their inverses without cancellation. Here the same step does not help.
+
+**Proposition 7.** No finite lottery on the words is left in place by both generators.
+
+*Proof.* Let A and A′ be the words that begin with a and with its inverse, and B and B′ the same for b. Multiplying by a carries A′ onto all words outside A. So if the lottery is left in place, A and A′ have the share 1 together, and so have B and B′. But the four sets are disjoint. ∎ *(Lean, `no_share`, for any two motions with four such sets. The argument is the one behind the theorem of Banach and Tarski.)*
+
+In the language of bets (*Loops of Relations*, Proposition 11) two bets win at every word: stake on "the next word begins with the inverse of a" against a move by that inverse, and the same for b. The gain is 2 at the empty word and 1 at every other. That proposition is for finite sets. With finite lotteries it holds for every set: *for any family of maps of a set to itself, either all members leave some finite lottery in place, or a finite combination of bets with bounded stakes wins at least a fixed amount at every value.* The proof is the same, with functions of positive lower bound in place of positive functions; for groups it is Dixmier's criterion for amenability †. With ordinary lotteries the alternative fails, and the slide is the example: it leaves no lottery in place, and no such bets win.
+
+So finite lotteries are exactly what the first row lacks, and the first and the fourth row of the table are separated by them. For the line the fixed point is at infinity and can be brought back. For two free motions, filling in what is at infinity brings nothing back, since the bets win there as well. What is missing then is agreement and not a point.
+
 ## 6. Gödel and Löb
 
 *(Cited theorems; the placement in the table is a proposal.)*
@@ -282,6 +326,8 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Löb, M. H. (1955). Solution of a problem of Leon Henkin. *Journal of Symbolic Logic* 20, 115–118. †
 - McCallum, R. (2020). Brouwer fixed point theorem as a corollary of Lawvere. arXiv:2005.01563. [Abstract and introduction.]
 - Propp, J. (2002). Euler measure as generalized cardinality. arXiv:math/0203289. [Introduction.]
+- Lorentz, G. G. (1948). A contribution to the theory of divergent sequences. *Acta Mathematica* 80, 167–190. [Through later papers on almost convergence; details †.]
+- Pincus, D. and Solovay, R. M. (1977). Definability of measures and ultrafilters. *Journal of Symbolic Logic* 42, 179–190. [Abstract; details †.]
 - Schanuel, S. H. (1991). Negative sets have Euler characteristic and dimension. *Lecture Notes in Mathematics* 1488, 379–385. [Through Propp, Beke and Leinster.]
 - That a compact space has an invariant lottery for every continuous map (Krylov and Bogolyubov), the theorem of Markov and Kakutani in its usual form, the theorem of Poincaré and Hopf, the index 2 of the fixed point of a slide of the sphere, and Kleene's theorem for ordered sets: standard, †.
 - *Fixed Points Seen from Inside the Flow* (working note, repository ways-of-looking-at-physics).

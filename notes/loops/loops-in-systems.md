@@ -237,7 +237,7 @@ So the test is met, and the reduction is something in the picture. In the coordi
 | Turn of order m (the Liar for m = 2, the dictator's staircase for m = 3) | none | exactly one, the uniform lottery, at distance m/2π |
 | Slide (the Condorcet staircase on the line) | none | none; the windows approach one as 1/N |
 
-A missing fixed point on the loop is a fixed point one level up for every finite m, and for the slide it is at infinity: there it can be approached and is not attained. *The Line and the Circle* notes that the notes close a line by wrapping and the picture by adding one point. Both occur here. Wrapping gives the turn of order m, and the one point added to the line is where the centres go as m grows. *(Interpretation, resting on the proposition.)*
+A missing fixed point on the loop is a fixed point one level up for every finite m, and for the slide it is at infinity: there it can be approached and is not attained. *The Line and the Circle* notes that the notes close a line by wrapping and the picture by adding one point. Both occur here. Wrapping gives the turn of order m, and the one point added to the line is where the centres go as m grows. (What lies there is a set of lotteries that add up over finitely many pieces only; *Where the Fixed Point Goes*, Section 5b.) *(Interpretation, resting on the proposition.)*
 
 ## 12. Relation to the literature
 
