@@ -172,9 +172,51 @@ The strategist has no strategy that is a best reply to every best reply to it at
 
 In (a) the lottery works by steering. A pure T is answered by c₃ and a pure M by c₁, each to the strategist's cost; the mixture makes the opponent prefer the column in which it can impose y, and there the strategist has nothing to choose. The strategist is correct and receives its worst outcome. In the form of (a), y is a common veto: either player can impose it. Among the four forms of the sample there are some in which only the opponent can.
 
-For the test this gives: against arbitrary opponents the common resting point exists one level up exactly when it exists on the loop (Theorem 9). Against rational opponents the level of lotteries has resting points of its own in some forms, and in most forms examined the diagonal remains. A condition on the form that separates the two is not known. This is a first answer to open problem 2 of *Walls and Strategy*.
+For the test this gives: against arbitrary opponents the common resting point exists one level up exactly when it exists on the loop (Theorem 9). Against rational opponents the level of lotteries has resting points of its own in some forms, and in most forms examined the diagonal remains. Section 10a gives an exact criterion that separates the two. This is a first answer to open problem 2 of *Walls and Strategy*.
 
 *Relation to Canning (1992).* Canning works with pure strategies and remarks, where he defines his algorithms, that allowing mixed strategies with rational weights "does not change the results and complicates the analysis without adding any additional insights". In form this is so, and it agrees with the above: his Theorem 3 gives dominant strategies and his Theorem 5 strict Nash strategies, and both criteria read the same for lotteries. Theorem 9 is his Theorem 3 in that reading, since a lottery is dominant only if the strategies in its support are. What the remark leaves out is that the second criterion is met by more games once lotteries count as strategies: the form of Proposition 10 (a) has no strict Nash strategy among the row player's pure strategies and has one among its lotteries. So with rational opponents the class of solvable games grows under randomisation, and with arbitrary opponents it does not. *(The quotation is from Section 2 of the paper; the example was not found there or elsewhere.)*
+
+## 10a. Which forms keep the rational diagonal
+
+*(Theorem 1 and Propositions 2 and 3 are proved and checked in Lean, `lean/Strategy/LotteryLists.lean`; the minimality in Proposition 3 and the uniqueness are computed, `scripts/strategy/lottery_lists.py`. The propositions of this section are numbered by themselves.)*
+
+Section 10 left open which forms keep the rational diagonal against lotteries, and suggested that those which lose it are the ones in which the opponent can impose an outcome. There is an exact criterion, and the suggestion is wrong.
+
+Let the strategist choose the row and have the strict preference P, and let the opponent have the strict preference Q and any utility that fits it. Call a lottery *right* if it is a best reply to every best reply of the opponent to it. A *steering list* for y is a list of rows b₁, b₂, … with these properties:
+
+- in every column, the first entry of the list that differs from y is worse than y for the opponent, or all entries are y;
+- the second case occurs, and wherever it does, y is the strategist's best outcome in the column.
+
+**Theorem 1.** At given P and Q, some lottery is right for every utility of the opponent that fits Q exactly when there is a steering list. One utility decides: if none is right for every utility, none is right at v(o) = Mʳ, where M is larger than the number of rows and r is the rank of o in Q.
+
+*Proof.* *A list gives a lottery.* Give b₁ nearly all the weight, b₂ nearly all of the rest, and so on. In a column that is not all y, the rows before the first different entry give y, that entry is worse for the opponent, and what follows has too little weight to make up for it. So the opponent's mean there is below v(y), and it is v(y) in the columns that are all y. These are the best replies, and in them y is the strategist's best outcome. *A lottery gives a list.* Let β be right at the utility named. In a best reply every row of the support gives the strategist's best outcome of the column, so all give the same one, y, and the opponent's best mean is v(y). Order the support by falling weight. Suppose that in some column the first entry different from y is better for the opponent. It gains its weight times at least (M − 1)v(y), and the later rows, fewer than M − 1 of them and none heavier, lose less than that. So the mean would exceed v(y). Where all entries are y, the column is a best reply, and y is the strategist's best there. ∎
+
+A list of one row is a pure strategy that is right. The later rows are threats carried out rarely: each closes columns in which the strategist would otherwise be wrong. Whether there is a list is decided by adding rows as long as any can be added, so the criterion is easy to check. A form keeps the rational diagonal against lotteries, at some preferences and utilities, exactly when at some pair of orders there is no steering list.
+
+**Proposition 2.** A form that is not tight keeps the rational diagonal against lotteries.
+
+*Proof.* Let S be a set of outcomes such that the strategist cannot keep the outcome in S and the opponent cannot keep it out. Let the strategist prefer all of S to all the rest, and let the opponent have the reverse order. Take a steering list for y. The entries of b₁ are y or worse for the opponent, so y or better for the strategist. In a column where the list is all y, every entry is y or worse for the strategist. If y is in S, then b₁ keeps the outcome in S. If not, that column keeps it out. ∎
+
+So lotteries can remove the diagonal only on tight forms, as for pure strategies (*Walls and Strategy*, Section 3).
+
+**Proposition 3 (strike out, then choose).** The opponent strikes out one of three outcomes, and the strategist has four ways to choose between the other two:
+
+| | a struck out | c struck out | b struck out | |
+|---|---|---|---|---|
+| | b | b | c | chooses by the ranking bca |
+| | c | a | c | by the ranking cab |
+| | b | a | a | by the ranking abc |
+| | c | b | a | c over b, b over a, a over c |
+
+The opponent can impose no outcome, and the strategist can impose none. There is a rational diagonal for the strategist: without a lottery no strategy is right when the opponent has one of the orders abc, bca, cab and the strategist the reverse. With lotteries, some lottery is right at every pair of strict preferences and every utility. With three outcomes this is the smallest such form: there is none with fewer rows, whatever the number of columns, none with fewer columns, whatever the number of rows, and up to renaming it is the only one of its size.
+
+*Proof.* If the strategist has one of the orders abc, bca, cab, the row of this order is right in every column. The form is unchanged by the rotation a → b → c → a with its rows and columns, so let the strategist have the order acb. The row of abc is then wrong only in the first column, the row of cab only in the third, and the last row only in the second. If the opponent prefers a to b, it answers the row of abc elsewhere than in the first column. If it prefers a to c, it answers the row of cab in the second column. If its order is cba, it answers the last row in the first column. There remains bca, the reverse of acb. There the list is the row of cab and then the last row, with y = c. In the first column both give c, which is the strategist's best there. In the second the first entry is a, the opponent's worst. In the third the entries are c and a. ∎ *(That no single row is right at this pair is checked in Lean for this pair; the statement on size is computed.)*
+
+In the last case the lottery works as follows. The strategist chooses by the ranking cab, and rarely by the cycle. Against the ranking alone the opponent could strike out b, get c, and leave the strategist wrong, since a was to be had. The rare a makes this a little worse for the opponent than striking out a, where it gets c for certain. So it strikes out a, and there c is right.
+
+With all eight ways to choose, the strategist has a dominant strategy at every order. With the three rankings of the Condorcet electorate alone there is a diagonal that lotteries do not remove. The cyclic choice is of no use by itself at the pairs named and is what makes the threat possible.
+
+**What this says.** The example of Section 10 steers the opponent to an outcome that either player can impose. That is not needed: what is needed is a column in which the list is constant, and not a column that is constant. Preferences in plain opposition are the hardest case, both in Proposition 2 and in Proposition 3. *(Reading.)* A condition on the form alone, which does not go through the pairs of orders, is not known, as for pure strategies with six or more outcomes.
 
 ## 11. The reduction in the picture
 

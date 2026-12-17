@@ -1,0 +1,431 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+/-!
+# The rational diagonal against strategists who randomise
+
+The statements of *Loops inside a System* (`notes/loops/loops-in-systems.md`, Section 10a). The
+form is `g : A → B → X`; the strategist chooses in `A` with utility `u`, the opponent in `B` with
+utility `v`, reads the lottery `β` of the strategist and answers with a best reply to it.
+
+* `Right g u v β`: at every best reply of the opponent to `β`, every strategy in the support of
+  `β` is a best reply.
+* `Steers g v y L D`: in every column of `D` the first entry of the list `L` that differs from
+  `y` is worse than `y` for the opponent.
+* `right_of_steers` (Theorem 1, first half): such a list gives a lottery that is right, for the
+  given utility of the opponent.
+* `steers_of_right` (Theorem 1, second half): at utilities whose gaps grow fast enough, a lottery
+  that is right gives such a list: its support, by falling weight.
+* `not_tight_keeps` (Proposition 2): on a finite form that is not tight there are injective
+  utilities at which no lottery is right.
+* `strike_out` (Proposition 3): in the form with rows bbc, cac, cba, baa, where the opponent
+  strikes out one outcome and the strategist chooses from the other two, some lottery is right
+  for all injective utilities, the opponent can impose no outcome, and at one pair of orders no
+  single strategy is right.
+-/
+
+namespace LotteryLists
+
+open Finset
+
+variable {A B X : Type*}
+
+/-- The mean utility of column `c` for the opponent. -/
+def mean [Fintype A] (g : A → B → X) (v : X → ℝ) (β : A → ℝ) (c : B) : ℝ := ∑ b, β b * v (g b c)
+
+/-- `β` is a lottery. -/
+def IsLottery [Fintype A] (β : A → ℝ) : Prop := (∀ b, 0 ≤ β b) ∧ ∑ b, β b = 1
+
+/-- `β` is a best reply to every best reply of the opponent to it. -/
+def Right [Fintype A] (g : A → B → X) (u v : X → ℝ) (β : A → ℝ) : Prop :=
+  ∀ c, (∀ c', mean g v β c' ≤ mean g v β c) → ∀ b, 0 < β b → ∀ x, u (g x c) ≤ u (g b c)
+
+/-- In every column of `D`, the first entry of the list that differs from `y` is worse than `y`. -/
+def Steers (g : A → B → X) (v : X → ℝ) (y : X) : List A → (B → Prop) → Prop
+  | [], _ => True
+  | b :: L, D => (∀ c, D c → g b c = y ∨ v (g b c) < v y) ∧
+      Steers g v y L fun c => D c ∧ g b c = y
+
+/-! ## A list gives a lottery -/
+
+theorem steers_lottery [Fintype A] [Finite B] {g : A → B → X} {v : X → ℝ} {y : X} :
+    ∀ (L : List A) (D : B → Prop), L ≠ [] → Steers g v y L D →
+      ∃ β : A → ℝ, IsLottery β ∧ (∀ b, 0 < β b ↔ b ∈ L) ∧
+        ∀ c, D c → (∀ b ∈ L, g b c = y) ∨ mean g v β c < v y := by
+  classical
+  intro L
+  induction L with
+  | nil => intro D h; exact absurd rfl h
+  | cons b L ih =>
+    intro D _ hS
+    obtain ⟨h1, h2⟩ := hS
+    by_cases hL : L = []
+    · subst hL
+      refine ⟨Pi.single b 1, ⟨fun a => ?_, by simp⟩, fun a => ?_, fun c hc => ?_⟩
+      · by_cases h : a = b
+        · subst h; simp
+        · simp [h]
+      · by_cases h : a = b
+        · subst h; simp
+        · simp [h]
+      · rcases h1 c hc with h | h
+        · left; simpa using h
+        · right; simpa [mean, Pi.single_apply] using h
+    obtain ⟨β, ⟨hβ0, hβ1⟩, hβs, hβ⟩ := ih _ hL h2
+    -- for a small weight ε on β, every column closed by `b` stays below `y`
+    have hε : ∃ ε : ℝ, 0 < ε ∧ ε < 1 ∧ ∀ c, v (g b c) < v y →
+        (1 - ε) * v (g b c) + ε * mean g v β c < v y := by
+      have : ∀ c, ∃ δ : ℝ, 0 < δ ∧ ∀ ε, 0 < ε → ε < δ → v (g b c) < v y →
+          (1 - ε) * v (g b c) + ε * mean g v β c < v y := by
+        intro c
+        by_cases hc : v (g b c) < v y
+        · refine ⟨(v y - v (g b c)) / (|mean g v β c - v (g b c)| + 1),
+            div_pos (by linarith) (by positivity), fun ε h0 h _ => ?_⟩
+          rw [lt_div_iff₀ (by positivity)] at h
+          have := mul_le_mul_of_nonneg_left (le_abs_self (mean g v β c - v (g b c))) h0.le
+          nlinarith
+        · exact ⟨1, one_pos, fun _ _ _ h => absurd h hc⟩
+      choose δ hδ0 hδ using this
+      cases nonempty_fintype B
+      obtain ⟨ε, h0, h⟩ : ∃ ε : ℝ, 0 < ε ∧ ε < 1 ∧ ∀ c, ε < δ c := by
+        by_cases hB : Nonempty B
+        · obtain ⟨c₀, hc₀⟩ := Finite.exists_min δ
+          refine ⟨min 1 (δ c₀) / 2, half_pos (lt_min one_pos (hδ0 _)), ?_, fun c => ?_⟩
+          · have := min_le_left 1 (δ c₀); linarith
+          · have := min_le_right 1 (δ c₀); have := hc₀ c; have := hδ0 c₀
+            have : 0 < min 1 (δ c₀) := lt_min one_pos (hδ0 _)
+            linarith
+        · exact ⟨1 / 2, by norm_num, by norm_num, fun c => absurd ⟨c⟩ hB⟩
+      exact ⟨ε, h0, h.1, fun c hc => hδ c ε h0 (h.2 c) hc⟩
+    obtain ⟨ε, h0, h1', hε⟩ := hε
+    let γ : A → ℝ := fun a => (1 - ε) * (if a = b then 1 else 0) + ε * β a
+    have hm : ∀ c, mean g v γ c = (1 - ε) * v (g b c) + ε * mean g v β c := by
+      intro c
+      simp only [mean, γ, add_mul, sum_add_distrib, mul_assoc, ← mul_sum]
+      simp
+    refine ⟨γ, ⟨fun a => ?_, ?_⟩, fun a => ?_, fun c hc => ?_⟩
+    · have := hβ0 a
+      dsimp only [γ]
+      split_ifs <;> nlinarith [mul_nonneg h0.le this]
+    · simp [γ, sum_add_distrib, ← mul_sum, hβ1]
+    · have ha := hβ0 a
+      have hs := hβs a
+      dsimp only [γ]
+      by_cases hab : a = b
+      · simp only [hab, ite_true, List.mem_cons, true_or, iff_true]
+        have := mul_nonneg h0.le (hβ0 b)
+        linarith
+      · simp only [hab, ite_false, mul_zero, zero_add, List.mem_cons, false_or]
+        rw [← hs]
+        exact ⟨fun h => pos_of_mul_pos_right h h0.le, fun h => mul_pos h0 h⟩
+    · rcases h1 c hc with h | h
+      · rcases hβ c ⟨hc, h⟩ with h' | h'
+        · left
+          rintro a ha
+          rcases List.mem_cons.1 ha with rfl | ha
+          exacts [h, h' a ha]
+        · right
+          rw [hm, h]
+          nlinarith
+      · right
+        rw [hm]
+        exact hε c h
+
+/-- **Theorem 1, first half.** A list that steers the opponent to `y`, with a column in which all
+its entries are `y`, and with `y` the strategist's best outcome in every such column, gives a
+lottery that is right. -/
+theorem right_of_steers [Fintype A] [Finite B] {g : A → B → X} {u v : X → ℝ} {y : X} {L : List A}
+    (hL : L ≠ []) (hS : Steers g v y L fun _ => True) (c₀ : B) (h₀ : ∀ b ∈ L, g b c₀ = y)
+    (hy : ∀ c, (∀ b ∈ L, g b c = y) → ∀ x, u (g x c) ≤ u y) :
+    ∃ β, IsLottery β ∧ Right g u v β := by
+  obtain ⟨β, hβ, hs, h⟩ := steers_lottery L _ hL hS
+  refine ⟨β, hβ, fun c hc b hb x => ?_⟩
+  have e : mean g v β c₀ = v y := by
+    have : ∀ a, β a * v (g a c₀) = β a * v y := fun a => by
+      by_cases ha : a ∈ L
+      · rw [h₀ a ha]
+      · have : β a = 0 := le_antisymm (not_lt.1 fun h => ha ((hs a).1 h)) (hβ.1 a)
+        simp [this]
+    simp only [mean, this, ← sum_mul, hβ.2, one_mul]
+  rcases h c trivial with h' | h'
+  · rw [h' b ((hs b).1 hb)]
+    exact hy c h' x
+  · have := hc c₀
+    rw [e] at this
+    exact absurd h' (not_lt.2 this)
+
+/-! ## A lottery gives a list -/
+
+/-- The step of the converse, along a list of falling weight. `G o` bounds the gaps: every outcome
+better than `y` is better by more than `|L|` times what any outcome can be worse by. -/
+theorem steers_of_sum {g : A → B → X} {v : X → ℝ} (hv : Function.Injective v) {y : X} {β : A → ℝ}
+    {w : ℝ} (hw : 0 ≤ w) (hlow : ∀ o, v y - w ≤ v o) {n : ℕ}
+    (hgap : ∀ o, v y < v o → n * w < v o - v y) :
+    ∀ (L : List A) (D : B → Prop), L.length ≤ n → (∀ b ∈ L, 0 < β b) →
+      L.Pairwise (fun a b => β b ≤ β a) →
+      (∀ c, D c → (L.map fun b => β b * (v (g b c) - v y)).sum ≤ 0) → Steers g v y L D := by
+  intro L
+  induction L with
+  | nil => intros; trivial
+  | cons b L ih =>
+    intro D hn hpos hp hsum
+    rw [List.pairwise_cons] at hp
+    simp only [List.length_cons] at hn
+    have hb := hpos b (by simp)
+    have key : ∀ c, D c → g b c = y ∨ v (g b c) < v y := by
+      intro c hc
+      by_contra hne
+      push Not at hne
+      have hlt : v y < v (g b c) := lt_of_le_of_ne hne.2 fun h => hne.1 (hv h).symm
+      have hs := hsum c hc
+      simp only [List.map_cons, List.sum_cons] at hs
+      have hrest : ∀ M : List A, (∀ a ∈ M, β a ≤ β b ∧ 0 < β a) →
+          -(M.length * (β b * w)) ≤ (M.map fun a => β a * (v (g a c) - v y)).sum := by
+        intro M hM
+        induction M with
+        | nil => simp
+        | cons a M ihM =>
+          have h1 := ihM fun x hx => hM x (by simp [hx])
+          obtain ⟨ha1, ha2⟩ := hM a (by simp)
+          have h2 : -(β b * w) ≤ β a * (v (g a c) - v y) := by
+            have := hlow (g a c)
+            nlinarith [mul_le_mul_of_nonneg_right ha1 hw]
+          simp only [List.length_cons, List.map_cons, List.sum_cons, Nat.cast_add, Nat.cast_one]
+          linarith
+      have h1 := hrest L fun a ha => ⟨hp.1 a ha, hpos a (by simp [ha])⟩
+      have h2 := mul_lt_mul_of_pos_left (hgap _ hlt) hb
+      have h3 : (L.length : ℝ) * (β b * w) ≤ n * (β b * w) :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast (Nat.le_succ _).trans hn)
+          (mul_nonneg hb.le hw)
+      nlinarith
+    refine ⟨key, ih _ (by omega) (fun a ha => hpos a (by simp [ha])) hp.2 ?_⟩
+    rintro c ⟨hc, hy⟩
+    have := hsum c hc
+    simpa [hy] using this
+
+/-- **Theorem 1, second half.** If a lottery is right, and every outcome the opponent prefers to
+another is better by more than `|A|` times all gaps below, then the support by falling weight is a
+list as in `right_of_steers`, for some `y`. -/
+theorem steers_of_right [Fintype A] [Finite B] [Nonempty B] {g : A → B → X} {u v : X → ℝ}
+    (hu : Function.Injective u) (hv : Function.Injective v)
+    (hgap : ∀ y o o', v y < v o → (Fintype.card A : ℝ) * (v y - v o') < v o - v y)
+    (hlow : ∃ m, ∀ o, v m ≤ v o) {β : A → ℝ} (hβ : IsLottery β) (hR : Right g u v β) :
+    ∃ (y : X) (L : List A), L ≠ [] ∧ Steers g v y L (fun _ => True) ∧
+      (∃ c₀, ∀ b ∈ L, g b c₀ = y) ∧ ∀ c, (∀ b ∈ L, g b c = y) → ∀ x, u (g x c) ≤ u y := by
+  classical
+  obtain ⟨c₀, hc₀⟩ := Finite.exists_max (mean g v β)
+  obtain ⟨m, hm⟩ := hlow
+  obtain ⟨b₀, hb₀⟩ : ∃ b, 0 < β b := by
+    by_contra hne
+    push Not at hne
+    have := sum_nonpos fun b (_ : b ∈ univ) => hne b
+    rw [hβ.2] at this
+    linarith
+  have hconst : ∀ b, 0 < β b → g b c₀ = g b₀ c₀ := fun b hb =>
+    hu (le_antisymm (hR c₀ hc₀ b₀ hb₀ b) (hR c₀ hc₀ b hb b₀))
+  set y := g b₀ c₀ with hy
+  let r : A → A → Prop := fun a b => β b ≤ β a
+  let L := (univ.filter fun b => 0 < β b).toList.insertionSort r
+  have : Std.Total r := ⟨fun a b => le_total (β b) (β a)⟩
+  have : IsTrans A r := ⟨fun a b c h1 h2 => le_trans h2 h1⟩
+  have hmem : ∀ b, b ∈ L ↔ 0 < β b := fun b => by simp [L, List.mem_insertionSort]
+  have hcon : ∀ c, (∀ b, 0 < β b → g b c = y) → mean g v β c = v y := by
+    intro c hc
+    have : ∀ a, β a * v (g a c) = β a * v y := fun a => by
+      rcases (hβ.1 a).eq_or_lt with h | h
+      · rw [← h]; simp
+      · rw [hc a h]
+    simp only [mean, this, ← sum_mul, hβ.2, one_mul]
+  have e₀ := hcon c₀ hconst
+  have hsumL : ∀ c, (L.map fun b => β b * (v (g b c) - v y)).sum = mean g v β c - v y := by
+    intro c
+    have h1 : (L.map fun b => β b * (v (g b c) - v y)).sum
+        = ∑ b with 0 < β b, β b * (v (g b c) - v y) := by
+      rw [← Finset.sum_map_toList]
+      exact (List.Perm.map _ (List.perm_insertionSort r _)).sum_eq
+    rw [h1, sum_filter_of_ne fun b _ h => lt_of_le_of_ne (hβ.1 b) fun h0 => h (by simp [← h0])]
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hβ.2, one_mul, mean]
+  refine ⟨y, L, fun h => ?_, ?_, ⟨c₀, fun b hb => hconst b ((hmem b).1 hb)⟩, fun c hc x => ?_⟩
+  · have := (hmem b₀).2 hb₀
+    rw [h] at this
+    simp at this
+  · refine steers_of_sum hv (β := β) (w := v y - v m) (by linarith [hm y]) (fun o => by
+      linarith [hm o]) (n := Fintype.card A) (fun o ho => hgap y o m ho) L _ ?_
+      (fun b hb => (hmem b).1 hb) (List.pairwise_insertionSort r _) fun c _ => ?_
+    · simp only [L, List.length_insertionSort, length_toList]
+      exact card_le_univ _
+    · rw [hsumL]
+      linarith [hc₀ c]
+  · have hcy : ∀ b, 0 < β b → g b c = y := fun b hb => hc b ((hmem b).2 hb)
+    have := hR c (fun c' => by rw [hcon c hcy, ← e₀]; exact hc₀ c') b₀ hb₀ x
+    rwa [hcy b₀ hb₀] at this
+
+/-! ## Forms that are not tight -/
+
+/-- **Proposition 2.** If the strategist cannot keep the outcome in `S` and the opponent cannot
+keep it out of `S`, there are opposite strict preferences and a utility at which no lottery is
+right. -/
+theorem not_tight_keeps [Fintype A] [Fintype B] [Nonempty B] [Finite X] (g : A → B → X)
+    (S : Set X) (h1 : ¬ ∃ a, ∀ b, g a b ∈ S) (h2 : ¬ ∃ b, ∀ a, g a b ∉ S) :
+    ∃ u v : X → ℝ, Function.Injective u ∧ Function.Injective v ∧
+      ¬ ∃ β, IsLottery β ∧ Right g u v β := by
+  classical
+  cases nonempty_fintype X
+  let n : ℝ := Fintype.card B
+  have hn : 0 < n := by simp [n, Fintype.card_pos]
+  let k : ℝ := Fintype.card X
+  let e := Fintype.equivFin X
+  let d : X → ℝ := fun x => (e x : ℝ) / (2 * (n + 1) * (k + 1))
+  have hk : 0 ≤ k := Nat.cast_nonneg _
+  have hd0 : ∀ x, 0 ≤ d x := fun x => by positivity
+  have hd1 : ∀ x, d x * (2 * (n + 1)) < 1 := fun x => by
+    have : (e x : ℝ) < k + 1 := by
+      have : (e x : ℝ) < k := Nat.cast_lt.2 (e x).2
+      linarith
+    dsimp only [d]
+    rw [div_mul_eq_mul_div, div_lt_one (by positivity)]
+    nlinarith
+  have hdi : Function.Injective d := fun x x' h => by
+    dsimp only [d] at h
+    rw [div_left_inj₀ (by positivity)] at h
+    exact e.injective (Fin.ext (by exact_mod_cast h))
+  let v : X → ℝ := fun x => (if x ∈ S then 0 else 1) + d x
+  have hdl : ∀ x, d x < 1 := fun x => by nlinarith [hd0 x, hd1 x]
+  have hvi : Function.Injective v := fun x x' h => by
+    dsimp only [v] at h
+    have := hd0 x; have := hd0 x'; have := hdl x; have := hdl x'
+    by_cases hx : x ∈ S <;> by_cases hx' : x' ∈ S <;> simp only [hx, hx', ite_true, ite_false] at h
+    · exact hdi (by linarith)
+    · linarith
+    · linarith
+    · exact hdi (by linarith)
+  refine ⟨fun x => -v x, v, fun x x' h => hvi (neg_injective h), hvi, ?_⟩
+  rintro ⟨β, hβ, hR⟩
+  obtain ⟨c₀, hc₀⟩ := Finite.exists_max (mean g v β)
+  obtain ⟨b₀, hb₀⟩ : ∃ b, 0 < β b := by
+    by_contra hne
+    push Not at hne
+    have := sum_nonpos fun b (_ : b ∈ univ) => hne b
+    rw [hβ.2] at this
+    linarith
+  have hmin : ∀ b, 0 < β b → ∀ x, v (g b c₀) ≤ v (g x c₀) := fun b hb x => by
+    have := hR c₀ hc₀ b hb x
+    linarith
+  set y := g b₀ c₀
+  have e₀ : mean g v β c₀ = v y := by
+    have : ∀ a, β a * v (g a c₀) = β a * v y := fun a => by
+      rcases (hβ.1 a).eq_or_lt with h | h
+      · rw [← h]; simp
+      · rw [le_antisymm (hmin a h b₀) (hmin b₀ hb₀ a)]
+    simp only [mean, this, ← sum_mul, hβ.2, one_mul]
+  by_cases hy : y ∈ S
+  · -- every column leaves `S` with a small probability, so some strategy never does
+    have hcol : ∀ c, ∑ b, β b * (if g b c ∈ S then 0 else 1) ≤ d y := by
+      intro c
+      have h := hc₀ c
+      rw [e₀] at h
+      have : v y = d y := by simp [v, hy]
+      rw [this] at h
+      refine le_trans (sum_le_sum fun b _ => mul_le_mul_of_nonneg_left ?_ (hβ.1 b)) h
+      have := hd0 (g b c)
+      dsimp only [v]
+      linarith
+    have hone : ∀ b, β b ≤ β b * ∑ c, (if g b c ∈ S then (0 : ℝ) else 1) := by
+      intro b
+      refine le_mul_of_one_le_right (hβ.1 b) ?_
+      push Not at h1
+      obtain ⟨c, hc⟩ := h1 b
+      calc (1 : ℝ) = if g b c ∈ S then 0 else 1 := by simp [hc]
+        _ ≤ _ := single_le_sum (f := fun c => if g b c ∈ S then (0 : ℝ) else 1)
+          (fun c _ => by split_ifs <;> norm_num) (mem_univ c)
+    have : (1 : ℝ) ≤ n * d y := by
+      calc (1 : ℝ) = ∑ b, β b := hβ.2.symm
+        _ ≤ ∑ b, β b * ∑ c, (if g b c ∈ S then (0 : ℝ) else 1) := sum_le_sum fun b _ => hone b
+        _ = ∑ c, ∑ b, β b * (if g b c ∈ S then (0 : ℝ) else 1) := by
+          simp_rw [mul_sum]; exact sum_comm
+        _ ≤ ∑ _c : B, d y := sum_le_sum fun c _ => hcol c
+        _ = n * d y := by simp [n]
+    nlinarith [hd1 y, hd0 y]
+  · refine h2 ⟨c₀, fun a ha => ?_⟩
+    have := hmin b₀ hb₀ a
+    have h3 : v (g a c₀) = d (g a c₀) := by simp [v, ha]
+    have h4 : v y = 1 + d y := by simp [v, hy]
+    rw [h3] at this
+    have h5 : v (g b₀ c₀) = 1 + d y := h4
+    linarith [hdl (g a c₀), hd0 y]
+
+/-! ## Strike out one outcome, then choose -/
+
+/-- Outcomes a, b, c are 0, 1, 2. The columns leave {b, c}, {a, b}, {a, c}. -/
+def strike : Fin 4 → Fin 3 → Fin 3 := ![![1, 1, 2], ![2, 0, 2], ![2, 1, 0], ![1, 0, 0]]
+
+/-- The opponent can impose no outcome. -/
+theorem strike_imposes_none : ∀ c x, ∃ b, strike b c ≠ x := by decide
+
+/-- With the strategist's order a, c, b and the opponent's b, c, a no single strategy is right. -/
+theorem strike_diagonal (u v : Fin 3 → ℝ) (h1 : u 1 < u 2) (h2 : u 2 < u 0) (h3 : v 0 < v 2)
+    (h4 : v 2 < v 1) (b : Fin 4) :
+    ¬ ∀ c, (∀ c', v (strike b c') ≤ v (strike b c)) →
+      ∀ x, u (strike x c) ≤ u (strike b c) := by
+  intro h
+  fin_cases b
+  · have := h 0 (by intro c'; fin_cases c' <;> simp [strike]; linarith) 1
+    simp [strike] at this; linarith
+  · have := h 2 (by intro c'; fin_cases c' <;> simp [strike]; linarith) 2
+    simp [strike] at this; linarith
+  · have := h 1 (by intro c'; fin_cases c' <;> simp [strike] <;> linarith) 1
+    simp [strike] at this; linarith
+  · have := h 0 (by intro c'; fin_cases c' <;> simp [strike] <;> linarith) 1
+    simp [strike] at this; linarith
+
+set_option maxHeartbeats 4000000 in
+-- the 36 pairs of orders are tried against twelve lists
+/-- **Proposition 3.** In this form some lottery is right for all strict preferences and all
+utilities of the opponent. -/
+theorem strike_out (u v : Fin 3 → ℝ) (hu : Function.Injective u) (hv : Function.Injective v) :
+    ∃ β, IsLottery β ∧ Right strike u v β := by
+  have one : ∀ (b : Fin 4) (c₀ : Fin 3),
+      (∀ c, strike b c = strike b c₀ ∨ v (strike b c) < v (strike b c₀)) →
+      (∀ c, strike b c = strike b c₀ → ∀ x, u (strike x c) ≤ u (strike b c₀)) →
+      ∃ β, IsLottery β ∧ Right strike u v β := fun b c₀ h1 h2 =>
+    right_of_steers (L := [b]) (by simp) ⟨fun c _ => h1 c, trivial⟩ c₀ (by simp)
+      fun c hc => h2 c (by simpa using hc)
+  have two : ∀ (a b : Fin 4) (c₀ : Fin 3), strike b c₀ = strike a c₀ →
+      (∀ c, strike a c = strike a c₀ ∨ v (strike a c) < v (strike a c₀)) →
+      (∀ c, strike a c = strike a c₀ →
+        strike b c = strike a c₀ ∨ v (strike b c) < v (strike a c₀)) →
+      (∀ c, strike a c = strike a c₀ → strike b c = strike a c₀ →
+        ∀ x, u (strike x c) ≤ u (strike a c₀)) →
+      ∃ β, IsLottery β ∧ Right strike u v β := fun a b c₀ h0 h1 h2 h3 =>
+    right_of_steers (L := [a, b]) (by simp)
+      ⟨fun c _ => h1 c, fun c hc => h2 c hc.2, trivial⟩ c₀ (by simpa using h0)
+      fun c hc => h3 c (hc a (by simp)) (hc b (by simp))
+  have u01 := hu.ne (show (0 : Fin 3) ≠ 1 by decide)
+  have u02 := hu.ne (show (0 : Fin 3) ≠ 2 by decide)
+  have u12 := hu.ne (show (1 : Fin 3) ≠ 2 by decide)
+  have v01 := hv.ne (show (0 : Fin 3) ≠ 1 by decide)
+  have v02 := hv.ne (show (0 : Fin 3) ≠ 2 by decide)
+  have v12 := hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+  -- one or two strategies suffice at each of the 36 pairs of orders
+  rcases lt_or_gt_of_ne u01 with a1 | a1 <;> rcases lt_or_gt_of_ne u02 with a2 | a2 <;>
+  rcases lt_or_gt_of_ne u12 with a3 | a3 <;> rcases lt_or_gt_of_ne v01 with b1 | b1 <;>
+  rcases lt_or_gt_of_ne v02 with b2 | b2 <;> rcases lt_or_gt_of_ne v12 with b3 | b3 <;>
+  first
+  | (exfalso; linarith)
+  | (refine one 0 0 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 0 2 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 1 0 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 1 1 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 2 0 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 2 1 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 2 2 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 3 0 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine one 3 1 ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine two 1 2 0 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine two 0 2 1 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+  | (refine two 3 2 2 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+
+end LotteryLists

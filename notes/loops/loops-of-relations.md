@@ -185,7 +185,7 @@ In the first row every result is beaten by two thirds to one third. In the secon
 
 So this is the condition that covers both ends. For a group, adding the bets over the group shows that none wins everywhere; for an adversary with independent answers the bets win unless play can stay in a set of values where the choice of the opponents makes no difference (Proposition 6). It does not name the game, and it answers test 2 of *Where the Fixed Point Goes* for lotteries on finite sets.
 
-**What is not covered.** Opponents whose answers depend on the lottery itself, as rational ones do. There a lottery can help by steering (*Loops inside a System*, Section 10), which is not hiding: in the example there the opponent sees nothing of the draw, and what matters is that it wants to answer differently. Nor do the cells here depend on the strategist's choice of what to show.
+**What is not covered.** Opponents whose answers depend on the lottery itself, as rational ones do. There a lottery can help by steering (*Loops inside a System*, Sections 10 and 10a, with an exact criterion for two players), which is not hiding: in the example there the opponent sees nothing of the draw, and what matters is that it wants to answer differently. Nor do the cells here depend on the strategist's choice of what to show.
 
 ## 6. Open questions
 
