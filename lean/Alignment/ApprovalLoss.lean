@@ -8,7 +8,7 @@ public import Mathlib
 # Bounds on the loss of approval voters who reply to beliefs about ties
 
 The statements of *Bounds on the Loss from Rankings* (`notes/alignment/bounds-on-the-loss.md`,
-Section 4b). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
+Sections 4b and 4c). Voters `i` have weights `w i` with sum one and utilities `u i x` between 0 and 1. The
 weight of a tie between `x` and `y` is `P x y`. A voter's approvals `app i` are a best reply when
 every approved candidate is at least as good, and every other at most as good, as the average of
 its rivals weighted with the ties (`Reply`).
@@ -19,6 +19,11 @@ its rivals weighted with the ties (`Reply`).
 * `loss_second` (Proposition 7 (a)): with three candidates it is at most `max (1/2) (1 - κ)`.
 * `loss_third` (Proposition 7 (b)): with three candidates, if `b` has the lowest tally and its tie
   with `a` is at least as likely as its tie with `c`, it is at most `3/4`.
+* `loss_ordered` (Proposition 9, Section 4c): with `m ≥ 3` candidates and ties ordered as the
+  tallies, it is at most `1 - 1 / (m - 1) ^ 2`.
+* `camps_reply`, `camps_dominated`, `camps_loss` (Proposition 10): two camps of equal size and
+  `k + 2` candidates, all ties equally likely: the ballots are the only best replies, all tallies are
+  one half, everybody prefers `b` to `a`, and `a` loses `1 - 1 / (k + 1) - e`.
 -/
 
 namespace ApprovalLoss
@@ -223,5 +228,242 @@ theorem loss_third {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1
     linarith
 
 end Three
+
+/-! ### Any number of candidates, ties ordered as the tallies -/
+
+section Ordered
+
+variable [Fintype X] [DecidableEq X] {P : X → X → ℝ}
+
+/-- The candidate `x`, approved and at most as good as everything in `S` and as `b`: if its ties
+with the candidates outside are at most as likely as its tie with `b`, it is worth at least
+`u b / (l + 1)`, with `l` a bound on the number of candidates outside `S` and other than `b`. -/
+theorem lowest {u : X → ℝ} (h0 : ∀ x, 0 ≤ u x) (hP : ∀ x y, 0 ≤ P x y) {S : Finset X} {b x : X}
+    (hbS : b ∉ S) (hxb : 0 < P x b) (hlow : ∀ s ∈ S, u x ≤ u s)
+    (hout : ∀ d, d ∉ S → d ≠ b → P x d ≤ P x b)
+    (h : 0 ≤ ∑ z, P x z * (u x - u z)) :
+    u b ≤ (((univ \ S).erase b).card + 1) * u x := by
+  have hb : b ∈ univ \ S := by simp [hbS]
+  rw [← sum_sdiff (subset_univ S), ← add_sum_erase _ _ hb] at h
+  have h1 : ∑ z ∈ S, P x z * (u x - u z) ≤ 0 :=
+    sum_nonpos fun s hs => mul_nonpos_of_nonneg_of_nonpos (hP x s) (by linarith [hlow s hs])
+  have h2 : ∑ z ∈ (univ \ S).erase b, P x z * (u x - u z)
+      ≤ ∑ _z ∈ (univ \ S).erase b, P x b * u x := by
+    refine sum_le_sum fun d hd => ?_
+    simp only [mem_erase, mem_sdiff, mem_univ, true_and] at hd
+    have := hout d hd.2 hd.1
+    nlinarith [hP x d, h0 d, h0 x, mul_nonneg (hP x d) (h0 d), mul_le_mul_of_nonneg_right this (h0 x)]
+  rw [sum_const, nsmul_eq_mul] at h2
+  have h3 : 0 ≤ P x b * ((((univ \ S).erase b).card + 1) * u x - u b) := by linarith
+  have := nonneg_of_mul_nonneg_right h3 hxb
+  linarith
+
+/-- **Proposition 9.** Let `S` be the candidates with at least the tally of `b`, with `a` among
+them. If the tie of `b` with `a` is the likeliest of `b`, and the tie of each candidate of `S` with
+`b` is at least as likely as its ties with the candidates below `b`, then `b`'s utility exceeds
+`a`'s by at most `1 - 1 / (m - 1) ^ 2`, with `m` the number of candidates. -/
+theorem loss_ordered (hP : ∀ x y, 0 ≤ P x y) (h00 : ∀ x, P x x = 0)
+    {w : I → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
+    {u : I → X → ℝ} (h0 : ∀ i x, 0 ≤ u i x) (h1 : ∀ i x, u i x ≤ 1) {app : I → X → Bool}
+    (hr : ∀ i, Reply P (u i) (app i)) {a b : X} {S : Finset X} (haS : a ∈ S) (hbS : b ∉ S)
+    (hm : 3 ≤ Fintype.card X) (hba : 0 < P b a) (hbz : ∀ z, P b z ≤ P b a)
+    (hSb : ∀ s ∈ S, 0 < P s b) (hSd : ∀ s ∈ S, ∀ d, d ∉ S → d ≠ b → P s d ≤ P s b)
+    (hT : ∀ s ∈ S, tally w app b ≤ tally w app s) :
+    ∑ i, w i * (u i b - u i a) ≤ 1 - 1 / ((Fintype.card X : ℝ) - 1) ^ 2 := by
+  set M : ℝ := (Fintype.card X : ℝ) - 1 with hM
+  have hM2 : 2 ≤ M := by
+    have : (3 : ℝ) ≤ Fintype.card X := by exact_mod_cast hm
+    linarith
+  have hM0 : 0 < M := by linarith
+  -- the sizes
+  have hcard : (S.card : ℝ) + (((univ \ S).erase b).card + 1) = M + 1 := by
+    have hb : b ∈ univ \ S := by simp [hbS]
+    have e1 := card_erase_add_one hb
+    have e2 := card_sdiff_add_card_eq_card (subset_univ S)
+    have : S.card + (((univ \ S).erase b).card + 1) = Fintype.card X := by
+      rw [e1, add_comm, e2, card_univ]
+    have h : (S.card : ℝ) + (((univ \ S).erase b).card + 1) = Fintype.card X := by exact_mod_cast this
+    rw [h, hM]; ring
+  set q : ℝ := (S.card : ℝ) with hq
+  set l : ℝ := (((univ \ S).erase b).card : ℝ) with hl
+  have hq1 : 1 ≤ q := by
+    have : 1 ≤ S.card := card_pos.2 ⟨a, haS⟩
+    rw [hq]; exact_mod_cast this
+  have hl0 : 0 ≤ l := Nat.cast_nonneg _
+  -- `b` not approved
+  have hnot : ∀ i, app i b = false → u i b - u i a ≤ 1 - 1 / M := fun i hB => by
+    have hs : 1 / M * ∑ z, P b z ≤ P b a := by
+      have : ∑ z, P b z ≤ M * P b a := by
+        rw [← add_sum_erase _ _ (mem_univ b), h00, zero_add]
+        refine (sum_le_card_nsmul _ _ (P b a) fun z _ => hbz z).trans (le_of_eq ?_)
+        rw [card_erase_of_mem (mem_univ b), card_univ, nsmul_eq_mul,
+          Nat.cast_sub (by omega), Nat.cast_one]
+      rw [one_div, inv_mul_le_iff₀ hM0]
+      exact this
+    have h2 := not_approved hP (h1 i) hba hs (((hr i) b).2 hB)
+    have h3 : 1 / M ≤ 1 := by rw [div_le_one hM0]; linarith
+    nlinarith [h0 i a]
+  -- everything in `S` approved
+  have hall : ∀ i, (∀ s ∈ S, app i s = true) → u i b - u i a ≤ 1 - 1 / (l + 1) := fun i hA => by
+    obtain ⟨x, hxS, hx⟩ := exists_min_image S (u i) ⟨a, haS⟩
+    have h2 := lowest (h0 i) hP hbS (hSb x hxS) hx (hSd x hxS) (((hr i) x).1 (hA x hxS))
+    have h3 := hx a haS
+    have hl1 : 0 < l + 1 := by linarith
+    have h4 : u i b / (l + 1) ≤ u i a := by
+      rw [div_le_iff₀ hl1]; nlinarith
+    have h5 : 1 / (l + 1) ≤ 1 := by rw [div_le_one hl1]; linarith
+    have h6 : u i b - u i b / (l + 1) = u i b * (1 - 1 / (l + 1)) := by ring
+    nlinarith [h1 i b]
+  -- the weights
+  obtain ⟨μ, hμ0, e1, e2, e3, e4⟩ : ∃ μ : ℝ, 0 ≤ μ ∧ μ / q ≥ 1 / M ^ 2 ∧
+      1 - 1 / (l + 1) ≤ 1 - 1 / M ^ 2 ∧
+      (1 - 1 / M + μ * ((q - 1) / q) ≤ 1 - 1 / M ^ 2) ∧
+      (1 - 1 / (l + 1) + μ ≤ 1 - 1 / M ^ 2 ∨ 1 - 1 / M + μ ≤ 1 - 1 / M ^ 2) := by
+    have hq0 : 0 < q := by linarith
+    have hl1 : 0 < l + 1 := by linarith
+    have hlM : l + 1 ≤ M := by linarith
+    have hinv : 1 / M ≤ 1 / (l + 1) := one_div_le_one_div_of_le hl1 hlM
+    have hMM : 1 / M ^ 2 ≤ 1 / M := one_div_le_one_div_of_le hM0 (by nlinarith)
+    have hsq : 1 / M ^ 2 = 1 / M * (1 / M) := by field_simp
+    have ht : 1 / M ≤ 1 / 2 := one_div_le_one_div_of_le two_pos hM2
+    have hp : 0 < 1 / M := by positivity
+    refine ⟨q * (1 / M ^ 2), by positivity, ?_, by linarith, ?_, ?_⟩
+    · rw [mul_div_assoc, mul_div_cancel₀]
+      exact hq0.ne'
+    · have : q * (1 / M ^ 2) * ((q - 1) / q) = (q - 1) * (1 / M ^ 2) := by field_simp
+      rw [this]
+      have h3 : q * (1 / M ^ 2) ≤ M * (1 / M ^ 2) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      have h4 : M * (1 / M ^ 2) = 1 / M := by field_simp
+      linarith
+    · left
+      have hqM : q = M + 1 - (l + 1) := by linarith
+      rw [hqM, ← sub_nonneg]
+      have : 1 - 1 / M ^ 2 - (1 - 1 / (l + 1) + (M + 1 - (l + 1)) * (1 / M ^ 2))
+          = (M ^ 2 - (l + 1) * (M + 2 - (l + 1))) / ((l + 1) * M ^ 2) := by
+        field_simp; ring
+      rw [this]
+      apply div_nonneg _ (by positivity)
+      nlinarith [sq_nonneg (M - (l + 1)), mul_nonneg hl0 (sub_nonneg.2 hlM)]
+  have hq0 : 0 < q := by linarith
+  refine sum_bound hw hw1 (g := fun i => μ / q * ∑ s ∈ S, (ind (app i s) - ind (app i b)))
+    (fun i => ?_) ?_
+  · have hsum : ∑ s ∈ S, (ind (app i s) - ind (app i b))
+        = ∑ s ∈ S, ind (app i s) - q * ind (app i b) := by
+      rw [sum_sub_distrib, sum_const, nsmul_eq_mul]
+    rw [hsum]
+    have hind : ∀ c : Bool, ind c ≤ 1 := fun c => by cases c <;> simp [ind]
+    have hind0 : ∀ c : Bool, 0 ≤ ind c := fun c => by cases c <;> simp [ind]
+    have hk : 0 ≤ μ / q := by positivity
+    have hkq : μ / q * q = μ := div_mul_cancel₀ _ hq0.ne'
+    by_cases hA : ∀ s ∈ S, app i s = true
+    · have hS : ∑ s ∈ S, ind (app i s) = q := by
+        rw [sum_congr rfl fun s hs => by rw [hA s hs], sum_const, nsmul_eq_mul]
+        simp [ind, hq]
+      have h2 := hall i hA
+      rw [hS]
+      cases hB : app i b
+      · have h3 := hnot i hB
+        simp only [ind, Bool.false_eq_true, ite_false, mul_zero, sub_zero, hkq]
+        rcases e4 with h | h <;> linarith
+      · simp only [ind, ite_true, mul_one, sub_self, mul_zero]
+        linarith
+    · push Not at hA
+      obtain ⟨s, hs, hsA⟩ := hA
+      have hsA' : app i s = false := by simpa using hsA
+      have hS : ∑ s ∈ S, ind (app i s) ≤ q - 1 := by
+        rw [← add_sum_erase _ _ hs, hsA']
+        have := sum_le_card_nsmul (S.erase s) (fun s => ind (app i s)) 1 fun z _ => hind _
+        rw [card_erase_of_mem hs, nsmul_eq_mul, mul_one,
+          Nat.cast_sub (card_pos.2 ⟨s, hs⟩), Nat.cast_one] at this
+        simp only [ind, Bool.false_eq_true, ite_false, zero_add] at this ⊢
+        exact this
+      have h3 := mul_le_mul_of_nonneg_left hS hk
+      cases hB : app i b
+      · have h2 := hnot i hB
+        have h4 : μ / q * (q - 1) = μ * ((q - 1) / q) := by ring
+        simp only [ind, Bool.false_eq_true, ite_false, mul_zero, sub_zero] at h3 ⊢
+        linarith
+      · have h4 : μ / q * (∑ s ∈ S, ind (app i s) - q * 1) ≤ - (μ / q) := by
+          have : μ / q * (q - 1) = μ / q * q - μ / q := by ring
+          rw [mul_sub, mul_one]; linarith
+        have e : ind true = 1 := rfl
+        rw [e]
+        have := h0 i a; have := h1 i b
+        linarith
+  · have : ∑ i, w i * (μ / q * ∑ s ∈ S, (ind (app i s) - ind (app i b)))
+        = μ / q * ∑ s ∈ S, (tally w app s - tally w app b) := by
+      simp only [tally, ← sum_sub_distrib, mul_sum]
+      rw [sum_comm]
+      exact sum_congr rfl fun s _ => sum_congr rfl fun i _ => by ring
+    rw [this]
+    exact mul_nonneg (by positivity) (sum_nonneg fun s hs => sub_nonneg.2 (hT s hs))
+
+end Ordered
+
+/-! ### Two camps -/
+
+section Camps
+
+/-- The utilities of the two camps for `a` (`inl false`), `b` (`inl true`) and `k` others. -/
+noncomputable def camp (k : ℕ) (e : ℝ) : Bool → Bool ⊕ Fin k → ℝ
+  | false, .inl false => 0
+  | false, .inl true => k / (k + 1) - e
+  | false, .inr _ => 1
+  | true, .inl false => 1 / (k + 1) + e
+  | true, .inl true => 1
+  | true, .inr _ => 0
+
+/-- Their ballots: the others only, or `a` and `b`. -/
+def ballot (k : ℕ) : Bool → Bool ⊕ Fin k → Bool
+  | c, .inl _ => c
+  | c, .inr _ => !c
+
+/-- **Proposition 10.** When all ties are equally likely, the ballots of the two camps are the only
+best reply: each approval gains and each omission would lose. -/
+theorem camps_reply {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e) (he1 : e < 1) (c : Bool) (y : Bool ⊕ Fin k) :
+    (ballot k c y = true → 0 < ∑ z, (camp k e c y - camp k e c z)) ∧
+      (ballot k c y = false → ∑ z, (camp k e c y - camp k e c z) < 0) := by
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have hk1 : (0 : ℝ) < k + 1 := by linarith
+  have e1 : (k : ℝ) / (k + 1) * (k + 1) = k := div_mul_cancel₀ _ hk1.ne'
+  have e2 : 1 / ((k : ℝ) + 1) * (k + 1) = 1 := div_mul_cancel₀ _ hk1.ne'
+  have p1 : 0 < (k : ℝ) / (k + 1) := by positivity
+  have p2 : 0 < 1 / ((k : ℝ) + 1) := by positivity
+  have p3 : (k : ℝ) / (k + 1) < 1 := by rw [div_lt_one hk1]; linarith
+  have p4 : 0 < e * k := by positivity
+  have p5 : (k : ℝ) / (k + 1) + 1 / (k + 1) = 1 := by field_simp
+  have p6 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have key : ∑ z, (camp k e c y - camp k e c z) = (camp k e c y - camp k e c (.inl true))
+      + (camp k e c y - camp k e c (.inl false)) + k * (camp k e c y - if c then 0 else 1) := by
+    rw [Fintype.sum_sum_type, Fintype.sum_bool]
+    cases c <;> simp [camp, mul_sub]
+  rw [key]
+  clear key
+  rcases c with _ | _ <;> rcases y with (_ | _) | y <;>
+    simp only [ballot, camp, Bool.not_true, Bool.not_false, ite_true, Bool.false_eq_true, ite_false,
+      false_implies, true_implies, true_and, and_true, reduceCtorEq] <;>
+    generalize (k : ℝ) / (k + 1) = α at * <;> generalize (1 : ℝ) / (k + 1) = β at * <;> nlinarith
+
+/-- Everybody prefers `b` to `a`. -/
+theorem camps_dominated {k : ℕ} {e : ℝ} (h1 : e < k / (k + 1)) (c : Bool) :
+    camp k e c (.inl false) < camp k e c (.inl true) := by
+  have hk1 : (0 : ℝ) < k + 1 := by positivity
+  have : (k : ℝ) / (k + 1) = 1 - 1 / (k + 1) := by field_simp; ring
+  cases c <;> simp only [camp] <;> linarith
+
+/-- With camps of equal size every tally is one half, and `a` loses `1 - 1/(k+1) - e` against `b`. -/
+theorem camps_loss {k : ℕ} (e : ℝ) :
+    (∀ x, ∑ c : Bool, (1 / 2 : ℝ) * ind (ballot k c x) = 1 / 2) ∧
+      ∑ c : Bool, (1 / 2 : ℝ) * (camp k e c (.inl true) - camp k e c (.inl false))
+        = 1 - 1 / (k + 1) - e := by
+  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
+  constructor
+  · rintro (_ | x) <;> simp [ballot, ind]
+  · simp only [Fintype.sum_bool, camp]
+    field_simp
+    ring
+
+end Camps
 
 end ApprovalLoss
