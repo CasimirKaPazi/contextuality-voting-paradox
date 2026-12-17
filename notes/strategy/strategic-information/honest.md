@@ -106,7 +106,7 @@ Under impartial culture every one of the five methods does at least as well at r
 2. The comparison of Section 5 with more profiles and with strategic outcomes that are a proper sample; and round ballots and score voting in the smooth model, to see what their honest advantage becomes as beliefs sharpen. The Ballot Front Finder Lab measures the same under its own strategies.
 3. Round ballots under sharpening beliefs: self-confirming polls and worst case.
 4. The honest ballot under methods on rankings as a best reply: at which beliefs the sincere ranking is a best reply under instant runoff and BTR-plurality.
-5. The convention for honest approval, and whether a statement like Proposition 4 singles one out.
+5. The convention for honest approval, and whether a statement like Proposition 4 singles one out. The cut at the mean has a cost: it moves with candidates whom nobody values, and the honest winner can then lose nearly the whole scale, while honest scores lose at most one step (*Bounds on the Loss from Rankings*, Sections 4e and 4f).
 
 ## References
 

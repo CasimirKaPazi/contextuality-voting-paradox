@@ -10,10 +10,10 @@ mark is lost. Three first polls are compared:
 
 1. The family of separated_tallies.py with candidates added whom everybody values at 0: from the
    honest poll, with and without them, and from the other two.
-2. An attempt to reach a bad poll from the score poll: four candidates s1, s2, w, b, where b has the
-   largest total and w is the Condorcet winner. If the voters answered b alone, s1 and s2 would come
-   to lead. They do not, and the reason is shown: in how many of the near ties of s2 with b, with
-   nobody ahead of both, w is level with them (within one vote).
+2. Four candidates s1, s2, w, b, where b has the largest total and w is the Condorcet winner, from the
+   score poll and from that of the maximal lottery; and in how many of the near ties of s2 with b,
+   with nobody ahead of both, w is level with them (within one vote). An electorate in which voters
+   who weigh ties of two alone are misled by the score poll is in score_start.py.
 3. Random electorates with three candidates, 31 types of four voters, 40 with and 40 without a
    Condorcet winner: utility lost from each of the first polls and by the maximal lottery.
 
