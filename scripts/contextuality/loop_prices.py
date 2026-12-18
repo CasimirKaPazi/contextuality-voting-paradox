@@ -1,4 +1,4 @@
-"""The loss on a loop as a price (Agreement between Views, Section 7b).
+"""The loss on a loop as a price (Numbers on Loops, Section 2).
 
 Loss = the least mean, over the contexts, of the divergence of the given model from the marginals
 of one distribution over global assignments. Natural logarithms, so that the unit is the nat.

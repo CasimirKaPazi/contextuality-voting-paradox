@@ -1,7 +1,7 @@
 /-
   Numbers on loops: *Where the Fixed Point Goes*
-  (`notes/loops/where-the-fixed-point-goes.md`, Section 6) and *Agreement
-  between Views* (`notes/loops/agreement-between-views.md`, Section 7a).
+  (`notes/loops/where-the-fixed-point-goes.md`, Section 6) and *Numbers on
+  Loops* (`notes/loops/numbers-on-loops.md`, Section 1).
 
   * `step_contracts`, `step_contracts_iterate`: the equation of the grounded
     program (*Runs, Models and Grounds of a Loop*, Theorem 10) brings two

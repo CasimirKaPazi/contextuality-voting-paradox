@@ -1,6 +1,6 @@
 /-
-  Translations between loops: *Agreement between Views*
-  (`notes/loops/agreement-between-views.md`, Section 8a).
+  Translations between loops: *Numbers on Loops*
+  (`notes/loops/numbers-on-loops.md`, Section 3).
 
   The setting is that of `Loops.LoopsOfRelations`: relations R i on one type of
   values, contexts i < n, `Section R n` a global section. A translation along the

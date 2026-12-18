@@ -92,7 +92,7 @@ This sorts the answers of Section 1. The obstruction needs only three, if every 
 
 *(Computed in `scripts/contextuality/majority_loss.py`; proved where marked.)*
 
-A majority relation claims each of its comparisons with certainty. The electorate nearest to a Condorcet cycle of three is the Condorcet electorate, with 2/3 of the voters behind each claim and a total loss of 3 log 3/2 = 1.216 nats (*Agreement between Views*, Section 7a, Proposition 2). For a tournament on more alternatives, let the loss be the least sum, over its pairs, of log (1/share), where the share is that of the voters who agree with the pair.
+A majority relation claims each of its comparisons with certainty. The electorate nearest to a Condorcet cycle of three is the Condorcet electorate, with 2/3 of the voters behind each claim and a total loss of 3 log 3/2 = 1.216 nats (*Numbers on Loops*, Section 1, Proposition 2). For a tournament on more alternatives, let the loss be the least sum, over its pairs, of log (1/share), where the share is that of the voters who agree with the pair.
 
 | Alternatives | Tournament | cycles of three | loss in nats |
 |---|---|---|---|

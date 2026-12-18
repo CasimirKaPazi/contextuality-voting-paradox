@@ -34,7 +34,7 @@ On a surface with only one side no choice of signs gives every line a + and a �
 
 **Proposition 3.** Let A be finite, let the arrangement have n contexts and no section, and let it stay connected when any one context is taken out. With the uniform lottery on the allowed values in each context, the loss is log (n/(n − 1)) per context, also in the context that loses most.
 
-*Proof.* Every assignment misses a context, which gives "at least" (*Agreement between Views*, Section 7a, Proposition 1). For "at most", draw a context at random and then, uniformly, an assignment that satisfies all others. It shows in every other context C the uniform lottery: the assignments form a coset of those with all sums zero, and every choice of values in C with sum zero extends to such an assignment, by Proposition 2 for the arrangement without C. So every context is shown correctly with probability (n − 1)/n. ∎ *(Computed for the tetrahedron, the cube, the octahedron and the magic square.)*
+*Proof.* Every assignment misses a context, which gives "at least" (*Numbers on Loops*, Section 1, Proposition 1). For "at most", draw a context at random and then, uniformly, an assignment that satisfies all others. It shows in every other context C the uniform lottery: the assignments form a coset of those with all sums zero, and every choice of values in C with sum zero extends to such an assignment, by Proposition 2 for the arrangement without C. So every context is shown correctly with probability (n − 1)/n. ∎ *(Computed for the tetrahedron, the cube, the octahedron and the magic square.)*
 
 The cube and the magic square, a sphere and a torus with six contexts each, lose the same. The loss counts contexts and does not see the shape.
 
@@ -46,7 +46,7 @@ So an arrangement closes after j "turns" exactly when the order of its total div
 
 ## 4. What does not carry over: the bound for every model
 
-For loops the loss is at most log (n/(n − 1)) for every model, because a loop with one context taken out is a line, and on a line everything fits (*Agreement between Views*, Section 7a). A sphere with one face taken out is a disc, and discs still contain loops.
+For loops the loss is at most log (n/(n − 1)) for every model, because a loop with one context taken out is a line, and on a line everything fits (*Numbers on Loops*, Section 1). A sphere with one face taken out is a disc, and discs still contain loops.
 
 *Example.* On the tetrahedron let the three edges of one face be certain to have the value 0. The other three faces then each have two open variables and form a Liar of three sentences. The loss per context is 3/4 · log (3/2) = 0.304, more than log (4/3) = 0.288. *(Computed, and immediate from the loss of the loop.)*
 
@@ -54,7 +54,7 @@ So a paradox on the sphere can be worse than the sphere's own, when it hides a s
 
 ## 5. Loops go into spheres and not back
 
-Translations are those of *Agreement between Views*, Section 8a. A variable may also be a constant that reads nothing. For loops of one-to-one steps this changes nothing, since a constant at one place gives constants around the loop, and they are a section.
+Translations are those of *Numbers on Loops*, Section 3. A variable may also be a constant that reads nothing. For loops of one-to-one steps this changes nothing, since a constant at one place gives constants around the loop, and they are a section.
 
 **Proposition 5.** Let S be an arrangement as in Proposition 3, and T one with n′ contexts and without section, of any shape. If S translates into T, then n ≤ n′.
 

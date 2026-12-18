@@ -1,6 +1,6 @@
 /-
-  The loss on a loop as a price: *Agreement between Views*
-  (`notes/loops/agreement-between-views.md`, Section 7b) and *How Cycles
+  The loss on a loop as a price: *Numbers on Loops*
+  (`notes/loops/numbers-on-loops.md`, Section 2) and *How Cycles
   Compose* (`notes/loops/how-cycles-compose.md`, Section 4a).
 
   * `path_sum`, `trace_sections`: the product of the tables of a loop, taken

@@ -1,4 +1,4 @@
-"""Numbers on loops (Where the Fixed Point Goes, Section 2b; Agreement between Views, Section 7a).
+"""Numbers on loops (Where the Fixed Point Goes, Section 2b; Numbers on Loops, Section 1).
 
 Loop of n contexts, k values, each context a pair of neighbouring variables. Loss = the least mean,
 over the contexts, of the divergence (bits) of the given model from the marginals of one

@@ -1,4 +1,4 @@
-"""Translations between loops (Agreement between Views, Section 8a).
+"""Translations between loops (Numbers on Loops, Section 3).
 
 A translation from S to T sends every variable of T to a variable of S, so that contexts go to
 contexts or to single variables, and every value there to a value of the variable of T, so that
