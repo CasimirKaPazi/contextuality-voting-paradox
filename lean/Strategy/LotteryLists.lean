@@ -25,6 +25,7 @@ utility `v`, reads the lottery `β` of the strategist and answers with a best re
   strikes out one outcome and the strategist chooses from the other two, some lottery is right
   for all injective utilities, the opponent can impose no outcome, and at one pair of orders no
   single strategy is right.
+* `best_is_answer`, `window`, `window_ends`: Section 10b, two opponents who answer each other.
 -/
 
 namespace LotteryLists
@@ -427,5 +428,39 @@ theorem strike_out (u v : Fin 3 → ℝ) (hu : Function.Injective u) (hv : Funct
   | (refine two 1 2 0 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
   | (refine two 0 2 1 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
   | (refine two 3 2 2 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+
+/-! ### Two opponents who answer each other (Section 10b) -/
+
+/-- **Proposition 4 (a).** Two opponents with one utility: a pair of actions that is best for
+them among all pairs is one from which neither gains by changing alone. So two such opponents
+have every answer of one opponent who chooses both actions. -/
+theorem best_is_answer {B₁ B₂ : Type*} (w : B₁ → B₂ → ℝ) (c₁ : B₁) (c₂ : B₂)
+    (h : ∀ d₁ d₂, w d₁ d₂ ≤ w c₁ c₂) : (∀ d₁, w d₁ c₂ ≤ w c₁ c₂) ∧ ∀ d₂, w c₁ d₂ ≤ w c₁ c₂ :=
+  ⟨fun d₁ => h d₁ c₂, fun d₂ => h c₁ d₂⟩
+
+/-- **Proposition 5.** The form with rows `c b a b` and `b c c b` over the answers Ll, Lr, Rl,
+Rr, with the weight `p` on the first row and one utility `u a > u b > u c` for both opponents.
+For weights between the two bounds, Rr is an answer and no other pair is. -/
+theorem window (ua ub uc p : ℝ) (hbc : uc < ub) (hp : p < 1)
+    (lo : ub - uc < p * (ua + ub - 2 * uc)) (hi : p * (ua - uc) < ub - uc) :
+    let Ll := p * uc + (1 - p) * ub
+    let Lr := p * ub + (1 - p) * uc
+    let Rl := p * ua + (1 - p) * uc
+    let Rr := ub
+    (Lr ≤ Rr ∧ Rl ≤ Rr) ∧ ¬ (Rl ≤ Ll ∧ Lr ≤ Ll) ∧ ¬ (Rr ≤ Lr ∧ Ll ≤ Lr) ∧ ¬ (Ll ≤ Rl ∧ Rr ≤ Rl) := by
+  intro Ll Lr Rl Rr
+  simp only [Ll, Lr, Rl, Rr]
+  refine ⟨⟨by nlinarith, by nlinarith⟩, fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · nlinarith [h.1]
+  · nlinarith [h.1]
+  · nlinarith [h.2]
+
+/-- Below the lower bound Ll is an answer, and from the upper bound on Rl is one. -/
+theorem window_ends (ua ub uc p : ℝ) (hbc : uc < ub) (h0 : 0 ≤ p) :
+    (p * (ua + ub - 2 * uc) ≤ ub - uc → p ≤ 1 / 2 →
+      p * ua + (1 - p) * uc ≤ p * uc + (1 - p) * ub ∧ p * ub + (1 - p) * uc ≤ p * uc + (1 - p) * ub) ∧
+    (ub - uc ≤ p * (ua - uc) → ub ≤ ua →
+      p * uc + (1 - p) * ub ≤ p * ua + (1 - p) * uc ∧ ub ≤ p * ua + (1 - p) * uc) := by
+  refine ⟨fun h hp => ⟨by nlinarith, by nlinarith⟩, fun h hab => ⟨by nlinarith, by nlinarith⟩⟩
 
 end LotteryLists

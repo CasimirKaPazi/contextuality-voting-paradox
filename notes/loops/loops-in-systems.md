@@ -216,7 +216,7 @@ The strategist has no strategy that is a best reply to every best reply to it at
 
 In (a) the lottery works by steering. A pure T is answered by c₃ and a pure M by c₁, each to the strategist's cost; the mixture makes the opponent prefer the column in which it can impose y, and there the strategist has nothing to choose. The strategist is correct and receives its worst outcome. In the form of (a), y is a common veto: either player can impose it. Among the four forms of the sample there are some in which only the opponent can.
 
-For the test this gives: against arbitrary opponents the common resting point exists one level up exactly when it exists on the loop (Theorem 9). Against rational opponents the level of lotteries has resting points of its own in some forms, and in most forms examined the diagonal remains. Section 10a gives an exact criterion that separates the two. This is a first answer to open problem 2 of *Walls and Strategy*.
+For the test this gives: against arbitrary opponents the common resting point exists one level up exactly when it exists on the loop (Theorem 9). Against rational opponents the level of lotteries has resting points of its own in some forms, and in most forms examined the diagonal remains. Section 10a gives an exact criterion that separates the two, and Section 10b takes up two opponents who answer each other. This is a first answer to open problem 2 of *Walls and Strategy*.
 
 *Relation to Canning (1992).* Canning works with pure strategies and remarks, where he defines his algorithms, that allowing mixed strategies with rational weights "does not change the results and complicates the analysis without adding any additional insights". In form this is so, and it agrees with the above: his Theorem 3 gives dominant strategies and his Theorem 5 strict Nash strategies, and both criteria read the same for lotteries. Theorem 9 is his Theorem 3 in that reading, since a lottery is dominant only if the strategies in its support are. What the remark leaves out is that the second criterion is met by more games once lotteries count as strategies: the form of Proposition 10 (a) has no strict Nash strategy among the row player's pure strategies and has one among its lotteries. So with rational opponents the class of solvable games grows under randomisation, and with arbitrary opponents it does not. *(The quotation is from Section 2 of the paper; the example was not found there or elsewhere.)*
 
@@ -262,6 +262,62 @@ With all eight ways to choose, the strategist has a dominant strategy at every o
 
 **What this says.** The example of Section 10 steers the opponent to an outcome that either player can impose. That is not needed: what is needed is a column in which the list is constant, and not a column that is constant. Preferences in plain opposition are the hardest case, both in Proposition 2 and in Proposition 3. *(Reading.)* A condition on the form alone, which does not go through the pairs of orders, is not known, as for pure strategies with six or more outcomes.
 
+## 10b. Two opponents who answer each other
+
+*(Proposition 4 is proved here; part (a) is checked in Lean, part (b) is checked against the computation. Proposition 5 is proved and checked in Lean for all utilities, `lean/Strategy/LotteryLists.lean`. Proposition 6 is checked by hand. The counts are computed, `scripts/strategy/several_opponents.py`, for forms with two rows, two opponents with two actions each and three outcomes, at the utilities 9, 3, 1. The numbering continues that of Section 10a.)*
+
+With one opponent an answer to a lottery is a best reply. With two, each of whom chooses an action of its own, an answer has to hold between them as well: call a pair of actions an *answer* to β if neither opponent gains by changing alone, ties included. A lottery is *right* if there is an answer and, at every answer, every row of its support gives the strategist its best outcome. Lotteries of the opponents are left out.
+
+**Proposition 4.** (a) Let the two opponents have the same utility. Every answer of one opponent who chooses both actions is an answer of the two. So a lottery that is right against the two is right against the one. *(Lean, `best_is_answer`.)*
+(b) Let a list of rows be given, and let each opponent compare two pairs of actions by the first row of the list in which the outcomes differ. If this game has an answer, and at every answer every row of the list gives the strategist its best outcome, then the lotteries on the list whose weights fall fast enough are right, whatever the utilities. For one opponent this is the steering list of Theorem 1.
+
+*Proof.* (a) What is best among all pairs is best among those that differ in one action. (b) Let each row weigh more, measured in the least difference of utilities, than all later rows together in the largest. Then each opponent's mean utilities at two pairs of actions compare as the first difference along the list does, and they are equal where there is none. So the answers to the lottery are the answers of the game of lists. ∎
+
+The converse of (a) fails, and so does that of (b), which for one opponent is the second half of Theorem 1.
+
+**Proposition 5 (a lottery that must not be lopsided).** Let the first opponent choose L or R and the second l or r, and let the outcomes be
+
+| | Ll | Lr | Rl | Rr |
+|---|---|---|---|---|
+| T | c | b | a | b |
+| B | b | c | c | b |
+
+Let the strategist have the order a, c, b and both opponents the order a, b, c, with any utility u. Write p for the weight of T. The lottery is right exactly when
+
+(u(b) − u(c)) / (u(a) + u(b) − 2u(c)) < p < (u(b) − u(c)) / (u(a) − u(c)),
+
+which at the utilities 9, 3, 1 is 1/5 < p < 1/4. Neither row is right, and no list is. Against one opponent who chooses both actions T is right, and so is every lottery below the upper bound that gives T some weight. *(Lean, `window` and `window_ends`; the computation gives the same at 9, 3, 1.)*
+
+*Proof.* Rr gives b for certain. Rl gives a with probability p and c otherwise, which is better than b from the upper bound on. Ll gives c with probability p and b otherwise, and the first opponent gains by moving from it to Rl exactly above the lower bound. Lr is worse than Rr. So between the bounds Rr is the only answer, and there both rows give b. At and below the lower bound Ll is an answer, where the strategist prefers T, and both rows are in the support, or B alone. From the upper bound on Rl is an answer, where the strategist prefers T, and B is in the support; at p = 1 the pair Lr is an answer as well, by a tie, and there the strategist prefers B. ∎
+
+What the lottery does here is new. Against B alone the opponents can be stuck at Ll: both would be better off at Rr, and neither gets there alone. That is an answer at which B is wrong. A little of T makes the first opponent leave Ll for the chance of a, and the second then follows to Rr. Too much of T, and the first opponent stays at Rl for that chance. So the lottery removes a failure of the opponents to agree, and it has to be dosed. With one opponent the weights that are right, if there are any, include all sufficiently lopsided ones on some list, and the order of the utilities is enough to find them (Theorem 1). Here they lie between two bounds that move with the utilities: at 9, 8, 1 the bounds are 7/15 and 7/8, so no weight serves both.
+
+**Proposition 6 (opponents with different aims can make it easier).** In the form
+
+| | Ll | Lr | Rl | Rr |
+|---|---|---|---|---|
+| T | a | b | a | c |
+| B | a | a | c | a |
+
+let the strategist have the order a, c, b, the first opponent b, c, a and the second c, a, b. Against the two, T is right. Against either of them choosing both actions no lottery is right.
+
+*Proof.* Under T the first opponent would go to Lr for b, and from there the second moves to Ll. The second would go to Rr for c, and from there the first moves to Lr. The only answer is Ll, with a. One opponent alone answers T with Lr or with Rr, where B gives a. It answers B with Rl, where T gives a, and a lottery with both rows is wrong wherever the rows differ, which they do at every pair but Ll; and Ll, which gives a for certain, is never best for one opponent alone, since Rl or Rr is better for the second and Lr or Rl for the first. ∎
+
+| Over all 5796 forms and all preferences | cases | |
+|---|---|---|
+| one preference for both: a right lottery against one who chooses both | 171,768 of 208,656 | |
+| the same against the two | 164,688 | never where the one has none |
+| a right lottery against the two | 975,504 of 1,251,936 | |
+| of these without a list | 1,248 | a list without a right lottery: none |
+| different preferences: right against the two, against neither alone | 3,024 of 1,043,280 | |
+| a single row to which there is no answer | 29,592 of 417,312 | |
+
+*(Computed.)*
+
+**For the test.** With one rational opponent the condition for a common resting lottery was a list, which depends on the two orders alone. With two the list is still enough and no longer needed. What is missing is an exact condition: at given utilities the question is decided by finitely many linear conditions on the weights, as the script does it, and we have no description that does without the utilities. Two things enter that one opponent does not have: answers that are no best choice of the opponents taken together, which make it harder (Proposition 4 (a)), and opponents who hold each other in check, which make it easier (Proposition 6). The setting is that of a leader who commits to a lottery and followers who play a pure equilibrium of the game that it leaves, taken at its worst for the leader; finding the leader's best lottery there is hard already with two followers (Coniglio, Gatti and Marchesi 2020†). *(The comparison is with the abstract of that paper; "right at every answer" is not its criterion.)*
+
+**What is not covered.** Lotteries of the opponents, which are needed where a row has no answer in the sense used here, and which would ask for utilities of the strategist as well. More than two rows or two opponents. Answers without ties.
+
 ## 11. The reduction in the picture
 
 The first test of *The Line and the Circle* asks what reduction mod 2 is in its Step 5, where a slide is a limit of turns, or whether it is nothing there. It is the wrapping of the line around a circle, and the picture's three standpoints appear along it with exact counterparts.
@@ -295,6 +351,7 @@ Lawvere (1969) gave the diagonal argument in the form of a fixed-point theorem, 
 - Abramsky, S. and Brandenburger, A. (2011). The sheaf-theoretic structure of non-locality and contextuality. *New Journal of Physics* 13, 113036.
 - Abramsky, S. and Zvesper, J. (2015). From Lawvere to Brandenburger–Keisler: interactive forms of diagonalization and self-reference. *Journal of Computer and System Sciences* 81, 799–812. arXiv:1006.0992.
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
+- Coniglio, S., Gatti, N. and Marchesi, A. (2020). Computing a pessimistic Stackelberg equilibrium with multiple followers: the mixed-pure case. *Algorithmica* 82, 1189–1238. †
 - Ghose, P. (2025). The quantum Rashomon effect as a failure of gluing. arXiv:2512.23325.
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145.
 - Maskin, E. (1999). Nash equilibrium and welfare optimality. *Review of Economic Studies* 66, 23–38. †
