@@ -201,6 +201,30 @@ theorem loss_ge [DecidableEq A] {n : ℕ} (hn : 2 ≤ n) {e q : Fin n → A → 
       _ = n := by field_simp
   linarith
 
+/-- The same with `d` contexts missed: if the probabilities that one whole gives to the sets add up
+    to at most n − d, the divergences add up to at least n log (n / (n − d)).
+    (*More than Loops*, Proposition 9.) -/
+theorem loss_ge_missed [DecidableEq A] {n d : ℕ} (hd : d < n) {e q : Fin n → A → ℝ}
+    (he : ∀ i a, 0 ≤ e i a) (h1 : ∀ i, ∑ a, e i a = 1) (hq : ∀ i a, 0 ≤ q i a)
+    (hpos : ∀ i a, 0 < e i a → 0 < q i a) (S : Fin n → Finset A)
+    (hS : ∀ i a, a ∉ S i → e i a = 0) (hmiss : ∑ i, ∑ a ∈ S i, q i a ≤ n - d) :
+    n * Real.log (n / (n - d)) ≤ ∑ i, div (e i) (q i) := by
+  have hn1 : (0 : ℝ) < n - d := by
+    have : (d : ℝ) < n := by exact_mod_cast hd
+    linarith
+  have hn0 : (0 : ℝ) < n := by
+    have : (0 : ℝ) ≤ d := by positivity
+    linarith
+  have hc : (0 : ℝ) < n / (n - d) := div_pos hn0 hn1
+  refine le_trans ?_ (sum_le_sum fun i _ =>
+    div_ge (he i) (h1 i) (hq i) (hpos i) (S i) (hS i) hc)
+  rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_sum]
+  have : (n : ℝ) / (n - d) * ∑ i, ∑ a ∈ S i, q i a ≤ n := by
+    calc (n : ℝ) / (n - d) * ∑ i, ∑ a ∈ S i, q i a ≤ n / (n - d) * (n - d) :=
+          mul_le_mul_of_nonneg_left hmiss hc.le
+      _ = n := by field_simp
+  linarith
+
 theorem div_le {e q : A → ℝ} (he : ∀ a, 0 ≤ e a) (h1 : ∑ a, e a = 1) {c : ℝ} (hc : 0 < c)
     (h : ∀ a, e a ≤ c * q a) : div e q ≤ Real.log c := by
   have : ∀ a ∈ univ, e a * Real.log (e a / q a) ≤ e a * Real.log c := by

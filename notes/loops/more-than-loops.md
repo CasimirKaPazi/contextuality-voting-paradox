@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -145,9 +145,61 @@ So far circle and sphere agree. They part when two voters are taken together. On
 
 In higher dimensions Propositions 2 to 5 hold as they stand, for variables on cells of one dimension less than the contexts.
 
+## 8a. Variables in three or more contexts: several totals, and a fault with a place
+
+*(Propositions 8 to 10 are proved here; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and `lean/Loops/LoopMeasures.lean`. The numbers are computed in `scripts/contextuality/three_contexts.py`, for values mod 2.)*
+
+On a loop and on a surface every variable lies in two contexts. A comparison of two among m alternatives lies in m − 2 triples, so from five alternatives on this is no longer so. Let there be n contexts, and let context v ask that its variables, each taken with a whole number M_ve, add up to a claimed c_v.
+
+**Proposition 8 (several totals).** A *total* is a choice of weights λ_v for the contexts such that every variable cancels: Σ_v λ_v M_ve = 0 for every e.
+(a) What any assignment shows is zero on every total. So claims with Σ_v λ_v c_v ≠ 0 for some total cannot all be satisfied. *(Lean, `totals_vanish`, for values in any commutative ring.)*
+(b) If the values form a field, the converse holds, and the totals are a space of dimension n minus the rank of M. *(Standard linear algebra.)*
+
+For a connected arrangement with every variable in two contexts there is one total, that of Proposition 2. For comparisons and triples there is one for every four alternatives, by Proposition 7, and those that contain a fixed alternative are independent: 1, 4 and 10 for four, five and six alternatives, and (m − 1)(m − 2)(m − 3)/6 in general *(the first three computed)*. For values that are not a field a total may count only up to a multiple, as on a surface with one side (Section 2).
+
+So the monodromy, which became one total on a surface, becomes a whole group of them. Claims that differ by what some assignment shows have the same totals, and two sets of claims are one *class* if they do.
+
+**The fault.** With two contexts per variable all contexts but any one can be satisfied (Proposition 2): one context has to be given up, and it can be any. Both parts fail now. Let d be the least number of contexts that an assignment misses.
+
+| arrangement | variable lies in | contexts | totals | largest d | one wrong claim |
+|---|---|---|---|---|---|
+| four alternatives | 2 triples | 4 | 1 | 1 | could be any of the four |
+| five alternatives | 3 triples | 10 | 4 | 2 | the triple is named |
+| six alternatives | 4 triples | 20 | 10 | 5 | the triple is named |
+| Fano plane, points and lines | 3 lines | 7 | 3 | 1 | the line is named |
+
+*(Computed over all classes of claims mod 2. "Named": the context is the only one that can be given up alone.)*
+
+**Proposition 9 (the loss counts what has to be given up).** Let the values be finite, with the uniform lottery on the allowed values in each context. Then the loss is at least log (n/(n − d)) per context. It is equal to this exactly when some lottery over assignments misses every context with the same chance d/n and shows the uniform lottery in each context where it does not miss.
+
+*Proof.* An assignment agrees with at most n − d contexts, so the probabilities that a whole gives to the allowed values add up to at most n − d over the contexts. The mean of log (1/q) is then at least log (n/(n − d)), with equality only if all are (n − d)/n and the whole is uniform on the allowed values. ∎ *(Lean, `loss_ge_missed`, for the bound. For d = 1 it is the bound of* Numbers on Loops, *Section 1.)*
+
+With two contexts per variable the miss can be put anywhere, and Proposition 3 says that the bound is reached. With three or more it need not be *(computed)*:
+
+| arrangement | d | ways to miss only d | loss | log (n/(n − d)) |
+|---|---|---|---|---|
+| five alternatives | 1 | 1 | 0.256 | 0.152 |
+| five alternatives | 2 | 3 | 0.351 | 0.322 |
+| six alternatives | 1 | 1 | 0.155 | 0.074 |
+| six alternatives | 2 | 1, 1 or 2 | 0.311, 0.277, 0.200 | 0.152 |
+| six alternatives | 5 | 28 | 0.415 | 0.415 |
+| Fano plane | 1 | 1 | 0.365 | 0.222 |
+
+Where the least miss is at one set of contexts only, a whole that always gave up that set would never show those contexts, at an infinite loss. So it has to give up others as well, and more than d on average. The loss is larger the fewer ways there are to miss little. For six alternatives the worst claims, with d = 5, can be missed in 28 ways, evenly, and the bound is reached.
+
+**Proposition 10 (the fault has a place).** Let claims about the triples of m ≥ 5 alternatives come from margins, but for one triple T, whose claim is off by a ≠ 0. Then the totals of the sets of four that contain T fail, by ±a, and no others. T is the intersection of these sets, so the totals name the triple and the amount.
+
+*Proof.* The total of a set of four is the signed sum of the claims on its four triples, and it is zero on claims that come from margins (Proposition 7). So it fails exactly where T is one of the four. There are m − 3 ≥ 2 such sets, and for every alternative outside T one of them leaves it out. ∎ *(Lean, `located`, for the last step.)*
+
+With four alternatives there is one set of four, and the failing total says that one of the four claims is off and not which. With five there are two sets of four through every triple, and they meet in it. On the Fano plane every inconsistent set of claims is one wrong line, and the totals say which: the claims that can be satisfied form the Hamming code of length seven, which corrects one error *(computed; the code is standard)*.
+
+*Reading.* On a loop, and on a surface, a paradox has no place. Every context is locally in order, every one can be blamed, and the blame can be moved. This was the content of "any n − 1 can be satisfied", and it is why the loss counted contexts and nothing else. When a variable is read in three or more contexts, the other contexts testify, and a fault can be found: the views no longer only fail to combine, they say which of them is wrong. So there are two kinds of disagreement. One can be shared out evenly and has a price, log (n/(n − 1)). The other points at a member, and then the best whole costs more than its count, because the member it points at cannot always be the one given up. In voting the first is the majority cycle among three or four alternatives; the second begins with five, where the comparisons are read often enough to check each other. *(Interpretation. The least number of contexts missed is known as the degree of contextuality, de Boutray and others 2022†; that the satisfiable claims form a code is immediate, and one search found no use of its decoding for contextuality.)*
+
+**Turns.** Let every context and every variable be taken j times, so that each copy of a variable lies in one copy of each of its contexts. If all contexts can be satisfied there, then j times every total of the claims is zero: add up the values over the j copies of each variable, and apply Proposition 8 (a). Whether every such condition is also enough, as in Proposition 4, is not examined.
+
 ## 9. What is not covered
 
-- Arrangements in which a variable lies in three or more contexts, as a comparison does with five or more alternatives. Proposition 7 covers sections there; the loss and the turns are not worked out.
+- Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
 - Relations in place of sums. "Transitive", the condition on the three comparisons of a triple, is such a relation, and the majority cycle with "above" in full is one on the loop.
 - The scenario of Arrow's theorem, whose contexts are triples and whose variables are whole profiles of comparisons. The degree reads it as a map of spheres; whether it is an arrangement in the sense of Section 2 is not shown.
 
@@ -156,6 +208,7 @@ In higher dimensions Propositions 2 to 5 hold as they stand, for variables on ce
 How far each was read is said in brackets. † cited from memory, not looked up.
 
 - Arkhipov, A. (2012). Extending and characterizing quantum magic games. arXiv:1209.3819. [Definitions and the statements of the main theorems.]
+- de Boutray, H., Holweck, F., Giorgetti, A., Masson, P.-A. and Saniga, M. (2022). Contextuality degree of quadrics in multi-qubit symplectic polar spaces. *Journal of Physics A* 55, 475301. †
 - Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. arXiv:0811.1067. [Abstract.]
 - Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
 - Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]

@@ -19,6 +19,9 @@
     sphere, give a section through every value at every place.
   * `circulation`: numbers for the triples of a set come from numbers for its pairs
     exactly when they add up to zero around every four.
+  * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
+    any assignment shows is zero on every total; with five or more alternatives a
+    triple is the intersection of the sets of four that contain it.
 -/
 module
 
@@ -138,5 +141,32 @@ theorem circulation {X : Type*} [Nonempty X] (c : X → X → X → A)
   · intro h
     obtain ⟨o⟩ := ‹Nonempty X›
     exact ⟨fun a b => c o a b, fun a b => h2 o a b, fun a b d => (h o a b d).symm⟩
+
+/-! ### Variables in three or more contexts (Section 8a) -/
+
+/-- **Proposition 8**, the direction that needs no field: a total, that is, weights `l` on the
+contexts with `∑ v, l v * M v e = 0` for every variable `e`, gives zero on the sums that any
+assignment shows. So a claim on which some total is not zero cannot be satisfied. -/
+theorem totals_vanish {N E R : Type*} [Fintype N] [Fintype E] [CommRing R]
+    (M : N → E → R) (l : N → R) (hl : ∀ e, ∑ v, l v * M v e = 0) (x : E → R) :
+    ∑ v, l v * ∑ e, M v e * x e = 0 := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [← mul_assoc, ← Finset.sum_mul, hl, zero_mul, Finset.sum_const_zero]
+
+/-- **Proposition 10**, the counting step: with five or more alternatives, every alternative outside
+a triple is left out by some set of four that contains the triple. So the triple is the
+intersection of the sets of four that contain it. -/
+theorem located {m : ℕ} (hm : 5 ≤ m) {T : Finset (Fin m)} (hT : T.card = 3) {x : Fin m}
+    (hx : x ∉ T) : ∃ y, y ∉ T ∧ y ≠ x := by
+  by_contra h
+  push Not at h
+  have hsub : (Finset.univ : Finset (Fin m)) ⊆ insert x T := fun y _ => by
+    by_cases hy : y ∈ T
+    · exact Finset.mem_insert_of_mem hy
+    · rw [h y hy]; exact Finset.mem_insert_self _ _
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_univ, Fintype.card_fin, Finset.card_insert_of_notMem hx, hT] at hc
+  omega
 
 end MoreThanLoops
