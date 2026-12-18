@@ -14,7 +14,11 @@ direction of voters, that the lottery of a union of two disjoint electorates lie
    meet in one point exactly when the weights of the pairs come from one weight for each voter (Ceva).
 4. Maximal lotteries: an electorate at which the lottery of the union is not between those of two parts,
    and the majority cycle, whose lotteries on the pairs come from no lottery over rankings.
-Run: python3 two_directions_lotteries.py   (numpy, scipy; a few seconds)
+5. Three voters and three alternatives: the rule that draws with equal chances among the first
+   alternatives named satisfies both conditions and is not a drawn voter; with four voters it is not
+   between. A linear programme over all rules for three voters whose pairs have equal weights gives
+   the range of the chance of an alternative that two of the three put first.
+Run: python3 two_directions_lotteries.py   (numpy, scipy; about two minutes)
 """
 import itertools
 import numpy as np
@@ -170,3 +174,80 @@ cyc = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]
 pairs = [maximal(cyc, B)[0] for B in AG[:3]]
 total = pairs[0][0] + pairs[2][1] + pairs[1][2]
 print(f"   the majority cycle: chances of a over b, b over c, c over a add up to {total:.0f}; a lottery over rankings gives at most 2")
+
+
+# 5. three alternatives: a fair draw among the first alternatives named
+def named(N, P, B):
+    tops = {top(P[i], B) for i in N}
+    out = np.zeros(3)
+    for x in tops:
+        out[x] = 1 / len(tops)
+    return out
+
+
+def named_ok(n):
+    for P in itertools.product(ORD, repeat=n):
+        for N in [N for k in range(2, n + 1) for N in itertools.combinations(range(n), k)]:
+            for k in range(1, len(N)):
+                for N1 in itertools.combinations(N, k):
+                    N2 = tuple(i for i in N if i not in N1)
+                    for B in AG:
+                        if not between(named(N, P, B), named(N1, P, B), named(N2, P, B)):
+                            return False
+            full = named(N, P, ALT)
+            for B in AG[:3]:                       # a chance does not rise when the agenda grows
+                if any(full[x] > named(N, P, B)[x] + 1e-12 for x in B):
+                    return False
+    return True
+
+
+P = [(0, 1, 2), (0, 1, 2), (1, 0, 2)]
+print(f"5. a fair draw among the first alternatives named: both conditions for three voters: {named_ok(3)}; "
+      f"two voters for a and one for b give {named(range(3), P, ALT)[:2]}; between for four voters: {named_ok(4)}")
+
+profs3 = list(itertools.product(ORD, repeat=3))
+idx = {}
+rows, rhs = [], []
+
+
+def var(k):
+    return idx.setdefault(k, len(idx))
+
+
+def ch3(pi, B, x):
+    return {var(("r", pi, o)): 1.0 for o, r in enumerate(ORD) if top(r, B) == x}
+
+
+seen = {}
+for pi, P in enumerate(profs3):
+    rows.append({var(("r", pi, o)): 1.0 for o in range(6)}); rhs.append(1)
+    for bi, B in enumerate(AG):
+        tops = [top(r, B) for r in P]
+        if len(B) == 2:
+            key = (bi, tuple(tops))
+            if key in seen:
+                d = ch3(pi, B, B[0])
+                for k, v in ch3(seen[key], B, B[0]).items():
+                    d[k] = d.get(k, 0) - v
+                rows.append(d); rhs.append(0)
+            else:
+                seen[key] = pi
+        for k in range(3):
+            l, m = [i for i in range(3) if i != k]
+            q = np.zeros(3); q[tops[l]] += 0.5; q[tops[m]] += 0.5
+            ek = np.zeros(3); ek[tops[k]] = 1
+            t = var(("t", pi, bi, k))
+            for x in B:
+                d = ch3(pi, B, x); d[t] = d.get(t, 0) - (ek[x] - q[x])
+                rows.append(d); rhs.append(q[x])
+M = np.zeros((len(rows), len(idx)))
+for i, d in enumerate(rows):
+    for k, v in d.items():
+        M[i, k] = v
+pi = profs3.index(((0, 1, 2), (0, 1, 2), (1, 0, 2)))
+c = np.zeros(len(idx))
+for k, v in ch3(pi, ALT, 0).items():
+    c[k] = v
+lo = linprog(c, A_eq=M, b_eq=np.array(rhs), bounds=(0, 1), method="highs").fun
+hi = -linprog(-c, A_eq=M, b_eq=np.array(rhs), bounds=(0, 1), method="highs").fun
+print(f"   all rules for three voters whose pairs have equal weights: the chance of the alternative of two voters lies between {lo:.4f} and {hi:.4f}")
