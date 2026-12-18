@@ -1,6 +1,6 @@
 # Electorates and Agendas: Two Directions of Gluing
 
-*Working note. It takes up the question how consistency over electorates relates to independence of irrelevant alternatives (roadmap, K4), of which* Contextuality and Symmetry *(Section 5) gave a reading and no theorem. Both conditions are stated for one object, a rule defined on every electorate and every agenda, where they are the same kind of condition in two directions. Each has a full form and a weak form, the weak one asking for agreement only where the smallest parts are unanimous. Theorem 1 says which rules satisfy both in full: the rules that follow the first present voter of one fixed order of the voters. Arrow's theorem and the theorem of Young and Levenglick are then the two mixed cases, one direction in full and the other weakly. Theorem 1 and Propositions 2 to 5 are proved here, with Arrow's theorem cited; all are checked by a search over all rules on small cases (`scripts/contextuality/two_directions.py`), and the steps that are not Arrow's theorem are checked in Lean (`lean/Consistency/TwoDirections.lean`). Section 5 is interpretation. No claim is made that the statements are new; what was found in the literature is said in Section 7.*
+*Working note. It takes up the question how consistency over electorates relates to independence of irrelevant alternatives (roadmap, K4), of which* Contextuality and Symmetry *(Section 5) gave a reading and no theorem. Both conditions are stated for one object, a rule defined on every electorate and every agenda, where they are the same kind of condition in two directions. Each has a full form and a weak form, the weak one asking for agreement only where the smallest parts are unanimous. Theorem 1 says which rules satisfy both in full: the rules that follow the first present voter of one fixed order of the voters. Arrow's theorem and the theorem of Young and Levenglick are then the two mixed cases, one direction in full and the other weakly. Theorem 1 and Propositions 2 to 5 are proved here, with Arrow's theorem cited; all are checked by a search over all rules on small cases (`scripts/contextuality/two_directions.py`), and the steps that are not Arrow's theorem are checked in Lean (`lean/Consistency/TwoDirections.lean`). Section 4a takes rules that give lotteries: for two voters both conditions in full leave a weight, and across electorates the weights follow Luce's rule, so that the random ballot is the only rule there that treats voters alike. Section 5 is interpretation. No claim is made that the statements are new; what was found in the literature is said in Section 7.*
 
 ## 1. The frame
 
@@ -79,6 +79,50 @@ Together, for faithful rules, at least three alternatives and enough voters:
 - **Single winners.** Not assumed anywhere.
 - **The weak condition on agendas with majorities built in.** If the Condorcet principle is taken as a condition by itself, with majorities and not the rule's own verdicts on pairs, the rules of Proposition 4 (a) and (b) do not satisfy it, and with consistency there is no anonymous rule once the electorate is large enough, eight voters for three alternatives (Brandt, Dong and Peters 2024; `lean/Consistency/ConsistencyCertificates.lean` for single winners). That is the theorem of Young and Levenglick as it is usually stated.
 
+## 4a. Rules that give lotteries
+
+*(Proved here; the weights across electorates are checked in Lean, `lean/Consistency/TwoDirectionsLotteries.lean`; computed in `scripts/contextuality/two_directions_lotteries.py`. For the corner of Arrow's theorem with lotteries there is a known theorem (Pattanaik and Peleg 1986), of which only the abstract was read; what is proved here does not rest on it.)*
+
+Let a rule now give every profile on every (N, B) one lottery on B. It is faithful if a single voter's first alternative is certain. Each direction again has a full form.
+
+- **Voters, in full** (*between*): if N is the union of disjoint N₁ and N₂, the lottery at N lies on the segment between the lotteries at N₁ and at N₂.
+- **Agendas, in full** (*one lottery over rankings*): for every profile P on (N, A) there is a lottery over the rankings of A such that, for every agenda B, the chance of x at P|B is the chance that x is first in B.
+
+The weak forms are as before, with "certain" for "the only winner", and each full form implies its weak one. For rules without chance the second is the choice axiom, since a choice function comes from one ranking exactly when it satisfies that axiom (Step 1 of Theorem 1). The first says for them that the winner of a union is the winner of one of its parts, which is more than consistency asks of single winners and holds for the rules of Theorem 1. The second is the condition under which choice with chances can be explained by one random ranking (Block and Marschak 1960 †). In the terms of this repository it asks for a whole behind the views of the agendas.
+
+**Proposition 6 (two voters).** Let A have at least three alternatives. A faithful rule with both conditions in full has, for every two voters i and j, a number λ such that at every profile on every agenda the lottery of the two is: the first alternative of i with chance λ, that of j with chance 1 − λ. Every λ occurs.
+
+*Proof.* On a pair {x, y} let λ_xy be the chance of x when i is for x and j for y. Take the profile in which i has x over y over z and j has y over z over x. On the triple the lottery lies between x and y, so z is never chosen. Both have y over z, so y is certain on {y, z}, and the random ranking has y over z. Then x is first in the triple exactly when it is over y, with chance λ_xy. That x is over z has the chance λ_xz and follows from x being first. So λ_xz ≥ λ_xy, and with y and z exchanged the two are equal: the chance does not depend on the alternative of j. Seen from j, it does not depend on the alternative of i. So λ_xy is one number λ. On an agenda B with first alternatives s of i and t of j, the lottery is λ′ s + (1 − λ′) t. That s is first in B has at most the chance that s is over t, so λ′ ≤ λ, and likewise 1 − λ′ ≤ 1 − λ. Conversely, drawing i with chance λ satisfies both conditions. ∎ *(By a linear programme over all such rules for three alternatives: the chance is the same in all 78 cases with different first alternatives, and can be any number. Script, Part 1.)*
+
+So for two voters both conditions in full leave exactly the choice of a weight. Without chance the weight is 0 or 1, the two orders of Theorem 1.
+
+**Proposition 7 (weights across electorates).** Let A have at least three alternatives, and let the rule at every electorate N draw a voter with chances w_N and take that voter's first alternative. The condition on agendas then holds in full, by the drawn voter's ranking. The condition on voters holds in full exactly when the chances inside a part are in proportion to those in the whole:
+
+  w_N(i) = w_N(N₁) · w_{N₁}(i) for i in N₁ ⊆ N.
+
+If every voter has a positive chance at the largest electorate, this says that there is a weight ω_i for every voter and w_N(i) = ω_i / ω(N).
+
+*Proof.* Let N be the union of N₁ and N₂, and take a profile in which i in N₁ puts x first, the others of N₁ put y first and N₂ puts z first. The lottery at N₂ is z, so "between" makes the lottery at N the mixture of z and the lottery at N₁ with the chances w_N(N₂) and w_N(N₁), and the chance of x gives the equation. Conversely the equation makes the lottery at N that mixture at every profile. For the last statement take N = V. ∎ *(Lean: `luce`, `luce_between`. Script, Part 2.)*
+
+This is Luce's rule (1959 †), on the side of the voters: the chance of being drawn from a group is in proportion to a fixed weight. Where some weights vanish, the voters fall into classes one after the other, each with weights of its own, and the first class with a voter present decides among its members. If every class is a single voter, this is the order of Theorem 1. If all voters are to count alike, the weights are equal:
+
+**Corollary.** Among the rules of Proposition 7 the only anonymous one is the random ballot.
+
+**Three voters, and a theorem of geometry.** For three voters with three different first alternatives the proportion follows without assuming a drawn voter. By "between" the lottery lies on three lines, each from one voter's first alternative to the lottery of the other two, which Proposition 6 gives. Three such lines in a triangle meet in one point exactly when the product of the three ratios is 1 (Ceva), which says that the weights of the pairs come from one weight for each voter, and they meet in the lottery with these weights. *(Lean, `ceva`, for the direction used; script, Part 3: pairs with the chances 1/2, 1/2 and 4/5 allow no lottery for the three.)*
+
+**What is not proved.** That both conditions in full force a drawn voter at every electorate of three or more voters and every profile. For profiles with only two different first alternatives "between" gives no equation, and the condition on agendas has to do the work, as in the theorem of Pattanaik and Peleg, whose abstract calls its description of the rules "almost complete".
+
+**Maximal lotteries** satisfy neither condition in full. Three voters with the rankings cab, bca, bca elect b, two with abc elect a, and together they have a majority cycle and the lottery 3/5, 1/5, 1/5, which is not between a and b. On the pairs of a majority cycle each winner is certain, and the three chances add up to 3, where one lottery over rankings allows 2. *(Script, Part 4.)* They satisfy both weak forms, and in the direction of voters the form "if two electorates have the same lottery, so has their union" (Brandl, Brandt and Seedig 2016 †). That form puts almost nothing on the weights of Proposition 7, since two parts seldom have the same lottery.
+
+So with lotteries the table of Section 3 has an upper left corner in which voters can count alike, and it contains one rule.
+
+| | voters in full (between) | voters weakly |
+|---|---|---|
+| **agendas in full** (one lottery over rankings) | a voter drawn by fixed weights; alike only in the random ballot (Propositions 6 and 7, with the gap named) | a voter drawn by weights for every electorate (Pattanaik and Peleg, almost) |
+| **agendas weakly** | among others maximal lotteries, with the weaker form for voters | |
+
+*Reading.* Without chance both directions in full leave an order of the voters. With chance they leave a weight for every voter, and the order is the case in which each weight is beyond comparison with the next. The condition that ties the electorates together is then the same as the one that ties the agendas together in Luce's theory of choice: what is chosen from a part is chosen in proportion to its chance in the whole. The random ballot is in this corner what the average over the orders was said to be in Section 5, now as a statement about lottery rules and not about joint draws. *(Interpretation.)*
+
 ## 5. Reading
 
 *Interpretation.*
@@ -92,7 +136,7 @@ Together, for faithful rules, at least three alternatives and enough voters:
 ## 6. What is not shown
 
 - **The rules of the lower left corner.** With the full condition on voters and the weak one on agendas, which rules there are besides the two families of Proposition 4, and whether for large electorates every rule names voters or alternatives in one of these two ways, is not settled. The search finds many rules for two and three voters, and anonymous rules up to nine voters.
-- **Lotteries.** The frame is for sets of winners. Maximal lotteries are consistent over electorates and over clones as lotteries; which condition in the direction of agendas they satisfy in this frame, and whether the choice axiom has a form for lotteries that they meet, is not examined.
+- **Lotteries.** Section 4a gives both conditions a full form for lotteries and finds the rules for two voters and, among rules that draw a voter, for all electorates. That both conditions force a drawn voter at larger electorates is not proved here. Maximal lotteries meet neither full form; which rules meet the weak form on agendas with "between" on voters is not examined.
 - **Clones.** Consistency with respect to clones is another condition in the direction of agendas. Its relation to the choice axiom is not treated.
 - **Rules without faithfulness.** Not classified (Section 4); for social orderings this is the ground of Wilson's theorem (1972).
 - **Voters with indifferences**, and infinitely many voters.
@@ -111,9 +155,13 @@ Entries marked † are cited from memory or through another source and were not 
 
 - Arrow, K. J. (1959). Rational choice functions and orderings. *Economica* 26, 121–127. †
 - Arrow, K. J. (1963). *Social Choice and Individual Values*, 2nd ed. †
+- Block, H. D. and Marschak, J. (1960). Random orderings and stochastic theories of responses. In *Contributions to Probability and Statistics*, Stanford University Press, 97–132. †
+- Brandl, F., Brandt, F. and Seedig, H. G. (2016). Consistent probabilistic social choice. *Econometrica* 84, 1839–1880. †
 - Brandt, F., Dong, C. and Peters, D. (2024). Condorcet-consistent choice among three candidates. arXiv:2411.19857. (Theorem 4: no anonymous and neutral Condorcet-consistent rule satisfies reinforcement from five voters; rules may return sets.) Cited as in *Consistency as an Extension Problem*.
 - Holliday, W. H. and Pacuit, E. (2021). Axioms for defeat in democratic elections. *Journal of Theoretical Politics* 33, 475–524. †
+- Luce, R. D. (1959). *Individual Choice Behavior*. Wiley. †
 - May, K. O. (1952). A set of independent necessary and sufficient conditions for simple majority decision. *Econometrica* 20, 680–684. †
+- Pattanaik, P. K. and Peleg, B. (1986). Distribution of power under stochastic social choice rules. *Econometrica* 54, 909–921. (Abstract only.)
 - Smith, J. H. (1973). Aggregation of preferences with variable electorate. *Econometrica* 41, 1027–1041. †
 - Wilson, R. (1972). Social choice theory without the Pareto principle. *Journal of Economic Theory* 5, 478–486. †
 - Young, H. P. (1975). Social choice scoring functions. *SIAM Journal on Applied Mathematics* 28, 824–838. †
