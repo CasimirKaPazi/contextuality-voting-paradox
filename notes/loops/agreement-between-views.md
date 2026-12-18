@@ -1,6 +1,6 @@
 # Agreement between Views: A First Frame
 
-*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 2a, which states the law for every level, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
+*Working note. It writes down one frame for a general theory of agreement: how limited views of something combine into a whole, and what happens when they do not. The notes of this repository show in several places that an obstruction in social choice, a logical paradox, contextuality and a diagonal argument have the same form. This note proposes what they are cases of, so that passing from one to another can become a statement and need not be argued again each time. Except in Section 2a, which states the law for every level, and Section 2b, which puts three standard facts about constraints side by side, nothing new is proved here, and every result is cited from the note where it is proved; the frame, the reading of Lawvere's theorem as a law in Section 2, the models of Section 3, the three words of Section 4 and the count in Section 7 are proposals, and each is marked. Literature was read as abstracts or extracts in December 2026, and how far is said in the references. The note is itself one view of its subject, and Section 2 says what follows from that. It continues* The Line and the Circle *and the tests named there.*
 
 ## 1. The situation
 
@@ -82,6 +82,42 @@ So the hole is cheap and has a condition. One undefined point pays for a complet
 *Proof.* (a) Take the whole numbers from 0 on, and let a return "true" on a′ exactly when a′ ≤ a. Moving every program up by one changes no value. Every program is true on itself, and 0 is false on all the others, which are the copy. (b) A copy of a finite system inside itself is the whole system, so the describing program is in it. (c) Take one program that is always true, one that is always false, and one that returns the opposite of these on them. Send every program to the one with its value on itself. ∎
 
 The law is not broken in (a): the describing program is outside the copy. But the outside need not lie on another level. It can be one place further along in the same system, and then a system describes something of exactly its own form, as a staircase has the same staircase above its first step. *(Reading.)* So "no view describes itself" is true of this very view and not of its form, unless the view is finite. This is the exact sense in which a theory of views can hold for its own description: the description is one more view, of the same form, and outside the one described.
+
+## 2b. Constraints: what is defined, what is left open, and where it breaks
+
+*(The three propositions are standard and elementary; they are checked in Lean, `lean/Loops/Constraints.lean`, and their sources are named. Putting them together as a reading of "every definition limits" is a proposal, and the readings are marked.)*
+
+Section 2 ends with the remark that every definition limits. This section takes it as a statement: to be defined is to be constrained, a set of axioms is a set of constraints, and what a system leaves undefined can be read off from them. Two things have to be kept apart on the way: what is left open, and what cannot be had at all.
+
+**The object.** There are variables, each with a set of values, and *assignments*, which give a value to every variable. A *constraint* is anything that an assignment satisfies or does not. A context of Section 5 is one: it allows some joint values of its variables. An axiom is one: it allows some truth values of the sentences it speaks of. So a theory is a scenario whose variables are sentences, a model of the theory is a section, and the theory is consistent exactly when it has a section. *(This reading is standard for paradoxes, which Abramsky and co-authors (2015) treat as scenarios; for theories in general it is the usual pair of models and theories.)*
+
+**Proposition 5 (constraints and what they leave).** For a set C of constraints let Mod(C) be the assignments that satisfy all of them, and for a set S of assignments let Th(S) be the constraints that all of them satisfy. Then S ⊆ Mod(C) exactly when C ⊆ Th(S). So more constraints leave fewer assignments and the other way round, and without constraints every assignment is left. *(Lean: `galois`, `models_anti`, `models_none`. Such a pair is a polarity in the sense of Birkhoff 1940†; for theories and models, Lawvere 1969b†.)*
+
+This is the sense in which a set of axioms is an object like any other in the frame: it is a point of an ordered set, and the order is the reverse of the order of what it leaves. One level up it can be the value of a variable, "which constraints hold", and Section 2a applies to that level as to every other.
+
+**Proposition 6 (the value of a variable).** Let the value of a variable x under C be the set of values that x takes on Mod(C).
+(a) More constraints leave fewer values. With no constraint it is the set of all values of x.
+(b) It is empty for one variable exactly when it is empty for every variable, namely when no assignment is left.
+
+*(Lean: `value_anti`, `value_none`, `value_empty_iff`.)* For a sentence there are four cases:
+
+| Value under C | Reading | In the law of Section 2 |
+|---|---|---|
+| {true} or {false} | defined | |
+| {true, false} | left open: the constraints do not decide it | an outside: the answer is not in the system |
+| empty | impossible: the constraints cannot all hold | a hole would be needed |
+
+A sentence that is true when it is in {true} is the supervaluation of van Fraassen (1966†). The four sets are the four values of Belnap (1977†) and Dunn (1976†), "told true", "told false", "told neither" and "told both", read from the other side: a value has been told when the other one is excluded. The correspondence reverses the order, takes "all values possible" to "told nothing" and "none possible" to "told both", and is its own inverse. *(Lean: `told_invol`, `told_anti`, `told_univ`, `told_empty`, `told_single`.)*
+
+So "undefined" has two meanings that the order keeps at opposite ends. Left open is the largest set, and impossible the least. And (b) says that they differ in kind: being left open belongs to one variable, while being impossible belongs to the whole set of constraints and to no variable in particular.
+
+**Where it breaks.** By (b) a system does not break at a sentence. It breaks at a set of constraints that leaves nothing, and the place is found by taking parts: every smaller set of constraints has its own values, and the break is at the sets that leave nothing while each of their parts leaves something. For the scenarios of this repository these are the loops without a section. On such a loop the two meanings meet. Each context alone allows every value of its variables; if the steps are one-to-one, as for the Liar and the majority cycle, the sets of all values even agree all round the loop (*Loops of Relations*, Proposition 1 (b); *Where the Fixed Point Goes*, Section 5a, Proposition 1). So seen from each part the sentence is left open, with "any value" as its value, and seen from the whole nothing is left. This is local consistency with global inconsistency (Abramsky and co-authors 2015), and it is what the word "undefined" names for a paradox: open in every part, impossible in the whole. *(Reading.)*
+
+**Proposition 7 (forwards and backwards).** Let R be a relation from X to Y. Forwards it sends a set S of values of X to the set R[S] of values it allows for some member. Backwards it sends a set P of values of Y to the set R⁻[P] of values of X from which it allows only members of P. Then R[S] ⊆ P exactly when S ⊆ R⁻[P]. Forwards the empty set is always kept, and the set of all values exactly when R reaches every value. Backwards the set of all values is always kept, and the empty set exactly when R allows something for every value. *(Lean: `image_subset_iff`, `must_univ`, `must_empty_iff`, and for the forward half `image_empty`, `rel_whole_iff` in `Loops/Cone.lean`. The pair is that of the strongest postcondition and the weakest precondition of a program; for functions it is image and preimage.)*
+
+What is possible travels forwards, and what is required travels backwards. So each end of the scale is the point that all passages keep, in one of the two directions: "nothing is possible" forwards (*Where the Fixed Point Goes*, Section 5c, Proposition 8), and "nothing is required" backwards. The second is the exact form of the thought that what is constrained by nothing includes everything. It includes everything of a given set of values, and the set of values is itself a constraint, laid down before any other. A point that needs not even that is "undefined" in the sense of Section 5a there, made from no value. *(Reading.)*
+
+**Naming the open.** That a sentence is left open under C is a statement about C, so it is a constraint one level up. Adding it to the system is the step of Section 2a, Proposition 3 (b): a view that reports where it is undefined has only the outside left. In the present terms, "nothing constrains this" cannot be among the constraints it speaks of. *(Reading.)*
 
 ## 3. One view and its outside: the model
 
@@ -324,6 +360,8 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Barwise, J. and Etchemendy, J. (1987). *The Liar: An Essay on Truth and Circularity*. Oxford University Press. [Publisher's synopsis and two secondary accounts.]
 - Araújo, M., Quintino, M. T., Budroni, C., Terra Cunha, M. and Cabello, A. (2013). All noncontextuality inequalities for the n-cycle scenario. *Physical Review A* 88, 022118. arXiv:1206.3212. [Abstract and the statement of Theorem 3.]
 - Baudot, P. and Bennequin, D. (2015). The homological nature of entropy. *Entropy* 17, 3253–3318. [Abstract; and the abstracts of Vigneaux's papers on it.]
+- Belnap, N. D. (1977). A useful four-valued logic. In *Modern Uses of Multiple-Valued Logic*, ed. J. M. Dunn and G. Epstein, Reidel, 5–37. †
+- Birkhoff, G. (1940). *Lattice Theory*. American Mathematical Society. [For polarities.] †
 - Breuer, T. (1995). The impossibility of accurate state self-measurements. *Philosophy of Science* 62, 197–214. [Abstract.]
 - Brukner, Č. (2018). A no-go theorem for observer-independent facts. *Entropy* 20, 350. arXiv:1804.00749. [Abstract and introduction.]
 - Brukner, Č. and Zeilinger, A. (1999). Operationally invariant information in quantum measurements. *Physical Review Letters* 83, 3354–3357. arXiv:quant-ph/0005084. And Brukner, Č. and Zeilinger, A. (2009). Information invariance and quantum probabilities. *Foundations of Physics* 39, 677–689. arXiv:0905.0653. [Abstracts and extracts; journal details of the second †.]
@@ -332,7 +370,9 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Dalla Chiara, M. L. (1977). Logical self-reference, set theoretical paradoxes and the measurement problem. *Journal of Philosophical Logic* 6, 331–347. [Title, through Breuer.]
 - Dieks, D. (2022). Perspectival quantum realism. arXiv:2211.05674. [Extract.]
 - Dummett, M. (1963). The philosophical significance of Gödel's theorem. *Ratio* 5, 140–155. [Through later accounts of indefinite extensibility.]
+- Dunn, J. M. (1976). Intuitive semantics for first-degree entailments and 'coupled trees'. *Philosophical Studies* 29, 149–168. †
 - Fine, K. (2005). Tense and reality. In *Modality and Tense: Philosophical Papers*, Oxford University Press, 261–320. [Through accounts by Lipman and others.]
+- van Fraassen, B. C. (1966). Singular terms, truth-value gaps, and free logic. *Journal of Philosophy* 63, 481–495. †
 - Giacomini, F., Castro-Ruiz, E. and Brukner, Č. (2019). Quantum mechanics and the covariance of physical laws in quantum reference frames. *Nature Communications* 10, 494. [Through Vanrietvelde and others and Yang; title †.]
 - Gour, G., Marvian, I. and Spekkens, R. W. (2009). Measuring the quality of a quantum reference frame: the relative entropy of frameness. *Physical Review A* 80, 012307. arXiv:0901.0943. [Abstract and extracts.]
 - Grudka, A., Horodecki, K., Horodecki, M., Horodecki, P., Horodecki, R., Joshi, P., Kłobus, W. and Wójcik, A. (2014). Quantifying contextuality. *Physical Review Letters* 112, 120401. arXiv:1209.3745. [Main text and Appendix B; the appendices on additivity and monotonicity in extracts.]
@@ -345,6 +385,7 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Kleinmann, M., Gühne, O., Portillo, J. R., Larsson, J.-Å. and Cabello, A. (2011). Memory cost of quantum contextuality. *New Journal of Physics* 13, 113011. [Abstract and conclusions.]
 - Kripke, S. (1975). Outline of a theory of truth. *Journal of Philosophy* 72, 690–716. [Through the same encyclopedia entry.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
+- Lawvere, F. W. (1969b). Adjointness in foundations. *Dialectica* 23, 281–296. †
 - Mukunda, N. and Simon, R. (1993). Quantum kinematic approach to the geometric phase. *Annals of Physics* 228, 205–268. [Through later papers by Mukunda and co-authors; details †.]
 - Murzi, J. and Rossi, L. (2020). Generalized revenge. *Australasian Journal of Philosophy* 98, 153–177. *(Found in a search, not read; † for the citation.)*
 - Müller, M. P. (2020). Law without law: from observer states to physics via algorithmic information theory. *Quantum* 4, 301. arXiv:1712.01826. [Abstract.]
