@@ -20,6 +20,13 @@
     the order of information leaves "undefined" in place or is constant.
     `flat_fixed`: in the second case the constant is the only point left in
     place.
+  * `rel_natural`, `sub_natural`: Proposition 8 (Section 5c). A set of values that
+    every total relation carries along is empty; a weight that every channel
+    which may fail leaves in place is zero. `rel_whole_iff`, `rel_two`:
+    Proposition 9, the set of all values and the relations that reach every
+    value. `channel_uniform_iff`: Proposition 10, the channels that carry the
+    uniform lottery along. `fail_zero`: a channel that fails with a fixed chance
+    leaves only the zero weight in place.
   * `fill`, `fill_perm`: an answer given with some probability, completed by the
     uniform lottery; this commutes with renamings. `fill_not_natural`: it does
     not commute with functions in general.
@@ -199,5 +206,85 @@ theorem fill_not_natural : ∃ (f : Bool → Bool) (μ : Bool → ℝ),
   refine ⟨fun _ => true, fun _ => 0, fun h => ?_⟩
   have := congrFun h false
   simp [fill, push] at this
+
+/-! ### Passages that are relations or channels (Section 5c) -/
+
+/-- The image of a set of values under a relation. -/
+def image {X Y : Type*} (R : X → Y → Prop) (S : Set X) : Set Y := {y | ∃ x ∈ S, R x y}
+
+/-- The empty set is carried along by every relation. -/
+theorem image_empty {X Y : Type*} (R : X → Y → Prop) : image R ∅ = ∅ := by
+  ext y; simp [image]
+
+/-- **Proposition 8**, for relations: a choice of a set of values in every set that every total
+relation carries along is the empty set everywhere. The relation used starts from no values. -/
+theorem rel_natural {p : ∀ Y : Type, Set Y}
+    (h : ∀ (X Y : Type) (R : X → Y → Prop), (∀ x, ∃ y, R x y) → image R (p X) = p Y)
+    (Y : Type) : p Y = ∅ := by
+  rw [← h Empty Y (fun x _ => x.elim) (fun x => x.elim)]
+  ext y; simp [image]
+
+/-- **Proposition 9**: the set of all values is carried along exactly by the relations that reach
+every value. -/
+theorem rel_whole_iff {X Y : Type*} (R : X → Y → Prop) :
+    image R Set.univ = Set.univ ↔ ∀ y, ∃ x, R x y := by
+  simp [image, Set.eq_univ_iff_forall]
+
+/-- **Proposition 9**: a set that every total relation onto the values leaves in place is empty or
+the whole. -/
+theorem rel_two {S : Set Y} (h : ∀ R : Y → Y → Prop, (∀ x, ∃ y, R x y) → (∀ y, ∃ x, R x y) →
+    image R S = S) : S = ∅ ∨ S = Set.univ := by
+  rcases S.eq_empty_or_nonempty with h0 | ⟨a, ha⟩
+  · exact Or.inl h0
+  · right
+    rw [← h (fun _ _ => True) (fun x => ⟨x, trivial⟩) (fun y => ⟨y, trivial⟩)]
+    ext y; simp only [image, Set.mem_ofPred_eq, and_true, Set.mem_univ, iff_true]
+    exact ⟨a, ha⟩
+
+/-- A weight on `X` sent through a channel `K`. -/
+def through {X Y : Type*} [Fintype X] (K : X → Y → ℝ) (μ : X → ℝ) (y : Y) : ℝ := ∑ x, μ x * K x y
+
+/-- **Proposition 8**, for channels that may fail: a weight that every such channel leaves in
+place is zero. -/
+theorem sub_natural [Fintype Y] {μ : Y → ℝ}
+    (h : ∀ K : Y → Y → ℝ, (∀ x y, 0 ≤ K x y) → (∀ x, ∑ y, K x y ≤ 1) → through K μ = μ) : μ = 0 := by
+  rw [← h (fun _ _ => 0) (fun _ _ => le_rfl) (fun _ => by simp)]
+  ext y; simp [through]
+
+/-- **Proposition 10**: a channel carries the uniform lottery to the uniform lottery exactly when
+every value is reached with the same total chance. -/
+theorem channel_uniform_iff {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y]
+    (K : X → Y → ℝ) :
+    through K (fun _ => 1 / (Fintype.card X : ℝ)) = (fun _ => 1 / (Fintype.card Y : ℝ)) ↔
+      ∀ y, ∑ x, K x y = (Fintype.card X : ℝ) / Fintype.card Y := by
+  have hX : (0 : ℝ) < Fintype.card X := by exact_mod_cast Fintype.card_pos
+  have hY : (0 : ℝ) < Fintype.card Y := by exact_mod_cast Fintype.card_pos
+  constructor
+  · intro h y
+    have := congrFun h y
+    simp only [through, ← Finset.mul_sum] at this
+    field_simp at this ⊢
+    linarith
+  · intro h
+    funext y
+    simp only [through, ← Finset.mul_sum, h y]
+    field_simp
+
+/-- A channel that fails with the chance `ε > 0` at every value leaves only the zero weight in
+place. -/
+theorem fail_zero [Fintype Y] {K : Y → Y → ℝ} {μ : Y → ℝ} {ε : ℝ} (hε : 0 < ε)
+    (hK : ∀ x, ∑ y, K x y = 1 - ε) (hμ : ∀ y, 0 ≤ μ y) (h : through K μ = μ) : μ = 0 := by
+  have h1 : ∑ y, μ y = (1 - ε) * ∑ x, μ x := by
+    calc ∑ y, μ y = ∑ y, through K μ y := by rw [h]
+      _ = ∑ x, ∑ y, μ x * K x y := Finset.sum_comm
+      _ = ∑ x, μ x * (1 - ε) := by simp_rw [← Finset.mul_sum, hK]
+      _ = (1 - ε) * ∑ x, μ x := by rw [← Finset.sum_mul, mul_comm]
+  have h0 : ∑ y, μ y = 0 := by
+    have : ε * ∑ y, μ y = 0 := by linarith
+    rcases mul_eq_zero.1 this with h | h
+    · linarith
+    · exact h
+  funext y
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun y _ => hμ y).1 h0 y (Finset.mem_univ y)
 
 end Cone

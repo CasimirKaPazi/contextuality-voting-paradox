@@ -217,7 +217,7 @@ For two values the cone is the closed interval, and the second map is one-to-one
 
 So a loop of such steps either has "undefined" as a section, or contains a place that answers without asking, a ground in the sense of *Runs, Models and Grounds of a Loop*, Section 5, which then determines the rest. Kleene's least fixed point is the tip in the first case and the value of the ground in the second.
 
-**Where the construction stops.** The passages are functions. For relations the three points part further. On the cycle of "greater than" on a finite chain of values, no non-empty set is carried to itself by going around, so there is no compatible model, with sets or with lotteries, and only "undefined" is left. For the slide of the unbounded line, "undefined" and the whole set stay in place and no lottery does (*The Line and the Circle*, where the tests stand, 1). The first row of Section 3 is thus seen in the third enlargement only. The fourth row is not of this kind at all: what is missing there is not a point but the agreement of the members of the family.
+**Where the construction stops.** The passages are functions; relations and channels are taken up in Section 5c. For relations the three points part further. On the cycle of "greater than" on a finite chain of values, no non-empty set is carried to itself by going around, so there is no compatible model, with sets or with lotteries, and only "undefined" is left. For the slide of the unbounded line, "undefined" and the whole set stay in place and no lottery does (*The Line and the Circle*, where the tests stand, 1). The first row of Section 3 is thus seen in the third enlargement only. The fourth row is not of this kind at all: what is missing there is not a point but the agreement of the members of the family.
 
 ## 5b. A resting lottery for the line
 
@@ -263,6 +263,54 @@ In the language of bets (*Loops of Relations*, Proposition 11) two bets win at e
 
 So finite lotteries are exactly what the first row lacks, and the first and the fourth row of the table are separated by them. For the line the fixed point is at infinity and can be brought back. For two free motions, filling in what is at infinity brings nothing back, since the bets win there as well. What is missing then is agreement and not a point.
 
+## 5c. The cone for relations and for channels
+
+*(Propositions 8 to 10 are elementary and proved here; checked in Lean, `lean/Loops/Cone.lean`. The theorem of Birkhoff and the existence of a resting lottery are cited. The readings are marked.)*
+
+Section 5a took passages that are functions. A relation allows several values for one, or none. A channel gives a lottery for each value. Which point do all of them carry along?
+
+**The enlargements.** They have to go with the passages, so there are fewer.
+
+- *Relations.* TY is the sets of values, and a relation sends a set to the set of all values it allows for some member. The empty set has to be admitted, since a relation may allow nothing. "Undefined" with a single added point is no longer an enlargement, since a relation does not keep single values single. Its place is taken by the empty set. So the first two enlargements of Section 5a have become one, with "undefined" as its least and "any value" as its largest point.
+- *Channels.* TY is the lotteries, and a channel sends a lottery to the lottery of its results.
+- *Channels that may fail,* that is, give no answer with some chance. TY is the weights with a total of at most one. The cone of Section 5a lies in it, as the weights on a single value, and its tip is the weight zero.
+
+**Proposition 8 (the point that all carry along).** Proposition 3 holds for every kind of passage for which the empty set of values has exactly one passage into each set: the choices of a point in every TY that all passages carry along correspond to the elements of T∅. So
+
+| Passages | Enlargement | Carried along by all |
+|---|---|---|
+| relations, or total relations only | sets of values | the empty set, and nothing else |
+| total relations | non-empty sets | nothing |
+| channels | lotteries | nothing |
+| channels that may fail | weights of at most one | the weight zero, and nothing else |
+
+*Proof.* The proof of Proposition 3 uses only that passages compose and that there is one passage from the empty set. For the rows: the relation that starts from no values is total, and it sends the only set there is, the empty one, to the empty set; the channel that always fails sends every weight to zero; a function is a channel, so Proposition 2 excludes every lottery. ∎ *(Lean: `rel_natural`, `sub_natural`, and `no_lottery_for_all` of Section 5a.)*
+
+So the answer of Section 5a stands: a point that every passage carries along is made from no value. With relations and with channels that may fail there is one, and it is the same "nothing" in two forms, no value allowed and no weight left.
+
+**Proposition 9 (relations: the two ends).** The set of all values is carried to the set of all values by a relation exactly when the relation reaches every value. A set that every total relation onto the values leaves in place is empty or the whole. *(Lean: `rel_whole_iff`, `rel_two`.)*
+
+*Proof.* The first is the definition. For the second, the relation that allows everything sends every non-empty set to the whole. ∎
+
+So Proposition 1 and the first two rows of the table of Proposition 2 carry over, and the two points are the two ends of one enlargement. A relation can be read both ways, and read backwards "reaches every value" becomes "leaves no value without a partner". The whole set is kept in both directions by the relations that are total and onto; a family of sets kept in both directions round a loop is a compatible model (*Loops of Relations*, Proposition 1 (b)).
+
+For one relation M of a set to itself, the sets it carries to themselves are closed under unions, so there is a largest. It can be the empty set alone: for "greater than" on a finite chain a set carried to itself has no largest member. This is the case named at the end of Section 5a, and it is now a statement about the least point of the enlargement and not a third truth value beside it.
+
+**Proposition 10 (channels: the uniform lottery).** A channel from X to Y carries the uniform lottery to the uniform lottery exactly when every value of Y is reached with the same total chance: the chances K(x, y), summed over x, are |X|/|Y| for every y. *(Lean: `channel_uniform_iff`.)* For a channel of a set to itself these are the doubly stochastic ones, and those are exactly the lotteries over renamings (Birkhoff 1946†; in Mathlib as `doublyStochastic_eq_convexHull_permMatrix`).
+
+So for channels Proposition 1 and the third row of Proposition 2 are one statement: the uniform lottery is kept exactly by renamings drawn by lot. Among the weights of at most one, the renamings leave in place a whole segment, the uniform weights of every total, from the tip of the cone to the uniform lottery.
+
+**One loop and all loops.** A channel of a finite set to itself always leaves some lottery in place (Krylov and Bogolyubov, as cited below). So every loop of channels on finite sets has a section among lotteries (*Runs, Models and Grounds of a Loop*, Proposition 5). With Proposition 8 this says where the difficulty is for channels: never in one loop, and always in asking one lottery to serve all. It is the fourth row of Section 3, agreement, and the two constant channels of Proposition 2 are its smallest case. For relations one loop can already leave only the empty set in place. For channels that may fail the same holds: a channel that fails with a fixed chance ε > 0 at every value leaves only the weight zero in place, since the total weight is multiplied by 1 − ε. *(Lean: `fail_zero`.)* This is the contraction of Section 6 read as a passage: the ground makes every run fail to come back with the chance ε, and what returns unchanged is nothing.
+
+| Passages | Point carried by all | Other point kept by all renamings | One loop on finite sets |
+|---|---|---|---|
+| functions | "undefined" | whole set, uniform lottery (in their enlargements) | a non-empty set and a lottery are always left in place |
+| relations | the empty set | the whole set | possibly the empty set alone |
+| channels | none | the uniform lottery | a lottery is always left in place |
+| channels that may fail | the weight zero | the uniform weights of every total | possibly the weight zero alone |
+
+*Reading.* With functions, "undefined", "any value" and the uniform lottery looked like three repairs. With relations the first two are the two ends of one scale of sets, and "undefined" cannot be told from "no value fits": a relation that allows nothing and a question that was not asked give the same point. With channels there is no repair that always works, and none is needed for a single loop. The need comes back when the passage can fail, and then the repair is the tip of the cone again. *(Interpretation.)*
+
 ## 6. Gödel and Löb
 
 *(Cited theorems; the placement in the table is a proposal.)*
@@ -292,7 +340,7 @@ Each can fail.
 
 1. **The index on a loop of contexts.** *(Answered, Section 2b.)* For a loop whose values are a finite set and whose monodromy is a map, the fixed points have index 1 each and the total is the number of fixed points, so nothing is conserved. Find the setting in which a loop of the notes has a total that is fixed in advance: lotteries over the values, where the total is 1, are the first candidate. Then say what "index leaving" is when the values are extended from a cycle of m places to the unbounded line.
 2. **The adversary as a family.** *(Answered for the loop of two contexts: the condition is that the family is closed under choosing a member separately at each point, and it is not of the kind of amenability;* Loops of Relations, *Section 5. For any family of channels on a finite set the condition is that no combination of bets wins at every value, and for opponents who see only a cell it is that the lottery evens out the differences inside the cell; Section 5a there.)* For the loop of two contexts with an adversary (*Loops of Relations*, Section 3), write the family of maps on lotteries. Decide whether the condition for a common fixed point is a property of the family that can be stated without naming the game, and whether it is of the kind of amenability.
-3. **The cone.** *(Answered for passages that are functions, Section 5a: one construction, with one symmetric point each, and the difference is which functions carry the point along.)* State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
+3. **The cone.** *(Answered for passages that are functions, Section 5a: one construction, with one symmetric point each, and the difference is which functions carry the point along. For relations and channels, Section 5c: what all carry along is the empty set, or the weight zero where a channel may fail, and nothing where it may not.)* State "adding a third truth value", "adding the uniform lottery" and "adding undefined" as one construction on one kind of object, and prove for it the one statement that the monodromy of a loop has a fixed point at the new point. If this needs different objects in the three cases, say what the difference is.
 4. **Contraction in the notes.** *(Answered: it is, with the factor 1 − ε; Section 6.)* A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
 5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
 
@@ -310,6 +358,7 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Bauer, A. and Hanson, J. E. (2024). The countable reals. arXiv:2404.01256. [Abstract and the statement of Theorem 7.1.]
 - Bernardi, C. (1976). The uniqueness of the fixed point in every diagonalizable algebra. *Studia Logica* 35, 335–343. [Through later papers.]
 - Birkedal, L., Møgelberg, R. E., Schwinghammer, J. and Støvring, K. (2012). First steps in synthetic guarded domain theory: step-indexing in the topos of trees. *Logical Methods in Computer Science* 8(4). arXiv:1208.3596. [Extract with the statement of Theorem 2.9; journal details †.]
+- Birkhoff, G. (1946). Tres observaciones sobre el álgebra lineal. *Universidad Nacional de Tucumán, Revista, Serie A* 5, 147–151. †
 - Bittner, F. (2004). The universal Euler characteristic for varieties of characteristic zero. *Compositio Mathematica* 140, 1011–1032. arXiv:math/0111062. [Abstract.]
 - Boolos, G. (1993). *The Logic of Provability*. Cambridge University Press. Chapter 8. [Opening of the chapter, for de Jongh and Sambin.]
 - Bowszyc, C. (1968). Fixed point theorems for the pairs of spaces. *Bulletin de l'Académie Polonaise des Sciences* 16, 845–850. [Through Arkowitz and Brown, Corollary 2.3, and a later statement of the theorem; title and journal details †.]
