@@ -19,6 +19,8 @@
     sphere, give a section through every value at every place.
   * `circulation`: numbers for the triples of a set come from numbers for its pairs
     exactly when they add up to zero around every four.
+  * `square_total`: Section 8c. Steps of at most one place round a square of two
+    voters add up to zero.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
@@ -201,5 +203,15 @@ theorem sum_rule {N E R ι : Type*} [Fintype E] [CommRing R] (M : N → E → R)
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm, Finset.sum_congr rfl fun i hi => hx i hi v, Finset.sum_const, nsmul_eq_mul]
   exact hc v
+
+/-! ### The degree as a total (Section 8c) -/
+
+/-- **Proposition 13 (a).** Four steps of the result, each of at most one place on the hexagon,
+that lead back to the same ranking add up to zero. So the claims of the arrangement of heights add
+up to zero around every square. -/
+theorem square_total {a b c d : ℤ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) (hc : |c| ≤ 1) (hd : |d| ≤ 1)
+    (h : (6 : ℤ) ∣ a + b + c + d) : a + b + c + d = 0 := by
+  rw [abs_le] at ha hb hc hd
+  omega
 
 end MoreThanLoops

@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). The degree of a voter is itself a total, that of the arrangement which asks for a place of the result on the line over the circle of rankings (Section 8c). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -225,11 +225,41 @@ So among arrangements with variables in many contexts, those of Section 8a have 
 - *The two are of different kinds.* Section 8a is additive: totals add, and nothing in it tells five from seven. The steps of the ladder come from products of two totals, the degrees of two voters (Section 7), which is where the multiplications on spheres enter.
 - *Arrow's scenario is outside the ladder.* For rules that satisfy independence every voter has degree 1, −1 or 0 at every number of alternatives, so the multiplications do not help there (*A Ladder of Lost Properties*, "Scope").
 
+## 8c. The degree and the totals as one notion
+
+*(Proposition 13 is proved here from standard facts, with its first step checked in Lean (`square_total`) and the counts computed in `scripts/symmetry/degree_as_total.py`. Proposition 14 is a restatement of definitions. The mathematics is that of cycles and boundaries, which is standard; what is claimed is only that the totals of this note and the degree of* The Global Form *are the same thing in it.)*
+
+**Proposition 14 (totals are closed paths).** Let the variables sit on the cells of one dimension of a complex and the contexts on the cells of the next, and let each context ask for the sum of the variables on its boundary. Then the totals of Proposition 8 are exactly the chains of contexts without boundary, the *cycles*. On claims that obey the laws of the next dimension, a cycle that is itself a boundary gives zero, so only the cycles up to boundaries count.
+
+*Proof.* "Every variable cancels" is "the boundary is zero". If a cycle bounds a chain of cells of the next dimension, its value on the claims is the sum of the laws of those cells. ∎
+
+| Arrangement | Variables | Contexts | Cycles that count |
+|---|---|---|---|
+| loop | points | lines | the loop: one |
+| closed surface (Section 2) | lines | faces | the surface: one |
+| comparisons and triples (Section 8a) | pairs | triples | the surfaces of the sets of four; nothing fills them, since claims about sets of four are not part of the arrangement |
+| heights of a rule (below) | profiles | single steps of one voter | one loop for each voter; the squares fill the rest |
+
+**The heights of a rule.** Take three alternatives, so that the rankings are the six points of a hexagon, and a rule that gives every profile of n voters a ranking and moves its result by at most one place when one voter moves one place. Rules that satisfy independence are of this kind (*The Global Form*, Section 1). Ask for a whole number h for every profile, the height of the result on the line that lies over the hexagon, and let every single step of one voter be a context that asks h to change by the step of the result, −1, 0 or 1. This is an arrangement of sums with 6ⁿ variables and n · 6ⁿ contexts, and every variable lies in 2n of them.
+
+**Proposition 13 (the degree is a total).**
+(a) The claims add up to zero around every square, in which two voters take one step each. *(Lean, `square_total`.)*
+(b) The arrangement has n · 6ⁿ − 6ⁿ + 1 independent totals. All of them are combinations of the squares and of n more, the loops in which one voter goes once round the hexagon. The total of such a loop is six times the degree of that voter, and it does not depend on where the others stand.
+(c) So heights exist exactly when every voter has degree zero. Under unanimity the degrees add up to 1, and no heights exist.
+
+*Proof.* (a) Four steps of at most one place that lead back to the same ranking add up to a multiple of six of size at most four. (b) The profiles with their steps and squares are a torus of dimension n, and its closed paths, up to those that squares fill, are generated by the n loops; the number of independent closed paths of a connected graph is its lines less its points plus one. Moving a loop of voter i by a step of voter j changes its total by the totals of six squares. The degree is by definition the winding of the result round the loop. (c) By Proposition 8, with (a) and (b). ∎ *(Computed for one to three voters and rules with degrees such as (1, 0, 0), (1, 1, −1) and (0, 0, 0): 1, 37 and 433 totals, of which 1, 2 and 3 are left when the squares are taken out; the heights exist for the constant rule alone. Part (b) is Lemma 1 of* The Global Form *in other words.)*
+
+So the degree of a voter is the monodromy of a loop in the plainest sense of this note: the loop is the voter's hexagon, the step is the step of the result, and the question is whether the result can be given a place on the line and not only on the circle. This is the majority cycle's question (*The Line and the Circle*) asked of a rule. Arrow's theorem then says how the n totals of this arrangement can be distributed: under independence and unanimity one of them is 6 and the others are 0.
+
+**What is one notion, and what is not.** The totals of Sections 2 and 8a and the degree are all cycles read against claims. They differ in where the claims come from. In Sections 2 and 8a the claims are given, any claims can be made, and the totals say whether they can be kept. For a rule the claims are not free: they are the steps of a result that is itself a section of Arrow's scenario, and the condition "not all equal" of Section 8b limits which claims occur. The linear part, Proposition 13, is the same for every rule with small steps. That only one voter carries the degree is not in it; it comes from the relation.
+
+**Where products come in.** The condition that two voters' degrees multiply to zero for four alternatives (Section 7; *Equivariant Obstructions*, Proposition 5) is of the same kind one step on. There the claims live in dimension two, the square of a claim is a claim in dimension four, and it must be one that can be kept, because on the sphere of rankings it is. So the ladder of lost properties is reached from this side through the product of a claim with itself and not through any single total. Whether that product can be written as an arrangement in the sense of this note, with contexts that ask for something of their variables, is not examined. *(The facts are cited; the placement is a reading.)*
+
 ## 9. What is not covered
 
 - Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
 - Relations in place of sums, beyond Section 8b. "Transitive", the condition on the three comparisons of a triple, is such a relation, and it is not a sum (Proposition 11); the majority cycle with "above" in full is one on the loop.
-- Whether the degree of Arrow's scenario and the totals of Section 8a are cases of one notion. Section 8b places them side by side and shows that the scenario is not an arrangement of sums.
+- The product of a claim with itself as an arrangement (Section 8c, end). The degree and the totals are one notion as cycles read against claims (Section 8c); that one voter carries the degree is not a fact about totals.
 
 ## References
 
