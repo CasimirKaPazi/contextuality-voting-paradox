@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -10,7 +10,33 @@ The first attempt is to keep the loop's construction. Put a variable at every co
 
 *Proof.* Every closed path on a sphere is made of boundaries of faces, so the steps close around every closed path. Carry a value from one corner to all others; the result does not depend on the path. ∎ *(Lean, `steps_close`, from the step on: what closes around every closed path has a section.)*
 
-So a sphere has no monodromy in the old sense. On other surfaces there is one, for the ways around that no faces fill, and then the paradox is again one of loops. What is new in dimension two has to sit elsewhere.
+So a sphere has no monodromy in the old sense. On other surfaces there is one, for the ways around that no faces fill, and then the paradox is again one of loops, though of more than one (Section 1a). What is new in dimension two has to sit elsewhere.
+
+## 1a. Two ways around: the torus
+
+On a torus the steps can close around every face and still fail to close around the two ways that no faces fill. Carried back to one corner, the root, these are two monodromies m and n on its values. That the steps close around the faces says that m and n commute. A section is a value that both leave in place. Let the steps be one-to-one and the values finitely many.
+
+**Proposition 1a.** (a) Each of two commuting loops can have a section while they have none in common.
+
+(b) The turns that close form a lattice and not a pair of numbers. Going i times around the one and j times around the other returns at a value x exactly for the pairs (i, j) of a subgroup of the pairs of whole numbers. The subgroup is the same along the orbit of x, and its index is the number of values in the orbit. On a cover of the torus there is a section exactly when the closed ways of the cover lie in the subgroup of some value.
+
+(c) The subgroup is not determined by what each loop does alone.
+
+*Proof.* (a) Four values; m exchanges the first two and n the last two. (b) The two monodromies generate a commutative group that acts on the values. What leaves x in place leaves m(x) and n(x) in place, because the group is commutative, and the index is the size of the orbit. A section on a cover is a value left in place by all closed ways of the cover. (c) Two values, with both loops the exchange: the subgroup is "i + j even", of index 2. Four values, the pairs of two bits, with m exchanging the first bit and n the second: the subgroup is "i and j even", of index 4. In both, each loop alone closes after two turns and not after one. ∎ *(Lean, `lean/Loops/TwoLoops.lean`: `apart`, `stab_orbit`, `swap_pair`, `two_swaps`. The statement on covers is standard.)*
+
+So two loops say more than each alone, in two ways. A common section can fail where each loop has one. And where neither has one, the price of telling the turns apart, the logarithm of the number of values in the orbit (*Numbers on Loops*, Proposition 3), is log 2 in the first example of (c) and log 4 in the second, though the single loops are the same. In the first, going around both at once returns.
+
+**Inside a system.** In *Loops inside a System* a program b realises a loop with monodromy m if on every program a it returns m of what a returns on itself, and what b returns on itself is then a section.
+
+**Proposition 1b.** (a) A program that realises both loops returns on itself a common section. So two loops have a common section exactly when some system has one program for both.
+
+(b) Let b realise m and c realise n in one system, with m and n commuting. Then what b returns on c is again a section of n. If the loops have no common section, it is another one than what c returns on itself.
+
+*Proof.* (a) As for one loop. (b) Let y be what c returns on itself, so n(y) = y. Then b returns m(y) on c, and n(m(y)) = m(n(y)) = m(y). If m(y) = y, the value y is common. ∎ *(Lean, `common`, `cross_section`, `cross_ne`.)*
+
+So in a system with a program for each loop and none for both, each program is right about itself, and its account of the other is a section of the other's loop that the other does not hold. The first loop runs on the sections of the second and does not rest there. A torus without section is in this sense a loop whose values are the sections of another loop. *(The last two sentences are a reading.)*
+
+**Loops that do not commute.** If the steps do not close around a face, the way around the face is a loop of its own: by m, by n, back by m, back by n. Whether it has a section does not follow from the sections of m and n. Take three values, let m exchange the first two and n the last two. Each leaves one value in place. The way around the face leaves none in place and returns after three turns. So two loops with sections have between them a turn of three, as the majority cycle has. *(Lean, `face_turn`.)* This is the smallest case of the open point of *Agreement between Views*, Section 3, on loops that do not commute.
 
 ## 2. One dimension up
 
@@ -133,4 +159,4 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. arXiv:0811.1067. [Abstract.]
 - Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
 - Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]
-- *Loops of Relations*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties* (working notes, this repository).
+- *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties* (working notes, this repository).
