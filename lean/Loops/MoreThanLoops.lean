@@ -19,6 +19,8 @@
     sphere, give a section through every value at every place.
   * `circulation`: numbers for the triples of a set come from numbers for its pairs
     exactly when they add up to zero around every four.
+  * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
+    the views of n voters can be added variable by variable.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
     any assignment shows is zero on every total; with five or more alternatives a
     triple is the intersection of the sets of four that contain it.
@@ -168,5 +170,36 @@ theorem located {m : ℕ} (hm : 5 ≤ m) {T : Finset (Fin m)} (hT : T.card = 3) 
   have hc := Finset.card_le_card hsub
   rw [Finset.card_univ, Fintype.card_fin, Finset.card_insert_of_notMem hx, hT] at hc
   omega
+
+/-! ### Arrow's scenario (Section 8b) -/
+
+/-- **Proposition 11.** "Not all equal" is not a sum: there are no two values for each of three
+variables in a commutative group, and no claim `c`, such that the three values add up to `c`
+exactly when they are not all the first or all the second. -/
+theorem nae_not_sum (u0 u1 u2 d0 d1 d2 c : A) :
+    ¬ ∀ e0 e1 e2 : Bool, (u0 + (if e0 then d0 else 0) + (u1 + (if e1 then d1 else 0)) +
+      (u2 + (if e2 then d2 else 0)) = c) ↔ ¬ (e0 = e1 ∧ e1 = e2) := by
+  intro h
+  have h100 := (h true false false).2 (by simp)
+  have h110 := (h true true false).2 (by simp)
+  have h010 := (h false true false).2 (by simp)
+  have h000 := (h false false false).1
+  simp at h100 h110 h010 h000
+  have hd1 : d1 = 0 := by
+    have e : u0 + d0 + (u1 + d1) + u2 = u0 + d0 + u1 + u2 + d1 := by abel
+    rw [e, h100] at h110
+    simpa using h110
+  rw [hd1, add_zero] at h010
+  exact h000 h010
+
+/-- **Proposition 12.** For contexts that ask for sums, the views of `n` voters can be added
+variable by variable: if every voter's assignment satisfies every context, and `n` times a claim is
+the claim, the sum satisfies every context. -/
+theorem sum_rule {N E R ι : Type*} [Fintype E] [CommRing R] (M : N → E → R) (c : N → R)
+    (s : Finset ι) (x : ι → E → R) (hx : ∀ i ∈ s, ∀ v, ∑ e, M v e * x i e = c v)
+    (hc : ∀ v, (s.card : R) * c v = c v) (v : N) : ∑ e, M v e * ∑ i ∈ s, x i e = c v := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm, Finset.sum_congr rfl fun i hi => hx i hi v, Finset.sum_const, nsmul_eq_mul]
+  exact hc v
 
 end MoreThanLoops

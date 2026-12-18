@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -197,11 +197,39 @@ With four alternatives there is one set of four, and the failing total says that
 
 **Turns.** Let every context and every variable be taken j times, so that each copy of a variable lies in one copy of each of its contexts. If all contexts can be satisfied there, then j times every total of the claims is zero: add up the values over the j copies of each variable, and apply Proposition 8 (a). Whether every such condition is also enough, as in Proposition 4, is not examined.
 
+## 8b. Arrow's scenario: an arrangement, but not of sums
+
+*(Propositions 11 and 12 are proved here and checked in Lean, `lean/Loops/MoreThanLoops.lean`. The scenario is that of* Contextuality and Symmetry, *Section 1, and of* Four Levels of Obstruction, *Section 5; the theorem of Dokow and Holzman is cited.)*
+
+For three alternatives and n voters the scenario has a variable for each pair and each column, the social comparison of the pair when exactly these voters rank it one way: 3 · 2ⁿ variables with two values. It has a context for each profile, 6ⁿ of them, with the three variables of its columns, and the context asks that the three comparisons are not all equal, that is, that they form a ranking. A variable lies in 3ⁿ contexts, since each voter's comparison of one pair leaves three rankings. With more alternatives there is such a context for every triple.
+
+So it is an arrangement in which variables lie in many contexts, as in Section 8a. What it is not is an arrangement of sums.
+
+**Proposition 11 ("not all equal" is not a sum).** Give each of three variables two values in a commutative group. For no choice of the values and of a claim c do the three add up to c exactly when they are not all the first or all the second. *(Lean, `nae_not_sum`.)*
+
+*Proof.* Let the second values differ from the first by δ₁, δ₂, δ₃, and let the first values add up to U. The patterns "first only changed" and "first and second changed" are both allowed, so δ₂ = 0. Then "second only changed", which is allowed, has the sum U, so U = c, and "none changed" would be allowed. ∎
+
+A ranking allows six of the eight patterns of three comparisons. Counted round the triple, with +1 and −1 for the two directions, a sum would fix the circulation, and "not all equal" only bounds it: it is +1 or −1 and not 3 or −3.
+
+**Proposition 12 (for sums the voters can be treated alike).** Let the contexts ask for sums, with values in a group in which k times every element is zero. Let each of n voters hold a view that satisfies every context, and let k divide n − 1. Then the sum of the views, taken variable by variable, satisfies every context. This rule decides each variable from the views on that variable alone, returns a view that all voters share, and treats the voters alike. For values mod 2 it is the parity of an odd number of voters. *(Lean, `sum_rule`.)*
+
+*Proof.* The sum of the views shows in each context n times the claim, which is the claim; and n times a shared value is that value. ∎
+
+So among arrangements with variables in many contexts, those of Section 8a have rules without a dictator, and Arrow's has none, and Proposition 11 says that Arrow's is not one of the first kind in other clothes. This is the dividing line of a known theorem: for sets of admissible views that are totally blocked, every rule that decides issue by issue and respects unanimity is a dictatorship exactly when the set is not given by sums mod 2 (Dokow and Holzman 2010†). *(Cited.)* The present section adds only where that line runs in the terms of this note: a sum fixes what goes round a context, and transitivity bounds it.
+
+**What takes the place of the totals.** For sums the obstruction is a group of totals, each a weighted sum of claims (Proposition 8). Arrow's scenario has sections, the dictators, so nothing obstructs it; what it has is a whole number for each voter, the degree, with the law that the degrees add up to 1 under unanimity, and under independence all of it lies with one voter (*The Global Form*, Proposition 1). It comes from the circle of rankings and from no linear condition. With lotteries the 1 can be shared out in any proportions, and every model is such a sharing (*Theorem 5 for any number of alternatives*). *(Cited from those notes.)* So the two kinds of Section 8a are here again in another place: what the voters' symmetry asks to be spread evenly can be spread only by a lottery, and without one it sits at a member. *(Reading.)*
+
+**Whether the ladder of lost properties is involved.** Three things can be said, and none of them is a connection.
+
+- *One number is shared.* A comparison lies in m − 2 triples, two satisfiable sets of claims differ on at least m − 2 triples *(computed for four to six alternatives, and for seven as far as changes of three comparisons)*, and m − 2 is the dimension of the sphere of rankings. By the count of witnesses a further wrong claim can be named with every two more alternatives, at five, seven, nine. The ladder has its steps at three, five and nine. The two agree at five and part after it.
+- *The two are of different kinds.* Section 8a is additive: totals add, and nothing in it tells five from seven. The steps of the ladder come from products of two totals, the degrees of two voters (Section 7), which is where the multiplications on spheres enter.
+- *Arrow's scenario is outside the ladder.* For rules that satisfy independence every voter has degree 1, −1 or 0 at every number of alternatives, so the multiplications do not help there (*A Ladder of Lost Properties*, "Scope").
+
 ## 9. What is not covered
 
 - Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
-- Relations in place of sums. "Transitive", the condition on the three comparisons of a triple, is such a relation, and the majority cycle with "above" in full is one on the loop.
-- The scenario of Arrow's theorem, whose contexts are triples and whose variables are whole profiles of comparisons. The degree reads it as a map of spheres; whether it is an arrangement in the sense of Section 2 is not shown.
+- Relations in place of sums, beyond Section 8b. "Transitive", the condition on the three comparisons of a triple, is such a relation, and it is not a sum (Proposition 11); the majority cycle with "above" in full is one on the loop.
+- Whether the degree of Arrow's scenario and the totals of Section 8a are cases of one notion. Section 8b places them side by side and shows that the scenario is not an arrangement of sums.
 
 ## References
 
@@ -209,7 +237,8 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 
 - Arkhipov, A. (2012). Extending and characterizing quantum magic games. arXiv:1209.3819. [Definitions and the statements of the main theorems.]
 - de Boutray, H., Holweck, F., Giorgetti, A., Masson, P.-A. and Saniga, M. (2022). Contextuality degree of quadrics in multi-qubit symplectic polar spaces. *Journal of Physics A* 55, 475301. †
+- Dokow, E. and Holzman, R. (2010). Aggregation of binary evaluations. *Journal of Economic Theory* 145, 495–511. †
 - Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. arXiv:0811.1067. [Abstract.]
 - Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
 - Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]
-- *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties* (working notes, this repository).
+- *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties*; *Contextuality and Symmetry*; *Theorem 5 for any number of alternatives* (working notes, this repository).

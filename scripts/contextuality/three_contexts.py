@@ -11,6 +11,7 @@ For each:
   3. the loss with uniform lotteries, per class, against log(n/(n - d)); classes are grouped by how
      many assignments miss how many contexts, and the loss is computed for one of each group.
   4. a single wrong claim: whether its context is the only one that can be given up alone.
+  5. the least number of triples on which two satisfiable sets of claims differ, m = 4 to 7.
 Run: python3 three_contexts.py   (numpy and scipy; under a minute)
 """
 import itertools
@@ -107,7 +108,18 @@ def study(name, M, labels):
     print(f"   one wrong claim: the context is the only one that can be given up alone: {named}")
 
 
+def distance(m):
+    """Least number of triples on which two satisfiable sets of claims differ."""
+    M, _ = triples(m)
+    return int(image(M).sum(1)[1:].min()) if m < 7 else min(
+        int(((np.array(c) @ M.T) % 2).sum()) for k in (1, 2, 3) for c in
+        (np.bincount(list(ix), minlength=M.shape[1]) for ix in itertools.combinations(range(M.shape[1]), k))
+        if ((np.array(c) @ M.T) % 2).any())
+
+
 if __name__ == "__main__":
     for m in (4, 5, 6):
         study(f"comparisons and triples of {m} alternatives", *triples(m))
     study("Fano plane", *fano())
+    print("least number of triples on which two satisfiable sets of claims differ, m = 4 to 7:",
+          [distance(m) for m in (4, 5, 6, 7)], "(m = 7: from changes of up to three comparisons)")
