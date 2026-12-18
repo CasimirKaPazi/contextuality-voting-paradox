@@ -108,7 +108,7 @@ The statement has four limits.
 
 - It concerns single loops and their monodromy. Scenarios whose contexts do not form a loop, as in Arrow's theorem, are not covered; whether they reduce to loops is open question 2 of *Loops of Relations*; for surfaces in place of loops see *More than Loops*.
 - It is possibilistic. For probabilistic models of a single loop see *Runs, Models and Grounds of a Loop*, Sections 4 and 6: the noncontextual fraction is the largest probability with which a run returns, and a program that draws at random and goes around the loop on its own diagonal answers with at most that probability.
-- In Theorem 3 of *Walls and Strategy* the diagonal is the smaller part. That a procedure without a dictator leaves some participant without a dominant strategy is Gibbard's theorem. For three alternatives it is itself a statement about loops, though not about a single one, and Section 9 joins it to the diagonal. For more alternatives and for game forms in general it is not derived here.
+- In Theorem 3 of *Walls and Strategy* the diagonal is the smaller part. That a procedure without a dictator leaves some participant without a dominant strategy is Gibbard's theorem. For three alternatives it is itself a statement about loops, though not about a single one, and Section 9 joins it to the diagonal; Section 9a does the same for game forms with any strategies and three outcomes. For more alternatives it is not derived here.
 - It gives the direction from a diagonal argument to a loop for arguments of this form only. That every undecidability result is of this form is not claimed.
 
 ## 8. The tests of *The Line and the Circle*
@@ -118,7 +118,7 @@ The statement has four limits.
 - **Test 4, no self-reference.** A majority cycle involves no program that reads itself, and the test asks for a map between the two settings. Theorem 1 is that map. The monodromy of the loop is the relation that a diagonal argument applies to the diagonal, and self-application supplies only the point at which the loop is closed. Every loop goes to the systems that realise it, and every diagonal argument of the form of Theorem 3 goes to the loop of its relation. For single loops and possibilistic models nothing breaks. In one direction the map is cheap: a section is realised by a system with a single program.
 - **Test 2, the adversary.** The strategic diagonal is the family of loops with the edges f and BR, one for every function f that the opponents are allowed. A common resting point on the loop is a universal fixed point, and Theorem 5 says that this is the exact condition for a correct strategist. One level up, with the value "does not halt" added, the family always has a common resting point, and where there is no universal fixed point it is the only one: a strategist that is right wherever it halts does not halt on the input on which the opponents answer by a refuting f (the argument of Theorem 4; for unrestricted opponents it is `Diagonal.diagonal_lemma`, which allows a strategist that does not halt). Lotteries over strategies give no further common resting point against arbitrary opponents, and give some against rational opponents in some forms (Section 10).
 - **Test 1, the reduction.** Met (Section 11). Reduction mod m is the wrapping of the line around the circle of m places, which carries the slide to the turn. The turn leaves exactly one lottery in place, the uniform one, and the slide none, though windows of N places are moved by as little as 1/N. As m grows the turn becomes the slide and its resting point moves off to infinity.
-- **Test 3, beyond single loops.** For the Gibbard–Satterthwaite theorem with three alternatives, what replaces the single loop is a product of loops, one for each voter, whose squares carry no winding (Section 9). Arrow's theorem for three alternatives has the same form in *The Global Form*. Beyond three alternatives the rankings no longer form a circle, and the question is open.
+- **Test 3, beyond single loops.** For the Gibbard–Satterthwaite theorem with three alternatives, what replaces the single loop is a product of loops, one for each voter, whose squares carry no winding (Section 9). Arrow's theorem for three alternatives has the same form in *The Global Form*. For game forms with any strategies the product stays, as a product of the players' loops of rankings over which the form lies, and the squares carry no winding whenever equilibria exist and have one outcome (Section 9a). Beyond three alternatives the rankings no longer form a circle; what takes the place of the winding of one loop there is in *More than Loops*, and the theorems are not derived from it here.
 
 *Reading.* The picture says that a missing fixed point, a fixed point at infinity and a fixed point one level up are one situation seen from three standpoints. For a loop without section the three have counterparts here, and they are the same monodromy in each. Inside a system no program realises the loop (Theorem 3, the missing fixed point). Where programs need not halt, the program that tries does not halt on itself, so its value is never reached (Theorem 4, the fixed point at infinity). And the function that steps the diagonal exists as a row of a larger system, whose own diagonal step is again outside it (Theorem 3 and Proposition 6, one level up, with no last level). *(Interpretation.)*
 
@@ -136,7 +136,7 @@ The section with winding 1 is a staircase. Lifted to the integers it climbs thre
 
 In the terms of *Four Levels*: the sections exist and each privileges one voter, since a whole number 1 cannot be divided among n voters. If the voters are to be treated alike, n·d = 1 has no solution in whole numbers and there is no section. It has the solution d = 1/n in real numbers, which is the lottery that lets a randomly drawn voter decide. The holonomy takes values in the integers, as for the Condorcet staircase, and the exits are the same.
 
-**Where the adversary enters.** The squares carry no winding because the swap lemma holds for voter i before and after the other voter's step, that is, because the voter's report is a best reply whatever the others report. So the universal fixed point of Theorem 5 is what makes the windings one class. For a rule that is not strategy-proof they are not: under Borda's rule and under plurality a voter's winding is 0 at some reports of the others and 1 at others, and some squares have winding *(computed, same script)*.
+**Where the adversary enters.** The squares carry no winding because the swap lemma holds for voter i before and after the other voter's step, that is, because the voter's report is a best reply whatever the others report. So the universal fixed point of Theorem 5 makes the windings one class. It is enough for this and not needed (Section 9a). For a rule that is not strategy-proof they are not: under Borda's rule and under plurality a voter's winding is 0 at some reports of the others and 1 at others, and some squares have winding *(computed, same script)*.
 
 **Theorem 8 (from the winding to the diagonal).** Let the voters report rankings of three alternatives, and let the rule take all three as outcomes. If no voter can produce every outcome whatever the others report, then some voter with some ranking has no dominant report, and so no strategist for that voter is correct against opponents who can answer its report by any function.
 
@@ -146,7 +146,51 @@ In the terms of *Four Levels*: the sections exist and each privileges one voter,
 
 So for these procedures both halves of the dichotomy are statements about loops, and they meet in one notion. A dominant strategy is the universal fixed point of the strategist's loop, and it is what gives every voter a whole-number winding that does not depend on the others. Without a dictator the windings cannot all exist, some strategist's loop has no universal fixed point, and the strategist does not halt or is wrong. *(The theorem is proved. That the two halves are "of the same kind" is a reading: one is a loop with holonomy in the integers, the other a loop with an edge chosen by an adversary, and the theorem joins them without making them one loop.)*
 
-The limits are those of the winding. With more than three alternatives *The Global Form* reduces the Gibbard–Satterthwaite theorem to triples by the usual steps, which are not in this frame. For rankings with ties and for strategy sets other than rankings the first half is Gibbard's theorem by way of Arrow's (`lean/Strategy/Gibbard73.lean`, `lean/Strategy/Dichotomy.lean`).
+The limits are those of the winding. With more than three alternatives *The Global Form* reduces the Gibbard–Satterthwaite theorem to triples by the usual steps, which are not in this frame. Strategy sets other than rankings are in Section 9a. For rankings with ties the first half is Gibbard's theorem by way of Arrow's (`lean/Strategy/Gibbard73.lean`, `lean/Strategy/Dichotomy.lean`).
+
+## 9a. Game forms in general
+
+*(Proved here; checked in Lean, `lean/Loops/GameForms.lean`, where said; computed in `scripts/strategy/game_form_windings.py`. Theorem 8b follows from two known theorems, Maskin's on what equilibria implement and Muller and Satterthwaite's on monotone rules; what is added is the proof by windings for three outcomes and the place in this frame.)*
+
+Section 9 took the rankings as strategies. Let now every player have any set of strategies, and let the form give every profile of strategies one of three outcomes, each of which occurs.
+
+**The loops are loops of rankings, not of strategies.** A set of strategies has no steps, and a form alone puts no condition on how the outcome changes when a strategy does. The steps come from the rankings. Each player's ranking goes around the hexagon, and the profiles of rankings are the product of loops of Section 9. The form lies over this product: over each profile of rankings lie the profiles of strategies that are in equilibrium there, in whatever sense is asked, like the sheets over a point. *(A way of putting it.)*
+
+**A winding in the form itself.** Fix the strategies of the others. Player i can then reach a set O of outcomes, and its best outcome, as its ranking goes around, is the section "best in O" of Proposition 7. So the winding of player i at these strategies is 1 when i can reach every outcome there, and 0 otherwise. This needs no assumption on the form. In general it depends on the others' strategies, and it can be 1 for several players at once: in a table for two players in which every row and every column contains all outcomes, both have winding 1 everywhere. *(From Proposition 7; computed for the forms named below.)*
+
+**Theorem 8a.** Theorem 8 holds for any sets of strategies. If every player with every ranking has a dominant strategy, one player has for every outcome a strategy that produces it whatever the others do.
+
+*Proof.* That of Theorem 8, step by step. The form composed with the dominant strategies is a rule on rankings, strategy-proof and unanimous, and no step uses what the strategies are. ∎ *(Lean, `gibbard3`.)*
+
+So for dominant strategies nothing has to replace the product of loops. The dominant strategies carry each player's loop of rankings into that player's strategies, and the product goes with them.
+
+**What makes the squares flat.** Section 9 names one reason: a report is a best reply whatever the others report. Less is enough. Call a profile of strategies an *equilibrium* at given rankings if no player gains by changing its own strategy.
+
+**Theorem 8b.** Let every profile of rankings have an equilibrium, and let all equilibria of a profile have one outcome. Then:
+
+(a) a step of one player's ranking that raises y over x keeps the outcome or changes it from x to y;
+
+(b) the outcome is one player's top at every profile;
+
+(c) that player can reach every outcome against all strategies of the others, and with two players has for every outcome a strategy that forces it.
+
+*Proof.* (a) An equilibrium stays one when no outcome rises above its outcome in anyone's ranking. If the outcome z before the step is not x, nothing rises above z, so the equilibrium stays and the outcome after the step is z. If the outcome w after the step is not y, the same holds for the step back, and again z = w. What is left is z = x and w = y. (b) By (a) the outcome, as a function of the rankings, obeys the swap lemma. Walking the permitted moves around one player's loop is then strategy-proof, by Proposition 7 (a). It is unanimous, since a profile with the outcome x is an equilibrium when x is everyone's top. Section 9 applies. (c) Fix the others' strategies and an outcome x. Let the player of (b) have x on top and play a best reply, with outcome y, and let everyone else have y on top. This is an equilibrium, so y is that player's top, which is x. With two players let the other have x last. At an equilibrium the outcome is x, and the other, who would take anything else, can reach nothing else; so the strategy played there forces x. ∎ *(Lean: `nash_mono`, `swap_of_nash`, `loopSP`, `nash3`, `reaches`. The last sentence is by hand.)*
+
+In the terms above, the player of (b) is one whose winding in the form is 1 everywhere. With three players "forces" fails. Let the first name an outcome, and let the other two, if both say so, turn it one place further on the triangle. Every equilibrium gives the first player's top, and the first player forces nothing. *(Computed.)*
+
+So the first half of the dichotomy has three exits. For a form with three outcomes, either some rankings have no equilibrium, or some have equilibria with different outcomes, or one player's top is the outcome everywhere. These are the three cases of a loop: no section, several sections among which nothing chooses, or one that privileges a participant. *(The first sentence is Theorem 8b; the second is a reading.)*
+
+*Computed.* Of the 18 150 tables for two players with three strategies each and all three outcomes, 5 214 have an equilibrium at all rankings. Twelve of these have one outcome at all rankings. They are the twelve in which one player's strategies are the three outcomes, and the same twelve are the forms with dominant strategies throughout. For tables of two by three the numbers are 540, 258 and 6. For three players with two strategies each there are 2 592 forms with equilibria everywhere and none with one outcome.
+
+**Sets of outcomes.** Where equilibria exist and their outcomes differ, (a) holds for the set of outcomes: across a step that raises y over x the set can lose x and can gain y, and nothing else changes. Each outcome then enters and leaves by a rule of its own, and no whole number is attached to the sets here. *(Proved as (a); computed for the forms above.)*
+
+**What does not make them flat: looking ahead.** Let the first player strike one of three outcomes and the second choose between the other two. Both know the rankings, and the first foresees the second's choice. The outcome is unique at all rankings: it is the first player's best among all outcomes but the second's last. No player's top is the outcome everywhere. Each player has winding 0 at every ranking of the other, both together have winding 1, and 6 of the 36 squares carry it. The steps against (a) are the second player's: exchanging its last two alternatives changes what the first can get. *(Computed.)*
+
+So what flattens the squares is not that a reply is best against everything, and not that play is rational. It is that an equilibrium stays in place when rankings change below its outcome. A table read as one move has this. A table solved from its last stage backwards does not: a change below the outcome changes what the earlier player expects. This is the difference between a table and stages of *Runs, Models and Grounds of a Loop*, Theorem 3, seen in the windings. *(A reading of Theorem 8b (a) and the computation.)* In the literature the first is the monotonicity of what equilibria in one move implement (Maskin 1999 †), and the second is the known fact that equilibria over stages implement rules that are not monotone (Moore and Repullo 1988 †).
+
+**The diagonal.** The second half of the dichotomy, Theorem 5, concerns dominant strategies, and it joins Theorem 8a as it joins Theorem 8. Theorem 8b has no second half of this kind here. A strategist who replies to what the others do is one side of an equilibrium, and what such a strategist can be right about is the subject of Sections 10 and 10a.
+
+**More than three outcomes.** For dominant strategies the steps of Theorem 8 that concern the form, unanimity and forcing, do not depend on the number of outcomes, and the rule on rankings is dictatorial by the reduction to triples of *The Global Form*, Section 7. For equilibria (a) holds as it stands, and a rule that obeys it and takes three or more outcomes is dictatorial by the theorem of Muller and Satterthwaite (1977). Neither is a winding of its own, since the rankings form a sphere there (*More than Loops*, Section 7). *(The first by the steps named; the second cited.)*
 
 ## 10. Strategists who randomise
 
@@ -245,12 +289,17 @@ Lawvere (1969) gave the diagonal argument in the form of a fixed-point theorem, 
 
 ## References
 
+† cited from memory, not looked up.
+
 - Abramsky, S., Barbosa, R. S., Kishida, K., Lal, R. and Mansfield, S. (2015). Contextuality, cohomology and paradox. *24th EACSL Annual Conference on Computer Science Logic*, LIPIcs 41, 211–228. arXiv:1502.03097.
 - Abramsky, S. and Brandenburger, A. (2011). The sheaf-theoretic structure of non-locality and contextuality. *New Journal of Physics* 13, 113036.
 - Abramsky, S. and Zvesper, J. (2015). From Lawvere to Brandenburger–Keisler: interactive forms of diagonalization and self-reference. *Journal of Computer and System Sciences* 81, 799–812. arXiv:1006.0992.
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
 - Ghose, P. (2025). The quantum Rashomon effect as a failure of gluing. arXiv:2512.23325.
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145.
+- Maskin, E. (1999). Nash equilibrium and welfare optimality. *Review of Economic Studies* 66, 23–38. †
+- Moore, J. and Repullo, R. (1988). Subgame perfect implementation. *Econometrica* 56, 1191–1220. †
+- Muller, E. and Satterthwaite, M. A. (1977). The equivalence of strong positive association and strategy-proofness. *Journal of Economic Theory* 14, 412–418.
 - Owings, J. C. (1973). Diagonalization and the recursion theorem. *Notre Dame Journal of Formal Logic* 14, 95–99.
 - Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. *Bulletin of Symbolic Logic* 9, 362–386.
 - *Loops of Relations*; *The Switch Between Fixed Point and No Fixed Point*; *The Global Form: Arrow's Theorem as a Degree*; *The Line and the Circle* (working notes, this repository); *Cycles and Twists*; *Walls and Strategy*; *Four Levels of Obstruction in Social Choice* (drafts, this repository).

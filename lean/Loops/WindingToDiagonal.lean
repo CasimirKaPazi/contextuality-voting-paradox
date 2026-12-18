@@ -23,10 +23,10 @@
     against opponents who can answer its report by any function
     (`LoopsInSystems.dominant_of_correct`).
 
-  What is not here: more than three alternatives, rankings with ties, and
-  strategy sets other than the rankings. For these the dichotomy is
-  `Dichotomy.lean`, from Gibbard's theorem by way of Arrow's
-  (`Gibbard73.lean`).
+  What is not here: more than three alternatives and rankings with ties, for
+  which the dichotomy is `Dichotomy.lean`, from Gibbard's theorem by way of
+  Arrow's (`Gibbard73.lean`); and strategy sets other than the rankings, which
+  are in `GameForms.lean`.
 -/
 
 module
