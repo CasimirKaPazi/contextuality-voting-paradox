@@ -21,6 +21,8 @@ utilities `u i x` between 0 and 1.
   and `R` is tied often enough; who puts `R` first prefers `b` to `L` by at most `ψ = φ / (1 + φ)`.
 * `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4): the bound on the loss of `L`
   against `b`, its value for any ties, and one half if `φ ≤ 1`.
+* `irv_four_L` (Proposition 5): with four candidates and `b` expected to be last twice, the gain
+  of the ballot L, b, x, y over b, L, x, y, as a formula; that these are the events is in the script.
 -/
 
 namespace LossByMethod
@@ -205,5 +207,14 @@ theorem irv_three_quarters {ψ : ℝ} (h : ψ ≤ 1) : max (1 / 4 + ψ / 2) (1 /
 `b` and `L` counted by half, then `ψ ≤ 1/2`, and the bound is one half. -/
 theorem irv_half {ψ : ℝ} (h : ψ ≤ 1 / 2) : max (1 / 4 + ψ / 2) (1 / 3 + ψ / 3) ≤ (1 / 2 : ℝ) :=
   max_le (by linarith) (by linarith)
+
+/-- **Four candidates, `b` expected to be last twice** (Proposition 5). The ballot L, b, x, y gains
+over b, L, x, y exactly `(2 e_bL + e_LR + e_Ld) (u_L − u_R)`: in the ties of `L` for last place in
+the first round, where `L` going out lets `R` win. The utility of `b` does not enter. -/
+theorem irv_four_L {ebL eLR eLd uL uR : ℝ} (h1 : 0 < ebL) (h2 : 0 ≤ eLR) (h3 : 0 ≤ eLd)
+    (h : uR < uL) : 0 < (2 * ebL + eLR + eLd) * (uL - uR) := by
+  have : 0 < 2 * ebL + eLR + eLd := by linarith
+  have : 0 < uL - uR := by linarith
+  positivity
 
 end LossByMethod

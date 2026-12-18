@@ -1,6 +1,6 @@
 # What Decides the Loss: Plurality and Instant Runoff
 
-*Working note, part of [Strategic Information](README.md). Under approval the leader of a poll loses little against a candidate with whom the voters expect it to tie ([What a Leader Can Lose under Approval](loss-under-approval.md)). This note asks the same question for plurality and, with three candidates, for instant runoff. The answer differs by what a vote for the best candidate costs. Under approval it costs nothing in other races, so only the shares of its ties matter. Under plurality it costs the voice in the main race, so the size of its ties matters, and everybody's favourite can be left out with a loss of nearly the whole scale (Propositions 1 and 2). Under instant runoff the first place can go to the best candidate and the voice in the expected final is kept. If that candidate is expected to win its finals, the loss is at most three quarters, and at most one half for ties of the usual order (Proposition 4). Lemma 3 and Propositions 1, 2 and 4 are proved here and checked in Lean (`lean/Strategy/LossByMethod.lean`); computations are in `scripts/information/loss_by_method.py`.*
+*Working note, part of [Strategic Information](README.md). Under approval the leader of a poll loses little against a candidate with whom the voters expect it to tie ([What a Leader Can Lose under Approval](loss-under-approval.md)). This note asks the same question for plurality and, with three candidates, for instant runoff. The answer differs by what a vote for the best candidate costs. Under approval it costs nothing in other races, so only the shares of its ties matter. Under plurality it costs the voice in the main race, so the size of its ties matters, and everybody's favourite can be left out with a loss of nearly the whole scale (Propositions 1 and 2). Under instant runoff the first place can go to the best candidate and the voice in the expected final is kept. If that candidate is expected to win its finals, the loss is at most three quarters, and at most one half for ties of the usual order (Proposition 4). With four candidates this survives when the best candidate has to be rescued from one elimination and fails when it has to be rescued from two: a first place for it is then a vote against the candidate it is tied with and not a vote for it (Section 2a, Proposition 5). Lemma 3 and Propositions 1, 2 and 4 are proved here and checked in Lean (`lean/Strategy/LossByMethod.lean`); computations are in `scripts/information/loss_by_method.py`.*
 
 ## 1. Plurality
 
@@ -56,6 +56,34 @@ Two things follow. First, everybody's favourite cannot be left out: by Lemma 3 a
 
 **When b is expected to lose a final.** If b itself is in the final and the finalists are ranked sincerely, the loss is at most one half, since a majority prefers L. If b is out and expected to lose to R, ties chosen freely allow a loss of nearly the whole scale, also for everybody's favourite: a first place for b would let R win, so the voters put L or R first, and these ballots make b lose its finals. *(Computed: 0.99 in linear programs; 0.50 if b is expected to lose to L only.)* Such ties did not come up in a model of beliefs. With Dirichlet beliefs around such a poll, a first place for b in place of L takes chances from L and from R nearly alike and gives them to b. So it pays for every voter who likes b best, however close L comes. *(Computed at precision 20 with b at 5 to 15 per cent of the first places, and at 85 with 15 per cent. With sharper beliefs or fewer first places the changes are too rare to be measured by sampling.)*
 
+## 2a. Four candidates: one rescue or two
+
+*(Computed in `scripts/information/irv_four.py`, by linear programmes over electorates for given weights of the ties; Proposition 5 is proved here, its formula checked in Lean, `irv_four_L`.)*
+
+With four candidates L, R, d and b there are two eliminations before the final. A ballot matters in a tie for last place in the first round, in a tie for last place in the second round, and in a tied final, and it supports its highest candidate still present. As before, L is expected to win, and b to win every final it reaches. What is new is the question how many eliminations b has to survive.
+
+- **One rescue, in the first round.** b has the fewest first places, and if another candidate goes out first, b is safe after that.
+- **One rescue, in the second round.** d goes out first, then b.
+- **Two rescues.** b has the fewest first places, and if another candidate goes out first, b is expected to be last again.
+
+| | weights free | weights in order | b everybody's favourite, weights in order |
+|---|---|---|---|
+| one rescue, first round | 0.84 | 0.50 | 0.25 |
+| one rescue, second round | 0.83 | 0.69 | 0.33 |
+| two rescues | 0.95 | 0.93 | 0.96 |
+
+*(Largest loss of L against b per voter found in 400 draws of the weights for each entry; utilities on a grid of six values. "In order" means that an event which needs a candidate to have passed a tie first is at most as likely as that tie. It is the counterpart of φ ≤ 1 in Proposition 4.)*
+
+So the bound of Proposition 4 survives one rescue and not two. With one rescue and ties in order the largest loss found is one half where b goes first and about two thirds where it goes second, and everybody's favourite loses at most its share of the first places at that round, a quarter or a third. With two rescues the loss comes near the whole scale, also for a candidate whom every voter likes best.
+
+**Proposition 5 (one rescue is not enough).** Let b be expected to be last in the first round and last again in the second, whoever goes out first, and let only those ties have weight that need no tie to have been passed before. Then no ballot's value depends on the utility of b. A first place for b changes the result only in a tie of b with L for last place, and there it lets R win. A voter who prefers L to R gains (2e_bL + e_LR + e_Ld)(u_L − u_R) by the ballot L, b, x, y over b, L, x, y, with e the weights of the ties for last place in the first round.
+
+*Proof.* If b passes a tie in the first round, it goes out in the second, and the final is between two of the others. If the candidate that went out for b is R or d, L wins as it would have. If it is L, the final is between R and d, and R wins. So b wins in none of these events, and the first statement follows, since the other events with weight do not contain b at all. The two ballots differ only while b and L are both present, that is, in the first round. There L, b, x, y supports L in its ties with b, R and d, in each of which L going out makes R win in place of L; and b, L, x, y supports b, which changes the result only against L, the other way. ∎ *(Lean, `irv_four_L`, for the formula; script, Part 3, for the events, over all utilities of the grid.)*
+
+So with two eliminations to survive, a first place for b is not a vote for b. It is a vote against the candidate with whom b is tied, and helps whoever is next. Voters who like b best and prefer L to R give their first place to L, and b stays last. This is plurality's reason in another place: there a vote for b costs the voice in the main race, here it can cost the expected winner its place without saving b. *(The second and third sentences are Proposition 5; the comparison is a reading.)*
+
+**What the cases mean (interpretation).** Whether b needs one rescue or two is a matter of where its votes are. If b is the second choice of most voters, the ballots of the first candidate to go out pass to b and it is safe; this is the case of Proposition 4 and of "one rescue". If b is second for few and third for many, as a compromise among four camps may be, it needs two. Honest instant runoff leaves such a candidate out as well, so the strategic play does not repair what the method does.
+
 ## 3. Play in the smooth model
 
 *(Computed, with the play of The Smooth Model across Methods; 101 voters, precisions 20 and 85.)*
@@ -92,6 +120,7 @@ In electorates drawn at random the losses are small under every method, and twen
 | approval | nothing; b is judged by itself | the share of b's ties that are with the leader |
 | plurality | the voice in the main race | the size of b's stakes against that race |
 | instant runoff, three candidates | nothing in the expected final; only what it changes about who gets there | how likely b's own final is tied, against its ties for elimination |
+| instant runoff, four candidates | if b needs two rescues, the place of the candidate it is tied with | nothing, as under plurality |
 
 This agrees with the ladder of [Strategic Information](README.md), Section 5.1, from another side: plurality's ballot carries one comparison, and the voter has to spend it on the likeliest race.
 
@@ -99,7 +128,7 @@ For the roadmap's question, whether strategic play has a floor, the methods diff
 
 ## 5. What is not shown
 
-- **Four and more candidates under instant runoff.** There are then several eliminations, and a first place can matter in each. Honest instant runoff can leave out a candidate whom nearly everyone ranks second, with a loss that grows with the number of candidates.
+- **Four candidates under instant runoff** are computed and not bounded by a proof (Section 2a): no proposition gives the one half and the two thirds found for one rescue. **Five and more** are not treated; the number of rescues that the best candidate needs is then the natural measure.
 - **The case in which b is expected to lose a final.** That no reasonable beliefs allow the large loss is computed for one model and one family of polls, and not proved.
 - **The size of φ** in a model of errors.
 - **Whether the bounds are reached by polls that confirm themselves.** Propositions 1 and 4 take the ties as given.
@@ -108,11 +137,11 @@ For the roadmap's question, whether strategic play has a floor, the methods diff
 
 ## For Lean
 
-`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4). Not checked: that the bounds are sharp, and the honest start of Section 1.
+`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4), `irv_four_L` (Proposition 5, the formula). Not checked: that the bounds are sharp, and the honest start of Section 1.
 
 ## Computations
 
-`scripts/information/loss_by_method.py`, parts 1 to 4; part 4 uses `smooth_methods.py`.
+`scripts/information/loss_by_method.py`, parts 1 to 4; part 4 uses `smooth_methods.py`. Section 2a: `scripts/information/irv_four.py`.
 
 ## References
 
