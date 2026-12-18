@@ -22,6 +22,11 @@ tallies, if `z` is last in the poll, are the column `z` of `A`.
   gap, if the form is not negative.
 * `liked_middle`, `disliked_middle` (Corollary 4): the form is positive if every middle candidate is
   above the mean and nobody is ranked first by a majority; it is never positive if none is.
+* `only_end` (Proposition 5): in an electorate of six camps with a Condorcet winner the only end is
+  the poll with that candidate last. The matrix of tallies is given as numbers; that it is the
+  matrix of the electorate is in the script.
+* `winner_leads` (Proposition 6): a Condorcet winner leads at some end if one of the two others is
+  approved by at most half of the voters when it is last.
 -/
 
 namespace MeanMemory
@@ -114,5 +119,61 @@ theorem disliked_middle {l : Fin 3 → ℝ} (hl : ∑ z, l z = 1) :
   have h3 := hcon ![0, 1, -1] (by simp [Fin.sum_univ_three])
   simp [Fin.sum_univ_three] at h1 h2 h3 hl
   linarith
+
+/-- **Proposition 5.** In the electorate of six camps the tallies of `c`, `x`, `y`, when `c`, `x`, `y`
+is last, are the columns of the matrix below. A lottery `q` over the last candidate that lies on the
+least tallies only is the sure `c`: the poll with the Condorcet winner last is the only end. -/
+theorem only_end {qc qx qy : ℝ} (hc : 0 ≤ qc) (hx : 0 ≤ qx) (hy : 0 ≤ qy) (h1 : qc + qx + qy = 1)
+    (ex : 0 < qx → 208 * qc + 274 * qx + 190 * qy ≤ 160 * qc + 214 * qx + 210 * qy ∧
+      208 * qc + 274 * qx + 190 * qy ≤ 192 * qc + 186 * qx + 262 * qy)
+    (ey : 0 < qy → 192 * qc + 186 * qx + 262 * qy ≤ 160 * qc + 214 * qx + 210 * qy) :
+    qc = 1 ∧ qx = 0 ∧ qy = 0 := by
+  have hx0 : qx = 0 := by
+    by_contra h
+    have hpos : 0 < qx := lt_of_le_of_ne hx (Ne.symm h)
+    obtain ⟨e1, _⟩ := ex hpos
+    have hypos : 0 < qy := by linarith
+    have := ey hypos
+    linarith
+  have hy0 : qy = 0 := by
+    by_contra h
+    have hpos : 0 < qy := lt_of_le_of_ne hy (Ne.symm h)
+    have := ey hpos
+    linarith
+  exact ⟨by linarith, hx0, hy0⟩
+
+/-- **Proposition 6.** Let `c` beat `a` and `b`: the shares `sa`, `sb` that prefer `a`, `b` to `c` are
+below one half. Let `Ma`, `Mb` be the tallies of `a` and `b` when they are last. If `Ma` is at most one
+half, some lottery over `a` and `b` as the last candidate lies on the least tallies only, and `c`
+leads there. -/
+theorem winner_leads {sa sb Ma Mb : ℝ} (ha : sa < 1 / 2) (hb : sb < 1 / 2) (hM : Ma ≤ 1 / 2) :
+    ∃ qa qb : ℝ, 0 ≤ qa ∧ 0 ≤ qb ∧ qa + qb = 1 ∧
+      (0 < qa → qa * Ma + qb * sa ≤ qa * sb + qb * Mb) ∧
+      (0 < qb → qa * sb + qb * Mb ≤ qa * Ma + qb * sa) ∧
+      qa * Ma + qb * sa < qa * (1 - sb) + qb * (1 - sa) ∧
+      qa * sb + qb * Mb < qa * (1 - sb) + qb * (1 - sa) := by
+  rcases le_or_gt Mb sa with h1 | h1
+  · exact ⟨0, 1, le_rfl, zero_le_one, by norm_num, by norm_num, by intro; linarith,
+      by linarith, by linarith⟩
+  rcases le_or_gt Ma sb with h2 | h2
+  · exact ⟨1, 0, zero_le_one, le_rfl, by norm_num, by intro; linarith, by norm_num,
+      by linarith, by linarith⟩
+  have hD : 0 < (Mb - sa) + (Ma - sb) := by linarith
+  obtain ⟨qa, qb, hqa, hqb, hsum, heq⟩ : ∃ qa qb : ℝ, 0 ≤ qa ∧ 0 ≤ qb ∧ qa + qb = 1 ∧
+      qa * Ma + qb * sa = qa * sb + qb * Mb := by
+    refine ⟨(Mb - sa) / ((Mb - sa) + (Ma - sb)), (Ma - sb) / ((Mb - sa) + (Ma - sb)),
+      div_nonneg (by linarith) hD.le, div_nonneg (by linarith) hD.le, ?_, ?_⟩
+    · rw [← add_div]; exact div_self hD.ne'
+    · field_simp; ring
+  have e1 : qa * Ma ≤ qa * (1 / 2) := mul_le_mul_of_nonneg_left hM hqa
+  have e2 : qb * sa ≤ qb * (1 / 2) := mul_le_mul_of_nonneg_left ha.le hqb
+  have e3 : 0 < qa * (1 / 2 - sb) + qb * (1 / 2 - sa) := by
+    rcases hqa.lt_or_eq with h | h
+    · have := mul_pos h (sub_pos.2 hb)
+      have := mul_nonneg hqb (sub_nonneg.2 ha.le)
+      linarith
+    · have hq : qb = 1 := by linarith
+      rw [← h, hq]; linarith
+  refine ⟨qa, qb, hqa, hqb, hsum, fun _ => heq.le, fun _ => heq.ge, ?_, ?_⟩ <;> nlinarith
 
 end MeanMemory

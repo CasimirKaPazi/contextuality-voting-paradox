@@ -1,6 +1,6 @@
 # The Rule of the Mean with Memory
 
-*Working note, part of [Strategic Information](README.md). Under the leader rule, voters who remember all polls end at the maximal lottery, from every start (*The Leader Rule with Memory as Fictitious Play*). Voters who count ties of three follow another rule, the rule of the mean (*[Ties of Three](ties-of-three.md)*). This note asks where they end, for three candidates. The play is again a fictitious play, but of another game: what counts is who is last in the poll (Proposition 1). A quadratic form decides whether the end depends on the start. It has a simple expression in the voters' rankings and middle candidates (Proposition 2), and where it is positive there is one end, reached from every start in continuous time (Proposition 3). Roughly, this is so where middle candidates are well liked, and never where they are not (Corollary 4). The end is one leader or a tie of all three, and no lottery with other weights. In utility it is no better than the maximal lottery. So the rule of the mean gives no tool to put in the place of the maximal lottery. Propositions 2 to 4 are checked in Lean (`lean/Strategy/MeanMemory.lean`); computations are in `scripts/strategy/memory_of_the_mean.py`.*
+*Working note, part of [Strategic Information](README.md). Under the leader rule, voters who remember all polls end at the maximal lottery, from every start (*The Leader Rule with Memory as Fictitious Play*). Voters who count ties of three follow another rule, the rule of the mean (*[Ties of Three](ties-of-three.md)*). This note asks where they end, for three candidates. The play is again a fictitious play, but of another game: what counts is who is last in the poll (Proposition 1). A quadratic form decides whether the end depends on the start. It has a simple expression in the voters' rankings and middle candidates (Proposition 2), and where it is positive there is one end, reached from every start in continuous time (Proposition 3). Roughly, this is so where middle candidates are well liked, and never where they are not (Corollary 4). The end is one leader or a tie of all three, and no lottery with other weights. In utility it is no better than the maximal lottery. So the rule of the mean gives no tool to put in the place of the maximal lottery. Nor is there a first poll that is always good: in one electorate the only end is a poll at rest with the Condorcet winner last, who also has the largest total, and exact play reaches it from the honest poll, the poll of total utilities and the poll of the maximal lottery alike (Proposition 5). A Condorcet winner leads at some end if one of the two others is approved by at most half of the voters when it is last (Proposition 6). Propositions 2 to 6 are checked in Lean (`lean/Strategy/MeanMemory.lean`); computations are in `scripts/strategy/memory_of_the_mean.py` and `scripts/strategy/every_start.py`.*
 
 ## 1. Only the last counts
 
@@ -63,6 +63,56 @@ The last row compares 38 electorates only. With uniform utilities the two losses
 
 **Exact replies** that count every tie, with memory, 400 voters and one mark in 100 lost, 300 rounds from three starts *(computed)*. In the cycle above the average poll is within four votes of the predicted tie (221.8) from each start, and the lottery of winners under the mistakes is 0.47, 0.27 to 0.29 and 0.25 to 0.26. With the middle candidate at 0.3 the play rests, at two different polls for different starts. In the electorate without a resting poll the Condorcet winner wins from each start, while the two others stay at 162 to 167 in place of 220. Near a tie the marks are no longer rare against the gaps, and the rule of the mean is only an approximation there.
 
+## 3a. An electorate in which no start helps
+
+*What a Leader Can Lose under Approval*, Section 4, asks for a first poll that is always good: a start from which a method could play the strategic vote for the voters and lose not much more than the maximal lottery. For three candidates and the rule of the mean there is none, since the end can be one and bad.
+
+**Proposition 5 (one end, with the Condorcet winner last).** Let 400 voters value the candidates c, x and y as follows.
+
+| voters | c | x | y |
+|---|---|---|---|
+| 84 | 1 | 0.75 | 0 |
+| 76 | 1 | 0 | 0.75 |
+| 70 | 0.9 | 1 | 0.96 |
+| 66 | 0.9 | 0.96 | 1 |
+| 54 | 0.4 | 1 | 0 |
+| 50 | 0.4 | 0 | 1 |
+
+Then c beats x by 210 to 190 and y by 214 to 186, and has the largest total utility, 0.81 per voter against 0.63 and 0.60. The tallies are
+
+| | c last | x last | y last |
+|---|---|---|---|
+| c | 160 | 214 | 210 |
+| x | 208 | 274 | 190 |
+| y | 192 | 186 | 262 |
+
+and the only end is the poll at rest with x at 208, y at 192 and c last at 160. The leader loses 0.184 per voter, and the maximal lottery, the sure c, loses nothing. *(That the end is the only one is proved here and checked in Lean, `only_end`. The play with memory comes within a tenth of a vote of it in 20,000 rounds from each corner and from 200 random starts: computed.)*
+
+*Proof.* Let q be an end. If x is last with a positive frequency, its tally is at most that of c, which says 48q_c + 60q_x ≤ 20q_y. So y is last with a positive frequency as well, and q_y ≥ 3q_x. Then the tally of y is at most that of c, which says 32q_c + 52q_y ≤ 28q_x, and that contradicts q_y ≥ 3q_x. So q_x = 0. If y were last with a positive frequency, 32q_c + 52q_y ≤ 0. ∎
+
+What happens is this. When c leads, one of the others is last, and it is approved by two thirds of the voters: by its own camps, by those who rank c last and like both others, and by the supporters of c for whom it is the second choice. It passes c, and the other falls to the last place and is treated in the same way. Over the polls that the voters remember, x and y stand at about 228 each and c at 212. So c becomes last, and there it has only the 160 who rank it first: for everybody else it is below the mean of the two ahead. Nobody acts against a preference between the two first of a poll. The majority for c is never asked, because the poll in which it would count does not come up.
+
+**In exact play** the same holds if the supporters of c like their second choice well enough. With one mark in 100 lost, every tie counted, and memory, 150 rounds *(computed)*:
+
+| second choice of c's supporters | first poll (c, x, y) | last poll | winner | loss |
+|---|---|---|---|---|
+| 0.75 | honest approval: 160, 274, 262 | 160, 208, 192 | x | 0.184 |
+| 0.75 | total utilities: 324, 250, 240 | 166, 209, 194 | x | 0.184 |
+| 0.75 | maximal lottery: 200, 190, 186 | 163, 208, 193 | x | 0.184 |
+| 0.75 | c far ahead: 300, 150, 100 | 164, 207, 193 | x | 0.184 |
+| 0.6 | honest approval: 160, 274, 262 | 160, 208, 192 | x | 0.216 |
+| 0.6 | total utilities, maximal lottery, c far ahead | 209 to 211, 190, 186 | c | 0 |
+
+With the second choice at 0.6 the exact play has a second resting poll, which the rule of the mean does not have. There x and y are four votes apart behind c. A voter then compares the last candidate mostly with the leader and not with the mean (*Ties of Three*, Proposition 1, with ρ₂ near one), and at 0.6 the supporters of c do not approve their second choice against c. At 0.75 they do, and the three good starts end where the honest one ends. So this answers the question left open in *What a Leader Can Lose under Approval*, Section 7: the exact play from the poll of total utilities, and from that of the maximal lottery, can lose 0.18 per voter where the maximal lottery loses nothing.
+
+**Proposition 6 (when a Condorcet winner can lead).** Let c be a Condorcet winner and a, b the two others. If a is approved by at most half of the voters when it is last, or b is, then there is an end at which c leads. This is so in particular if no voter who ranks c last likes her middle candidate better than the mean. *(Proved here, checked in Lean, `winner_leads`.)*
+
+*Proof.* Write M_a and M_b for the tallies of a and b when they are last. If M_b is at most the share that prefers a to c, the poll with c first, a second and b last rests; likewise with a and b exchanged. Otherwise let a and b be last with frequencies in the proportion of M_b − s(a ≻ c) to M_a − s(b ≻ c). Their tallies are then equal. The common tally is a mean of M_a and s(a ≻ c), and also a mean of s(b ≻ c) and M_b; the shares against c are below one half, so it is at most one half if M_a or M_b is. The tally of c is a mean of its two majorities and above one half. For the last statement: a voter counts in both M_a and M_b only if a and b are her first and second and she likes the second better than the mean, so M_a + M_b is at most one plus the share of such voters. ∎
+
+In Proposition 5 the two tallies are 274 and 262 of 400, and 136 voters rank c last and like both others. Of 94,434 random electorates with a Condorcet winner, drawn by the shares of the twelve classes of voters (ranking, and middle candidate above or below the mean), 225 have no end at which it leads, and in 22 of these the only end is a poll at rest with it last. In 91,971 the condition of Proposition 6 holds, and none of these is without an end led by c. Where there is such an end, the play from a poll with c far ahead ended there in 3000 of 3000 electorates. *(Computed.)* So the case is rare, and where the Condorcet winner can lead at all, a start that puts it ahead seems to do, which is not proved.
+
+**What is known nearby.** That iterating the leader rule on the latest poll can cycle without electing an existing Condorcet winner is known (Kloeckner 2022†). Here the voters remember all polls, the play comes to rest, and the start does not matter. For approval voting with an uncertain number of voters it is reported that a Condorcet winner is always elected at some equilibrium (Durand, Macé and Núñez†); the uncertainty there moves all tallies together, which the model of lost marks does not have (*Ties of Three*, Section 7). Two searches found no electorate of the present kind.
+
 ## 4. Reading
 
 *Interpretation.* Is there a lottery that plays the part of the maximal lottery for voters who weigh intensities and count ties of three? There is a game and an end, but it does not do what the maximal lottery does.
@@ -71,11 +121,15 @@ The last row compares 38 electorates only. With uniform utilities the two losses
 - The end is free of the start only where most voters like their middle candidate. The maximal lottery is so, up to ties, in every electorate.
 - Where it is free of the start, it is worse in utility on average and loses Condorcet winners to a tie of three. Voters who approve their middle candidate freely make all tallies alike.
 
+- The start cannot always be chosen well. Where the only end has a Condorcet winner last (Proposition 5), a method that plays this strategy for the voters does not elect it from any first poll.
+
 So the maximal lottery keeps its place as the idealised outcome, and the way proposed in *What a Leader Can Lose under Approval*, Section 4, to let strategic play correct it by intensities, gains nothing on average in these computations. What the form does tell is when strategic play has an outcome at all that a method could compute from honest utilities without choosing a start: if K, the share of voters who like their middle candidate better than the mean, is large enough.
 
 ## 5. What is not shown
 
-- **Rounds.** Proposition 3 is for continuous time. In rounds the approach is computed.
+- **Rounds.** Proposition 3 is for continuous time. In rounds the approach is computed, and so is the approach to the one end of Proposition 5, where the form is not positive.
+- **How much can be lost** where no start helps. Proposition 5 gives 0.18 per voter; the largest value is not known.
+- **Reaching the end of Proposition 6.** That the play from a poll with the Condorcet winner ahead ends with it leading, where such an end exists, is computed and not proved.
 - **More than three candidates.** The replies then depend on the whole order of the poll from the third place on, and Proposition 1 has no direct analogue.
 - **Who wins in a tie of three.** The rule leaves it open. In exact play a lottery appears that does not depend on the start in the one example computed. Whether it can be described is open.
 - **The cut of Proposition 1 in *Ties of Three*,** with weights that depend on the tallies. Near a tie it differs from the rule of the mean.
@@ -83,15 +137,17 @@ So the maximal lottery keeps its place as the idealised outcome, and the way pro
 
 ## For Lean
 
-`lean/Strategy/MeanMemory.lean`: `form_identity` (Proposition 2, from the shares), `ends_unique` and `gap_rate` (Proposition 3, for any number of pure choices), `liked_middle`, `disliked_middle` (Corollary 4). Not checked: the passage from the rate to the limit, and the existence of an end.
+`lean/Strategy/MeanMemory.lean`: `form_identity` (Proposition 2, from the shares), `ends_unique` and `gap_rate` (Proposition 3, for any number of pure choices), `liked_middle`, `disliked_middle` (Corollary 4), `only_end` (Proposition 5, for the matrix of tallies as numbers), `winner_leads` (Proposition 6, from the shares). Not checked: that the matrix of Proposition 5 is that of its electorate, which the script computes; the passage from the rate to the limit, and the existence of an end.
 
 ## Computations
 
-`scripts/strategy/memory_of_the_mean.py`.
+`scripts/strategy/memory_of_the_mean.py`. Section 3a: `scripts/strategy/every_start.py`.
 
 ## References
 
 Entries marked † are cited from the abstract or from memory.
 
+- Durand, F., Macé, A. and Núñez, M. Voter coordination in elections: a case for approval voting. Working paper, HAL halshs-03162184. †
 - Hofbauer, J. and Sandholm, W. H. (2009). Stable games and their dynamics. *Journal of Economic Theory* 144(4), 1665–1693. †
+- Kloeckner, B. R. (2022). Cycles in synchronous iterative voting: general robustness and examples in approval voting. arXiv:2001.04216. †
 - *Ties of Three*; *The Leader Rule with Memory as Fictitious Play*; *What a Leader Can Lose under Approval* (working notes, this repository).
