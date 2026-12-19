@@ -117,6 +117,8 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 - ***Where the Fixed Point Goes***: the theorem on bets for any family of maps with finite lotteries, by a separation theorem for bounded functions, building on `JointAnswers.no_common_iff` for the finite case; large. The loss of the staircase, small.
 - ***A tight form without a rational diagonal***: the check that does not depend on the size behind the result for five outcomes (every witness stays unrefuted on the subform; the count of the lines kept), small to medium on `Subforms.lean`; ultimatums, small on `DemandsConcession.lean`.
 
+- ***The Maximal Lottery as a Model of a Loop*** (`notes/loops/maximal-lottery-as-model.md`). Nothing in Lean. Proposition 1: for the channel G_p(x, y) = p_y s(y ≻ x), arrivals less departures at y are p_y (Mp)_y, so p is left in place exactly when p_y (Mp)_y = 0; Proposition 2. Proposition 3 (3): if the support falls into two parts with every majority going one way, the sum of p_y (Mp)_y over one part is not zero, so the support is in one piece; (2) and (1) by the decomposition of a circulation into cycles, medium; (4) and (5), arithmetic. Builds on `Alignment/StrategyLottery.lean` (margins, maximal lotteries) and `Loops/LoopModels.lean` (channels, models). Small apart from the decomposition.
+
 ### Proved for a fixed number, where the general statement matters
 
 Results that Lean has for a fixed number of alternatives, voters or steps, and whose general statement serves a key question of `notes/roadmap.md`. First those with a general proof by hand; the others wait for the notes. Thresholds, certificates and examples, which are finite by nature, are not meant, and nothing on instant runoff.
