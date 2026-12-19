@@ -76,7 +76,7 @@ These decide the shape of the whole. Three questions that are precise enough to 
 
 - **B.** Local rules for five or more alternatives; five and nine alternatives without neutrality; the lower stages for discrete rules.
 - **C.** A counterpart of the Klein bottle gluing for four or more alternatives.
-- **K5.** What amplitudes hold, beyond the loop of three contexts; the adversary as a family, with more than one rational opponent; degrees in the count; more than loops, where variables lie in three or more contexts.
+- **K5.** Values with an order in place of values that can be subtracted: the majority cycle with "above" in full, relations in place of sums, and a number for a family without a common fixed point. What amplitudes hold beyond the loop of three contexts; degrees in the count; an exact condition for two rational opponents.
 - **D.** Whether forms with six or more outcomes need a common veto to lack a rational diagonal; randomised strategists against more than one rational opponent; sequential voting in random order.
 - **H.** The open questions other than existence: the matching of polls, ranked methods with more than three candidates, a bound from the strategic count, the corners.
 
