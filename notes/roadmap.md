@@ -103,7 +103,7 @@ Found by reading every note against the others and against the Lean files. They 
   - That the loss adds up over any two independent models (*Numbers on Loops*, Proposition 8 (c)). In print as a property of the quantity (Amaral and Terra Cunha 2017; Amaral 2019), with reference to Grudka and others (2014), who prove cases and conjecture it for a family; Horodecki and others (2015) ask for it as an axiom. A proof for any two models, or a counterexample, was not found. The proof here is checked in Lean.
   - That a translation between loops of one-to-one steps exists exactly when the target has no fewer contexts and closes whenever the source does (same note, Proposition 10). Not found: the frame of simulations (Abramsky and others 2019) treats no family of scenarios, and the work on wirings (Santos and others 2024) stays within one cycle. Checked in Lean for translations without constants.
   - The quadratic loss 2/(n² m) (same note, Proposition 7). For two values it is the ℓ₂ case of a formula of Amaral and Terra Cunha (2017) in other coordinates. For more values not found.
-  - That two readings of one question of sharpness η differ with chance at most 1 − η² (*What Amplitudes Hold*, Proposition 2). Not found, and the search for this one is incomplete: Liang, Spekkens and Wiseman (2011) do not treat one question read twice; the papers on joint measurements of two unsharp questions of a two-level system (Busch and Heinosaari 2008; Yu and others 2010; Kunjwal and Ghosh 2014), from whose condition the bound may follow as the case of equal axes, were not read.
+  - That two readings of one question of sharpness η differ with chance at most 1 − η² (*What Amplitudes Hold*, Proposition 2). For a two-level system it follows, at equal axes, from the conditions of Kunjwal and Ghosh (2014) for joint measurements of two unsharp questions, where it is not stated. For systems of any size and for the commuting case, not found.
 - *Not settled between the notes.* Whether the theorem of Brandt, Dong and Peters at eight voters is for every Condorcet extension or for anonymous ones; the notes say both, and the check in Lean is for anonymous rules. Which condition "Moulin's condition" names in the table of *Equivariant Obstructions*, Section 5.
 
 ### Can be finished soon
@@ -112,7 +112,7 @@ Found by reading every note against the others and against the Lean files. They 
 - **The draft *Representative Consistency with Lotteries*** (thread E): its statements are now checked in Lean, apart from one corollary cited from Chambers, and it was waiting for that to be refined.
 - **The drafts that are almost finished**, as far as their formalisation goes: see the section of that name in `lean/roadmap.md`.
 - **Small items of the alignment threads**: listed in `notes/alignment/roadmap.md`, Section 4.
-- **For the frame**: for the bound 1 − η², the papers on joint measurements of two unsharp questions, which are still to be read; the third check on fixed points and their symmetries, the rows of the table as relations between motions.
+- **For the frame**: the third check on fixed points and their symmetries, the rows of the table as relations between motions.
 
 ### Longer, or open-ended
 
