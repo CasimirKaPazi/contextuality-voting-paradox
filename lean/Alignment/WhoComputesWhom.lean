@@ -1,5 +1,5 @@
 /-
-  *A Process without a Fixed End* (`notes/alignment/process-without-end.md`), Propositions 1,
+  *Who Can Compute Whom* (`notes/alignment/who-computes-whom.md`), Propositions 1,
   3 and 5.
 
   Setting. A finite non-empty set A of m actions and a sequence u of payoff vectors
@@ -60,7 +60,7 @@ public import Symmetry.ClonesMaximal
 
 open Finset Real
 
-namespace ProcessWithoutEnd
+namespace WhoComputesWhom
 
 variable {A : Type*} [Fintype A]
 
@@ -383,4 +383,4 @@ theorem prop5_tuned {M : C → C → ℝ} (hM : ClonesMaximal.Skew M) (hb : ∀ 
 
 end Margins
 
-end ProcessWithoutEnd
+end WhoComputesWhom

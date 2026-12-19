@@ -1,4 +1,4 @@
-"""A process without a fixed end (notes/alignment/process-without-end.md).
+"""Who can compute whom (notes/alignment/who-computes-whom.md).
 
 Part 1. The rule of weights: at stage t every action a has the weight
         exp(eta * what a would have earned so far), and the lottery of the
