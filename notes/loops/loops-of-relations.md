@@ -187,6 +187,65 @@ So this is the condition that covers both ends. For a group, adding the bets ove
 
 **What is not covered.** Opponents whose answers depend on the lottery itself, as rational ones do. There a lottery can help by steering (*Loops inside a System*, Sections 10 and 10a, with an exact criterion for two players), which is not hiding: in the example there the opponent sees nothing of the draw, and what matters is that it wants to answer differently. Nor do the cells here depend on the strategist's choice of what to show.
 
+## 5b. Members named by the lottery: the diagonal of a family
+
+*(Section 5a ended with what it does not cover: opponents whose answers depend on the lottery itself. The maximal lottery is of this kind, a lottery left in place by the channel that it names itself (*The Maximal Lottery as a Model of a Loop*, Section 6), and so is every equilibrium. This section puts that case into the frame. Proposition 12 is Proposition 5 on another set together with the theorems of Brouwer and Kakutani; Proposition 13 is proved here; the facts on games are standard. Computed, `scripts/contextuality/named_member.py`. Not in Lean. The table and the readings are marked.)*
+
+**The setting.** Let a family of maps F_q of the lotteries on a finite set be given, one for each q in a set Q; a channel is the case in which F_q respects mixtures. A *naming* gives every lottery μ a member ν(μ) of Q, and with it the map μ ↦ F_{ν(μ)}(μ): at each lottery the member acts that the lottery names. A lottery is *at rest under ν* if this map leaves it in place. Where Q is the set of lotteries itself, the naming that gives every lottery itself is the *diagonal*, and the map is μ ↦ F_μ(μ).
+
+So there are three things a member can be chosen by: by nothing, by the value drawn (Section 5), or by the lottery. Section 5a lies between the first two.
+
+**Proposition 12.**
+(a) A lottery is at rest under every naming exactly when every member of the family leaves it in place.
+(b) If no lottery is left in place by all members, some naming has no lottery at rest.
+(c) Let Q be a compact convex set and let F_q(μ) depend continuously on q and μ together. Then every naming that is continuous has a lottery at rest. So a naming as in (b) has a jump. If the jump is filled, so that a naming gives every lottery a closed convex set of members, with a closed graph, some lottery is at rest under a member of the set it names.
+
+*Proof.* (a) Take the namings that are constant for one direction; the other is immediate. (b) The maps that belong to the namings are a spliced family on the set of lotteries, since a naming may be chosen at every lottery separately. By Proposition 5 they have a common fixed point exactly when each has a fixed point, and by (a) a common one is a lottery left in place by all members. (c) The map of a continuous naming is a continuous map of a simplex to itself (Brouwer). For the filled naming, the lotteries F_q(μ) with q in the set named by μ form a set to which Kakutani's theorem applies when it is convex, as it is when F_q(μ) respects mixtures in q. ∎
+
+*Where this stands in the table of* Where the Fixed Point Goes, *Section 3.* A family without a common fixed point is its fourth row, and the way out named there is to restrict the family. Naming is another way out: the family is kept, and the point says which member is to act on it. Then the fourth row has become the third. One map is left, and what can fail is that it jumps, which is repaired by filling the jump. So the existence of an equilibrium is in the third row, with Kakutani's theorem behind it, as that table already has it for mixed strategies, and "right whatever the others do" is in the fourth. *(Reading of (b) and (c).)*
+
+**The rows as one definition.** A row is given by what the member may be chosen by, and by whether the point has to stay for every choice or for one.
+
+| | the member is chosen by | the point stays for | existence |
+|---|---|---|---|
+| a loop | nothing; there is one member | it | Proposition 1 |
+| renamings | nothing | every member | the average over a finite group, for lotteries |
+| an adversary who sees the result | the value | every choice | exactly when every member has a fixed point (Proposition 5) |
+| an adversary who sees a cell | the cell | every choice | Propositions 7 and 8 |
+| being right against an opponent who knows the lottery | the lottery | every naming | as for an adversary who sees nothing: only for strategies that are best against everything (Section 5a) |
+| a rest against oneself: the maximal lottery | the lottery | the diagonal | Brouwer or Kakutani |
+| an equilibrium of two sides | the lottery | the naming "the other side's best reply" | Kakutani (Nash 1950 †) |
+
+In *Loops inside a System* the choice by the value is the diagonal lemma, with the opponents' programs reading the strategist's program. The diagonal here is of another kind: the member is not chosen against the point. It is the point's own.
+
+*(The table is a way of ordering statements that are each proved or cited where named.)*
+
+**The three cases for one family.** Take the candidates of an electorate as values, and for every candidate w the channel K_w: the challenger w comes, a voter is drawn, and the holder gives way if that voter prefers w. For a lottery q on the candidates, the mixture of the K_w with the weights q is the channel G_q of *The Maximal Lottery as a Model of a Loop*. Let K̂_w be the same with the majority in place of the drawn voter, the holder staying at a tie.
+
+**Proposition 13.**
+(a) A lottery is left in place by every K_w exactly when it is a sure candidate who is first on every ballot.
+(b) A lottery is left in place by every K̂_w exactly when its support consists of candidates whom nobody beats.
+(c) A lottery is at rest on the diagonal exactly when it is a maximal lottery of the candidates in its support: of the margins for K, of the signs of the margins for K̂.
+(d) For the cycle abc, bca, cab the naming "a, unless the lottery is a for sure, and then b" has no lottery at rest under K.
+
+*Proof.* (a) Under K_w weight arrives at w from every holder x in the support for whom some voter prefers w, and nothing arrives at the others. So μ stays exactly when no voter prefers w to any x in the support other than w. For every w this says that every candidate of the support is first on every ballot, and there is at most one such. (b) The same with "w beats x": no candidate beats a member of the support. (c) is Proposition 1 of that note, and the same computation with signs. (d) In this electorate every candidate is preferred to every other by some voter, so K_w leaves only the sure w in place. ∎ *(Computed, parts 1 and 2: 400 random profiles of three and four candidates for (a) to (c), with lotteries left in place found by a linear programme; a grid of 325 lotteries for (d).)*
+
+So the three objects of voting theory that answer "who should win" lie on one scale of this family. For every challenger, with one voter deciding: the unanimous winner. For every challenger, with the majority deciding: the candidates whom nobody beats, which is the Condorcet winner where no margin is zero. For the challenger drawn from the lottery itself: the maximal lottery, which exists always. With (b) of Proposition 12: where every candidate is beaten by some other, some way of sending challengers leaves nothing at rest, and every such way jumps.
+
+**Right, floor and rest.** In a game, with the worth u(b, c) of the strategy b against the answer c, and an opponent who knows the lottery and sees nothing of the draw, three things can be asked of a lottery, and they differ in two respects: whether every member is asked or the one named, and whether an equation is asked or a bound.
+
+| | members | asks | exists |
+|---|---|---|---|
+| right | every answer | an equation: no regret | only if some strategy is best against everything (Section 5a) |
+| floor | every answer | a bound: at least t | always, for t up to the value of the strategist's own game (a linear programme) |
+| rest | the answer the lottery names | an equation: no regret | always, with lotteries on both sides (Kakutani) |
+
+Where the two sides' payoffs are opposed, the lotteries at rest are those that secure the floor at its highest (the minimax theorem †). The maximal lottery is this case: it is at rest on the diagonal, and it is the lottery that no challenger beats on average, a bound for every member (Corollary 10). Outside opposed payoffs the two part. In the game with rows T, B and columns L, R in which the row side gets 1 at (T, L) and (B, R) and nothing otherwise, and the column side gets 1 at (T, R), 3 at (B, L) and nothing otherwise, the row side at rest plays T with chance 3/4 and has the mean 1/2; this lottery secures only 1/4, and the floor 1/2 is secured by the chance 1/2, which is not at rest (after Aumann and Maschler 1972 †; computed, part 3).
+
+*Reading.* The table says which of the three a statement can lean on. "Right" does not exist where interests differ. "Rest" exists and promises nothing: it is an equation against the one member that the lottery names, and says nothing about any other. "Floor" exists and holds against every member, and it is the only one of the three that is both. A floor needs no resting point and no assumption on what the others do; a resting point gives a floor only where payoffs are opposed. This is the place in the frame of what the overview says of the two fair lotteries: the argument rests on what each side secures and not on where strategic play settles. *(Interpretation.)*
+
+**Where the diagonal does not fit.** In two places. First, the map μ ↦ μ G_μ is not a channel: it is of second degree in μ, a channel from pairs of candidates applied to two independent draws from μ. So it is not a member of the family spliced by values, and Propositions 5 to 8, which are about channels, say nothing of it; it is a member only of the family spliced over lotteries, in Proposition 12. Second, every sure candidate is at rest on the diagonal of G, so that Brouwer's theorem gives nothing there; what singles out the maximal lottery among the lotteries at rest is the bound of the last table, not an equation. For the channel that answers best, in place of the one that answers with a drawn voter, the sure candidates are at rest only when unbeaten, the map jumps, and Kakutani's theorem is needed. *(Proved in the notes named; the placement is a reading.)*
+
 ## 6. Open questions
 
 The frame is continued in *Loops inside a System*, which places the loop inside a system of programs: a section exists exactly when some system can go around the loop on its own diagonal, and Proposition 3 becomes the diagonal lemma with the opponents' edge inside an allowed relation.
@@ -200,11 +259,13 @@ The frame is continued in *Loops inside a System*, which places the loop inside 
 
 - Abramsky, S. and Brandenburger, A. (2011). The sheaf-theoretic structure of non-locality and contextuality. *New Journal of Physics* 13, 113036.
 - Atserias, A. and Kolaitis, P. G. (2020). Consistency, acyclicity, and positive semirings. arXiv:2009.09488.
+- Aumann, R. J. and Maschler, M. (1972). Some thoughts on the minimax principle. *Management Science* 18, P-54–P-63. †
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
 - Ghrist, R. and Cooperband, Z. (2025). Obstructions to reality: torsors and visual paradox. arXiv:2507.01226.
 - Grand-Clément, J. (2026). Robust Markov decision processes: an introduction using convex optimization and game theory. arXiv:2611.06672. [The definition of rectangularity.]
 - Laffond, G., Laslier, J.-F. and Le Breton, M. (1997). A theorem on symmetric two-player zero-sum games. *Journal of Economic Theory* 72, 426–431.
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145.
+- Nash, J. F. (1950). Equilibrium points in n-person games. *Proceedings of the National Academy of Sciences* 36, 48–49. †
 - Vorob'ev, N. N. (1962). Consistent families of measures and their extensions. *Theory of Probability and Its Applications* 7, 147–163.
 - Wiesemann, W., Kuhn, D. and Rustem, B. (2013). Robust Markov decision processes. *Mathematics of Operations Research* 38, 153–183. *(Not read; cited from extracts of later work.)*
 - *Cycles and Twists*; *Walls and Strategy*; *Four Levels of Obstruction in Social Choice* (drafts, this repository); *The Switch Between Fixed Point and No Fixed Point* (working note, this repository).
