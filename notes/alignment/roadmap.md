@@ -136,7 +136,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Exists.* Degrees as real-valued classes; the contextual fraction for strategy-proof lotteries; the shortfall of the rational floor.
 
-*First step.* Compare these measures on common examples, and ask whether a measure exists that is monotone under the exits of T2: smaller after an exit than before. A further candidate, in two numbers: the share of the harmonic part of the game a procedure induces, and the weight of the part without strategic effect against the potential part (*The Three Parts of a Game*, Section 4).
+*First step.* Compare these measures on common examples, and ask whether a measure exists that is monotone under the exits of T2: smaller after an exit than before. A further candidate, in two numbers: the share of the harmonic part of the game a procedure induces, and the weight of the part without strategic effect against the potential part (*The Three Parts of a Game*, Section 4). Both depend on the standpoint from which the game is divided, by a factor of up to ten in the votes computed; what does not are the sums of gains around squares of single changes, of which a measure would have to be made (Section 6 there).
 
 ### The constructive half: what can be built
 

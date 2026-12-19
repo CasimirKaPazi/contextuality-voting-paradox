@@ -67,7 +67,7 @@ The step proposed was to compare the size of the harmonic part with where consen
 
 The three cases of the overview are then not the three parts. A common aim is a potential game whose potential is also what everyone is paid. Opposed positions with a safe move for each side are games without harmonic part, such as the random ballot. The mixture, in which each has to model the other's modelling, is where a harmonic part is present. And the question what participants can gain by agreement cuts across all three, since it is asked of the part that the decomposition sets aside.
 
-For thread T7 this suggests two numbers and not one: the share of the harmonic part, which says how far a procedure fails to settle and needs lotteries, and the weight of the part without strategic effect against the potential part, which says how much there is to gain by agreement and how much a participant can lose without having a say.
+*(Section 6 shows that both numbers of the next sentence depend on the standpoint from which the division is taken.)* For thread T7 this suggests two numbers and not one: the share of the harmonic part, which says how far a procedure fails to settle and needs lotteries, and the weight of the part without strategic effect against the potential part, which says how much there is to gain by agreement and how much a participant can lose without having a say.
 
 ## 5. An open future, regard and consent
 
@@ -100,7 +100,59 @@ The first two change the game; the harmonic part shrinks in proportion and is go
 
 For the mixed case with private information, key question 3 of the alignment roadmap, this suggests what is uncertain: not only whether an adviser is sound, but how open its own future is. An adviser who may yet find itself among those it advises has, to that degree, their aim. The model of *Advice When a Conflict of Interests Is Possible* has the two ends, a sound adviser and one whose interest is fixed. The scale between is worked out in Section 6a there: an adviser is sound exactly when the weight it gives the others is at least κ/(1 + κ), with κ what it gains for each unit they lose, a threshold that belongs to the decision and not to the size of the stake.
 
-## 6. What is not shown
+## 6. The division from another standpoint
+
+The division of Section 1 averages over each participant's choices evenly. That is a choice. Abdou, Pnevmatikos, Scarsini and Venel (2022) divide every game from any *standpoint*: a lottery μ_i for each participant over her own choices, every choice with a chance. From μ,
+
+- the part without strategic effect of participant i is her payoff when her own choice is drawn from μ_i;
+- the part with a potential is fitted to the gains from single changes, the changes weighted by the standpoint;
+- the rest is harmonic with the weights μ: in it the payoffs of the participants add up to zero at every profile, and against the others' lotteries every choice is paid alike, so μ is an equilibrium of it.
+
+With even lotteries and equally many choices for everyone this is the division of Section 1. For the game of margins taken from a lottery it is Proposition 7 of *The Maximal Lottery as a Model of a Loop*. This section asks which statements of this note depend on the standpoint.
+
+For two participants i, j and a profile s, let s′ differ from s in a choice a′ of i and b′ of j. The *sum around the square* is the sum of the gains of the four single changes s → (a′, b) → (a′, b′) → (a, b′) → s, each counted for the participant who changes:
+
+  K = [u_i(a′, b) − u_i(a, b)] + [u_j(a′, b′) − u_j(a′, b)] + [u_i(a, b′) − u_i(a′, b′)] + [u_j(a, b) − u_j(a, b′)].
+
+It does not refer to a standpoint.
+
+**Proposition 8 (what depends on the standpoint).**
+(a) Whether a game has a part that goes around does not depend on the standpoint. It has none exactly when every sum around a square vanishes.
+(b) For two participants the part that goes around, from the standpoint (μ, ν), pays the first at (a, b)
+
+  H₁(a, b) = −½ Σ_{a′, b′} μ(a′) ν(b′) K(a, a′; b, b′),
+
+and the second the negative. So it is the mean of the sums around the squares through the profile, the opposite corner drawn from the standpoint. For three or more participants the part is still fixed by the sums around squares and the standpoint, but not by this formula with a sum over the others.
+(c) The sizes of the three parts depend on the standpoint, and widely. As the standpoint comes close to one choice for everybody, the whole game becomes part without strategic effect.
+(d) The floor of a participant is the largest, over her own lotteries, of the least value of her part without strategic effect. So Proposition 5 (a) is an equality at her best standpoint.
+(e) In the prisoner's dilemma the gains from defecting, T − R and P − S, are the same from every standpoint. From a standpoint at which she cooperates with chance x, the other's cooperation is worth x(R − S) + (1 − x)(T − P) to her in the part without strategic effect.
+*(Proved, (a) and (d) by short arguments, (b) by computing both sides; (c) computed; `scripts/strategy/game_parts_standpoint.py`: (b) on 100 random games and standpoints to 10⁻¹⁴, the failure for three on 5 games, (a) on the games of Section 2. Not in Lean. (b) for even lotteries is formula (31) of Candogan and others in another form; for the game of margins it is Proposition 7 (1) of* The Maximal Lottery as a Model of a Loop, *where the square becomes the triple of candidates.)*
+
+*Proof.* (a) The part that goes around vanishes when the gains from single changes are the differences of one function, and that says that they add up to zero around every closed path of single changes. Changes of one participant add up to zero around a triangle by themselves, and every closed path is made of such triangles and of squares. Nothing in this refers to μ. (b) Write Â and B̂ for the payoffs less the parts without strategic effect, so Σ_a μ(a) Â(a, b) = 0 and Σ_b ν(b) B̂(a, b) = 0. Taking the mean of K over a′ and b′ gives −Â(a, b) + Σ_{b′} ν(b′) Â(a, b′) + B̂(a, b) − Σ_{a′} μ(a′) B̂(a′, b). Call −½ of this F. Then F has mean zero over a under μ and over b under ν, the pair (F, −F) adds up to zero, and the rest (Â − F, B̂ + F) has the potential φ(a, b) = ½(Â + B̂)(a, b) + ½ Σ_{b′} ν(b′) Â(a, b′) + ½ Σ_{a′} μ(a′) B̂(a′, b) up to terms that depend on the other's choice alone; the division is unique. (d) Her part without strategic effect from μ_i is her payoff when she plays μ_i; its least value over the others' choices is what μ_i secures. (e) By Proposition 3 and (a) the dilemma is all potential and part without strategic effect, so the gains from single changes are those of the game. ∎
+
+On the votes among three sides of Section 2 *(computed, 300 standpoints drawn at random)*:
+
+| preferences | rule | harmonic share, even standpoint | over the standpoints | squares with a sum not zero | profiles on a cycle of improving changes | profiles at rest |
+|---|---|---|---|---|---|---|
+| a cycle | random ballot | 0 | 0 | none | 0 | 1 |
+| | plurality | 0.28 | 0.04 to 0.45 | 156 of 324 | 4 | 5 |
+| two ends and a middle | random ballot | 0 | 0 | none | 0 | 1 |
+| | plurality | 0.24 | 0.03 to 0.38 | 180 of 324 | 0 | 6 |
+| all agree | random ballot | 0 | 0 | none | 0 | 1 |
+| | plurality | 0 | 0 | none | 0 | 12 |
+
+The shares of the other two parts move as much: under plurality with a cycle the part without strategic effect is between 0.34 and 0.78 of the whole.
+
+**What this does to the readings of Sections 3 to 5.**
+
+- *What stands.* Every statement of the form "this procedure has no harmonic part": the random ballot and all procedures of Proposition 2, the dilemma, all agreeing. The floors, which become exact. That play cannot see the part without strategic effect: gains from single changes never contain it, from any standpoint. That in the dilemma the reason to cooperate lies there and the reason to defect in the part with a potential.
+- *What does not stand as a number.* The share of the harmonic part, and the weight of the part without strategic effect against the part with a potential. The two numbers proposed for thread T7 at the end of Section 4 are sizes at the even standpoint and move by a factor of ten with the standpoint. The table of Section 2 is to be read as "zero or not".
+- *What takes their place.* The sums around squares are the same from everywhere, and the part that goes around is their mean as seen from the standpoint. A number for how far a procedure fails to settle should be made of them, or of what they allow: in the table, plurality with a cycle has profiles on a cycle of improving changes, and plurality with two ends and a middle has sums that do not vanish and no such cycle, in line with Section 3, where the size of the harmonic part did not decide whether play rests.
+- *No best standpoint in general.* For the game of margins the maximal lottery is the standpoint from which the part with a potential vanishes. For the votes here the part with a potential is least at standpoints close to one choice for everybody, where every part but the one without strategic effect is small: seen from a profile taken as certain, a game is all "what the others do". This is no preferred standpoint.
+
+The sum around a square is a total around a loop of single changes, of the kind this project attaches to loops of contexts: it is to the game what the circulation of a triple is to the margins, and (b) is the statement that the part that goes around is a measure on the loops through a point, given by the standpoint. *(The comparison is one of form; see* The Maximal Lottery as a Model of a Loop, *Proposition 4.)*
+
+## 7. What is not shown
 
 - The readings of Section 4 are not theorems. A first form of the reading of floors, as a bound on the part without strategic effect, was wrong and is replaced by Proposition 5: the floor is the least value of that part plus what the own choice safely adds. The rational floor of CORE, which holds against others who act rationally and so against fewer profiles, is not placed.
 - The decomposition depends on the scale of each participant's utilities and treats them as comparable in size.
@@ -111,5 +163,6 @@ For the mixed case with private information, key question 3 of the alignment roa
 
 ## References
 
+- Abdou, J., Pnevmatikos, N., Scarsini, M. and Venel, X. (2022). Decomposition of games: some strategic considerations. *Mathematics of Operations Research* 47(1), 176–208. arXiv:1901.06048. As read for *The Maximal Lottery as a Model of a Loop*.
 - Candogan, O., Menache, I., Ozdaglar, A. and Parrilo, P. A. (2011). Flows and decompositions of games: harmonic and potential games. *Mathematics of Operations Research* 36(3), 474–503. arXiv:1005.2405. Read for the definitions, the decomposition, formula (31) for games of two players and Theorem 5.4.
 - *Outside Work and Possible Lean Targets*; *The Leader Rule with Memory as Fictitious Play*; *Where the Symmetry Goes*; *A Map of Voting Paradoxes*; *When the Refusal of Takeover Is Forced*; *Runs, Models and Grounds of a Loop* (working notes, this repository).

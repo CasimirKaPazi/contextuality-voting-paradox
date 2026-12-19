@@ -142,7 +142,7 @@ In the terms of *Four Levels*: the sections exist and each privileges one voter,
 
 *Proof.* Suppose every voter with every ranking had a dominant report. The rule composed with these reports is strategy-proof. It is unanimous: start from reports that give the outcome x and let the voters, one after another, change to their dominant reports for a ranking with x on top; each change gives that voter an outcome at least as good as x, so the outcome stays x. By the windings one voter's top is the outcome of the composed rule at every profile. That voter's dominant report for a ranking with x on top then produces x whatever the others report: if some reports of the others gave y, moving the others to their dominant reports for a ranking with y on top would keep y, and the composed rule gives x there. The last step is Theorem 5. ∎
 
-*(Checked in Lean, `lean/Loops/WindingToDiagonal.lean`: `gibbard3` and `no_correct_strategist`, with `stay` for the step used twice. The proof uses `GlobalFormSP.gs` and `LoopsInSystems.dominant_of_correct` and not Arrow's theorem.)*
+*(Checked in Lean, `lean/Loops/WindingToDiagonal.lean`: `gibbard3` and `no_correct_strategist`, with `stay` for the step used twice. The proof uses `GlobalFormSP.gs` and `LoopsInSystems.dominant_of_correct` and not Arrow's theorem. For any finite set of at least three outcomes, with rankings of the outcomes as reports: `lean/Loops/WindingToDiagonalMany.lean`, `gibbard`, `no_correct_strategist`, from `GibbardMany.gs`, which reduces to the degree on triples.)*
 
 So for these procedures both halves of the dichotomy are statements about loops, and they meet in one notion. A dominant strategy is the universal fixed point of the strategist's loop, and it is what gives every voter a whole-number winding that does not depend on the others. Without a dictator the windings cannot all exist, some strategist's loop has no universal fixed point, and the strategist does not halt or is wrong. *(The theorem is proved. That the two halves are "of the same kind" is a reading: one is a loop with holonomy in the integers, the other a loop with an edge chosen by an adversary, and the theorem joins them without making them one loop.)*
 
@@ -150,7 +150,7 @@ The limits are those of the winding. With more than three alternatives *The Glob
 
 ## 9a. Game forms in general
 
-*(Proved here; checked in Lean, `lean/Loops/GameForms.lean`, where said; computed in `scripts/strategy/game_form_windings.py`. Theorem 8b follows from two known theorems, Maskin's on what equilibria implement and Muller and Satterthwaite's on monotone rules; what is added is the proof by windings for three outcomes and the place in this frame.)*
+*(Proved here; checked in Lean, `lean/Loops/GameForms.lean`, where said, and for any finite set of at least three outcomes in `lean/Loops/WindingToDiagonalMany.lean`, `gibbard_forms`, `nash`, `reaches`, where the step from equilibria with one outcome to strategy-proofness is a single change of ranking, the deviator's gain lifted to the top, in place of the walk around the hexagon; computed in `scripts/strategy/game_form_windings.py`. Theorem 8b follows from two known theorems, Maskin's on what equilibria implement and Muller and Satterthwaite's on monotone rules; what is added is the proof by windings for three outcomes and the place in this frame.)*
 
 Section 9 took the rankings as strategies. Let now every player have any set of strategies, and let the form give every profile of strategies one of three outcomes, each of which occurs.
 
