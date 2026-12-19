@@ -17,6 +17,10 @@ poll is a linear programme (utilities on a grid).
 2. The same with b at 1 for every voter (everybody's favourite).
 3. Case "I last again" with weight only on ties that need nothing to have happened before: no ballot's
    value depends on the utility of b, and L, b, x, y against b, L, x, y for all utilities of the grid.
+4. Weights in order taken at their caps (each event as likely as the tie it needs, or much less),
+   for one rescue in the first and in the second round; and, for the first round, the largest loss
+   against the bound 1/4 + (3/4) psi of Proposition 6, with psi = phi / (1 + phi) and phi twice the
+   weight of the later ties and finals of b over the weight of its ties in the first round.
 Argument: number of draws for each case (default 400; about a minute). Needs numpy and scipy.
 """
 import itertools
@@ -162,3 +166,64 @@ for _ in range(200):
     no_b &= bool(np.abs(W - W[:, :, :, :1]).max() < 1e-12)
 print(f"3. I last again, no weight on events that need a tie to have been passed: the value of a ballot does not depend "
       f"on the utility of b: {no_b}; L, b, x, y is better than b, L, x, y for every voter who prefers L to R: {ok_L}")
+
+
+# 4. weights in order at their caps, and the bound of Proposition 6
+def caps(order):
+    o1, o2, o3, o4 = order
+    ch = lambda: rng.choice([1, 1, .3, 1e-6])
+    e1, e2, f = {}, {z: {} for z in C}, {}
+    for x in C:
+        if x != o1:
+            e1[key(o1, x)] = ch()
+    for x, y in PAIRS:
+        if o1 not in (x, y):
+            e1[(x, y)] = min(e1[key(o1, x)], e1[key(o1, y)]) * ch()
+    e2[o1][key(o2, o3)], e2[o1][key(o2, o4)] = ch(), ch()
+    e2[o1][key(o3, o4)] = min(e2[o1][key(o2, o3)], e2[o1][key(o2, o4)]) * ch()
+    for z in C:
+        if z != o1:
+            for p in PAIRS:
+                if z not in p:
+                    e2[z][p] = e1[key(o1, z)] * ch()
+    f[key(o3, o4)] = rng.choice([10, 1, .1, 1e-6])
+    f[key(o2, o3)] = e2[o1][key(o2, o4)] * ch()
+    f[key(o2, o4)] = e2[o1][key(o2, o3)] * ch()
+    for x in (o2, o3, o4):
+        f[key(o1, x)] = max(e1[key(o1, c)] for c in C if c != o1) * ch()
+    return e1, e2, f
+
+
+def bound(e1, e2, f):
+    E = sum(e1[key(B, x)] for x in (L, R, D))
+    G = sum(e2[z][key(B, y)] for z in (L, R, D) for y in (L, R, D) if y != z) + sum(f[key(B, x)] for x in (L, R, D))
+    phi = 2 * G / E
+    return .25 + .75 * phi / (1 + phi)
+
+
+print("4. weights in order at their caps")
+for case, order, safe in (CASES[0], CASES[2]):
+    wpair, W3 = setup(order, safe)
+    best = 0
+    for _ in range(max(n // 3, 1)):
+        s = solve(UALL, values(UALL, *caps(order), wpair, W3), order, wpair)
+        if s:
+            best = max(best, s[0])
+    print(f"   {case:13s} largest loss {best:.3f}")
+wpair, W3 = setup(CASES[0][1], "all")
+above, gaps = 0, []
+for i in range(n):
+    e1, e2, f = caps(CASES[0][1]) if i % 2 else draw(rng, CASES[0][1], True)
+    if not i % 2:
+        for z in (L, R, D):
+            for y in (L, R, D):
+                if y != z:
+                    e2[z][key(B, y)] *= 10 ** rng.uniform(-3, 0)
+        for x in (L, R, D):
+            f[key(B, x)] *= 10 ** rng.uniform(-4, -1)
+    s = solve(UALL, values(UALL, e1, e2, f, wpair, W3), CASES[0][1], wpair)
+    if s:
+        above += s[0] > bound(e1, e2, f) + 1e-7
+        gaps.append(bound(e1, e2, f) - s[0])
+print(f"   I safe: {len(gaps)} sets of weights; loss above the bound of Proposition 6 in {above};"
+      f" nearest to the bound {min(gaps):.3f}")

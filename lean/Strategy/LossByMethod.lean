@@ -23,6 +23,8 @@ utilities `u i x` between 0 and 1.
   against `b`, its value for any ties, and one half if `φ ≤ 1`.
 * `irv_four_L` (Proposition 5): with four candidates and `b` expected to be last twice, the gain
   of the ballot L, b, x, y over b, L, x, y, as a formula; that these are the events is in the script.
+* `one_rescue_voter`, `one_rescue_loss` (Proposition 6): one rescue in the first round, for any
+  number of candidates, as arithmetic.
 -/
 
 namespace LossByMethod
@@ -216,5 +218,22 @@ theorem irv_four_L {ebL eLR eLd uL uR : ℝ} (h1 : 0 < ebL) (h2 : 0 ≤ eLR) (h3
   have : 0 < 2 * ebL + eLR + eLd := by linarith
   have : 0 < uL - uR := by linarith
   positivity
+
+/-- **One rescue in the first round, any number of candidates** (Proposition 6). Moving `b` to
+the first place gains at least `E d` in the first round and loses at most `2 G (1 - d)` later.
+A voter who does not do so prefers `b` to `L` by at most `φ / (1 + φ)` with `φ = 2 G / E`. -/
+theorem one_rescue_voter {E G d : ℝ} (hE : 0 < E) (hG : 0 ≤ G) (h : E * d ≤ 2 * G * (1 - d)) :
+    d ≤ (2 * G / E) / (1 + 2 * G / E) := by
+  have h1 : 0 < 1 + 2 * G / E := by positivity
+  rw [le_div_iff₀ h1]
+  have h2 : d * (1 + 2 * G / E) = (E * d + 2 * G * d) / E := by field_simp
+  rw [h2, div_le_div_iff_of_pos_right hE]
+  linarith
+
+/-- **Proposition 6**, the loss. If a share `t` of at most `1 / m` puts `b` first and the others
+prefer `b` to `L` by at most `ψ ≤ 1`, the loss is at most `1 / m + (1 - 1 / m) ψ`. -/
+theorem one_rescue_loss {t ψ m : ℝ} (ht : t ≤ 1 / m) (hψ : ψ ≤ 1) :
+    t + (1 - t) * ψ ≤ 1 / m + (1 - 1 / m) * ψ := by
+  nlinarith [mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr hψ)]
 
 end LossByMethod

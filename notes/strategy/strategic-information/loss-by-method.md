@@ -58,7 +58,7 @@ Two things follow. First, everybody's favourite cannot be left out: by Lemma 3 a
 
 ## 2a. Four candidates: one rescue or two
 
-*(Computed in `scripts/information/irv_four.py`, by linear programmes over electorates for given weights of the ties; Proposition 5 is proved here, its formula checked in Lean, `irv_four_L`.)*
+*(Computed in `scripts/information/irv_four.py`, by linear programmes over electorates for given weights of the ties; Propositions 5 and 6 are proved here, with the formula of the first and the arithmetic of the second checked in Lean.)*
 
 With four candidates L, R, d and b there are two eliminations before the final. A ballot matters in a tie for last place in the first round, in a tie for last place in the second round, and in a tied final, and it supports its highest candidate still present. As before, L is expected to win, and b to win every final it reaches. What is new is the question how many eliminations b has to survive.
 
@@ -74,7 +74,24 @@ With four candidates L, R, d and b there are two eliminations before the final. 
 
 *(Largest loss of L against b per voter found in 400 draws of the weights for each entry; utilities on a grid of six values. "In order" means that an event which needs a candidate to have passed a tie first is at most as likely as that tie. It is the counterpart of φ ≤ 1 in Proposition 4.)*
 
-So the bound of Proposition 4 survives one rescue and not two. With one rescue and ties in order the largest loss found is one half where b goes first and about two thirds where it goes second, and everybody's favourite loses at most its share of the first places at that round, a quarter or a third. With two rescues the loss comes near the whole scale, also for a candidate whom every voter likes best.
+So a bound of the kind of Proposition 4 survives one rescue and not two. With one rescue the loss is bounded by the weight of b's later ties against its first ones (Proposition 6, for the first round; the numbers in the middle column are corrected after it), and everybody's favourite loses at most its share of the first places at that round, a quarter or a third. With two rescues the loss comes near the whole scale, also for a candidate whom every voter likes best.
+
+**Proposition 6 (one rescue in the first round, any number of candidates).** Let there be m candidates. Let b have the fewest first places, let L win if b goes out first, and let b be safe once another candidate has gone out in its place: in every later event in which b is present and is not itself in the tie, b wins either way. Write E for the weight of the ties of b for last place in the first round, G for the weight of all later ties for last place and finals of b, and
+
+  φ = 2G / E,  ψ = φ/(1 + φ).
+
+1. Moving b to the first place of a ballot changes its value by at least E(u_b − u_L) − 2G(M − u_b), with M the voter's largest utility.
+2. A voter who likes no candidate better than b, and b better than L, puts b first.
+3. A voter who does not put b first prefers b to L by at most ψ.
+4. L loses at most 1/m + (1 − 1/m)ψ per voter against b.
+
+*(Proved here; the arithmetic of 3 and 4 is checked in Lean, `one_rescue_voter` and `one_rescue_loss`. For four candidates the largest loss in linear programmes stays below the bound in all of 400 sets of weights and comes within 0.003 of it.)*
+
+*Proof.* (1) Events without b are not changed, since the ballot supports the same candidate as before, and events in which b is present and not in the tie have the value zero before and after. In the first round the new ballot supports b in each of its ties, where b staying gives b and b going gives L; the old one supported its first candidate against b, if they were tied. The change is at least E(u_b − u_L). In a later tie or final of b the new ballot supports b where the old one supported another candidate or none, and the change is the weight, counted at most twice, times u_b less the utility of whoever wins if b goes out there, which is at least −2 times the weight times (M − u_b). (2) Then M = u_b. (3) For her the change in (1) is not positive, so E d ≤ 2G(1 − u_b) ≤ 2G(1 − d) with d = u_b − u_L. (4) The voters who put b first are at most 1/m of all and lose at most 1 each; the others at most ψ. ∎
+
+So the loss is governed, as in Proposition 4, by how likely b is to be in a tie again after it has been rescued, against how likely it is to need the rescue. If the later ties are rare, the loss is the share of b's first places, at most 1/m. By (2), a candidate whom every voter likes best and better than L cannot be last at all.
+
+*A correction to the table.* The column "weights in order" allows every later event to be as likely as the tie that it needs, and there are several of them for each tie, so that φ can be as large as 5. The 400 draws did not come near these values. With the weights at their caps the largest loss is 0.60 for one rescue in the first round and 0.73 for one rescue in the second *(computed, Part 4 of the script, with utilities on the grid)*. So one half and two thirds are what the draws gave and are no bounds for weights in order. One half holds in the first round with four candidates when ψ ≤ 1/3, that is, when the later ties and finals of b together weigh at most a quarter of its ties in the first round. The entries for a candidate whom every voter likes best, a quarter and a third, agree with (2) for the first round.
 
 **Proposition 5 (one rescue is not enough).** Let b be expected to be last in the first round and last again in the second, whoever goes out first, and let only those ties have weight that need no tie to have been passed before. Then no ballot's value depends on the utility of b. A first place for b changes the result only in a tie of b with L for last place, and there it lets R win. A voter who prefers L to R gains (2e_bL + e_LR + e_Ld)(u_L − u_R) by the ballot L, b, x, y over b, L, x, y, with e the weights of the ties for last place in the first round.
 
@@ -128,7 +145,7 @@ For the roadmap's question, whether strategic play has a floor, the methods diff
 
 ## 5. What is not shown
 
-- **Four candidates under instant runoff** are computed and not bounded by a proof (Section 2a): no proposition gives the one half and the two thirds found for one rescue. **Five and more** are not treated; the number of rescues that the best candidate needs is then the natural measure.
+- **One rescue in a later round.** Proposition 6 bounds the loss for one rescue in the first round, for any number of candidates. For a rescue in the second round, and for what φ is in a model of errors, there are computations only (Section 2a). With five and more candidates the number of rescues that the best candidate needs is the natural measure, and two are already too many (Proposition 5).
 - **The case in which b is expected to lose a final.** That no reasonable beliefs allow the large loss is computed for one model and one family of polls, and not proved.
 - **The size of φ** in a model of errors.
 - **Whether the bounds are reached by polls that confirm themselves.** Propositions 1 and 4 take the ties as given.
@@ -137,7 +154,7 @@ For the roadmap's question, whether strategic play has a floor, the methods diff
 
 ## For Lean
 
-`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4), `irv_four_L` (Proposition 5, the formula). Not checked: that the bounds are sharp, and the honest start of Section 1.
+`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4), `irv_four_L` (Proposition 5, the formula), `one_rescue_voter` and `one_rescue_loss` (Proposition 6, the arithmetic of parts 3 and 4). Not checked: part 1 of Proposition 6, that the bounds are sharp, and the honest start of Section 1.
 
 ## Computations
 
