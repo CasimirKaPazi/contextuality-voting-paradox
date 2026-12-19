@@ -57,7 +57,7 @@
   * statement 5 for programs. `dovetail_limit`: for a computable sequence `f : ℕ → Code` whose
     tests are all sound, some code runs them side by side (`search`, through `Code.evaln` and
     `Nat.rfindOpt`) and its test answers `a` on `d` exactly when some `f n` does; this is the
-    remark before statement 5. `dovetail_misses`: there is a process on which no `f n` answers
+    first sentence of statement 5. `dovetail_misses`: there is a process on which no `f n` answers
     and which does not halt.
 
   Not here: the theorems cited in Section 1 (productive sets, progressions through
