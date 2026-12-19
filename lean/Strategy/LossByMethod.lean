@@ -19,6 +19,9 @@ utilities `u i x` between 0 and 1.
 * `irv_L`, `irv_R` (Lemma 3): under instant runoff with three candidates, where `L` is expected to
   beat `R` and `b` to beat both: who puts `L` first does not prefer `b` to `L`, if the final of `L`
   and `R` is tied often enough; who puts `R` first prefers `b` to `L` by at most `ψ = φ / (1 + φ)`.
+  The table `value` of what each of the six ballots does in each tie is a definition here; it is
+  derived from ballots as rankings in `RunoffThree.lean` (`value_rk`), where Lemma 3 and
+  Proposition 4 are restated for best strict rankings.
 * `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4): the bound on the loss of `L`
   against `b`, its value for any ties, and one half if `φ ≤ 1`.
 * `irv_four_L` (Proposition 5): with four candidates and `b` expected to be last twice, the gain

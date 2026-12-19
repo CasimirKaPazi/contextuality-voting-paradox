@@ -34,8 +34,12 @@ fails for a ballot that has `b` first already (the change is zero) and for a vot
 to `b` (the change in the first round can be twice the weight times a negative number). Parts 2 to
 4 need it only as it is stated here.
 
-Taken as a hypothesis in part 4: that at most `1 / m` of the voters have `b` first, which is what
-having the fewest first places gives.
+In part 4 `one_rescue` takes as a hypothesis that at most `1 / m` of the voters have `b` first.
+The count that gives it is `firstShare_le`: with strict ballots each voter has exactly one first
+place, so the shares of first places (`firstShare`) add up to one (`firstShare_sum`), and the
+fewest of the `m = |C|` shares is at most `1 / m`. `one_rescue_fewest` is part 4 with "b has the
+fewest first places" in place of the hypothesis. The voters are weighted by shares `p` of sum one,
+which covers a finite electorate counted with equal weights.
 -/
 
 namespace OneRescue
@@ -242,5 +246,51 @@ theorem one_rescue {ev : ι → Event C} {b L : C} (h : Rescue ev b L) (hE : 0 <
     refine (sum_le_sum fun v _ => key v).trans (le_of_eq ?_)
     rw [sum_add_distrib, ← sum_mul, sum_sub_distrib, hp1]
   exact hsum.trans (LossByMethod.one_rescue_loss hm hψ1)
+
+/-! ### The count: the fewest first places -/
+
+/-- The share of the voters whose ballot has `c` first. -/
+noncomputable def firstShare (p : V → ℝ) (r : V → C → ℕ) (c : C) : ℝ :=
+  ∑ v, if ∀ z, r v c ≤ r v z then p v else 0
+
+/-- With strict ballots every voter has exactly one candidate first, so the shares of first places
+add up to one. -/
+lemma firstShare_sum (p : V → ℝ) (hp1 : ∑ v, p v = 1) (r : V → C → ℕ)
+    (hinj : ∀ v, Function.Injective (r v)) (b : C) : ∑ c, firstShare p r c = 1 := by
+  unfold firstShare
+  rw [sum_comm, ← hp1]
+  refine sum_congr rfl fun v _ => ?_
+  obtain ⟨c₀, -, hc₀⟩ := exists_min_image univ (r v) ⟨b, mem_univ b⟩
+  rw [Fintype.sum_eq_single c₀]
+  · rw [ite_eq_left fun z => hc₀ z (mem_univ z)]
+  · intro c hc
+    refine ite_eq_right ?_
+    intro hmin
+    exact hc (hinj v (le_antisymm (hmin c₀) (hc₀ c (mem_univ c))))
+
+/-- **The count.** If `b` has the fewest first places among the `m = |C|` candidates, at most
+`1 / m` of the voters put `b` first. -/
+theorem firstShare_le (p : V → ℝ) (hp1 : ∑ v, p v = 1) (r : V → C → ℕ)
+    (hinj : ∀ v, Function.Injective (r v)) {b : C} (hfew : ∀ c, firstShare p r b ≤ firstShare p r c) :
+    firstShare p r b ≤ 1 / (Fintype.card C : ℝ) := by
+  have hpos : (0 : ℝ) < Fintype.card C := by
+    exact_mod_cast Fintype.card_pos_iff.mpr ⟨b⟩
+  have h := sum_le_sum fun c (_ : c ∈ (univ : Finset C)) => hfew c
+  rw [firstShare_sum p hp1 r hinj b, sum_const, card_univ, nsmul_eq_mul] at h
+  rw [le_div_iff₀ hpos]
+  linarith
+
+/-- **Proposition 6, part 4, with the count.** If `b` has the fewest first places among the
+`m = |C|` candidates, `L` loses at most `1 / m + (1 - 1 / m) ψ` against `b`. -/
+theorem one_rescue_fewest {ev : ι → Event C} {b L : C} (h : Rescue ev b L) (hE : 0 < E ev b)
+    (p : V → ℝ) (hp : ∀ v, 0 ≤ p v) (hp1 : ∑ v, p v = 1) (u : V → C → ℝ)
+    (h0 : ∀ v c, 0 ≤ u v c) (h1 : ∀ v c, u v c ≤ 1) (r : V → C → ℕ)
+    (hinj : ∀ v, Function.Injective (r v))
+    (hbest : ∀ v r', Function.Injective r' → value ev (u v) r' ≤ value ev (u v) (r v))
+    (hfew : ∀ c, firstShare p r b ≤ firstShare p r c) :
+    ∑ v, p v * (u v b - u v L)
+      ≤ 1 / (Fintype.card C : ℝ) + (1 - 1 / (Fintype.card C : ℝ)) *
+        ((2 * G ev b / E ev b) / (1 + 2 * G ev b / E ev b)) :=
+  one_rescue h hE p hp hp1 u h0 h1 r hinj hbest _ (firstShare_le p hp1 r hinj hfew)
 
 end OneRescue

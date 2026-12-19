@@ -18,8 +18,24 @@ The statements of *Ties of Three* (`notes/strategy/strategic-information/ties-of
   the leader loses at most `1 - κ/2` against `b`.
 * `cycle_low`, `cycle_high`, `cycle_rests` (Proposition 4): a majority cycle of three camps under the
   rule of the mean: the polls at rest; at least one if no middle candidate reaches the cut, none if
-  all do.
+  all do. Here the tallies of each poll are written down (`RestA`, `RestB`, `RestC`).
 * `no_rest` (Proposition 5): an electorate with a Condorcet winner in which no poll is at rest.
+
+The replies of voters, with the tallies derived from them (section "Replies of voters"): a voter
+is given by her utilities `u : Fin 3 → ℝ` and a weight; `Approves` is the rule of the mean (the
+better of the two first, and the last if it is above the mean of the two others), `tally` the
+weight of the voters who approve a candidate, and `Rests` that the replies keep the order of the
+poll. For a cycle of three camps of any weights, with any shares of each camp liking its middle
+candidate better than the mean:
+
+* `cycle_tallies`: the nine tallies, from the replies;
+* `cycle_rest_iff`: the polls (a, b, c), (b, c, a), (c, a, b) rest exactly when `RestA`, `RestB`,
+  `RestC` hold, so that these definitions are the replies' tallies;
+* `cycle_rest_only`: in a majority cycle no other order rests;
+* `cycle_rest_two`: not all three rest; this needs only weights that are not negative, not the
+  condition on the middle candidates under which the note states it;
+* `cycle_rest_some`: Proposition 4 (1), some poll rests if no voter likes her middle candidate
+  better than the mean, unless the camps are equal.
 -/
 
 namespace TiesOfThree
@@ -153,5 +169,182 @@ theorem no_rest : (∀ y, y ≠ 0 → versus y 0 < versus 0 y) ∧
     ∀ x y z : Fin 3, x ≠ y → x ≠ z → y ≠ z →
       ¬(versus y x < versus x y ∧ third x y z < versus y x) := by
   decide
+
+/-! ### Replies of voters under the rule of the mean
+
+A voter is given by her utilities `u : Fin 3 → ℝ`. In a poll with `z` last she approves the better
+of the two first, and `z` if she likes it better than the mean of the two others (`Approves`). The
+tally of `x` is the weight of the voters who approve it (`tally`), and a poll with leader `x`, second
+`y` and last `z` rests when the replies keep this order (`Rests`). -/
+
+/-- The candidate other than `x` and `z`, for `x ≠ z`. -/
+def oth (x z : Fin 3) : Fin 3 := ![![0, 2, 1], ![2, 1, 0], ![1, 0, 2]] x z
+/-- The two candidates other than `z`. -/
+def o1 (z : Fin 3) : Fin 3 := ![1, 0, 0] z
+/-- The two candidates other than `z`. -/
+def o2 (z : Fin 3) : Fin 3 := ![2, 2, 1] z
+
+/-- `z` is first for the voter. -/
+def Top (u : Fin 3 → ℝ) (z : Fin 3) : Prop := u (o1 z) < u z ∧ u (o2 z) < u z
+/-- `z` is last for the voter. -/
+def Bot (u : Fin 3 → ℝ) (z : Fin 3) : Prop := u z < u (o1 z) ∧ u z < u (o2 z)
+/-- `z` is in the middle for the voter. -/
+def Mid (u : Fin 3 → ℝ) (z : Fin 3) : Prop := ¬Top u z ∧ ¬Bot u z
+/-- The voter likes `z` better than the mean of the two others. -/
+def Above (u : Fin 3 → ℝ) (z : Fin 3) : Prop := u (o1 z) + u (o2 z) < 2 * u z
+
+/-- The rule of the mean: with `z` last, `x` is approved. -/
+def Approves (u : Fin 3 → ℝ) (z x : Fin 3) : Prop :=
+  if x = z then Above u z else u (oth x z) < u x
+
+section Replies
+
+open Classical
+
+variable {V : Type*} [Fintype V]
+
+/-- The weight of the voters for whom `P` holds. -/
+noncomputable def share (p : V → ℝ) (u : V → Fin 3 → ℝ) (P : (Fin 3 → ℝ) → Prop) : ℝ :=
+  ∑ v, if P (u v) then p v else 0
+
+/-- The tally of `x` in the replies to a poll with `z` last. -/
+noncomputable def tally (p : V → ℝ) (u : V → Fin 3 → ℝ) (z x : Fin 3) : ℝ :=
+  share p u (fun w => Approves w z x)
+
+/-- The poll with leader `x`, second `y` and last `z` rests: the replies keep the order. -/
+def Rests (p : V → ℝ) (u : V → Fin 3 → ℝ) (x y z : Fin 3) : Prop :=
+  tally p u z y < tally p u z x ∧ tally p u z z < tally p u z y
+
+lemma share_add (p : V → ℝ) (u : V → Fin 3 → ℝ) {P Q R : (Fin 3 → ℝ) → Prop}
+    (h : ∀ v, (if P (u v) then p v else 0) = (if Q (u v) then p v else 0) +
+      (if R (u v) then p v else 0)) : share p u P = share p u Q + share p u R := by
+  classical
+  unfold share
+  rw [← sum_add_distrib]
+  exact sum_congr rfl fun v _ => by convert h v
+
+lemma share_nonneg {p : V → ℝ} (hp : ∀ v, 0 ≤ p v) (u : V → Fin 3 → ℝ)
+    (P : (Fin 3 → ℝ) → Prop) : 0 ≤ share p u P := by
+  classical
+  exact sum_nonneg fun v _ => by split_ifs <;> simp [hp v]
+
+/-! ### The replies in a cycle of three camps -/
+
+/-- The camps of the cycle: a > b > c, b > c > a, c > a > b. -/
+def ABC (u : Fin 3 → ℝ) : Prop := u 1 < u 0 ∧ u 2 < u 1
+def BCA (u : Fin 3 → ℝ) : Prop := u 2 < u 1 ∧ u 0 < u 2
+def CAB (u : Fin 3 → ℝ) : Prop := u 0 < u 2 ∧ u 1 < u 0
+
+variable (p : V → ℝ) (u : V → Fin 3 → ℝ)
+
+/-- The weight of the camp a > b > c. -/
+noncomputable def wA : ℝ := share p u ABC
+/-- The weight of the camp b > c > a. -/
+noncomputable def wB : ℝ := share p u BCA
+/-- The weight of the camp c > a > b. -/
+noncomputable def wC : ℝ := share p u CAB
+/-- The voters of the camp a > b > c who like their middle candidate `b` better than the mean. -/
+noncomputable def mA : ℝ := share p u fun w => ABC w ∧ Above w 1
+/-- The voters of the camp b > c > a who like their middle candidate `c` better than the mean. -/
+noncomputable def mB : ℝ := share p u fun w => BCA w ∧ Above w 2
+/-- The voters of the camp c > a > b who like their middle candidate `a` better than the mean. -/
+noncomputable def mC : ℝ := share p u fun w => CAB w ∧ Above w 0
+
+/-- A sum of three shares. -/
+lemma share_add3 {P Q R S : (Fin 3 → ℝ) → Prop}
+    (h : ∀ v, (if P (u v) then p v else 0) = (if Q (u v) then p v else 0) +
+      ((if R (u v) then p v else 0) + (if S (u v) then p v else 0))) :
+    share p u P = share p u Q + (share p u R + share p u S) := by
+  unfold share
+  rw [← sum_add_distrib, ← sum_add_distrib]
+  exact sum_congr rfl fun v _ => h v
+
+/-- The tallies of the replies in a cycle of three camps: each candidate among the two first gets
+the camps that prefer it to the other, the last its own camp and the part of the camp in which it
+is in the middle that likes it better than the mean. -/
+theorem cycle_tallies (hc : ∀ v, ABC (u v) ∨ BCA (u v) ∨ CAB (u v)) :
+    tally p u 2 0 = wA p u + (0 + wC p u) ∧ tally p u 2 1 = 0 + (wB p u + 0) ∧
+    tally p u 2 2 = 0 + (mB p u + wC p u) ∧
+    tally p u 0 1 = wA p u + (wB p u + 0) ∧ tally p u 0 2 = 0 + (0 + wC p u) ∧
+    tally p u 0 0 = wA p u + (0 + mC p u) ∧
+    tally p u 1 0 = wA p u + (0 + 0) ∧ tally p u 1 2 = 0 + (wB p u + wC p u) ∧
+    tally p u 1 1 = mA p u + (wB p u + 0) := by
+  have z : share p u (fun _ => False) = 0 := by simp [share]
+  rw [← z]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+  · refine share_add3 p u fun v => ?_
+    rcases hc v with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> have h3 := h2.trans h1 <;>
+      simp only [Approves, Above, oth, o1, o2, ABC, BCA, CAB, h1, h2, h3, lt_asymm h1,
+        lt_asymm h2, lt_asymm h3, Fin.isValue, Matrix.cons_val, Matrix.cons_val_zero,
+        Matrix.cons_val_one, reduceIte, and_true, and_false, true_and, false_and, zero_add,
+        add_zero, Fin.reduceEq] <;>
+      split_ifs <;> first | rfl | (exfalso; linarith)
+
+/-- **Proposition 4, from the replies.** In a cycle of three camps of weights `α`, `β`, `γ`, in which
+the shares `p`, `q`, `s` of the camps `abc`, `bca`, `cab` like their middle candidate better than
+the mean, the poll (a, b, c) rests exactly when `RestA` holds, (b, c, a) when `RestB` holds, and
+(c, a, b) when `RestC` holds. -/
+theorem cycle_rest_iff (hc : ∀ v, ABC (u v) ∨ BCA (u v) ∨ CAB (u v)) {q s r : ℝ}
+    (hq : mB p u = q * wB p u) (hs : mC p u = s * wC p u) (hr : mA p u = r * wA p u) :
+    (Rests p u 0 1 2 ↔ RestA (wA p u) (wB p u) (wC p u) q) ∧
+    (Rests p u 1 2 0 ↔ RestB (wA p u) (wB p u) (wC p u) s) ∧
+    (Rests p u 2 0 1 ↔ RestC (wA p u) (wB p u) (wC p u) r) := by
+  obtain ⟨t20, t21, t22, t01, t02, t00, t10, t12, t11⟩ := cycle_tallies p u hc
+  simp only [Rests, RestA, RestB, RestC, t20, t21, t22, t01, t02, t00, t10, t12, t11, hq, hs, hr]
+  refine ⟨⟨fun h => ⟨by linarith, by linarith⟩, fun h => ⟨by linarith, by linarith⟩⟩,
+    ⟨fun h => ⟨by linarith, by linarith⟩, fun h => ⟨by linarith, by linarith⟩⟩,
+    ⟨fun h => ⟨by linarith, by linarith⟩, fun h => ⟨by linarith, by linarith⟩⟩⟩
+
+/-- **Proposition 4, no other order rests.** In a majority cycle (a beats b, b beats c, c beats
+a), a poll that rests is (a, b, c), (b, c, a) or (c, a, b). -/
+theorem cycle_rest_only (hc : ∀ v, ABC (u v) ∨ BCA (u v) ∨ CAB (u v))
+    (h1 : wB p u < wA p u + wC p u) (h2 : wC p u < wA p u + wB p u)
+    (h3 : wA p u < wB p u + wC p u) {x y z : Fin 3} (h : Rests p u x y z) :
+    (x = 0 ∧ y = 1 ∧ z = 2) ∨ (x = 1 ∧ y = 2 ∧ z = 0) ∨ (x = 2 ∧ y = 0 ∧ z = 1) := by
+  obtain ⟨t20, t21, t22, t01, t02, t00, t10, t12, t11⟩ := cycle_tallies p u hc
+  obtain ⟨e1, e2⟩ := h
+  fin_cases x <;> fin_cases y <;> fin_cases z <;>
+    simp only [t20, t21, t22, t01, t02, t00, t10, t12, t11, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk, Fin.isValue] at e1 e2 ⊢ <;>
+    first | decide | (exfalso; linarith)
+
+/-- **Proposition 4, at most two rest.** With nonnegative weights, not all three polls rest. -/
+theorem cycle_rest_two (hp : ∀ v, 0 ≤ p v) (hc : ∀ v, ABC (u v) ∨ BCA (u v) ∨ CAB (u v)) :
+    ¬(Rests p u 0 1 2 ∧ Rests p u 1 2 0 ∧ Rests p u 2 0 1) := by
+  obtain ⟨t20, t21, t22, t01, t02, t00, t10, t12, t11⟩ := cycle_tallies p u hc
+  rintro ⟨⟨-, a⟩, ⟨-, b⟩, ⟨-, c⟩⟩
+  simp only [t21, t22, t02, t00, t10, t11] at a b c
+  have : 0 ≤ mA p u := share_nonneg hp u _
+  have : 0 ≤ mB p u := share_nonneg hp u _
+  have : 0 ≤ mC p u := share_nonneg hp u _
+  linarith
+
+/-- **Proposition 4 (1), from the replies.** If no voter likes her middle candidate better than
+the mean, some poll rests, unless the camps are equal. -/
+theorem cycle_rest_some (hc : ∀ v, ABC (u v) ∨ BCA (u v) ∨ CAB (u v))
+    (hmid : ∀ v z, Mid (u v) z → ¬Above (u v) z)
+    (h1 : wB p u < wA p u + wC p u) (h2 : wC p u < wA p u + wB p u)
+    (h3 : wA p u < wB p u + wC p u) (hne : ¬(wA p u = wB p u ∧ wB p u = wC p u)) :
+    Rests p u 0 1 2 ∨ Rests p u 1 2 0 ∨ Rests p u 2 0 1 := by
+  have h0 : ∀ (P : (Fin 3 → ℝ) → Prop) (z : Fin 3), (∀ w, P w → Mid w z) →
+      share p u (fun w => P w ∧ Above w z) = 0 := by
+    intro P z hP
+    refine sum_eq_zero fun v _ => ite_eq_right fun h => hmid v z (hP _ h.1) h.2
+  have mid : ∀ (w : Fin 3 → ℝ) (z : Fin 3), (∃ a b, a ≠ z ∧ b ≠ z ∧ w a < w z ∧ w z < w b) →
+      Mid w z := by
+    rintro w z ⟨a, b, ha, hb, h1, h2⟩
+    refine ⟨fun ⟨t1, t2⟩ => ?_, fun ⟨t1, t2⟩ => ?_⟩ <;> fin_cases z <;> fin_cases b <;>
+      fin_cases a <;> simp [o1, o2] at * <;> linarith
+  have qB : mB p u = 0 * wB p u := by
+    rw [zero_mul]; exact h0 _ 2 fun w h => mid w 2 ⟨0, 1, by decide, by decide, h.2, h.1⟩
+  have sC : mC p u = 0 * wC p u := by
+    rw [zero_mul]; exact h0 _ 0 fun w h => mid w 0 ⟨1, 2, by decide, by decide, h.2, h.1⟩
+  have rA : mA p u = 0 * wA p u := by
+    rw [zero_mul]; exact h0 _ 1 fun w h => mid w 1 ⟨2, 0, by decide, by decide, h.2, h.1⟩
+  obtain ⟨eA, eB, eC⟩ := cycle_rest_iff p u hc qB sC rA
+  rw [eA, eB, eC]
+  exact cycle_low h1 h2 h3 hne
+
+end Replies
 
 end TiesOfThree
