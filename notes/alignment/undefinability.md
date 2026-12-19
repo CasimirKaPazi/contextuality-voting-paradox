@@ -100,7 +100,7 @@ So the question whether the barrier survives composition has no single answer. W
 
 - **Changing goals.** Preferences are fixed during play. Goals that change through the interaction are outside the theorems.
 - **Open deliberation.** Outcomes and strategies are finite and given in advance. A deliberation in which proposals may introduce options that were on no list is not a game form. The theorems bound every way of formalising it as one, and say nothing about the open process itself (*CORE and the Formal Results*, Section 4).
-- **Unbounded revision.** The corollary of Section 6 covers any finite depth, not a process without bound.
+- **Unbounded revision.** The corollary of Section 6 covers any finite depth, not a process without bound. For tests of whether a process is done, revision by a rule without bound of depth is again one test (*Open-Endedness Cannot Be Defined from Inside*, Section 5); the corresponding statement for game forms was not examined.
 - **From goals to procedures.** That a goal shared by everyone must be a procedure over reports is assumed (Section 1).
 
 Nor does the statement say that no good outcome exists, that strategic behaviour is always harmful, or that chance is the right exit. It says that a fixed procedure cannot avoid all three costs, and that revising it by another fixed procedure does not change this.
