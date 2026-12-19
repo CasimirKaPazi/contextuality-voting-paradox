@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). The degree of a voter is itself a total, that of the arrangement which asks for a place of the result on the line over the circle of rankings (Section 8c). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). The degree of a voter is itself a total, that of the arrangement which asks for a place of the result on the line over the circle of rankings (Section 8c). Where the contexts state bounds, as the majority cycle does, the tests are the totals in which no context is counted backwards, and the obstruction of "above" in full has no size (Section 8d). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -255,20 +255,65 @@ So the degree of a voter is the monodromy of a loop in the plainest sense of thi
 
 **Where products come in.** The condition that two voters' degrees multiply to zero for four alternatives (Section 7; *Equivariant Obstructions*, Proposition 5) is of the same kind one step on. There the claims live in dimension two, the square of a claim is a claim in dimension four, and it must be one that can be kept, because on the sphere of rankings it is. So the ladder of lost properties is reached from this side through the product of a claim with itself and not through any single total. Whether that product can be written as an arrangement in the sense of this note, with contexts that ask for something of their variables, is not examined. *(The facts are cited; the placement is a reading.)*
 
+## 8d. Bounds in place of sums
+
+*(The majority cycle says "above", which is a bound and not a sum. This section puts the test for bounds beside the test for sums. Propositions 15 and 16 are known theorems in the terms of this note, with the easy halves checked in Lean (`lean/Loops/MoreThanLoops.lean`) and the equalities computed; Proposition 17 is proved here and computed (`scripts/contextuality/bounds.py`). The readings are marked.)*
+
+Let the variables be heights on a line, and let every context ask that a weighted sum of its variables is at least a given number, or more than it. The claim "x is above y by at least c" is of this kind, and an equation is two such claims.
+
+**Proposition 15 (the test).** Call a combination of contexts with weights that are not negative, in which every variable cancels, a *one-sided total*, and its value the same combination of the claims. Heights that meet all claims exist exactly when every one-sided total has a value of at most zero, and below zero if a strict claim has positive weight in it. *(Farkas' lemma, and Motzkin's form of it for strict claims †. The direction that refutes is in Lean, `bounds_total` and `bounds_total_strict`.)* For claims between two variables the one-sided totals are the combinations, with weights that are not negative, of the closed chains of claims that run one way round †. So the test is: round every closed chain of claims that all point the same way, the claimed steps add up to at most zero.
+
+Beside Proposition 8 this reads as follows. For sums the totals are a group and every total has to vanish. For bounds only the totals in which no context is counted backwards are tests, they form a cone, and each has to be at most zero. Where a context states an equation it may be counted either way, and Proposition 8 is the case in which all do.
+
+**Proposition 16 (the size of the obstruction, and what it lacks).**
+(a) The least amount by which all claims have to be lowered for heights to exist is the largest value of a one-sided total whose weights add up to one. For claims between two variables it is the largest mean of the claimed steps round a closed chain that runs one way. *(Duality of linear programmes; for the mean round a chain, Karp 1978 †. Computed on 2000 random sets of claims, with no difference.)*
+(b) Round a chain run j times the mean is the same. So an obstruction to bounds is found on every cover, while a total mod k vanishes on the cover of k turns. *(Lean, `cover_bound` and `cover_sum`.)*
+(c) For the majority cycle with steps of at least one the size is 1. With steps of at least δ it is δ. With "above" in full, a step of any height, the size is zero and there are still no heights: every lowering, however small, is enough, and at zero the claims read as "not below" are met by equal heights, the tie.
+
+So the obstruction of the majority cycle in full is not a quantity. Whatever measures it by heights gives zero. What is left of it is one bit, that the claims are strict, at the one place where the largest mean is exactly zero. This is why it shows no trace in any system with finitely many values (*Numbers on Loops*, Proposition 11) and closes on no cover: a total in a finite group is a remainder, and a bound has none. *(Reading.)*
+
+**The arithmetic of the steps.** In *Loops of Relations*, Section 2, the motions allowed round the majority cycle are a set, all steps down, and the question was left what takes the place of the single element of a group. A set of the form "down by at least c" is given by its end c and by whether the end belongs to it. Going on from one context to the next adds the ends, and where two chains of claims lead between the same two variables both hold, so the larger end counts. These are the two operations of the arithmetic of the largest and the sum (Cuninghame-Green 1979 †), in which the largest mean round a chain is the one number that a square table of steps has in place of an eigenvalue. So for values with an order the coefficients are ends of rays with those two operations, the invariant is the largest mean, and the further bit is whether its chain contains a strict claim. A cohomology in the sense asked for there is not claimed. *(The facts are standard; the placement is a reading. Empirical models with weights in this arithmetic appear in Gogioso's survey of toy theories; we found no treatment of the majority cycle or of contextual loops in these terms, after a short search.)*
+
+**Proposition 17 (whether a wrong claim is named).** Let m alternatives stand in a ranking, with the claim "above" for every pair as the ranking has it, and let the claim between the places i and j be reversed. If the places are next to each other, the claims are those of another ranking, and nothing fails. If one place lies between them, one cycle of three appears, and reversing any of its three claims repairs it. If two or more lie between them, the reversed claim is the only single claim whose reversal leaves no cycle. *(Computed for five and seven alternatives.)*
+
+*Proof.* The cycles of three after the reversal are those of i, j and a place t between them, one for each t. Two of them share the claim between i and j and no other. A single claim that lies in all of them, when there are two or more, is that one. ∎
+
+With sums, a wrong claim about a triple is named from five alternatives on, wherever it is (Proposition 10). With bounds it depends on how far apart the two alternatives stand: a wrong claim about distant ones is named, about neighbours it cannot be noticed. The least number of claims to give up, which for sums was a distance in a code, is here the least number of comparisons to reverse for a ranking (Slater 1961 †), and weighted by the margins it is Kemeny's rule †. Finding it is hard in general (Alon 2006 †), where for sums over a field with two elements it is the decoding of a linear code.
+
+| | sums | bounds |
+|---|---|---|
+| the tests | all totals, a group | one-sided totals, a cone |
+| each must be | zero | at most zero |
+| size of the obstruction | a remainder | the largest mean round a chain; none for "above" in full |
+| on covers | vanishes on the cover of its order | stays |
+| least number of contexts to give up | distance in a code | comparisons to reverse (Slater) |
+| a single wrong claim | named from five alternatives on | named if the alternatives are far apart |
+
+**What this does not cover.**
+- *Whole-number values.* "Not all equal" on a triple (Section 8b) is a pair of bounds once the comparisons are +1 and −1: what goes round is at least −1 and at most 1. The test of Proposition 15 is for heights that may take any value, and with it the three comparisons could all be zero. The difficulty of Arrow's scenario is that they may not.
+- *Orders that are not a line.* Values in a cone of several dimensions, or in a partial order.
+- *The positivity of chances.* That a model is a lottery over sections is also a system of bounds (the weights are not negative), and this is where the cohomological test is known to miss cases (*Agreement between Views*, Section 11). It is a different place for the same kind of condition and is not treated here.
+
 ## 9. What is not covered
 
 - Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
-- Relations in place of sums, beyond Section 8b. "Transitive", the condition on the three comparisons of a triple, is such a relation, and it is not a sum (Proposition 11); the majority cycle with "above" in full is one on the loop.
+- Relations in place of sums, beyond Sections 8b and 8d. Bounds on heights are covered in Section 8d, with the majority cycle in full; "transitive", the condition on the three comparisons of a triple, is a bound on whole-number values and is not.
 - The product of a claim with itself as an arrangement (Section 8c, end). The degree and the totals are one notion as cycles read against claims (Section 8c); that one voter carries the degree is not a fact about totals.
 
 ## References
 
 How far each was read is said in brackets. † cited from memory, not looked up.
 
+- Alon, N. (2006). Ranking tournaments. *SIAM Journal on Discrete Mathematics* 20, 137–142. †
 - Arkhipov, A. (2012). Extending and characterizing quantum magic games. arXiv:1209.3819. [Definitions and the statements of the main theorems.]
+- Cuninghame-Green, R. A. (1979). *Minimax Algebra*. Lecture Notes in Economics and Mathematical Systems 166. Springer. †
 - de Boutray, H., Holweck, F., Giorgetti, A., Masson, P.-A. and Saniga, M. (2022). Contextuality degree of quadrics in multi-qubit symplectic polar spaces. *Journal of Physics A* 55, 475301. †
 - Dokow, E. and Holzman, R. (2010). Aggregation of binary evaluations. *Journal of Economic Theory* 145, 495–511. †
+- Gogioso, S. (2019). Fantastic quantum theories and where to find them. Preprint, *Applied Category Theory 2019*. [Seen in a search summary.]
 - Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. arXiv:0811.1067. [Abstract.]
+- Karp, R. M. (1978). A characterization of the minimum cycle mean in a digraph. *Discrete Mathematics* 23, 309–311. †
+- Motzkin, T. S. (1936). *Beiträge zur Theorie der linearen Ungleichungen*. Dissertation, Basel. †
 - Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
 - Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]
+- Slater, P. (1961). Inconsistencies in a schedule of paired comparisons. *Biometrika* 48, 303–312. †
 - *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties*; *Contextuality and Symmetry*; *Theorem 5 for any number of alternatives* (working notes, this repository).

@@ -21,6 +21,8 @@
     exactly when they add up to zero around every four.
   * `square_total`: Section 8c. Steps of at most one place round a square of two
     voters add up to zero.
+  * `bounds_total`, `bounds_total_strict`, `cover_bound`, `cover_sum`: Section 8d, bounds in
+    place of sums.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
@@ -213,5 +215,48 @@ theorem square_total {a b c d : ℤ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) (hc : |c|
     (h : (6 : ℤ) ∣ a + b + c + d) : a + b + c + d = 0 := by
   rw [abs_le] at ha hb hc hd
   omega
+
+/-! ### Bounds in place of sums (Section 8d) -/
+
+/-- **Proposition 15**, the direction that refutes. Let every context `k` ask that its sum of
+the variables is at least `c k`. A combination of contexts with weights `y ≥ 0` in which every
+variable cancels has a value `∑ y k * c k` of at most zero, if the claims can be met. -/
+theorem bounds_total {N E : Type*} [Fintype N] [Fintype E] (M : N → E → ℝ) (c : N → ℝ)
+    (x : E → ℝ) (y : N → ℝ) (hy : ∀ k, 0 ≤ y k) (hM : ∀ e, ∑ k, y k * M k e = 0)
+    (hx : ∀ k, c k ≤ ∑ e, M k e * x e) : ∑ k, y k * c k ≤ 0 := by
+  have h1 : ∑ k, y k * c k ≤ ∑ k, y k * ∑ e, M k e * x e :=
+    Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hx k) (hy k)
+  have h2 : ∑ k, y k * ∑ e, M k e * x e = ∑ e, (∑ k, y k * M k e) * x e := by
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun k _ => by ring
+  rw [h2] at h1
+  simpa [hM] using h1
+
+/-- The same with a strict claim: if a context that asks for more than `c k₀` has positive
+weight, the value is below zero. So claims "above" round a closed chain cannot be met, whatever
+the heights of the steps. -/
+theorem bounds_total_strict {N E : Type*} [Fintype N] [Fintype E] (M : N → E → ℝ) (c : N → ℝ)
+    (x : E → ℝ) (y : N → ℝ) (hy : ∀ k, 0 ≤ y k) (hM : ∀ e, ∑ k, y k * M k e = 0)
+    (hx : ∀ k, c k ≤ ∑ e, M k e * x e) (k₀ : N) (hk : 0 < y k₀) (hs : c k₀ < ∑ e, M k₀ e * x e) :
+    ∑ k, y k * c k < 0 := by
+  have h1 : ∑ k, y k * c k < ∑ k, y k * ∑ e, M k e * x e :=
+    Finset.sum_lt_sum (fun k _ => mul_le_mul_of_nonneg_left (hx k) (hy k))
+      ⟨k₀, Finset.mem_univ _, mul_lt_mul_of_pos_left hs hk⟩
+  have h2 : ∑ k, y k * ∑ e, M k e * x e = ∑ e, (∑ k, y k * M k e) * x e := by
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun k _ => by ring
+  rw [h2] at h1
+  simpa [hM] using h1
+
+/-- **Proposition 16**, the cover. Round a loop run `j` times the total of the claims is `j`
+times the total: with bounds it keeps its sign, and with sums mod `k` it vanishes when `k`
+divides `j`. -/
+theorem cover_bound (t : ℝ) (j : ℕ) (hj : 0 < j) (ht : 0 < t) : 0 < (j : ℝ) * t :=
+  mul_pos (by exact_mod_cast hj) ht
+
+theorem cover_sum (k j : ℕ) (h : k ∣ j) (t : ZMod k) : (j : ZMod k) * t = 0 := by
+  rw [(ZMod.natCast_eq_zero_iff j k).mpr h, zero_mul]
 
 end MoreThanLoops
