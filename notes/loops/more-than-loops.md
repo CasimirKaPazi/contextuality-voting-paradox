@@ -340,7 +340,7 @@ So with two voters Arrow's theorem for three alternatives is, as far as this com
 Take a profile with margins G, and let its claims be: x is not below y when the margin of x against y is not negative. Where the margin is zero both claims hold, and the two are level. *"Above" in full* asks in addition that x is strictly above y where the margin is positive. A *closed chain* is a closed chain of these claims that runs one way, as in Section 8d.
 
 **Proposition 21 (the tie as an answer).**
-(a) Heights that meet "above" in full exist exactly when no closed chain contains a strict step. *(Proposition 15 for these claims. As a statement on relations it is Suzumura's theorem (1976 †): a relation extends to an order exactly when no closed chain of it has a strict step.)*
+(a) Heights that meet "above" in full exist exactly when no closed chain contains a strict step. *(Proposition 15 for these claims. As a statement on relations it is Suzumura's theorem (1976): a relation extends to an order exactly when no closed chain of it has a strict step. For a relation in which every pair is compared, as here, the condition is transitivity.)*
 (b) Heights that meet the claims always exist. Two alternatives are on a common closed chain or not, the classes of this relation stand in a line, each class beating every lower one, and the orders with ties that meet the claims are exactly those that arise from this line of classes by putting neighbouring classes on one level. So there is a finest one, the line of classes itself, and in it two alternatives are level exactly when they lie on a common closed chain. Its top level is the top cycle (Good 1971 †; Smith 1973 †).
 (c) The finest order does not change when voters or alternatives are renamed, and it depends only on which margins are positive. Whether it puts two alternatives level depends on the others: with a beating b, the two are level exactly when some chain leads back from b to a.
 
@@ -398,5 +398,5 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Sethuraman, J., Teo, C. P. and Vohra, R. V. (2003). Integer programming and Arrovian social welfare functions. *Mathematics of Operations Research* 28, 309–326. †
 - Slater, P. (1961). Inconsistencies in a schedule of paired comparisons. *Biometrika* 48, 303–312. †
 - Smith, J. H. (1973). Aggregation of preferences with variable electorate. *Econometrica* 41, 1027–1041. †
-- Suzumura, K. (1976). Remarks on the theory of collective choice. *Economica* 43, 381–390. †
+- Suzumura, K. (1976). Remarks on the theory of collective choice. *Economica* 43, 381–390. [Not read; the extension theorem as stated in Bossert, Cato and Kamaga (2023), *Social Choice and Welfare*, and other secondary sources.]
 - *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties*; *Contextuality and Symmetry*; *How Cycles Compose*; *Where the Fixed Point Goes*; *Theorem 5 for any number of alternatives* (working notes, this repository).
