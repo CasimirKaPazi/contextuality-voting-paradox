@@ -55,6 +55,8 @@ The criterion does not include unanimity or any other condition of responsivenes
 
 The exception is therefore forced, not a convenience. *(Proved.)*
 
+*Remark (three candidates: settled means margins).* With three candidates two profiles have the same margins exactly when they become equal after reversal pairs are added to each, so on its settled profiles a rule is a function of the margins, and at a settled cycle with three equal margins a neutral rule gives the uniform lottery. A majority cycle is therefore not a tie in the sense of this note for a rule that passes: the tie that answers a cycle, three alternatives on one level, is of another kind than the ties defined here, which sit where a margin is zero. *(Proved in *More than Loops*, Section 8f, Propositions 22 and 23, with the comparison of the two; computed, `scripts/symmetry/above_and_tie.py`.)*
+
 ## 4. Breaking ties
 
 The definition is generous to the tie-breaker: it only has to keep the complete rule anonymous, neutral and independent of clones. Three tie-breakers for maximal lotteries, used wherever the maximal lottery is not unique:
