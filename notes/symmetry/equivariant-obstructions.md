@@ -87,7 +87,7 @@ This is stronger than Proposition 1. For blocks of two and three voters g = 1, s
 
 **Lotteries.** For a lottery rule whose real degree is defined (*The Global Form*, Section 4), and which is Paretian in Barberà and Sonnenschein's sense, the same context pins the real degree to [0, 1]. A joint draw along the loop starts and ends at abc with certainty, so every drawn path is closed, local and pinned, and has winding 0 or 1. The real degree is the expected winding. So the real degree vector lies in the simplex, and the barycentre of each orbit of P is a fixed point there. *(Proved. For the empirical models of Arrow's scenario Theorems 5 and 5′ of* Four Levels *give more, the mixture itself; the point here is that positivity needs only Pareto.)*
 
-For strategy-proof lotteries the same context gives the open item of *The Global Form*, Section 12: a direct proof that unanimity makes the real degrees non-negative, without Gibbard (1977).
+For strategy-proof lotteries the same context gives what was an open item of *The Global Form*, Section 12, and is given there now: a direct proof that unanimity makes the real degrees non-negative, without Gibbard (1977).
 
 **Proposition 4.** Let a lottery rule for three alternatives be SD-strategy-proof and give the common top at identical ballots. Then every real degree lies in [0, 1]. *(Proved. Checked in Lean, `lean/Symmetry/SPDegree.lean`, without Gibbard's theorem, together with the fact used in the proof that the degree is the same at every context.)*
 

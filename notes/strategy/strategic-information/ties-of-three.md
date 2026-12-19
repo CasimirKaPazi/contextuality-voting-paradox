@@ -73,7 +73,7 @@ Under the rule of the mean the third candidate needs more. Let q be the share of
 1. If no middle candidate reaches the cut, at least one poll rests, unless all camps are equal, and at most two do.
 2. If all middle candidates reach it, no poll rests.
 
-*(Proved here, checked in Lean but for "no other order" and "at most two".)*
+*(Proved here; checked in Lean but for "no other order" and "at most two", and with the tallies of each poll written down as definitions, so that the replies give these tallies is by hand.)*
 
 *Proof.* The leader must beat the second, so there are three orders. In the first, a has α + γ, b has β, and c has its own camp γ and the share q of the camp bca. The order is reproduced if c stays below b. (1) The conditions are γ < β, α < γ and β < α. If none holds, β ≤ γ ≤ α ≤ β, and all are equal; all three together are impossible. (2) The conditions say that a camp is negative. ∎
 

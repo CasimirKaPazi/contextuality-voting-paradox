@@ -64,7 +64,7 @@ On a surface with only one side no choice of signs gives every line a + and a �
 
 The cube and the magic square, a sphere and a torus with six contexts each, lose the same. The loss counts contexts and does not see the shape.
 
-**Proposition 4.** Take j copies of every context and connect them in any way that lies over the old arrangement. All can be satisfied exactly when j times the total is zero. *(Lean, `cover_iff`.)*
+**Proposition 4.** Take j copies of every context and connect them in any way that lies over the old arrangement and leaves the copies in one piece. All can be satisfied exactly when j times the total is zero. *(Lean, `cover_iff`, which has the connectedness as a hypothesis. It is needed: j separate copies of the arrangement can be satisfied only when the total itself is zero.)*
 
 So an arrangement closes after j "turns" exactly when the order of its total divides j, as for loops, and the price of telling the turns apart is log of this order. There is one difference in the picture. A sphere has no covers that are everywhere like itself. The copies of a sphere are joined like the sheets over a branch point: they wind around a corner. Since no variable sits at a corner, this does no harm. *(Elementary.)*
 
@@ -121,7 +121,7 @@ So there is a ladder, and on each step the same thing happens.
 
 The first row is the majority cycle. The second is the Liar of the sphere: four claims about four triples, of which any three can hold. For instance, seen from outside the tetrahedron, not all four triples can have a positive circulation, however small. On the integers or the reals this does not close on any number of copies, as with "above" for the cycle.
 
-What is a paradox on one step, a circulation that should be zero and is not, is an ordinary quantity on the next, where it obeys a law of its own. This is the law of *Agreement between Views*, Section 2a, "every outside is the inside of the next level", with numbers: the hole in the triangle is filled by a face that carries the circulation. *(The last two sentences are a reading.)*
+What is a paradox on one step, a circulation that should be zero and is not, is an ordinary quantity on the next, where it obeys a law of its own. This is the law of *Agreement between Views*, Section 2a, that there is always a next level, with numbers: the hole in the triangle is filled by a face that carries the circulation. *(The last two sentences are a reading.)*
 
 **Cycles of four alternatives.** The law restricts the majority relation itself. Two cycles that share a pair run through it in the same direction, so seen from outside they turn opposite ways. Any two of the four triples share a pair, so at most one of them cycles one way and at most one the other way. This is why four alternatives have at most two cycles of three (*How Cycles Compose*, Section 3). *(Proved; checked on all 64 tournaments.)*
 
@@ -155,7 +155,7 @@ On a loop and on a surface every variable lies in two contexts. A comparison of 
 (a) What any assignment shows is zero on every total. So claims with Σ_v λ_v c_v ≠ 0 for some total cannot all be satisfied. *(Lean, `totals_vanish`, for values in any commutative ring.)*
 (b) If the values form a field, the converse holds, and the totals are a space of dimension n minus the rank of M. *(Standard linear algebra.)*
 
-For a connected arrangement with every variable in two contexts there is one total, that of Proposition 2. For comparisons and triples there is one for every four alternatives, by Proposition 7, and those that contain a fixed alternative are independent: 1, 4 and 10 for four, five and six alternatives, and (m − 1)(m − 2)(m − 3)/6 in general *(the first three computed)*. For values that are not a field a total may count only up to a multiple, as on a surface with one side (Section 2).
+For a connected arrangement with every variable in two contexts there is one total, that of Proposition 2. For comparisons and triples there is one for every four alternatives, by Proposition 7, and those that contain a fixed alternative are independent: 1, 4 and 10 for four, five and six alternatives, and (m − 1)(m − 2)(m − 3)/6 in general *(the first three computed; the general count is that of the sets of three among the other m − 1 alternatives)*. For values that are not a field a total may count only up to a multiple, as on a surface with one side (Section 2).
 
 So the monodromy, which became one total on a surface, becomes a whole group of them. Claims that differ by what some assignment shows have the same totals, and two sets of claims are one *class* if they do.
 
@@ -221,7 +221,7 @@ So among arrangements with variables in many contexts, those of Section 8a have 
 
 **Whether the ladder of lost properties is involved.** Three things can be said, and none of them is a connection.
 
-- *One number is shared.* A comparison lies in m − 2 triples, two satisfiable sets of claims differ on at least m − 2 triples *(computed for four to six alternatives, and for seven as far as changes of three comparisons)*, and m − 2 is the dimension of the sphere of rankings. By the count of witnesses a further wrong claim can be named with every two more alternatives, at five, seven, nine. The ladder has its steps at three, five and nine. The two agree at five and part after it.
+- *One number is shared.* A comparison lies in m − 2 triples, two satisfiable sets of claims differ on at least m − 2 triples *(computed for four to six alternatives, and for seven as far as changes of three comparisons; not proved for general m)*, and m − 2 is the dimension of the sphere of rankings. By the count of witnesses a further wrong claim can be named with every two more alternatives, at five, seven, nine. The ladder has its steps at three, five and nine. The two agree at five and part after it.
 - *The two are of different kinds.* Section 8a is additive: totals add, and nothing in it tells five from seven. The steps of the ladder come from products of two totals, the degrees of two voters (Section 7), which is where the multiplications on spheres enter.
 - *Arrow's scenario is outside the ladder.* For rules that satisfy independence every voter has degree 1, −1 or 0 at every number of alternatives, so the multiplications do not help there (*A Ladder of Lost Properties*, "Scope").
 
@@ -267,7 +267,7 @@ Beside Proposition 8 this reads as follows. For sums the totals are a group and 
 
 **Proposition 16 (the size of the obstruction, and what it lacks).**
 (a) The least amount by which all claims have to be lowered for heights to exist is the largest value of a one-sided total whose weights add up to one. For claims between two variables it is the largest mean of the claimed steps round a closed chain that runs one way. *(Duality of linear programmes; for the mean round a chain, Karp 1978 †. Computed on 2000 random sets of claims, with no difference.)*
-(b) Round a chain run j times the mean is the same. So an obstruction to bounds is found on every cover, while a total mod k vanishes on the cover of k turns. *(Lean, `cover_bound` and `cover_sum`.)*
+(b) Round a chain run j times the mean is the same. So an obstruction to bounds is found on every cover, while a total mod k vanishes on the cover of k turns. *(The arithmetic is checked in Lean, `cover_bound` and `cover_sum`: j times a positive total is positive, and j times a total is zero mod k when k divides j. Chains and covers are not set up there.)*
 (c) For the majority cycle with steps of at least one the size is 1. With steps of at least δ it is δ. With "above" in full, a step of any height, the size is zero and there are still no heights: every lowering, however small, is enough, and at zero the claims read as "not below" are met by equal heights, the tie.
 
 So the obstruction of the majority cycle in full is not a quantity. Whatever measures it by heights gives zero. What is left of it is one bit, that the claims are strict, at the one place where the largest mean is exactly zero. This is why it shows no trace in any system with finitely many values (*Numbers on Loops*, Proposition 11) and closes on no cover: a total in a finite group is a remainder, and a bound has none. *(Reading.)*
@@ -307,8 +307,8 @@ This is the Liar with bounds. An odd loop of "is the negation of" has no solutio
 *An earlier example, read again.* The shares of *How Cycles Compose*, Proposition 3, which no triple shows to be impossible, are of this kind. With b_j over a_i for i ≠ j, the conditions on triples give that any two of the claims "a_i over b_i" exclude each other, three exclusions in a loop. Shares that only meet the conditions on triples can be one half each, in all 3/2; rankings, and so electorates, give at most 1. *(Computed.)* So what is hidden there from every triple is one rounding. The conditions on shares that come from one halving are known as a class (Caprara and Fischetti 1996 †), and for one family of them the derivation is reported to draw a band with a twist *(seen in a search summary; the source was not read)*.
 
 **Proposition 19 (Arrow's scenario with the voters treated alike).** Take three alternatives and n voters, and let the result on a pair depend only on the number k of voters who rank it one way, with +1 and −1 for a pair on which all agree. Let the values lie between −1 and 1, with the bound of every profile that the three values add up to between −1 and 1.
-(a) For two voters the value of a split vote is 0 on every pair. For three voters the value of two against one is the same on every pair and lies between 0 and 1/3. *(Proved; Lean, `alike_two` and `alike_three`.)*
-(b) For two to six voters every value lies between 0 and a number below 1, on the side of the larger group, and it is 0 for an even split. No value can be +1 or −1, so no whole-number solution exists, and one rounding of any single value shows it. *(Computed. The largest value for one voter against the rest is (n − 2)/n.)*
+(a) For two voters the value of a split vote is 0 on every pair. For three voters the value of two against one is the same on every pair and lies between 0 and 1/3. *(Proved; in Lean the last step only, `alike_two` and `alike_three`: from the bounds of the profiles named in the proof, taken as hypotheses, to the values. That these are the bounds of those profiles, and that the value is the same on every pair, are by hand and by the script.)*
+(b) For two to six voters every value lies between 0 and a number below 1, on the side of the larger group, and it is 0 for an even split. No value can be +1 or −1, so no whole-number solution exists, and one rounding of any single value shows it. *(Computed. The largest value found for one voter against the rest is (n − 2)/n, for n from two to six.)*
 
 *Proof of (a).* Two voters: the profiles abc, bca and cba, acb give that the values of the split vote on two of the pairs add up to at most 0 and at least 0; so do the others, and three numbers of which every two add up to 0 are 0. Three voters: the profiles with two voters for one pair and one for another, taken both ways, make the value of two against one equal on all pairs, say s, and that of one against two −s. The profile abc, bca, cab gives 3s ≤ 1, and cab, bca, cba gives 1 − 2s ≤ 1. ∎
 
@@ -317,9 +317,9 @@ So for voters treated alike the bounds do not contradict each other. They hold t
 **Proposition 20 (Arrow's scenario without that).** With the same bounds and a value for every pair and every division of the voters:
 - for two voters the solutions are exactly the mixtures of the two dictators;
 - for three voters they are the mixtures of the three dictators and one more rule, in which every pair on which the voters disagree gets the value 0.
-*(Computed, by maximising 3000 random directions; not proved.)*
+*(Computed, by maximising 3000 random directions; not proved. Random directions find corners of the set of solutions and can miss some, so "exactly" and "one more rule" say what the search found.)*
 
-So with two voters Arrow's theorem for three alternatives is a statement about bounds alone, and no rounding is needed. With three voters the bounds leave the dictators and the rule of ties, and what whole numbers do is to remove the ties. The rule of ties is the solution with one half everywhere of Sato and Yamamoto (2009, Example 5.8), who show that from six alternatives and three voters on it comes from no lottery over rankings that is independent pair by pair. In the terms of *Contextuality and Symmetry*, Section 4, it is the point that the relaxation always has and that cannot be rounded.
+So with two voters Arrow's theorem for three alternatives is, as far as this computation shows, a statement about bounds alone, and no rounding is needed. With three voters the bounds leave the dictators and the rule of ties, and what whole numbers do is to remove the ties; whether they leave more is not excluded by the search. The rule of ties is the solution with one half everywhere of Sato and Yamamoto (2009, Example 5.8), who show that from six alternatives and three voters on it comes from no lottery over rankings that is independent pair by pair. In the terms of *Contextuality and Symmetry*, Section 4, it is the point that the relaxation always has and that cannot be rounded.
 
 | | sums | bounds on heights | bounds on whole numbers |
 |---|---|---|---|

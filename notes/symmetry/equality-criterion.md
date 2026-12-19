@@ -21,9 +21,9 @@ A ballot together with its reverse is fixed by reversal: reversing every prefere
 
 ## 3. Two incompatibilities
 
-**Proposition 1.** No rule that assigns to every profile, of every size, a lottery over rankings satisfies full probabilistic independence of irrelevant alternatives, unanimity and the Equality Criterion.
+**Proposition 1.** With at least three alternatives, no rule that assigns to every profile, of every size, a lottery over rankings satisfies full probabilistic independence of irrelevant alternatives, unanimity and the Equality Criterion.
 
-*Proof.* By *Four Levels*, Theorems 5 and 5′, at each size of electorate the rule is a mixture of dictatorships. Its weights are determined by the rule: the weight of voter k is the probability that x is placed above y when k alone prefers x to y. The criterion includes anonymity, so all weights are equal, and the rule is uniform random dictatorship at every size. That fails the criterion (Section 2). ∎
+*Proof.* By *Four Levels*, Theorems 5 and 5′, at each size of electorate the rule is a mixture of dictatorships. Its weights are determined by the rule: the weight of voter k is the probability that x is placed above y when k alone prefers x to y. The criterion includes anonymity, so all weights are equal, and the rule is uniform random dictatorship at every size. That fails the criterion (Section 2). With two alternatives the statement fails: majority with a fair coin at ties is unanimous, has nothing to be independent of, and passes the criterion; the Lean statement has the bound (`prop1`, at least three alternatives). ∎
 
 **Proposition 2.** No decision scheme defined for electorates of every size, over at least three alternatives, is strategy-proof, Pareto-optimal and satisfies the Equality Criterion.
 

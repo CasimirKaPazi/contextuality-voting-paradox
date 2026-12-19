@@ -131,7 +131,7 @@ Tightness is not used. The checks agree:
 - on 400 random forms without (R), it failed in 128 of 3,604 cases;
 - all 300 random game trees tested had (R).
 
-*More outcomes.* Piece 2 above also follows from (R), by the same argument. Pieces 1, 3 and 4 use only saddle points and common cells. Tightness and (R) both survive merging. So the reduction to at most seven outcomes holds for tight forms with (R), and in particular for games of perfect information, which are tight (Gurvich). But the chain fails on some tight forms with (R) and four outcomes: 70 of 12,900 cases on 400 random forms. So for trees, the searches have to use their tree structure. On 2,100 random game trees with three to five outcomes, about half of them not totally tight, the chain held in all 51,528 cases.
+*More outcomes.* Piece 2 (of the four pieces listed further down in this section) also follows from (R), by the same argument. Pieces 1, 3 and 4 use only saddle points and common cells. Tightness and (R) both survive merging. So the reduction to at most seven outcomes holds for tight forms with (R), and in particular for games of perfect information, which are tight (Gurvich). But the chain fails on some tight forms with (R) and four outcomes: 70 of 12,900 cases on 400 random forms. So for trees, the searches have to use their tree structure. On 2,100 random game trees with three to five outcomes, about half of them not totally tight, the chain held in all 51,528 cases.
 
 **Games of perfect information.** A node with more than two branches is a chain of binary nodes of the same player, so a tree is built from leaves by composing two subtrees A and B at a node of either player. The summaries of the four chain configurations combine directly. Take a configuration whose lines belong to player p.
 - *Node of p.* p's lines are those of A and those of B. A line of A keeps its favourite y. Its M becomes the better of M and the best outcome present in B, since every column now also crosses B. Lines of B are treated likewise.
@@ -172,7 +172,7 @@ The chain lemma was checked directly on 3,000 random totally tight forms of size
 
 With three outcomes and P = (a, e, c) these are the four configurations of the chain lemma.
 
-**Conjecture (computer-checked for four outcomes).** Let a form have all its outcomes occurring, let i not force a and let its opponent o not force c ≠ a. Then for every order P with top a and bottom c, one of these four configurations works.
+**Conjecture (computer-checked for four outcomes; since settled for every number of outcomes by the reduction and the two searches, the theorem at the end of this section).** Let a form have all its outcomes occurring, let i not force a and let its opponent o not force c ≠ a. Then for every order P with top a and bottom c, one of these four configurations works.
 
 Checks, with no failure:
 - *Four outcomes, exhaustively.* The check covers all reachable summaries of Section 3 with four outcomes present: 15,662,736 cases on totally reducible forms and 20,280,576 from the core summaries.
@@ -214,7 +214,7 @@ A test fails when the tested player has a strategy against which every best repl
 
 With three outcomes, n = 1 forces j = l = q, and 1–4 are the proof of the chain lemma.
 
-What remains for n ≥ 2 are the cases in which r₃ is of type δ with j > q, or s₄ of type β with l < q: lines whose critical outcome lies strictly between v and an end of P. They occur in about 10% of the cases on stopping games with four outcomes, but never together with all three other safe lines.
+What remains for n ≥ 2, for a proof by hand along these lines (the conjecture itself is settled below by other means), are the cases in which r₃ is of type δ with j > q, or s₄ of type β with l < q: lines whose critical outcome lies strictly between v and an end of P. They occur in about 10% of the cases on stopping games with four outcomes, but never together with all three other safe lines.
 
 On stopping games with four and five outcomes, every remaining combination is excluded by one of a few further patterns, none of them proved. Here r₁ and s₂ are refined by whether r₁ holds a and whether s₂ holds c, and each pattern comes with its mirror image:
 - an r₁ without a never occurs together with an s₂ without c;
@@ -290,7 +290,7 @@ The search from these starts adds lines in every possible way:
 
 **Theorem (all totally tight forms).** The chain conjecture holds for every number of outcomes, and so does the theorem of Section 1.
 
-*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎ *(The last step is checked in Lean, `lean/Strategy/Chain.lean` (`theorem_of_chain`), with the chain for any number of outcomes as a hypothesis (`ChainFor`). It needs at least three outcomes: with two, the stopping game in which one player stops with y or passes and the other then chooses x or y is non-dictatorial and has no rational diagonal (`two_outcomes`).)*
+*Proof.* A smallest counterexample to the chain would have at most seven outcomes, and the two searches exclude these. The theorem then follows from the chain as for three outcomes. ∎ *(The last step is checked in Lean, `lean/Strategy/Chain.lean` (`theorem_of_chain`), with the chain for any number of outcomes as a hypothesis (`ChainFor`). The conclusion there, and in `prop5'` and `prop5'_tree` of `ChainReduction.lean`, is that some player has a rational diagonal; the kind of the opponent's order, which the theorem of Section 1 also states, is not in the Lean statements. It needs at least three outcomes: with two, the stopping game in which one player stops with y or passes and the other then chooses x or y is non-dictatorial and has no rational diagonal (`two_outcomes`).)*
 
 The proof rests on three things:
 - the structure theorem of Boros, Gurvich, Makino and Papp: every totally tight form is a single cell or a core, with constant lines added;
@@ -311,15 +311,15 @@ This agrees with the matrix computation on 3,000 random stopping games.
 
 **Survival.** Build a form by adding constant lines, and say that a line is *absorbed* if some configuration works both before and after it.
 
-**Observation (computer-checked).** Let the form be valid and let the new line's outcome already be present. The line is absorbed exactly when the new form is valid.
+**Observation (computer-checked, for three and four outcomes).** Let the form be valid and let the new line's outcome already be present. The line is absorbed exactly when the new form is valid.
 
-The check covers every reachable summary of Section 3, so every form of the class, of any size:
+The check covers every reachable summary of Section 3 for three and for four outcomes, so every form of the class with that many outcomes, of any size:
 - totally reducible forms: 1,596 line additions with three outcomes and 3,802,572 with four;
 - forms with a core, from the pessimistic starting summaries: 1,062 and 4,918,164.
 
 No exception was found. (A configuration that survives on a pessimistic summary also survives on the actual form.) Stopping games were also checked directly, without summaries, up to seven nodes with three outcomes and six with four.
 
-The observation is stronger than the theorem. A line often makes new configurations work: in 57% of the front extensions of small stopping games. But some configuration that worked before always keeps working.
+The observation is stronger than the theorem. A line often makes new configurations work: in 57% of the front extensions of small stopping games. But in all the cases checked some configuration that worked before keeps working.
 
 The two sides of the observation are easy to describe. Take a line of player j with outcome x.
 - *Survival.* A working configuration of j survives exactly when x is not its top: the new constant row is then refuted, and the old rows only improve. A working configuration of the other player survives exactly when its opponent order ranks x at or below the favourite y of every row; the rows with y below x become (x, x), which are not refuted.
@@ -340,7 +340,7 @@ Both rules were checked at every base transition of stopping games up to seven n
 
 A hand proof of the theorem therefore reduces to one more statement, about where x sits in the working configurations. Lines with a new outcome are absorbed as described above.
 
-**Position lemma (computer-checked).** Let the form be valid before and after a line (j, x) with x present. Then one of the following exists:
+**Position lemma (computer-checked, for three and four outcomes).** Let the form be valid before and after a line (j, x) with x present. Then one of the following exists:
 - a working configuration of j whose top among the present outcomes is not x;
 - a working configuration of the other player whose top is present, and whose opponent order Q has x among its two lowest present outcomes.
 

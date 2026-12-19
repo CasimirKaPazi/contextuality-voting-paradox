@@ -51,7 +51,7 @@ Candidates in S have at least b's tally, so the average over the voters of (appr
 
   1 − 1/q² − ((q − 1)ε + η)/q
 
-against b: 0.749 for three candidates, 0.888 for four, 0.937 for five. Mixing in a small share of voters who value the first k candidates at 1 and the others at 0, for each k, makes the tallies strictly ordered and changes the loss as little as wanted. *(Proved here; the replies and the loss are checked in Lean, `ordered_sharp`, and in `scripts/information/corner_checks.py`, part 3, for three to eight candidates. For four candidates the linear programme over all ordered patterns of ties at five levels gives 0.888 as its largest loss.)* An earlier statement in Section 7, that nothing above 1 − 1/m was found for four candidates, came from twelve random sets of ties and is withdrawn.
+against b: 0.749 for three candidates, 0.888 for four, 0.937 for five. Mixing in a small share of voters who value the first k candidates at 1 and the others at 0, for each k, makes the tallies strictly ordered and changes the loss as little as wanted. *(Proved here; the arithmetic is checked in Lean, `ordered_sharp`: the two replies that decide and the loss, as statements about the numbers and not about an electorate, and in `scripts/information/corner_checks.py`, part 3, for three to eight candidates. For four candidates the linear programme over all ordered patterns of ties at five levels gives 0.888 as its largest loss.)* An earlier statement in Section 7, that nothing above 1 − 1/m was found for four candidates, came from twelve random sets of ties and is withdrawn.
 
 These ties do not confirm themselves: the tallies of a and b are level, so errors of one shape would give a and b the same ties. What a self-confirming poll can lose is therefore still between the families of Propositions 5 and 7 and this bound.
 
@@ -192,7 +192,7 @@ The totals are 0.039, 0.039, 0.165 and 0.3, so b leads the honest score poll. Th
 
 ## For Lean
 
-`lean/Alignment/ApprovalLoss.lean` checks Proposition 1 for any number of candidates and one common belief (`loss_general`) and both parts of Proposition 2 (`loss_second`, `loss_third`), Proposition 4 for ties ordered as it assumes (`loss_ordered`) and the family that reaches it (`ordered_sharp`), and Proposition 5 (`camps_reply`, `camps_dominated`, `camps_loss`), Proposition 6 (`loss_separated`), Proposition 7 (`leave_reply`, `leave_loss`), Proposition 8 (`leaveD_reply`, `leaveD_honest`), and Proposition 9 (`condorcet_stays`). Not checked: that the bounds are sharp, and Corollary 3, whose other half is `pivot_order` in `lean/Information/PivotLottery.lean`.
+`lean/Alignment/ApprovalLoss.lean` checks Proposition 1 for any number of candidates and one common belief (`loss_general`) and both parts of Proposition 2 (`loss_second`, `loss_third`), Proposition 4 for ties ordered as it assumes (`loss_ordered`) and the arithmetic of the family that reaches it (`ordered_sharp`), and Proposition 5 (`camps_reply`, `camps_dominated`, `camps_loss`), Proposition 6 (`loss_separated`), Proposition 7 (`leave_reply`, `leave_loss`), Proposition 8 (`leaveD_reply`, `leaveD_honest`), and Proposition 9 (`condorcet_stays`). Not checked: that the bounds are sharp, and Corollary 3, whose other half is `pivot_order` in `lean/Information/PivotLottery.lean`.
 
 ## Computations
 

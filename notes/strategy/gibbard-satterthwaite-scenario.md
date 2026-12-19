@@ -7,12 +7,12 @@
 Gibbard–Satterthwaite is written as a scenario in the sense of *Four Levels*, Section 2. The variables are the outcomes at the profiles. A context is a pair of profiles that differ in one voter's ballot, and its admissible values are the pairs of outcomes with which that voter gains by switching in neither direction. Unanimity is the boundary condition. Three results follow.
 
 1. **Joint draws cost nothing beyond SD-strategy-proofness for whole rules** (Proposition 1). An empirical model is a random rule together with a joint draw for each context, and such draws exist exactly when the rule is strategy-proof in the stochastic-dominance sense. For an isolated pair of lotteries the joint draw is a strictly stronger requirement from four alternatives on. The intermediate ballots close the gap: the draw is built along a path of adjacent swaps.
-2. **With unanimity and at least three alternatives**, the empirical models are exactly the mixtures of dictatorships (Corollary 2, from Gibbard 1977). Then:
-   - none of them is contextual;
+2. **With unanimity and at least three alternatives**, the lotteries at the profiles of an empirical model are exactly those of the mixtures of dictatorships (Corollary 2, from Gibbard 1977). Then:
+   - every empirical model has the lotteries of a model that is not contextual, the mixture of dictatorships with the dictator drawn once; its joint draws within a context need not be those of that mixture, so contextual models remain, and they differ from the mixtures only in how the two outcomes of a context are drawn together (the example after Corollary 2);
    - the scenario is at level 3, symmetry breaking;
-   - random dictatorship is its only anonymous empirical model;
+   - random dictatorship gives the lotteries of every anonymous empirical model;
    - divided by the voters' permutations, the scenario is at level 2, like Arrow's.
-3. **Without unanimity**, contextual empirical models exist already for one voter (Proposition 3). An example is the *random top two*: the voter's first or second choice, with probability ½ each. It is strategy-proof, but it is not a mixture of deterministic strategy-proof rules. Unanimity removes all such models.
+3. **Without unanimity**, contextual empirical models exist already for one voter (Proposition 3). An example is the *random top two*: the voter's first or second choice, with probability ½ each. It is strategy-proof, but it is not a mixture of deterministic strategy-proof rules. Unanimity removes all such rules: what stays contextual under unanimity is a joint draw, not a rule.
 
 The contrast with Arrow's scenario is in compatibility. Here contexts overlap in at most one variable, so weak and full compatibility coincide. In Arrow's scenario only full compatibility forces the mixtures of dictatorships.
 
@@ -68,7 +68,7 @@ For three alternatives no such example exists. Up to renaming, two rankings are 
 
 ## 3. With unanimity: mixtures of dictatorships
 
-**Corollary 2.** Let m ≥ 3. The empirical models of the scenario with unanimity are exactly the mixtures of dictatorships.
+**Corollary 2.** Let m ≥ 3. The lotteries at the profiles of the empirical models of the scenario with unanimity are exactly those of the mixtures of dictatorships: a family of lotteries, one for each profile, belongs to an empirical model exactly when it is a mixture of dictatorships.
 
 *Proof.* By Proposition 1, the marginals of an empirical model form a unanimous SD-strategy-proof decision scheme. By Gibbard (1977), every strategy-proof decision scheme is a probability mixture of schemes, each of which is unilateral (depends on one voter's ballot only) or duple (puts all probability on a fixed pair of alternatives). Unanimity at a profile requires probability 1 on one alternative. It therefore holds for every component of positive weight.
 - A duple component fails at a unanimous profile whose top is outside its pair, which exists for m ≥ 3.
@@ -78,9 +78,9 @@ So every component is a dictatorship. Conversely, a mixture of dictatorships wit
 
 Consequences:
 
-- **No contextual model.** Every empirical model is a mixture of global sections, with the dictator as hidden variable. This is the situation of Theorems 5 and 5′ for Arrow's scenario.
+- **No contextual rule, but contextual joint draws.** The lotteries at the profiles are those of a mixture of global sections, with the dictator as hidden variable, and the model that draws the dictator once is not contextual. This is the situation of Theorems 5 and 5′ for Arrow's scenario as far as the rule goes. It is not true that every empirical model is a mixture of global sections, as an earlier version of this note said: the corollary and its proof, here and in Lean, are about the lotteries at the profiles, and a context may carry a joint draw that no mixture of dictatorships gives. *Example.* Two voters and the alternatives a, b, c. Let the first voter have the ballot a > c > b at π and b > c > a at π′, the second have c first at both, and let each be dictator with probability ½. The mixture of the two dictatorships draws (a, b) or (c, c) at the context {π, π′}, each with probability ½. The draw of (a, c) or (c, b), each with probability ½, has the same lotteries at π and at π′, and both pairs are admissible: the first voter weakly prefers a to c and c to b under a > c > b, and c to a and b to c under b > c > a. Contexts share at most one variable, so putting this draw in the place of the other at this one context leaves an empirical model, with unanimity. It is not a mixture of global sections, since the weights of the dictators are fixed by the lotteries and the mixture with these weights draws otherwise. *(Proved here; the admissibility and the lotteries are a check by hand of four pairs. Not in Lean.)* In Arrow's scenario this cannot occur, since a context there is a whole profile and the model at a context is the lottery itself.
 - **Level 3.** For two or more voters, no dictatorship is fixed by permuting the voters.
-- **Random dictatorship** is the only anonymous empirical model, since an anonymous mixture gives every voter weight 1/|N| (checked in Lean, `anonymous_uniform` in `lean/Strategy/GSCorollary.lean`). Divided by the voters' permutations, the scenario is at level 2, and random dictatorship is an empirical model with no symmetric global explanation (*Four Levels*, Proposition 1). (Checked in Lean in the frame of `lean/Consistency/Scenarios.lean`, with unanimity as a boundary condition: level 3, `level3`, and the division, with random dictatorship as the marginals of every symmetric empirical model, `division_gs`, in `lean/Consistency/GSLevels.lean`.)
+- **Random dictatorship** gives the lotteries at the profiles of every anonymous empirical model, since an anonymous mixture gives every voter weight 1/|N| (checked in Lean, `anonymous_uniform` in `lean/Strategy/GSCorollary.lean`). Divided by the voters' permutations, the scenario is at level 2, and random dictatorship is an empirical model with no symmetric global explanation (*Four Levels*, Proposition 1). (Checked in Lean in the frame of `lean/Consistency/Scenarios.lean`, with unanimity as a boundary condition: level 3, `level3`, and the division, with random dictatorship as the marginals of every symmetric empirical model, `division_gs`, in `lean/Consistency/GSLevels.lean`.)
 
 Corollary 2 rests on Gibbard's random dictatorship theorem, which is checked in Lean for any number of voters and at least three alternatives (`random_dictatorship` and, for the empirical models, `cor2_models` in `lean/Strategy/RandomDictatorship.lean`). In particular no empirical model with unanimity puts probability on an outcome that is no voter's top, and a voter's weight is the same at every profile.
 
@@ -110,7 +110,7 @@ For three alternatives the contextual models are known exactly: an SD-strategy-p
 | contexts | profiles (all pairs at one profile) | pairs of profiles differing in one ballot |
 | overlap of contexts | many variables | at most one variable |
 | global sections (m ≥ 3, with unanimity) | dictatorships | dictatorships |
-| empirical models | mixtures of dictatorships (Theorems 5, 5′) | mixtures of dictatorships (Corollary 2) |
+| empirical models | mixtures of dictatorships (Theorems 5, 5′) | the lotteries at the profiles are those of mixtures of dictatorships (Corollary 2); the joint draws within a context need not be |
 | needs full compatibility? | yes: the coin rule is weakly compatible (three to five alternatives) | no: weak = full |
 | local condition | IIA per pair | joint draws, equivalent for whole rules to SD-strategy-proofness (Proposition 1) |
 | without the boundary condition | (not examined here) | contextual models for one voter (Proposition 3) |

@@ -191,7 +191,7 @@ Open:
 
 1. The third level. At which polls the strategic counts of ranked methods certify the whole majority relation, and how often such polls confirm themselves.
 2. More than three candidates for the methods on rankings, in the corners and in the smooth model.
-3. Existence of a self-confirming poll for every profile in the smooth model, and the worst case as a frequency with a known error.
+3. The worst case as a frequency with a known error. (Existence of a self-confirming poll for every profile in the smooth model, once indifferent voters may divide, is settled in the working note *The Leader Rule with Memory as Fictitious Play*, Proposition 5.)
 4. Round ballots under sharpening beliefs.
 5. Whether the dependence on pairs of opposite voters accounts for the profiles at which instant runoff rests on the wrong winner.
 6. A bound for the utilitarian target in terms of how well a ballot polytope with $V$ vertices approximates a ball.

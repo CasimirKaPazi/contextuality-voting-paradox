@@ -1,6 +1,6 @@
 # What Cannot Be Defined from Inside
 
-*Working note for thread T1 of the alignment roadmap. It restates Theorems 3 and 6 of* Walls and Strategy *as a statement about shared goals, makes their hypotheses explicit, adds one elementary corollary on revising rules, and marks what the statement does not reach. The theorems are cited from that draft; the corollary is proved here; the reading in terms of goals and definability is interpretation.*
+*Working note for thread T1 of the alignment roadmap. It restates Theorems 3 and 6 of* Walls and Strategy *as a statement about shared goals, makes their hypotheses explicit, adds one elementary corollary on revising rules and, in Section 7a, two propositions on procedures of two stages against rational opponents, and marks what the statement does not reach. The theorems are cited from that draft; the corollary and the two propositions are proved here and checked in Lean (`lean/Alignment/Composition.lean`, `TwoStage.lean`); the reading in terms of goals and definability is interpretation.*
 
 ## 1. The claim to be made precise
 

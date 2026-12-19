@@ -24,7 +24,7 @@ So the end has one leader, or it is a tie of three. A tie of two on top does not
 
   ξᵀAξ = Σ_z ξ_z² (l_z + k_z − 1/2).
 
-*(Proved here, checked in Lean; also computed on 2000 random electorates.)*
+*(Proved here; checked in Lean from the form of the matrix of tallies, with B_z = 1 + f_z − l_z and the diagonal taken as given, so the count that gives this form from the shares of the rankings is by hand; also computed on 2000 random electorates.)*
 
 *Proof.* A(z, z) = f_z + k_z, with f_z the share that ranks z first. For x ≠ z and y the third candidate, A(x, z) + A(z, x) = s(x ≻ y) + s(z ≻ y) = 2 − B_y, where B_y = s(y ≻ x) + s(y ≻ z). With 2ξ_xξ_z = ξ_y² − ξ_x² − ξ_z² and ΣB = 3 the coefficient of ξ_z² is f_z + k_z + 1/2 − B_z. A candidate beats both others for those who rank it first and one for those who have it in the middle, so B_z = 1 + f_z − l_z. ∎
 
@@ -105,7 +105,7 @@ What happens is this. When c leads, one of the others is last, and it is approve
 
 With the second choice at 0.6 the exact play has a second resting poll, which the rule of the mean does not have. There x and y are four votes apart behind c. A voter then compares the last candidate mostly with the leader and not with the mean (*Ties of Three*, Proposition 1, with ρ₂ near one), and at 0.6 the supporters of c do not approve their second choice against c. At 0.75 they do, and the three good starts end where the honest one ends. So this answers the question left open in *What a Leader Can Lose under Approval*, Section 7: the exact play from the poll of total utilities, and from that of the maximal lottery, can lose 0.18 per voter where the maximal lottery loses nothing.
 
-**Proposition 6 (when a Condorcet winner can lead).** Let c be a Condorcet winner and a, b the two others. If a is approved by at most half of the voters when it is last, or b is, then there is an end at which c leads. This is so in particular if no voter who ranks c last likes her middle candidate better than the mean. *(Proved here, checked in Lean, `winner_leads`.)*
+**Proposition 6 (when a Condorcet winner can lead).** Let c be a Condorcet winner and a, b the two others. If a is approved by at most half of the voters when it is last, or b is, then there is an end at which c leads. This is so in particular if no voter who ranks c last likes her middle candidate better than the mean. *(Proved here; the first statement checked in Lean, `winner_leads`, as arithmetic on the four numbers; the last sentence is by hand.)*
 
 *Proof.* Write M_a and M_b for the tallies of a and b when they are last. If M_b is at most the share that prefers a to c, the poll with c first, a second and b last rests; likewise with a and b exchanged. Otherwise let a and b be last with frequencies in the proportion of M_b − s(a ≻ c) to M_a − s(b ≻ c). Their tallies are then equal. The common tally is a mean of M_a and s(a ≻ c), and also a mean of s(b ≻ c) and M_b; the shares against c are below one half, so it is at most one half if M_a or M_b is. The tally of c is a mean of its two majorities and above one half. For the last statement: a voter counts in both M_a and M_b only if a and b are her first and second and she likes the second better than the mean, so M_a + M_b is at most one plus the share of such voters. ∎
 

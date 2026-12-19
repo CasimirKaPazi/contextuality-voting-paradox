@@ -74,7 +74,7 @@ To ask this, put a condition on every pair, "the same" or "not", as for the Liar
 
 *Proof.* (a) Fix one alternative o and give each x the shift from o to x. The triple o, x, y says that the shift from x to y is the difference of their values. (b) and (c) are counts. ∎ *(Lean, `closes_on_triples`, `five_cycles`, `five_loop`, `seven_cycles`, `seven_loop`.)*
 
-With fewer than five alternatives there is no such case. Beyond that it is the rule. *(Computed; a loop that no cycles of three fill, in the complex they form, exists exactly when such conditions do, and none of the cases has torsion at the primes up to 7.)*
+With fewer than five alternatives there is no such case. With five to seven, the sizes computed, it is the rule. *(Computed; a loop that no cycles of three fill, in the complex they form, exists exactly when such conditions do, and none of the cases has torsion at the primes up to 7.)*
 
 | Alternatives | strong tournaments | with a loop that no cycles of three fill |
 |---|---|---|

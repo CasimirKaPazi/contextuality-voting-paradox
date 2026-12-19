@@ -1,5 +1,5 @@
 /-
-  Section 5a of *Electorates and Agendas* (`notes/consistency/two-directions.md`):
+  Section 4a of *Electorates and Agendas* (`notes/consistency/two-directions.md`):
   the weights of the voters across electorates.
 
   At every electorate N a voter is drawn with the chances w N. If the lottery of a

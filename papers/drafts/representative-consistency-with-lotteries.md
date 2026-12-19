@@ -11,7 +11,7 @@ mainfontoptions:
   - FallbackFonts={DejaVu Sans}
 ---
 
-*Draft, December 2026. First version, written before the formal checks. Statements are marked as cited, proved, computed, or interpretation in Section 9. The scripts are in the repository github.com/CasimirKaPazi/contextuality-voting-paradox; paths are given relative to it.*
+*Draft, December 2026. First version, written before the formal checks, which are recorded in Section 9. Statements are marked as cited, proved, computed, or interpretation in Section 9. The scripts are in the repository github.com/CasimirKaPazi/contextuality-voting-paradox; paths are given relative to it.*
 
 ## 1. Introduction
 

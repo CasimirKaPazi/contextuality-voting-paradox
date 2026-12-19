@@ -84,7 +84,7 @@ By (F1), every row holding any outcome leaves it, since o forces nothing. So the
 
 Now consider (o, (u, t, v), rotation), with i's order (t, v, u). By the working conditions of that note, read for columns, it works exactly when o does not force u, every column holding t reaches u from t, and every column inside {u, v} holding v leaves v. These are the hypothesis, Step 1 and Step 2. ∎
 
-The proof uses neither tightness nor recombination. On a form without a common veto, the three configurations (i, (t, u, v), reverse), (i, (t, v, u), reverse) and (o, (u, t, v), rotation) always contain a working one. *(Checked in Lean, `lean/Strategy/ThreeOutcomes.lean`, `thmA`, with all three outcomes occurring.)*
+The proof uses neither tightness nor recombination. On a form without a common veto, the three configurations (i, (t, u, v), reverse), (i, (t, v, u), reverse) and (o, (u, t, v), rotation) always contain a working one. *(Checked in Lean, `lean/Strategy/ThreeOutcomes.lean`, `thmA`, with all three outcomes occurring. The conclusion there is that some player has a rational diagonal; which of the three configurations works, and so the kind of the opponent's order, is in the proof and not in the statement.)*
 
 **Theorem B (common veto).** Let a non-dictatorial form with three outcomes have a common veto c, and let a, b be the other outcomes. Read player i's strategies as rows. Call a row a *wall row* if all its c-cells lie in columns that are constant c. Then i has no rational diagonal exactly when all of the following hold, for (x, y) = (a, b) and (b, a):
 - (W) there is a wall row;

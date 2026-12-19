@@ -144,7 +144,7 @@ So "the cut stays in place" is a theorem for the filled map, and for the count i
 
 ## 3b. A total for maps with cuts
 
-*(Test 6. The literature was searched, and what was found is reported first. Propositions 11 and 12 are elementary and are checked in Lean, `lean/Loops/Cuts.lean`, with the count also computed, `scripts/topology/cuts_total.py`. The statement on the circle is elementary.)*
+*(Test 6. The literature was searched, and what was found is reported first. Propositions 11 and 12 are elementary; in Lean are the statement of Proposition 11 for a sequence and, of Proposition 12, the sum that telescopes (`lean/Loops/Cuts.lean`), not the filled graph, the cuts and that the side changes only at fixed points and cuts, which are by hand, with the count also computed, `scripts/topology/cuts_total.py`. The statement on the circle is elementary.)*
 
 **What exists.** A total of the kind asked for exists in two forms, and neither is for a cut map taken as a map of points.
 

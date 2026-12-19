@@ -86,7 +86,7 @@ On 1000 random profiles for each size, with the veto function in the role of the
 Against the question of this note:
 
 - *Is there a safe set only for strategy-free rules?* At level (a), yes, and this is a theorem. At level (c), no: a single safe outcome exists only for dictatorships, but safe sets exist for rules that are not strategy-free, and which rules have them is known exactly. The condition is on power and not on honesty: no coalition may be able to exclude more than its proportion.
-- *Does play degenerate until any candidate can win?* At level (b), for methods in which a majority decides, yes. At level (c) with majority power, only where the top cycle is everything. With proportional power, no.
+- *Does play degenerate until any candidate can win?* At level (b), for methods in which a majority decides, yes. At level (c) with majority power, only where the top cycle is everything. With proportional power the core is never empty (the theorem above); that sequences of moves end in it is computed for nine sizes and impartial culture only.
 - *How preferences are expressed* matters at level (c) only through the power it gives. Ballots that let a majority concentrate on one candidate give majority power; ballots that reject give proportional power.
 
 What a stable distribution of power costs, as far as the sources and the computations show: the safe object is a set and not a candidate; it needs coalitions that can commit; a majority no longer gets its way, and a Condorcet winner can be excluded; and full symmetry together with decisiveness is possible only when the numbers of voters and candidates have no common divisor, so that in general some tie remains to be broken.

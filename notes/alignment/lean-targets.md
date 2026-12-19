@@ -1,6 +1,6 @@
 # Outside work and possible Lean targets
 
-Survey date: 2026-12-01. Status: candidates to explore; only Section 3.2 has been taken up (see there).
+Survey date: 2026-12-01. Status: candidates to explore; Sections 2.1, 2.2, 2.7, 3.2 and 3.4 have been taken up (see there).
 
 This note looks outward. `lean/roadmap.md` says what remains to be formalised of
 the project's own results, and `notes/alignment/roadmap.md` sets the threads
@@ -79,8 +79,9 @@ Whether any of these already exists elsewhere was not searched.
   proves FairBot's cooperation with itself from the Löb theorem of the same
   library. Both are described, with what else was found, in *Cooperation and
   Regard*, Section 5. The negative half is in this repository
-  (`lean/Alignment/ProgramCooperation.lean`). Löb, Critch and this literature are not
-  cited here; *Walls and Strategy* cites Tennenholtz only.
+  (`lean/Alignment/ProgramCooperation.lean`). Löb, Critch and this literature are cited
+  in *Cooperation and Regard* and *Runs, Models and Grounds of a Loop*;
+  *Walls and Strategy* cites Tennenholtz only.
 - **Connection (interpretation).** *Walls and Strategy*, Lemma 2, is the
   diagonal: no strategist is right against every opponent that can run it.
   Löbian cooperation is the other face of the same construction, in the sense of
@@ -114,7 +115,7 @@ Whether any of these already exists elsewhere was not searched.
   [almost-objective uncertainty](https://onlinelibrary.wiley.com/doi/full/10.3982/TE5164),
   [when respecting all preferences is possible](https://arxiv.org/abs/2508.12542).
 - **Status.** Lean [not found]. Mongin (1995) is placed, in part, in *A Table of
-  Conflicts by Level and Exit* (`../table-of-conflicts.md`): level 3 at a single
+  Conflicts by Level and Exit* (`../consistency/table-of-conflicts.md`): level 3 at a single
   profile under the weaker Pareto conditions; level 1 under the strong one when
   the members order some pair of consequences oppositely, by eleven acts on four
   states (Section 3.5 there; `lean/Consistency/ParetoActs.lean`); no conflict on finitely many
@@ -124,8 +125,8 @@ Whether any of these already exists elsewhere was not searched.
   which exit is the restricted Pareto condition? "Spurious unanimity" is an
   agreement on an act that hides disagreement on every event, which has the
   shape of local sections that agree on an overlap without a common extension
-  (interpretation). A finite example written as a scenario would decide the
-  level, and is a small Lean target.
+  (interpretation). A finite example written as a scenario decides the
+  level; it is checked in Lean (`lean/Consistency/ParetoActs.lean`).
 
 ### 2.3 Proportional committees and joins of electorates (T4)
 
@@ -147,9 +148,10 @@ Whether any of these already exists elsewhere was not searched.
 
 ### 2.4 Certificates for the searches of thread D
 
-- **Situation.** The Lean roadmap sets aside the two exact searches behind
-  Proposition 5′ and the count over all two-player forms as beyond what the
-  kernel can check.
+- **Situation.** The two exact searches behind Proposition 5′ are beyond what
+  the kernel can check directly; the Lean roadmap lists the chain under its
+  large open items with the route below, and sets the count over all
+  two-player forms aside.
 - **Possibility.** State the search as a SAT instance and check an LRAT proof,
   as SocialChoiceAtlas does in the kernel for Sen's theorem. Unsatisfiability
   proofs with millions of clauses are checked routinely by verified checkers†.

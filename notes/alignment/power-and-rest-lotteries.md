@@ -61,7 +61,7 @@ On random electorates with uniform utilities *(computed, `scripts/strategy/core_
 
 ## 3. Two candidates
 
-**Proposition 2.** With two candidates, a for A and n − a for B: if a ≥ k the core is the sure election of A, if n − a ≥ k that of B, and otherwise it is the single lottery that gives A the chance a/n. *(Proved here; checked for ten voters and four thresholds.)*
+**Proposition 2.** With two candidates, a for A and n − a for B: if a ≥ k the core is the sure election of A, if n − a ≥ k that of B, and otherwise it is the single lottery that gives A the chance a/n. *(Proved here; Lean, `two_candidates` in `lean/Alignment/PowerLotteries.lean`, for any numbers of voters and any threshold; checked for ten voters and four thresholds by the script.)*
 
 *Proof.* If a ≥ k the supporters of A block everything else, and the others, at most n − k, hold nothing. If both sides are below k, both are above n − k, so each holds its share and the lottery must give A at least a/n and B at least (n − a)/n. A coalition with members of both sides needs a lottery that gives both more, weighted by a factor of at most 1, which does not exist. ∎
 
@@ -89,7 +89,7 @@ Sixty random electorates per size, utilities uniform. A core counts as empty if 
 
 For three groups with the rankings abc, bca and cab the core is empty at a bare majority for every size and every value of the middle candidate tried, and for groups of 3, 2 and 2 with a middle candidate worth 0.3 also at k = 5 of 7.
 
-- **Lotteries do not rescue majority power.** At a bare majority the core is empty in a sixth to a third of the random electorates, at least as often as a Condorcet winner is missing in electorates of this size, since a majority can also move to a lottery. This is the condition of *Where Strategic Reports Can Rest*, Proposition 4, failing.
+- **Lotteries do not rescue majority power.** At a bare majority no lottery in the core was found (by a grid and a local search, which is no certificate that none exists) in a sixth to a third of the random electorates, at least as often as a Condorcet winner is missing in electorates of this size, since a majority can also move to a lottery. This is the condition of *Where Strategic Reports Can Rest*, Proposition 4, failing.
 - **Empty cores occur below unanimity, also at k = n − 1.** One of the electorates with five voters and k = 4: three voters favour a; one favours c; one favours b and values c at 0.89. Four of them prefer to move probability from c to b, so a lottery that four cannot improve on gives c nothing; the two who value c hold a share of 0.4 and block any such lottery unless b has at least 0.36; and with b that high another four gain by moving probability from b to a and c. The largest gain some coalition can secure is about 0.02 at the best lottery found.
 - **They become rarer as the threshold rises,** and at k = n there are none, as Proposition 1 says.
 
@@ -97,7 +97,7 @@ For three groups with the rankings abc, bca and cab the core is empty at a bare 
 
 *Interpretation.* The family joins two things that the repository treats in different places. At an exact tie of a majority rule, the notes on equality let a drawn voter decide what the count has left undecided (*Equality of Voters and Alternatives*, Sections 6 and 8). CORE lets a drawn participant decide whenever agreement is not unanimous. The threshold k says how large a majority must be before it counts as a decision, and everything below it is a tie in this sense; the two are the ends k just above n/2 and k = n.
 
-With two candidates the family behaves as that description suggests, at every threshold. With three or more it does not: a group large enough to decide and groups large enough to hold a share can make claims that no lottery meets, and lotteries that nobody can block exist at every profile only at the end where nothing short of everyone decides. In the terms of *Power and Rest*: a threshold below unanimity gives some coalition more than its proportion, namely everything, and with lotteries as with candidates that is what stability does not allow. How often it fails falls quickly with the threshold.
+With two candidates the family behaves as that description suggests, at every threshold. With three or more it does not: a group large enough to decide and groups large enough to hold a share can make claims that no lottery meets, and lotteries that nobody can block are proved to exist at every profile only at the end where nothing short of everyone decides; below it, profiles without one were found by search at every threshold tried except six of seven voters, and no proof says that some profile fails for every threshold and size. In the terms of *Power and Rest*: a threshold below unanimity gives some coalition more than its proportion, namely everything, and with lotteries as with candidates that is what stability does not allow. How often it fails falls quickly with the threshold.
 
 So for this family the safe end is the one CORE occupies, and the proportional share is what makes it safe. What a higher threshold costs is the other side of the same thing: at k = n the core is large, and which of its lotteries is reached is a matter of agreement.
 

@@ -52,7 +52,7 @@ For a candidate x that does not lead at round t let d_x(t) = r(t)/2 − Z_x(t) �
 
 1. r never falls, and rises by at most 2μ in a round;
 2. U_x(t) = a_x(t) − d_x(t) − Z_x(0) for every candidate x and every round t;
-3. the handicap a_x never falls, and it rises only in a round after which the poll is another one, by at most 3μ.
+3. the handicap a_x never falls, and it rises only in a round after which the poll is another one, by at most 3μ (the formalisation gives 2μ, Section 8, and the proofs of Propositions 6 and 7 use that).
 
 So the leader of each round is the candidate with the highest U_x − a_x + Z_x(0), which for the leader is zero and for every other candidate is −d_x; and g_x(t) ≤ (a_x(t) − Z_x(0))/t for every candidate. *(Proved here; the identity and the monotonicity checked at every round, in integers, on 120 random profiles with three to six candidates, 3000 rounds each.)*
 
