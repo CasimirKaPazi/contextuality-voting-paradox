@@ -121,7 +121,16 @@ So the two halves of the overview's sentence, "the ideal can be approached witho
 
 *Relation to a definition in print.* Hughes and others (2024) define a system as open-ended from the perspective of an observer when the sequence of what it produces is novel and learnable for that observer, novelty being measured by the observer's own model, and they note that the same system is open-ended for one observer and not for another. That is the relativity of Proposition 3: open from below, settled from above. Their definition takes the observer as a free parameter; the statement here is that no choice of the parameter removes it. *(Read for the definition and the remarks on the observer; undecidability is not mentioned in the part read.)*
 
-## 8. What is not shown
+## 8. Each assumption removed, and what is not shown
+
+*Each assumption removed.* *(By hand; each is immediate from the proofs.)*
+
+- *A test that no process can contain.* Then nothing is forced. The test that says "done" on the done processes and "open" on the others is sound and answers everywhere; what it lacks is a diagonal. So the whole of Sections 3 to 5 rests on the test being inside, among the things that processes can run. This is the view from outside, which the first step of the argument says the participants do not have.
+- *A test that need not be sound.* It can answer everywhere, and on its diagonal it is wrong (Proposition 2). What remains is Proposition 3 (d): a wrong "open" can be shown, a wrong "done" only if it names its stage.
+- *A bound on how late a process can end.* If every process that ends has ended by a known stage N, the assumption of Proposition 1 (b) fails and watching for N stages decides everything. So the difference between what is open and what is long needs processes that end arbitrarily late; a known bound on the length is a final objective in the sense of Section 7.
+- *A revision that follows no rule.* Then Proposition 4 still holds for the sequence, but the limit need not be a test of the kind that has a diagonal, and Corollary 5 says nothing. This is the far side of the boundary of Section 5.
+
+*What is not shown.*
 
 - **No game.** The participants' aims do not occur in the propositions. The link to the statement on shared goals is the common diagonal (Section 3), not a common theorem about game forms. What the dichotomy of *What Cannot Be Defined from Inside* becomes for a rule that is revised by a rule without bound of depth was not examined: the composite then has infinitely many strategies.
 - **A process whose course no rule gives.** The propositions say what no rule achieves. They describe such a process only by what holds at its steps (Proposition 7).
