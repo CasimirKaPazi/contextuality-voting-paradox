@@ -59,7 +59,7 @@ This is a relative of Anscombe's paradox, in which majority voting leaves most v
 
 A ruler from the other bloc gives 0.5 throughout. Three things follow.
 
-- *The refusal can fail.* When the blocs are close in size and tight, the members of the larger bloc do better under a ruler of their own than under majority, because majority can go against them when a few of them stray. For 51 against 50 this holds for r from 0.59 up to, but not including, 1; for 11 against 10 from 0.69, for 5 against 4 from 0.85. The question "may this member of ours take over?" then passes by majority. For blocs of clearly different size (60 against 41, 9 against 4) it never holds.
+- *The refusal can fail.* When the blocs are close in size and tight, the members of the larger bloc do better under a ruler of their own than under majority, because majority can go against them when a few of them stray. For 51 against 50 this holds for r from 0.59 up to, but not including, 1; for 11 against 10 from 0.69, for 5 against 4 from 0.85. The question "may this member of ours take over?" then passes by majority. For blocs of clearly different size (60 against 41, 9 against 4) it holds at no tightness on the grid of hundredths.
 - *Majority stops protecting the smaller bloc.* As r grows, its members' chance under majority falls back to one half, the value of a coin. From some r on they do better under the random ballot: from 0.89 for 51 against 50, from 0.47 for 60 against 41.
 - *No regime is preferred by all.* With tight blocs the larger bloc ranks its own ruler or majority first and the smaller bloc the random ballot or its own ruler. Only one comparison is unanimous: everyone prefers the random ballot to a ruler from the other bloc.
 
@@ -161,7 +161,7 @@ Three things follow *(interpretation)*.
 
 So while the future is open, replacing the random ballot by majority rule is an improvement for every single voter, and therefore something all can consent to. Majority rule is then reached from the proportional share by agreement, and is not a second principle beside it.
 
-With two blocs the agreement can break down *(computed with `blocs.py`; the values for the larger bloc are in the table of Section 2)*. The larger bloc does better under majority than under the random ballot at every tightness. The smaller bloc does better under the random ballot once the blocs are tight enough:
+With two blocs the agreement can break down *(computed with `blocs.py`; the values for the larger bloc are in the table of Section 2)*. The larger bloc does better under majority than under the random ballot at every tightness computed (the grid of hundredths). The smaller bloc does better under the random ballot once the blocs are tight enough:
 
 | blocs | 5 and 4 | 11 and 10 | 51 and 50 | 60 and 41 | 9 and 4 | 30 and 3 |
 |---|---|---|---|---|---|---|

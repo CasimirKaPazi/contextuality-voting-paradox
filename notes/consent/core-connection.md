@@ -176,7 +176,7 @@ For a linear extreme the ratio is t/D or (D − t)/D, so two linear extremes giv
 
 For more members, the converse of 1 is computed, not proved. In 4,000 random groups of 2 to 7 members with individual exponents h_j(d) = d^γ_j, γ_j < 1 or γ_j = 1, the random ballot could be improved exactly when both extremes were linear and a peak lay between them (`scripts/core/curvature.py`, part 1; the construction and the three-member weights in part 2). For a single strictly concave loss shared by all members the converse holds for any number of members (Section 3b).
 
-So the people at the edges decide. Members inside can be anything; agreement needs both members at the edges to be at least risk-neutral about distance, and then it consists of moving the lottery inwards without moving its mean. A risk-seeking member at an edge prefers the gamble, and every compromise costs them.
+So the people at the edges decide. Members inside can be anything; agreement needs both members at the edges to be at least risk-neutral about distance (proved for three members; for more, the converse is what the 4,000 computed groups show), and then it consists of moving the lottery inwards without moving its mean. A risk-seeking member at an edge prefers the gamble, and every compromise costs them.
 
 **Risk-averse members.** With a convex member in the group, agreement is almost always possible. In random groups of two to four members, the random ballot could be improved in 92 to 100 percent of cases with at least one convex member, against 0 for groups of concave members only and of concave members with one linear member (part 3; groups of linear members only: 0 for two, 1.00 from three). A condition as sharp as the one above was not found.
 
@@ -239,7 +239,7 @@ Let the outcomes form a convex set X containing every participant's ideal, and c
 | distance | none, for every rule | 0.011 (utilitarian) to 0.027 (Kalai–Smorodinsky) | +0.092 | +0.074 (Raiffa, one step) to +0.095 (utilitarian) |
 | squared distance | none | 0 for utilitarian and Nash, up to 0.013 (Raiffa, one step) | +0.252 | +0.238 to +0.252 |
 
-With the groups' means available as outcomes, none of the five rules harms anyone in the plane. With only arbitrary points available, the utilitarian rule did in 1 percent of cases (Section 3d). The rules settle close to the mean, and with squared distance the utilitarian and Nash rules choose it exactly. The utilitarian choice is the mean for equal weights, since the mean minimises the sum of squared distances. *(Computed.)*
+With the groups' means available as outcomes, none of the five rules harmed anyone in the plane in the 37 instances computed. With only arbitrary points available, the utilitarian rule did in 1 percent of cases (Section 3d). The rules settle close to the mean, and with squared distance the utilitarian and Nash rules choose it exactly. The utilitarian choice is the mean for equal weights, since the mean minimises the sum of squared distances. *(Computed.)*
 
 *Reading.* The mean rule is a canonical selection: symmetric, consistent along the removal process, and harmless to everyone whenever attitudes to risk about position are neutral or averse. It needs the compromise points to be available. In the plane, harm to outsiders appeared only where they were missing. For deliberation this suggests putting the averages of the positions on the table. *(Interpretation.)*
 
@@ -486,7 +486,7 @@ The samples are small. The variants are compared on the same instances, but diff
 
 *Reading.*
 - **Larger proposer groups gain more.** All but one gains most. With the one-shot fallback, proposer groups of all but one pass the sequential variant with single proposers in every family (in the uniform family, +0.0541 against +0.0515) without harming anyone.
-- **Harm comes from the threat point, and it grows with the group.** In unstructured utilities, the paper's sequential exclusion leaves participants below their endowment whatever the proposer groups, because the harm sits in the value of an exclusion. The share rises from about a sixth with three to five participants to about a third with six to eight.
+- **Harm comes from the threat point, and it grows with the group.** In unstructured utilities, the paper's sequential exclusion leaves participants below their endowment whatever the proposer groups, because the harm sits in the value of an exclusion. In the samples the share is about a sixth with three to five participants and about a third with six to eight; the samples are small, and the difference between sizes is within their noise.
 - **Protection and robustness pull apart.**
   - *Keeping the veto* protects each member against the group: nobody falls below the endowment. With rational play the gains stay in the line and plane families at every size computed, and in the uniform family up to five participants. For six and seven participants with unstructured utilities, the sequential variant gained clearly more (at seven, +0.054 against +0.028 on the same instances), while at eight the two were level.
   - *The sequential variant* protects the group against a stubborn member. There, one stubborn member costs most of the gain: in the uniform family the others keep +0.013 of about +0.05. Under a kept veto, or in the one-shot variant, they cost all of it.

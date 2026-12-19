@@ -70,7 +70,7 @@ The base is not near in every case because it is slow (the rate is the inverse s
 | last 10 | 0.207, 0.440 | 0.207, 0.440 |
 | latest | 0.306, 0.645 | 0.306, 0.645 |
 
-Only the base moves. Every departure from full memory, and the finite electorate, leaves a distance that does not shrink: small for a slowly fading memory, about 0.05 for 31 voters who each draw their own poll, and large when half of the voters or all of them look at the latest poll only.
+Only the base moves. In these computations every departure from full memory, and the finite electorate, leaves a distance that did not shrink between 4000 and 64,000 rounds: small for a slowly fading memory, about 0.05 for 31 voters who each draw their own poll, and large when half of the voters or all of them look at the latest poll only.
 
 **With a Condorcet winner.** The base and every variant of memory elect it in all 300 electorates but one (latest, five candidates). The others:
 
@@ -114,7 +114,7 @@ What survives every removal is Proposition 3, that a candidate everyone ranks be
 
 ## 6. Reading
 
-*Interpretation.* The maximal lottery is where this play goes under all four assumptions together, and under no three of them. It is therefore a property of one exact form of strategic behaviour and not of strategic behaviour, which confirms and sharpens what *Strategy and the Maximal Lottery* found for the leader rule alone. The theorem of *The Leader Rule with Memory as Fictitious Play* explains why: the play is fictitious play of the game of margins only as long as a candidate's gain depends on the leader alone and the leader's credit is taken back by the candidate who catches it, and each removal breaks one of the two.
+*Interpretation.* The maximal lottery is where this play goes under all four assumptions together, and in the electorates computed under no three of them. It is therefore a property of one exact form of strategic behaviour and not of strategic behaviour, which confirms and sharpens what *Strategy and the Maximal Lottery* found for the leader rule alone. The theorem of *The Leader Rule with Memory as Fictitious Play* explains why: the play is fictitious play of the game of margins only as long as a candidate's gain depends on the leader alone and the leader's credit is taken back by the candidate who catches it, and each removal breaks one of the two.
 
 For step 4 of the argument this means that the play gives no level that strategy cannot undercut. Without the assumptions the outcome is not bounded below by the maximal lottery, not confined to the top cycle, and not sure to be a Condorcet winner where one exists; in single electorates the searches found losses of up to 0.24 per voter where the maximal lottery loses nothing, and without memory a family loses 1 − 2/k (Worst cases, below). The only bound that held throughout is that no candidate wins whom everyone ranks below another. On average over random electorates nothing is lost, so the departures are not a general decline: they are a loss of any guarantee.
 
