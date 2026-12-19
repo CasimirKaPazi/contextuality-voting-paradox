@@ -23,6 +23,10 @@ Part 3. The game of margins.  Polls that follow the rule of weights against
 Part 4. Stages that are not the same decision: at stage t the action
         t mod m earns 1 and the others 0.  The floor of every stage is 1;
         every single action earns 1/m, and so does the rule of weights.
+Part 5. Without draws: the opponent in matching pennies follows one of a
+        list of rules that look back up to three stages; a strategist who
+        can run the whole list loses at most k - 1 stages, k the place of
+        the opponent's rule.
 """
 import math
 import random
@@ -156,5 +160,35 @@ def part4(T=6000):
     print("part 4: the action t mod m earns 1, the floor of every stage is 1; the rule of weights earns per stage " + "; ".join(out))
 
 
+def part5(T=200, lists=300, size=12):
+    rng = random.Random(3)
+    most = 0; full = 0
+    for _ in range(lists):
+        # a rule: a table from the last three stages (both sides) to a guess, with a guess for shorter histories
+        rules = [({}, rng.randrange(2), random.Random(rng.random())) for _ in range(size)]
+
+        def give(rule, hist):
+            table, first, r = rule
+            if len(hist) < 3:
+                return first
+            key = tuple(hist[-3:])
+            if key not in table:
+                table[key] = r.randrange(2)
+            return table[key]
+        k = rng.randrange(1, size + 1)                   # the place of the opponent's rule, counted from 1
+        alive = list(range(1, size + 1)); hist = []; lost = 0
+        for t in range(T):
+            guess = give(rules[k - 1], hist)             # the opponent guesses the strategist's side
+            forecast = give(rules[alive[0] - 1], hist)   # the strategist runs the first rule not yet struck
+            a = 1 - forecast                             # and takes the other side
+            lost += a == guess
+            alive = [j for j in alive if give(rules[j - 1], hist) == guess]
+            hist.append((a, guess))
+        assert k in alive and lost <= k - 1
+        most = max(most, lost); full += lost == k - 1
+    print(f"part 5: {lists} lists of {size} rules without draws, {T} stages: the strategist who runs the list lost at most k - 1 stages in all "
+          f"(most lost: {most}; exactly k - 1 in {full} lists)")
+
+
 if __name__ == "__main__":
-    part1(); part2(); part3(); part4()
+    part1(); part2(); part3(); part4(); part5()
