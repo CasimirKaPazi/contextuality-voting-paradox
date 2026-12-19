@@ -1,6 +1,6 @@
 # The Maximal Lottery as a Model of a Loop
 
-*Working note. A probabilistic model of a loop is a lottery that the channels of the loop leave in place (*Runs, Models and Grounds of a Loop*, Proposition 5). The maximal lottery is where strategic play rests when no candidate is (key question K1 of the roadmap). This note asks whether the second is a case of the first. It is, with one qualification that carries the content: the channel is not given by the electorate alone, it is the one that the lottery itself defines, so the maximal lottery is a lottery that is its own model (Propositions 1 and 2). What goes around under it is a current of weight between the candidates, and at rest this current is a circulation, a sum of majority cycles (Proposition 3). The majority cycle, which is the obstruction among candidates, is so an ordinary quantity one level up. The step of the channel is the mean step of the urn with two draws of* An Urn with K Draws *and of Brandl and Brandt (2024), and that its resting points are those of the replicator equation is known; the reading as a model of a loop, the circulation and what follows from it are worked out here. Propositions 1 to 3 are proved by hand; nothing is checked in Lean. Computed in `scripts/contextuality/lottery_channel.py`.*
+*Working note. A probabilistic model of a loop is a lottery that the channels of the loop leave in place (*Runs, Models and Grounds of a Loop*, Proposition 5). The maximal lottery is where strategic play rests when no candidate is (key question K1 of the roadmap). This note asks whether the second is a case of the first. It is, with one qualification that carries the content: the channel is not given by the electorate alone, it is the one that the lottery itself defines, so the maximal lottery is a lottery that is its own model (Propositions 1 and 2). What goes around under it is a current of weight between the candidates, and at rest this current is a circulation, a sum of majority cycles (Proposition 3). The majority cycle, which is the obstruction among candidates, is so an ordinary quantity one level up. With more than three candidates in the support the lottery is a model of several loops at once: the current is the sum, over all triples of candidates, of the chance that three draws give the triple times the circulation of the margins around it, so every triple contributes as a loop of its own, with the weight by which its margins fail to be differences (Proposition 4). Where the maximal lottery is not unique, the current is a quadratic function on the set of maximal lotteries, with a cross current between any two of them that is again a circulation; a loop can then lie between two maximal lotteries and in neither (Propositions 5 and 6). The step of the channel is the mean step of the urn with two draws of* An Urn with K Draws *and of Brandl and Brandt (2024), and that its resting points are those of the replicator equation is known; the reading as a model of a loop, the circulation and what follows from it are worked out here. Propositions 1 to 6 are proved by hand; nothing is checked in Lean. Computed in `scripts/contextuality/lottery_channel.py`.*
 
 ## 1. The channel of a lottery
 
@@ -40,7 +40,54 @@ Let p be left in place by its own channel. Between two candidates x and y the we
 
 The lottery rests and what is drawn from it does not: weight goes around the majority cycles at a constant rate. A missing fixed point among the candidates, a fixed point among the lotteries, and a motion that is kept are here one state, as *The Line and the Circle* says of loops. The model is reversible, with no current, exactly when all margins within the support are zero, which is the case of a tie. A model of a loop is in general a circulation (*Covers and Division*, Proposition 2); here the circulation is one of weight between candidates, and its cycles are the majority cycles.
 
-## 3. Where this stands in the frame
+## 3. Several loops: the triples
+
+With three candidates in the support there is one loop. With k candidates and no margin zero among them, the circulations on the majorities of the support form a space of dimension (k − 1)(k − 2)/2: one for three, three for four, six for five. The current of Proposition 3 is one point of it, and its decomposition into majority cycles is in general not unique. For five candidates on a circle, each beating the next two by the same margin, the maximal lottery is uniform and the current is the same on all ten majorities; it is the pentagon plus the pentagram, and it is also half the pentagon plus half of each of the five cycles of three. So the lottery does not say which cycles it goes around. *(The count is that of the independent cycles of a graph in one piece; the example is checked by hand.)*
+
+There is one decomposition that is given with the lottery. For three candidates write circ(x, y, z) = M_xy + M_yz + M_zx, the **circulation** of the margins around the triple (*More than Loops*, Section 7). It is zero exactly when the three margins are differences of three numbers, it changes sign with the direction, and for a majority cycle it is, up to sign, the sum of the three margins.
+
+**Proposition 4.** For every lottery p and all candidates x and y,
+
+  Σ_z p_x p_y p_z circ(x, y, z) = p_x p_y (M_xy + g_y − g_x), with g = Mp,
+
+the margins of the candidates against p. So the net weight p_x p_y M_xy that passes between x and y, from the beaten to the one who beats, is a part that comes from the triples plus the difference p_x p_y (g_x − g_y) of one function of the candidates. If p is left in place by its own channel, in particular if p is a maximal lottery, the second part is zero within the support, and
+
+  p_x p_y M_xy = Σ_z p_x p_y p_z circ(x, y, z):
+
+the current is the sum over the triples of candidates, each triple going around itself with the weight (chance that three draws from p are x, y, z, in any one order) × (circulation of its margins). *(Proved here. Computed on 300 random electorates with random lotteries, and on 300 with their maximal lotteries.)*
+
+*Proof.* Σ_z p_z (M_xy + M_yz + M_zx) = M_xy + (Mp)_y − (Mp)_x, since the weights add up to one and M_zx = −M_xz. The terms with z equal to x or y are zero. Within the support of a lottery left in place, g is zero. ∎
+
+So the maximal lottery is a model of all its triples at once. A majority cycle of three contributes in the direction of its majorities. A triple without a cycle contributes too, if its margins are not differences of three numbers: a beats b by 0.2, b beats c by 0.2 and a beats c by 0.9 has no cycle and a circulation of −0.5. In the ladder of *More than Loops* the circulation of a triple is what fails on the step of the pairs and is an ordinary quantity on the next step, where "the hole in the triangle is filled by a face that carries the circulation". Proposition 4 is this for lotteries: the weight that goes around between pairs is the boundary of the faces, each face weighted by three draws and by its circulation.
+
+The first statement holds for every lottery and is of the same kind as the division of a game into a part with a potential and a part that goes around (*The Three Parts of a Game*; Candogan and others 2011; Jiang and others 2011 for rankings): the pairwise flow under p is a flow down the differences of g plus a flow around triples. The maximal lottery is the lottery under which, within its support, the first part is gone. *(The identity is proved; that it is the same division as in those papers, with the weights p, is not checked.)*
+
+## 4. Several maximal lotteries: loops between them
+
+The maximal lottery is unique when all margins are odd, as with an odd number of voters (*Equality of Voters and Alternatives*, Proposition 7 (c), after Laffond, Laslier and Le Breton). Otherwise the maximal lotteries form a convex set, and the profile is a tie of some order: between two candidates, or between two cycles inside a group of four, and so on (Section 5 there). Write N_p(x, y) = p_x p_y M_xy for the net flow of p.
+
+**Proposition 5.** Let p and q be maximal lotteries. Then the margin of p against q is zero, and Mp is zero at every candidate to whom q gives a chance. So Mp vanishes on the set E of candidates that some maximal lottery gives a chance, for every maximal lottery p. *(Equality of Voters and Alternatives, Proposition 7 (a), checked in Lean there, `prop7a`.)*
+
+**Proposition 6.** Let p and q be maximal lotteries, and J_pq(x, y) = (p_x q_y + q_x p_y) M_xy, the **cross flow**.
+
+1. J_pq is a circulation: at every candidate as much comes in as goes out.
+2. The net flow of the mixture r = t p + (1 − t) q is N_r = t² N_p + (1 − t)² N_q + t(1 − t) J_pq, a sum of three circulations. So on the set of maximal lotteries the current is a quadratic function, and for a mixture of several maximal lotteries p_i with weights t_i it is half of Σ t_i t_j J_ij over all i and j, with J_ii = 2 N_i: the holder is drawn from one of them and the challenger, independently, from one of them.
+3. Each of the two is not left in place by the channel of the other, in general, but together they are: p G_q + q G_p = p + q.
+4. For every maximal lottery r, J_pq(x, y) = Σ_z (p_x q_y + q_x p_y) r_z circ(x, y, z): the cross flow, too, is carried by the triples, with one draw from each of p and q for the pair and a third from any maximal lottery.
+
+*(Proved here. Computed for the examples below.)*
+
+*Proof.* (1) In minus out at y is Σ_x (p_x q_y + q_x p_y) M_yx = q_y (Mp)_y + p_y (Mq)_y, and both terms vanish by Proposition 5. (2) Expand r_x r_y. (3) (p G_q)_y − p_y = q_y Σ_x p_x s(y ≻ x) − p_y Σ_x q_x s(x ≻ y); adding the same with p and q exchanged gives q_y (Mp)_y + p_y (Mq)_y = 0. (4) As in Proposition 4, Σ_z r_z circ(x, y, z) = M_xy + (Mr)_y − (Mr)_x, and Mr is zero at x and y wherever p or q gives them a chance. ∎
+
+Three examples show what "undecided" can mean.
+
+- **Between two loops, with no loop between them.** Two cycles of three, with every margin between a candidate of one and a candidate of the other zero. The maximal lotteries are the mixtures of the two lotteries of the cycles. The cross flow is zero, since it runs only over pairs with margin zero. The mixture with weight t goes around the first cycle with t² times its current and around the second with (1 − t)² times its own, and the rest of the time holder and challenger come from different cycles and exchange places without a direction.
+- **A loop that lies between two maximal lotteries and in neither.** Four candidates, a beats b, b beats c, c beats d and d beats a, all by the same margin, and ties between a and c and between b and d. The two ends of the segment of maximal lotteries are the tie of a and c, each with one half, and the tie of b and d. Neither has a current. Their cross flow is the cycle of four, with weight one quarter of the margin on each step. So every maximal lottery between the two goes around the cycle of four, at the rate t(1 − t), and the two ends do not: the loop is a loop between lotteries.
+- **Between two cycles of three inside a group of four** (the profile of 20 voters of *Equality of Voters and Alternatives*, Section 5, where no margin is zero and the Pfaffian of the four is). The ends are (0.4, 0, 0.2, 0.4), which goes around a, c, d, and (0.25, 0.25, 0, 0.5), which goes around a, b, d. The cross flow is not zero: it has weight on all six pairs, among them the pair b, c, which neither end uses, and it contains the cycle of four through all candidates. *(Computed.)*
+
+So where the maximal lottery is not unique, what it is undecided between is not a list of loops from which one is to be picked. The set of maximal lotteries carries a form J that gives every pair of them a circulation, and a single loop, several loops side by side, and loops that exist only between two lotteries are its cases. One level up the question of the note returns: the maximal lotteries, the form J between them, and a choice among them, which is the subject of *Maximal Lottery-Lotteries after the Counterexample*. *(The last sentence is a pointer and no result.)*
+
+## 5. Where this stands in the frame
 
 *Agreement between Views*, Section 5, puts four statements of the repository under one question: something acts on a space of values; does it leave a point in place? This adds a row, and the row differs from the others in one respect.
 
@@ -50,17 +97,19 @@ The lottery rests and what is drawn from it does not: weight goes around the maj
 
 In the other rows what acts is given beforehand: a turn around a loop, a group of renamings, the replies of the opponents. Here what acts depends on the point it acts on. This is the form of a best reply to oneself, and it is why the existence of the point is Nash's theorem, or the minimax theorem, and not the averaging over a finite group that gives the uniform lottery for a turn (*Loops of Relations*, Section 5). For a cycle of three with equal margins the two agree; with unequal margins the turn of three places still leaves only the uniform lottery in place, and the maximal lottery is another one.
 
-## 4. What is not shown
+## 6. What is not shown
 
 - Whether the loop of stages with the table e(x, y) = p_x G_p(x, y) at every step is contextual, and what its noncontextual fraction is as a function of the length and the margins. For a single step the weight on "the holder stays" is (1 + Σ p_x²)/2.
 - The loop of the Condorcet paradox itself, with the pairs of candidates as contexts, is not the loop of stages used here. A statement that joins the maximal lottery to that loop is missing.
 - The statement of *Loops inside a System*, that a section is the value of a program on itself, is about systems of programs. That "a lottery that is its own model" is a case of it, with lotteries as programs and the channel as application, is suggested by the form and not shown.
 - Nothing is said on rates, and nothing on the leader rule beyond what is cited.
-- Zero margins within the support: (3) can fail, as for two candidates in a tie.
+- Zero margins within the support: Proposition 3 (3) can fail, as for two candidates in a tie.
+- Whether the weights of Proposition 4 are the only ones on the triples that give the current and are given by the lottery in a natural way; the faces of four candidates fill no hole here, and weights on triples are fixed only up to the boundaries of such faces.
+- What the form J of Proposition 6 is on a set of maximal lotteries of dimension two or more, and whether the choice among maximal lotteries meets an obstruction of the same kind one level up.
 
 ## For Lean
 
-Nothing is checked. Open: Proposition 1, with the identity that arrivals less departures are p_y (Mp)_y; Proposition 3 (1) to (3), of which the decomposition of a circulation into cycles, or directly the argument of (3) by adding p_y (Mp)_y over one part, carries the proof; (4) and (5). `lean/Alignment/StrategyLottery.lean` has the margins and maximal lotteries, `lean/Loops/LoopModels.lean` the channels and models.
+Nothing is checked. Propositions 4 and 6 are identities for a skew-symmetric matrix and lotteries, with the example of four candidates by a finite check; Proposition 5 is in `lean/Symmetry/MaximalLotteries.lean`. Open further: Proposition 1, with the identity that arrivals less departures are p_y (Mp)_y; Proposition 3 (1) to (3), of which the decomposition of a circulation into cycles, or directly the argument of (3) by adding p_y (Mp)_y over one part, carries the proof; (4) and (5). `lean/Alignment/StrategyLottery.lean` has the margins and maximal lotteries, `lean/Loops/LoopModels.lean` the channels and models.
 
 ## Computations
 
@@ -69,4 +118,6 @@ Nothing is checked. Open: Proposition 1, with the identity that arrivals less de
 ## References
 
 - Brandl, F. and Brandt, F. (2024). A natural adaptive process for collective decision-making. *Theoretical Economics* 19(2), 667–703. As read for *An Urn with K Draws*.
-- *Runs, Models and Grounds of a Loop*; *An Urn with K Draws*; *Agreement between Views*; *The Line and the Circle*; *Covers and Division* (this repository).
+- Candogan, O., Menache, I., Ozdaglar, A. and Parrilo, P. A. (2011). Flows and decompositions of games: harmonic and potential games. *Mathematics of Operations Research* 36(3), 474–503. As cited in *The Three Parts of a Game*.
+- Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011). Statistical ranking and combinatorial Hodge theory. *Mathematical Programming* 127, 203–244. As cited in *More than Loops*.
+- *Runs, Models and Grounds of a Loop*; *An Urn with K Draws*; *More than Loops*; *Equality of Voters and Alternatives*; *The Three Parts of a Game*; *Maximal Lottery-Lotteries after the Counterexample*; *Agreement between Views*; *The Line and the Circle*; *Covers and Division* (this repository).

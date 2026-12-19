@@ -8,7 +8,11 @@ the probability that a voter drawn at random prefers y to x, and leaves x otherw
 2. For a cycle of three: the maximal lottery, the equal currents, and the lottery that the
    channel of the uniform lottery leaves in place, which is another one (Section 3).
 3. Every sure candidate is left in place by its own channel (Proposition 1, the converse).
+4. The identity of Proposition 4: the flow between two candidates is the sum over third
+   candidates of the weights of the triples, plus the differences of the margins against p.
+5. The cross flows of Proposition 6 in the two examples with four candidates.
 """
+import itertools
 import numpy as np
 from scipy.optimize import linprog
 
@@ -79,5 +83,54 @@ def main():
     print("3. a sure candidate moved by its channel:", abs(e @ channel(M, e) - e).max())
 
 
+def triples(M, p):
+    m = len(M)
+    B = np.zeros((m, m))
+    for x, y, z in itertools.combinations(range(m), 3):
+        w = p[x] * p[y] * p[z] * (M[x, y] + M[y, z] + M[z, x])
+        for a, b in ((x, y), (y, z), (z, x)):
+            B[a, b] += w
+            B[b, a] -= w
+    return B
+
+
+def several():
+    worst = 0
+    for _ in range(300):
+        m = rng.integers(3, 7)
+        M = margins(m, int(rng.integers(2, 20)))
+        p = rng.dirichlet(np.ones(m))
+        g = M @ p
+        worst = max(worst, abs(triples(M, p) - np.outer(p, p) * (M + g[None, :] - g[:, None])).max())
+    print("4. identity for random lotteries, largest error:", worst)
+    worst = 0
+    for _ in range(300):
+        m = rng.integers(3, 7)
+        M = margins(m, 2 * int(rng.integers(1, 12)) + 1)
+        p = maximal_lottery(M)
+        worst = max(worst, abs(triples(M, p) - np.outer(p, p) * M).max())
+    print("   at the maximal lottery, flow less sum over triples, largest error:", worst)
+
+    def cross(M, p, q):
+        return (np.outer(p, q) + np.outer(q, p)) * M
+
+    M = np.zeros((4, 4))
+    for i in range(4):
+        M[i, (i + 1) % 4] = 1
+        M[(i + 1) % 4, i] = -1
+    p, q = np.array([0.5, 0, 0.5, 0]), np.array([0, 0.5, 0, 0.5])
+    print("5. cycle of four with tied diagonals: Mp", M @ p, "Mq", M @ q)
+    print("   cross flow\n", cross(M, p, q))
+    G = np.zeros((4, 4))
+    for x, y, v in ((1, 0, 4), (2, 0, 4), (2, 1, 4), (0, 3, 2), (3, 1, 2), (3, 2, 4)):
+        G[x, y], G[y, x] = v, -v
+    M = G / 20
+    p, q = np.array([0.4, 0, 0.2, 0.4]), np.array([0.25, 0.25, 0, 0.5])
+    J = cross(M, p, q)
+    print("   20 voters: Mp", M @ p, "Mq", M @ q, "; cross flow times 100\n", 100 * J)
+    print("   in less out at each candidate:", J.sum(0))
+
+
 if __name__ == "__main__":
     main()
+    several()
