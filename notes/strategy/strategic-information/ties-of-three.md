@@ -70,10 +70,10 @@ Under the rule of the mean the third candidate needs more. Let q be the share of
 
 **Proposition 4.** The poll with leader a, second b and third c rests exactly when γ < β(1 − q). The poll (b, c, a) rests exactly when α < γ(1 − s), and (c, a, b) when β < α(1 − p). No other order rests.
 
-1. If no middle candidate reaches the cut, at least one poll rests, unless all camps are equal, and at most two do.
+1. If no middle candidate reaches the cut, at least one poll rests, unless all camps are equal. At most two polls rest in any case.
 2. If all middle candidates reach it, no poll rests.
 
-*(Proved here; checked in Lean but for "no other order" and "at most two", and with the tallies of each poll written down as definitions, so that the replies give these tallies is by hand.)*
+*(Proved here; checked in Lean, `lean/Strategy/TiesOfThree.lean`, with the tallies derived from the voters' replies (`cycle_tallies`, `cycle_rest_iff`), "no other order" (`cycle_rest_only`) and "at most two" (`cycle_rest_two`). The last holds for any shares, without the condition of item 1, where it stood before.)*
 
 *Proof.* The leader must beat the second, so there are three orders. In the first, a has α + γ, b has β, and c has its own camp γ and the share q of the camp bca. The order is reproduced if c stays below b. (1) The conditions are γ < β, α < γ and β < α. If none holds, β ≤ γ ≤ α ≤ β, and all are equal; all three together are impossible. (2) The conditions say that a camp is negative. ∎
 
@@ -115,7 +115,7 @@ The rule of the mean has the honest approval ballot at one end: the cut at the m
 
 ## For Lean
 
-`lean/Strategy/TiesOfThree.lean`: `join_tie` (Section 1), `leader_weight_half` and `leader_weight_lt` (the weights of Proposition 1), `loss_mean` (Proposition 3), `cycle_rests`, `cycle_low`, `cycle_high` (Proposition 4; `cycle_rests` for the first of the three orders, the others being the same with the camps renamed), `no_rest` (Proposition 5). Not checked: the sums that give the weights, the limit, and the sharpness in Section 3.
+`lean/Strategy/TiesOfThree.lean`: `join_tie` (Section 1), `leader_weight_half` and `leader_weight_lt` (the weights of Proposition 1), `loss_mean` (Proposition 3), `cycle_rests`, `cycle_low`, `cycle_high` (Proposition 4; `cycle_rests` for the first of the three orders, the others being the same with the camps renamed), `no_rest` (Proposition 5); the tallies of Proposition 4 from the replies, with "no other order" and "at most two" (`cycle_tallies`, `cycle_rest_iff`, `cycle_rest_only`, `cycle_rest_two`, `cycle_rest_some`). Not checked: the sums that give the weights, the limit, and the sharpness in Section 3.
 
 ## Computations
 

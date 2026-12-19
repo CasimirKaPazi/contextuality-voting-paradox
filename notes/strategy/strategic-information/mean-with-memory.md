@@ -24,7 +24,7 @@ So the end has one leader, or it is a tie of three. A tie of two on top does not
 
   ξᵀAξ = Σ_z ξ_z² (l_z + k_z − 1/2).
 
-*(Proved here; checked in Lean from the form of the matrix of tallies, with B_z = 1 + f_z − l_z and the diagonal taken as given, so the count that gives this form from the shares of the rankings is by hand; also computed on 2000 random electorates.)*
+*(Proved here; checked in Lean, with the form of the matrix derived from the voters' replies under strict utilities (`T_eq_A`, `form_tallies` in `lean/Strategy/MeanMemory.lean`); also computed on 2000 random electorates.)*
 
 *Proof.* A(z, z) = f_z + k_z, with f_z the share that ranks z first. For x ≠ z and y the third candidate, A(x, z) + A(z, x) = s(x ≻ y) + s(z ≻ y) = 2 − B_y, where B_y = s(y ≻ x) + s(y ≻ z). With 2ξ_xξ_z = ξ_y² − ξ_x² − ξ_z² and ΣB = 3 the coefficient of ξ_z² is f_z + k_z + 1/2 − B_z. A candidate beats both others for those who rank it first and one for those who have it in the middle, so B_z = 1 + f_z − l_z. ∎
 
@@ -39,9 +39,9 @@ The majorities have dropped out. What is left is the share of voters who approve
 1. If all voters like their middle candidate better than the mean of the other two, and no candidate is ranked first by half of the voters or more, the form is positive. So there is one end.
 2. If no voter does, the form is not positive. A poll then rests, but often there are several.
 
-*(Proved here; the statements on the form are checked in Lean.)*
+*(Proved here; the statements on the form are checked in Lean, and so is that a poll rests, for a Condorcet winner and for a cycle, unless the shares named tie (`rests_condorcet`, `rests_cycle`).)*
 
-*Proof.* (1) The coefficient of z is l_z + k_z − 1/2 = 1/2 − f_z. (2) The coefficients l_z − 1/2 add up to −1/2; the values of the form at the three differences of two unit vectors add up to twice that. That a poll rests, ties in the tallies aside: for a cycle this is Proposition 4 of *Ties of Three*. If a beats b and c, the poll (a, b, c) rests when f_c < s(b ≻ a), and (a, c, b) when f_b < s(c ≻ a). If both failed, then f_c ≥ s(b ≻ a) ≥ f_b and f_b ≥ s(c ≻ a) ≥ f_c, and all would be equal. ∎
+*Proof.* (1) The coefficient of z is l_z + k_z − 1/2 = 1/2 − f_z. (2) The coefficients l_z − 1/2 add up to −1/2; the values of the form at the three differences of two unit vectors add up to twice that. That a poll rests, ties in the tallies aside: for a cycle the same chain of inequalities as in the next sentences applies around the cycle (Proposition 4 of *Ties of Three* gives it for three camps only, which is not enough here; the Lean proof, `rests_cycle`, is for any rankings). If a beats b and c, the poll (a, b, c) rests when f_c < s(b ≻ a), and (a, c, b) when f_b < s(c ≻ a). If both failed, then f_c ≥ s(b ≻ a) ≥ f_b and f_b ≥ s(c ≻ a) ≥ f_c, and all would be equal. ∎
 
 In general the sum of the coefficients is K − 1/2, with K the share of the voters who like their middle candidate better than the mean. So K > 1/2 is necessary. It is the same divide as for the cycles that rest and turn in *Ties of Three*, Section 4: where a cycle turns, memory brings it to one end; where it can rest, it can rest in more than one place, and the start decides.
 
@@ -105,7 +105,7 @@ What happens is this. When c leads, one of the others is last, and it is approve
 
 With the second choice at 0.6 the exact play has a second resting poll, which the rule of the mean does not have. There x and y are four votes apart behind c. A voter then compares the last candidate mostly with the leader and not with the mean (*Ties of Three*, Proposition 1, with ρ₂ near one), and at 0.6 the supporters of c do not approve their second choice against c. At 0.75 they do, and the three good starts end where the honest one ends. So this answers the question left open in *What a Leader Can Lose under Approval*, Section 7: the exact play from the poll of total utilities, and from that of the maximal lottery, can lose 0.18 per voter where the maximal lottery loses nothing.
 
-**Proposition 6 (when a Condorcet winner can lead).** Let c be a Condorcet winner and a, b the two others. If a is approved by at most half of the voters when it is last, or b is, then there is an end at which c leads. This is so in particular if no voter who ranks c last likes her middle candidate better than the mean. *(Proved here; the first statement checked in Lean, `winner_leads`, as arithmetic on the four numbers; the last sentence is by hand.)*
+**Proposition 6 (when a Condorcet winner can lead).** Let c be a Condorcet winner and a, b the two others. If a is approved by at most half of the voters when it is last, or b is, then there is an end at which c leads. This is so in particular if no voter who ranks c last likes her middle candidate better than the mean. *(Proved here; checked in Lean, `winner_leads` for the numbers and `winner_leads_tallies`, `half_of_no_middle` for the tallies of the voters and the last sentence.)*
 
 *Proof.* Write M_a and M_b for the tallies of a and b when they are last. If M_b is at most the share that prefers a to c, the poll with c first, a second and b last rests; likewise with a and b exchanged. Otherwise let a and b be last with frequencies in the proportion of M_b − s(a ≻ c) to M_a − s(b ≻ c). Their tallies are then equal. The common tally is a mean of M_a and s(a ≻ c), and also a mean of s(b ≻ c) and M_b; the shares against c are below one half, so it is at most one half if M_a or M_b is. The tally of c is a mean of its two majorities and above one half. For the last statement: a voter counts in both M_a and M_b only if a and b are her first and second and she likes the second better than the mean, so M_a + M_b is at most one plus the share of such voters. ∎
 
@@ -137,7 +137,7 @@ So the maximal lottery keeps its place as the idealised outcome, and the way pro
 
 ## For Lean
 
-`lean/Strategy/MeanMemory.lean`: `form_identity` (Proposition 2, from the shares), `ends_unique` and `gap_rate` (Proposition 3, for any number of pure choices), `liked_middle`, `disliked_middle` (Corollary 4), `only_end` (Proposition 5, for the matrix of tallies as numbers), `winner_leads` (Proposition 6, from the shares). Not checked: that the matrix of Proposition 5 is that of its electorate, which the script computes; the passage from the rate to the limit, and the existence of an end.
+`lean/Strategy/MeanMemory.lean`: `form_identity` (Proposition 2, from the shares), `ends_unique` and `gap_rate` (Proposition 3, for any number of pure choices), `liked_middle`, `disliked_middle` (Corollary 4), `only_end` (Proposition 5, for the matrix of tallies as numbers), `winner_leads` (Proposition 6, from the shares). From the voters' replies, in the encoding of `TiesOfThree.lean`: the matrix of tallies and its form (`T_eq_A`, `form_tallies`), that the matrix of Proposition 5 is that of its electorate of six camps (`tallies_six`, `only_end_six`), Proposition 6 with its last sentence (`winner_leads_tallies`, `half_of_no_middle`), and that a poll rests in Corollary 4 (2) (`rests_condorcet`, `rests_cycle`). Not checked: the passage from the rate to the limit, and the existence of an end.
 
 ## Computations
 
