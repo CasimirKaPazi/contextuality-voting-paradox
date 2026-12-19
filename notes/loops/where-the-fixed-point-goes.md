@@ -56,7 +56,7 @@ The pieces added are cells of rising dimension, and their sign alternates. This 
 
 **The same total in three distributions.** On the sphere the total is 2 for every motion that can be deformed to rest. A turn has two fixed points of index 1. A flow from one pole to the other has a source and a sink, of index 1 each. A slide has one fixed point, of index 2 †. These are the three rows of the table in *The Line and the Circle*, Step 5, and the three kinds of end in *Fixed Points Seen from Inside the Flow*: one quantity, placed in three ways.
 
-**The price of an assumption.** For the first row of the table in Section 3 the loss is now a number. Removing a point from a space lowers its count by 1, removing an open cell of dimension d changes it by (−1)^d, and adding them back restores it. For the second row it is the count of the filling. For the third and fourth rows we know of no such number (Section 3a is a first step for the third).
+**The price of an assumption.** For the first row of the table in Section 3 the loss is now a number. Removing a point from a space lowers its count by 1, removing an open cell of dimension d changes it by (−1)^d, and adding them back restores it. For the second row it is the count of the filling. For the third row it is the index of the cut (Section 3b). For the fourth row we know of no such number.
 
 **A complement needs a context.** The relation also holds in the form first thought of: the count of a space plus the count of its complement is the count of the context in which the complement is taken. The count of the complement then depends on the context. A line in a plane and a line in space have complements with different counts. A complement that needs no context would be a complement in everything, and "everything" has no count: a description of everything would have to include itself, which is the situation of *Agreement between Views*, Section 2. So the absolute form of the relation is undefined, and the relative form, level by level, is the theorem. *(The sums are elementary; the last two sentences are a reading.)*
 
@@ -141,6 +141,43 @@ So "the cut stays in place" is a theorem for the filled map, and for the count i
 **What is preserved under cutting.** For spaces the count of Section 2a is preserved by more than continuous reshaping. Two definable sets can be matched by a definable one-to-one map, which need not be continuous, exactly when they have the same count and the same dimension (van den Dries 1998). So cutting into finitely many pieces and rearranging does not change the count. This is what the count is invariant under, in place of deformation.
 
 *Reading.* The four repairs of Section 3 then have one form: something is added that was not a point of the space, and it stays in place. The point at infinity, the filling of a hole, the values in a jump and the cut are elements of this kind. Whether the fourth row has such an element is not known to us. *(Proposal; test 6.)*
+
+## 3b. A total for maps with cuts
+
+*(Test 6. The literature was searched, and what was found is reported first. Propositions 11 and 12 are elementary and are checked in Lean, `lean/Loops/Cuts.lean`, with the count also computed, `scripts/topology/cuts_total.py`. The statement on the circle is elementary.)*
+
+**What exists.** A total of the kind asked for exists in two forms, and neither is for a cut map taken as a map of points.
+
+- *For filled maps.* A map that gives each point a set of values, closed in the sense of Kakutani, with sets of values that have no holes (acyclic sets; convex sets are such), has a Lefschetz number, and if it is not zero some point lies among its own values (Eilenberg and Montgomery 1946; in general Górniewicz 2006). The number does not change under deformation through maps of this kind †, so for every filled map that can be reached from the identity it is the count of the space.
+- *For pieces.* For a homeomorphism of a finite complex there is a Lefschetz number of each definable piece that the map sends into itself; it is additive over such pieces, and if it is not zero there is a fixed point in the closure of the piece (Majadas-Moure and Mosquera-Lois 2023, preprint). This is the form as a count of Section 3a, made exact, for maps that do not tear.
+- Results that weaken continuity in Brouwer's theorem give points that are nearly fixed, with a bound by the size of the jumps (Klee 1961 †; Cromme and Diener 1991 †). They give no total.
+
+We found no Lefschetz number for maps of points that are continuous on finitely many pieces. Section 3a says why there cannot be one that equals the count of the space: the exchange of the two halves can send the cut point and the ends round in a circle, with no fixed point.
+
+So the answer to the test is the first form, and what remains is to say what it gives on the examples, what the cut carries, and whether it has to be one element.
+
+**Proposition 11 (the interval, with no assumption).** Let f be any map of an interval to itself. There is a point c such that, as near to c as one likes, f is at or above the diagonal at one point and at or below it at another. So c is a fixed point, or f jumps across the diagonal at c. *(Lean, `crossing`.)*
+
+*Proof.* Take for c the least upper bound of the points at which f is at or above the diagonal; the left end is one. Points of this kind lie as near below c as one likes, or c is one, and to the right of c there are none. ∎
+
+**Proposition 12 (what a cut carries).** Let f be continuous on finitely many pieces of an interval, and fill each jump with the values between. Give a fixed point or a cut the number +1 if the filled graph passes the diagonal there from above to below, −1 if from below to above, and 0 if it touches and turns back. The numbers add up to 1, the count of the interval. *(Lean for the sum, `index_sum`; computed for 20,000 maps with up to six cuts.)*
+
+*Proof.* The filled graph is at or above the diagonal at the left end and at or below it at the right end. The side changes only at fixed points and at cuts, and the changes downwards exceed those upwards by one. ∎
+
+So a cut is an element with an index, as a fixed point is. A cut at which the map jumps down across the diagonal carries +1, one at which it jumps up carries −1, and a cut that stays on one side carries nothing.
+
+| | pieces | cut |
+|---|---|---|
+| exchange of the two halves | 0, 0 | +1 |
+| the Liar: below one half to true, above to false | 0, 0 | +1 |
+
+In both the whole total sits on the cut. For the Liar the cut is the value between the two truth values, the third row of the table of Section 3.
+
+**The cut has to be one element.** The condition of the first form is that the values at a cut are a set without holes. If the cut is opened into two faces, its values are the two ends of the jump and nothing between. This set has a hole, the theorem does not apply, and the exchange with an opened cut has indeed no fixed point (Section 3a). So "the cut is kept as one element" has an exact meaning: the jump is filled.
+
+**Where the space has a loop, the cut carries a choice.** On an interval a jump is filled in one way. On a circle there are two ways across. Take the circle as the numbers from 0 to 1 with the ends joined and the map x ↦ x/2, which has one cut, at 0, where it jumps from 1/2 to 0. Filled the short way, back from 1/2 to 0, the graph does not go round, and the total is 1. Filled the long way, on from 1/2 to 1, it goes round once and the total is 0, the count of the circle. In general the total of a filled map of the circle is one less the number of times its graph goes round, and each cut can be filled so as to add a round or not. *(Elementary.)* So on a space with a loop the total is not fixed by the cut map, and "deformations and cuts from the identity" has to say which way each cut was made.
+
+*Reading.* With this the third row of the table in Section 3 has its number, as the first two have: what a jump takes away from the fixed points it carries itself, as an index of the cut. What the test asked for beyond this, a total for cut maps as maps of points, does not exist, and the choice on the circle shows that a cut is more than a place: it is a place together with the way across.
 
 ## 4. Where the simple picture stops
 
@@ -344,7 +381,7 @@ Each can fail.
 4. **Contraction in the notes.** *(Answered: it is, with the factor 1 − ε; Section 6.)* A program that grounds itself at a random depth (*Runs, Models and Grounds of a Loop*, Theorem 10) has a unique value. Decide whether this is a contraction in a suitable distance, so that it belongs with Löb in the second kind.
 5. **Lawvere with two topologies.** McCallum's condition has one set with a finer and a coarser topology. Compare it with a view and the description of that view (*Agreement between Views*, Section 2), where the description is made from outside and tells fewer things apart.
 
-6. **A total for maps with cuts.** Define a Lefschetz number for maps that are continuous on finitely many pieces, with each cut as an element, so that it equals the count of the space for every map that can be reached from the identity by deformations and cuts. Check it on the exchange of two halves of an interval and on the Liar, and decide whether the cut must be kept as one element for this to hold. We have not found this in the literature and have not searched for it thoroughly.
+6. **A total for maps with cuts.** *(Answered in Section 3b: the total is the Lefschetz number of the filled map, known since Eilenberg and Montgomery; on the interval each cut carries an index and the indices add up to 1; the cut has to be one element in the sense that its jump is filled; on a space with a loop the filling is a choice and the total depends on it.)* Define a Lefschetz number for maps that are continuous on finitely many pieces, with each cut as an element, so that it equals the count of the space for every map that can be reached from the identity by deformations and cuts. Check it on the exchange of two halves of an interval and on the Liar, and decide whether the cut must be kept as one element for this to hold. We have not found this in the literature and have not searched for it thoroughly.
 7. **The count on the loops of the notes.** *(Answered, Section 2b.)* Take the values of a loop of contexts as a finite set, the lotteries over them as the next level, and compute the two counts and the count of what is added. Compare the result for a cycle of m places with the statement that the turn leaves exactly one lottery in place, and say what the sum becomes as m grows and the cycle turns into the line.
 8. **Degrees.** Replace the count by a magnitude in Leinster's sense on the same examples, and see whether the relation of Section 2a survives with numbers that are not whole.
 
@@ -363,16 +400,21 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Boolos, G. (1993). *The Logic of Provability*. Cambridge University Press. Chapter 8. [Opening of the chapter, for de Jongh and Sambin.]
 - Bowszyc, C. (1968). Fixed point theorems for the pairs of spaces. *Bulletin de l'Académie Polonaise des Sciences* 16, 845–850. [Through Arkowitz and Brown, Corollary 2.3, and a later statement of the theorem; title and journal details †.]
 - Chichilnisky, G. and Heal, G. (1983). Necessary and sufficient conditions for a resolution of the social choice paradox. *Journal of Economic Theory* 31, 68–87. [Abstract and later statements of the theorem.]
+- Cromme, L. J. and Diener, I. (1991). Fixed point theorems for discontinuous mapping. *Mathematical Programming* 51, 257–267. †
 - Day, M. M. (1961). Fixed-point theorems for compact convex sets. *Illinois Journal of Mathematics* 5, 585–590. [Through lecture notes and later papers.]
+- Eilenberg, S. and Montgomery, D. (1946). Fixed point theorems for multi-valued transformations. *American Journal of Mathematics* 68, 214–222. †
 - van den Dries, L. (1998). *Tame Topology and O-minimal Structures*. Cambridge University Press. [Through later papers that state its Chapter 4 results.]
 - Hadwiger and Lenz: the unique valuation on polyhedral sets. [Through Propp's notes; original papers not seen.]
 - Higuchi, J. R. (2025). A survey on Lawvere's fixed-point theorem. arXiv:2503.13536. [Abstract and the section on topological variants.]
+- Górniewicz, L. (2006). *Topological Fixed Point Theory of Multivalued Mappings*, second edition. Springer. †
 - Kakutani, S. (1941). A generalization of Brouwer's fixed point theorem. *Duke Mathematical Journal* 8, 457–459. [As used in *Where the Symmetry Goes*.]
+- Klee, V. (1961). Stability of the fixed-point property. *Colloquium Mathematicum* 8, 43–46. †
 - Kuperberg, K. (1994). A smooth counterexample to the Seifert conjecture. *Annals of Mathematics* 140, 723–732. [Through surveys by Hurder and Rechtman; journal details †.]
 - Lawvere, F. W. (1969). Diagonal arguments and Cartesian closed categories. *Lecture Notes in Mathematics* 92, 134–145. [As used in *Loops inside a System*.]
 - Lefschetz, S. (1926). Intersections and transformations of complexes and manifolds. *Transactions of the American Mathematical Society* 28, 1–49. [Through accounts of the theorem; details †.]
 - Leinster, T. (2013). The magnitude of metric spaces. *Documenta Mathematica* 18, 857–905. arXiv:1012.5857. [Abstract and introduction.]
 - Löb, M. H. (1955). Solution of a problem of Leon Henkin. *Journal of Symbolic Logic* 20, 115–118. †
+- Majadas-Moure, A. O. and Mosquera-Lois, D. (2023). Integration with respect to the Lefschetz number. arXiv:2312.02909. [Read in part.]
 - McCallum, R. (2020). Brouwer fixed point theorem as a corollary of Lawvere. arXiv:2005.01563. [Abstract and introduction.]
 - Propp, J. (2002). Euler measure as generalized cardinality. arXiv:math/0203289. [Introduction.]
 - Lorentz, G. G. (1948). A contribution to the theory of divergent sequences. *Acta Mathematica* 80, 167–190. [Through later papers on almost convergence; details †.]
