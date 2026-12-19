@@ -769,4 +769,20 @@ theorem condorcet_stays {X : Type*} [Fintype X] [DecidableEq X] {P : X → X →
 
 end Honest
 
+/-- **The bound of Proposition 4 is reached for given ties.** With `q` candidates besides `b`,
+ties among them of weight one and ties with `b` of weight `δ`: a camp that values `b` at 1, one
+candidate at 0 and the others at `ε` approves the others (first part); the camp that values the
+leader at 0, the others at 1 and `b` at `1 - 1/q - η` does not approve `b` (second part); and with
+`q - 1` camps of the first kind and one of the second, each of size `1/q`, the leader loses
+`1 - 1/q²` less a term that vanishes with `ε` and `η` (third part). -/
+theorem ordered_sharp (q ε δ η : ℝ) (hq : 0 < q) (hε : 0 ≤ ε) (hδ : 0 < δ) (hδε : δ < ε)
+    (hη : 0 < η) :
+    0 < (ε - 0) + δ * (ε - 1) ∧
+    δ * ((1 - 1 / q - η) - 0) + (q - 1) * (δ * ((1 - 1 / q - η) - 1)) < 0 ∧
+    ((q - 1) * (1 - ε) + ((1 - 1 / q - η) - 0)) / q = 1 - 1 / q ^ 2 - ((q - 1) * ε + η) / q := by
+  refine ⟨by nlinarith, ?_, by field_simp; ring⟩
+  have h : δ * ((1 - 1 / q - η) - 0) + (q - 1) * (δ * ((1 - 1 / q - η) - 1)) = -(δ * q * η) := by
+    field_simp; ring
+  rw [h]; have := mul_pos (mul_pos hδ hq) hη; linarith
+
 end ApprovalLoss
