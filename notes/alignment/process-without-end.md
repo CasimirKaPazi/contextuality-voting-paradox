@@ -64,7 +64,7 @@ The course is not computed by those who take part in it. Three things about it a
 - *The averages, with opposed payoffs.* If two sides with opposed payoffs both follow rules with the bound of Proposition 1, the means of each side's lotteries over T stages secure the value of the game up to the sum of the two bounds divided by T (Freund and Schapire 1999 †). The next proposition is the case of the game of margins, with its proof.
 - *The averages in general.* If all follow such rules, the frequencies of the joint choices approach the set of joint lotteries from which no participant gains by a single action chosen beforehand (the Hannan set, or coarse correlated equilibria; Hart and Mas-Colell 2000 † for a stronger rule and the smaller set of correlated equilibria). This is cited and not used below. It says nothing about rest: the play may go round for ever.
 
-**Proposition 5 (the game of margins).** Let M be the margins of an electorate with m candidates, values between −1 and 1, and let a poll be a lottery on the candidates. Let the poll of stage t give the candidate a a weight proportional to exp(η × the sum of the margins of a against the earlier polls), with η = √(2 ln m / T). Then no candidate beats the mean of the first T polls by more than √(2 ln m / T). So the means approach the maximal lotteries, at this rate, for every number of candidates and every majority relation.
+**Proposition 5 (the game of margins).** Let M be the margins of an electorate with m candidates, values between −1 and 1, and let a poll be a lottery on the candidates. Let the poll of stage t give the candidate a a weight proportional to exp(η × the sum of the margins of a against the earlier polls), with η = √(2 ln m / T). Then no candidate beats the mean of the first T polls by more than √(2 ln m / T), for every number of candidates and every majority relation. So the means approach the set of maximal lotteries, which are the lotteries that no candidate beats. The rate is that of the largest margin against the mean; for the distance to the set no rate is claimed.
 
 *Proof.* This is the rule of weights of a side whose opponent plays the same polls, with payoffs between −1 and 1, for which the bound of Proposition 1 is √(2T ln m). A poll has margin zero against itself, so the left side of Proposition 1 is zero, and the right side is T times the largest margin of a candidate against the mean poll, less the bound. ∎ *(Computed on 120 electorates and tournaments of three to seven candidates, half of them tournaments in one strong component with margins at levels far apart, for T = 100, 1000 and 10000: the bound held in all, and the largest share of it that was used was 0.51.)*
 
@@ -77,6 +77,15 @@ The course is not computed by those who take part in it. Three things about it a
 - *Which.* Every repeated decision in which some participant has w_i < v_i, the others can run its rules, and it holds its floor. Nothing has to be added to the process to make it so; it is forced on a participant by the others' ability to model it.
 - *What can be said.* The floors, for each participant by itself, and the averages where payoffs are opposed.
 - *The difference from absence of rest.* A run of a fixed loop never rests and can be computed from its first state (*Runs, Models and Grounds of a Loop*, Section 9). On such a course, by Proposition 3, a participant is held to its pure floor by anyone who does the computing. The course of Proposition 4 can be at rest in its lotteries, which may be the same at every stage, and still not be computed in its draws. So "without a fixed end" in the sense wanted is not that the state keeps moving. It is that the state at the next stage is not available beforehand to those whom it concerns, while what each of them keeps is.
+
+*Each assumption removed.* *(The first three by hand, with the computation named; the fourth cited.)*
+
+- *Draws that the others see.* The floor falls from v_i to w_i (Proposition 3); in matching pennies from 1/2 to 0.
+- *Others who cannot run the rule.* Then nothing is forced: a rule without draws can earn more than v_i, and the course can be one that the participant computes and the others do not.
+- *Stages that are not the same decision.* Proposition 1 still holds, since it is about any sequence of payoffs, but what it secures is then the best single action and no longer the floor. Let i have m actions, and at stage t let the action numbered t modulo m earn 1 and every other action 0, whatever the others do. The floor of every stage is 1 and is secured by one action; every single action earns 1/m over the course, and the rule of weights earns about 1/m *(computed for m = 2, 3, 5, part 4 of the script)*. So a rule that only looks back keeps the floor of a decision that returns, and for decisions that differ the participant has to know the decision before it; the mean of the floors is then secured stage by stage, by solving each.
+- *Seeing only what one's own action earned.* A floor of the same kind holds with a larger term, of the order √(m ln m / T) † (Auer, Cesa-Bianchi, Freund and Schapire 2002 †). Not computed here.
+
+*Where the draw sits.* The statement concerns participants with w_i < v_i. In the procedures of this repository the floors are of the other kind. The share under the random ballot, and the floor at every stage of *A Floor at Every Stage of a Decision*, are secured by an action that needs no hiding, a ballot for one's favourite or a veto, and the draw is made by the procedure, in the open and fairly. There w_i = v_i, Proposition 3 takes nothing, and the note has nothing to add. Its statement is about decisions in which no procedure draws for the participants. Between the two cases the course is open in both: with a fair draw of the procedure because nobody has the draw beforehand, and without one because each participant who holds its floor has to draw for itself. A repeated decision with neither kind of draw is one in which whoever can be computed is held to the pure floor. *(The first three sentences restate those notes; the rest is Propositions 3 and 4 read for this case.)*
 
 *Limits.*
 
@@ -101,7 +110,7 @@ Nothing is checked. The step that carries the note is the inequality of Proposit
 
 ## Computations
 
-`scripts/strategy/process_without_end.py`: part 1, the inequality of Proposition 1 on random sequences, on sequences at the corners and against answers that see the lottery; part 2, matching pennies against an opponent who runs the rule; part 3, Proposition 5 on random electorates and on tournaments in one strong component, with the leader rule beside it.
+`scripts/strategy/process_without_end.py`: part 1, the inequality of Proposition 1 on random sequences, on sequences at the corners and against answers that see the lottery; part 2, matching pennies against an opponent who runs the rule; part 3, Proposition 5 on random electorates and on tournaments in one strong component, with the leader rule beside it; part 4, the rule of weights where the stages are not the same decision.
 
 ## References
 
@@ -111,6 +120,7 @@ Nothing is checked. The step that carries the note is the inequality of Proposit
 - Foster, D. P. and Vohra, R. V. (1998). Asymptotic calibration. *Biometrika* 85, 379–390. †
 - Freund, Y. and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences* 55, 119–139. †
 - Freund, Y. and Schapire, R. E. (1999). Adaptive game playing using multiplicative weights. *Games and Economic Behavior* 29, 79–103. †
+- Auer, P., Cesa-Bianchi, N., Freund, Y. and Schapire, R. E. (2002). The nonstochastic multiarmed bandit problem. *SIAM Journal on Computing* 32, 48–77. †
 - Hannan, J. (1957). Approximation to Bayes risk in repeated play. *Contributions to the Theory of Games* 3, 97–139. †
 - Hart, S. and Mas-Colell, A. (2000). A simple adaptive procedure leading to correlated equilibrium. *Econometrica* 68, 1127–1150. †
 - *Loops of Relations*; *Loops inside a System*; *Runs, Models and Grounds of a Loop*; *A Floor at Every Stage of a Decision*; *The Leader Rule with Memory as Fictitious Play*; *Cooperation and Regard*; *What Cannot Be Defined from Inside* (this repository).

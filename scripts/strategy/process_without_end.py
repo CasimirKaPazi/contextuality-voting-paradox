@@ -20,6 +20,9 @@ Part 3. The game of margins.  Polls that follow the rule of weights against
         candidates, and tournaments with strong components of four and
         more; the leader rule with memory (the best reply to the mean of
         the earlier polls) beside it.
+Part 4. Stages that are not the same decision: at stage t the action
+        t mod m earns 1 and the others 0.  The floor of every stage is 1;
+        every single action earns 1/m, and so does the rule of weights.
 """
 import math
 import random
@@ -143,5 +146,15 @@ def part3():
           f"the largest share of the bound was {worst:.3f}; the leader rule with memory was above the bound in {fp_above} of them")
 
 
+def part4(T=6000):
+    out = []
+    for m in (2, 3, 5):
+        eta = math.sqrt(8 * math.log(m) / T)
+        got, best = run(lambda t, p, m=m: (np.arange(m) == t % m).astype(float), m, T, eta)
+        assert abs(best - T / m) <= 1 and got <= T / m + 1 and got >= best - math.sqrt(T * math.log(m) / 2)
+        out.append(f"m = {m}: {got / T:.3f} (1/m = {1 / m:.3f})")
+    print("part 4: the action t mod m earns 1, the floor of every stage is 1; the rule of weights earns per stage " + "; ".join(out))
+
+
 if __name__ == "__main__":
-    part1(); part2(); part3()
+    part1(); part2(); part3(); part4()
