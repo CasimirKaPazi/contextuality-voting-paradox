@@ -23,6 +23,8 @@
     voters add up to zero.
   * `bounds_total`, `bounds_total_strict`, `cover_bound`, `cover_sum`: Section 8d, bounds in
     place of sums.
+  * `odd_exclusions`, `odd_exclusions_half`, `alike_two`, `alike_three`: Section 8e, bounds on
+    whole-number values.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
@@ -258,5 +260,26 @@ theorem cover_bound (t : ℝ) (j : ℕ) (hj : 0 < j) (ht : 0 < t) : 0 < (j : ℝ
 
 theorem cover_sum (k j : ℕ) (h : k ∣ j) (t : ZMod k) : (j : ZMod k) * t = 0 := by
   rw [(ZMod.natCast_eq_zero_iff j k).mpr h, zero_mul]
+
+/-! ### Bounds on whole-number values (Section 8e) -/
+
+/-- **Proposition 18.** Three exclusions in a loop: whole values add up to at most one, though
+the three bounds added give only three halves. -/
+theorem odd_exclusions (x y z : ℤ) (h1 : x + y ≤ 1) (h2 : y + z ≤ 1) (h3 : z + x ≤ 1) :
+    x + y + z ≤ 1 := by omega
+
+/-- The value one half at each of the three meets the bounds and adds up to three halves. -/
+theorem odd_exclusions_half :
+    ((1 : ℝ) / 2 + 1 / 2 ≤ 1) ∧ ((1 : ℝ) / 2 + 1 / 2 + 1 / 2 = 3 / 2) := by norm_num
+
+/-- **Proposition 19**, two voters treated alike. The bounds of six profiles force the value of
+a split vote to be zero on each of the three pairs. -/
+theorem alike_two (a b c : ℝ) (h1 : a + 1 + c ≤ 1) (h2 : -1 ≤ a - 1 + c) (h3 : b + 1 + a ≤ 1)
+    (h4 : -1 ≤ b - 1 + a) (h5 : c + 1 + b ≤ 1) (h6 : -1 ≤ c - 1 + b) : a = 0 ∧ b = 0 ∧ c = 0 := by
+  refine ⟨by linarith, by linarith, by linarith⟩
+
+/-- **Proposition 19**, three voters treated alike. The value `s` of two votes against one is
+between zero and one third, so it is not a whole number other than zero. -/
+theorem alike_three (s : ℤ) (h1 : 3 * s ≤ 1) (h2 : 1 - 2 * s ≤ 1) : s = 0 := by omega
 
 end MoreThanLoops

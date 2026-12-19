@@ -1,6 +1,6 @@
 # More than Loops
 
-*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). The degree of a voter is itself a total, that of the arrangement which asks for a place of the result on the line over the circle of rankings (Section 8c). Where the contexts state bounds, as the majority cycle does, the tests are the totals in which no context is counted backwards, and the obstruction of "above" in full has no size (Section 8d). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
+*Working note for key question K5 of the roadmap. A loop of contexts has a monodromy, and its sections are the fixed points. Beyond three alternatives the rankings form a sphere and not a circle, and this note asks what takes the place of the monodromy there. The answer: variables move from points to lines, contexts from lines to faces, and the monodromy becomes a total over all faces. What was proved for loops about the loss and the turns carries over; what does not is said in Sections 4 to 6. Where a variable lies in three or more contexts, as a comparison does from five alternatives on, the one total becomes several, the least number of contexts to give up can exceed one, and a fault can have a place (Section 8a). The scenario of Arrow's theorem is an arrangement of this wider kind but not one of sums, and for sums the voters can be treated alike (Section 8b). The degree of a voter is itself a total, that of the arrangement which asks for a place of the result on the line over the circle of rankings (Section 8c). Where the contexts state bounds, as the majority cycle does, the tests are the totals in which no context is counted backwards, and the obstruction of "above" in full has no size (Section 8d). Where the values have to be whole numbers the one-sided totals are rounded, which brings a remainder back in; Arrow's scenario needs both (Section 8e). Propositions are proved here unless marked; the steps named are checked in Lean, `lean/Loops/MoreThanLoops.lean` and for Section 1a `lean/Loops/TwoLoops.lean`, and computed in `scripts/contextuality/more_than_loops.py` and, for Section 8a, `scripts/contextuality/three_contexts.py`. The scenarios themselves are known in quantum foundations as arrangements in which every observable lies in two contexts (Arkhipov 2012; Okay and others 2017), and readings are marked.*
 
 ## 1. On a sphere, values at points show nothing
 
@@ -294,10 +294,49 @@ With sums, a wrong claim about a triple is named from five alternatives on, wher
 - *Orders that are not a line.* Values in a cone of several dimensions, or in a partial order.
 - *The positivity of chances.* That a model is a lottery over sections is also a system of bounds (the weights are not negative), and this is where the cohomological test is known to miss cases (*Agreement between Views*, Section 11). It is a different place for the same kind of condition and is not treated here.
 
+## 8e. Bounds on whole-number values
+
+*(Section 8d left out values that have to be whole numbers, and with them transitivity and Arrow's scenario. The frame of this section is a known theorem. Proposition 18 is elementary; Propositions 19 and 20 are computed (`scripts/contextuality/whole_values.py`), with the cases of two and three voters of Proposition 19 proved and checked in Lean (`lean/Loops/MoreThanLoops.lean`). Arrow's theorem as a system of bounds on whole numbers is due to Sethuraman, Teo and Vohra (2003 †), and the solution of ties below is in Sato and Yamamoto (2009); what is added is the place of both in the table of Section 8d.)*
+
+**The test.** With whole-number values a one-sided total can be used a second time. If the weights make all coefficients whole numbers, the value may be rounded: whole numbers that add up to at most 3/2 add up to at most 1. The bound so obtained is a new context, and it can enter further totals. Repeating this finitely often gives every bound that the whole-number solutions satisfy (Chvátal 1973 †). So the test for whole numbers is the cone of Section 8d closed under rounding, and a rounding is a statement about a remainder: this is where the test for sums comes back into the test for bounds.
+
+**Proposition 18 (the smallest case).** Let an odd number n of variables with values 0 or 1 stand in a loop, each excluding the next: x_i + x_{i+1} ≤ 1. With values between 0 and 1 the sum can be n/2, at one half everywhere. With whole values it is at most (n − 1)/2: add the n bounds, halve, and round. For an even number there is no difference. *(Lean for three, `odd_exclusions`; computed for three to eight.)*
+
+This is the Liar with bounds. An odd loop of "is the negation of" has no solution in two values and the solution one half between them (*Where the Fixed Point Goes*, Section 3). An odd loop of "not both" has solutions, and what the half adds is counted: one half.
+
+*An earlier example, read again.* The shares of *How Cycles Compose*, Proposition 3, which no triple shows to be impossible, are of this kind. With b_j over a_i for i ≠ j, the conditions on triples give that any two of the claims "a_i over b_i" exclude each other, three exclusions in a loop. Shares that only meet the conditions on triples can be one half each, in all 3/2; rankings, and so electorates, give at most 1. *(Computed.)* So what is hidden there from every triple is one rounding. The conditions on shares that come from one halving are known as a class (Caprara and Fischetti 1996 †), and for one family of them the derivation is reported to draw a band with a twist *(seen in a search summary; the source was not read)*.
+
+**Proposition 19 (Arrow's scenario with the voters treated alike).** Take three alternatives and n voters, and let the result on a pair depend only on the number k of voters who rank it one way, with +1 and −1 for a pair on which all agree. Let the values lie between −1 and 1, with the bound of every profile that the three values add up to between −1 and 1.
+(a) For two voters the value of a split vote is 0 on every pair. For three voters the value of two against one is the same on every pair and lies between 0 and 1/3. *(Proved; Lean, `alike_two` and `alike_three`.)*
+(b) For two to six voters every value lies between 0 and a number below 1, on the side of the larger group, and it is 0 for an even split. No value can be +1 or −1, so no whole-number solution exists, and one rounding of any single value shows it. *(Computed. The largest value for one voter against the rest is (n − 2)/n.)*
+
+*Proof of (a).* Two voters: the profiles abc, bca and cba, acb give that the values of the split vote on two of the pairs add up to at most 0 and at least 0; so do the others, and three numbers of which every two add up to 0 are 0. Three voters: the profiles with two voters for one pair and one for another, taken both ways, make the value of two against one equal on all pairs, say s, and that of one against two −s. The profile abc, bca, cab gives 3s ≤ 1, and cab, bca, cba gives 1 − 2s ≤ 1. ∎
+
+So for voters treated alike the bounds do not contradict each other. They hold the rule near the tie, and the contradiction is that a tie is no value. For two voters it is the Liar itself: the three values are each the negative of the next, round a loop of three.
+
+**Proposition 20 (Arrow's scenario without that).** With the same bounds and a value for every pair and every division of the voters:
+- for two voters the solutions are exactly the mixtures of the two dictators;
+- for three voters they are the mixtures of the three dictators and one more rule, in which every pair on which the voters disagree gets the value 0.
+*(Computed, by maximising 3000 random directions; not proved.)*
+
+So with two voters Arrow's theorem for three alternatives is a statement about bounds alone, and no rounding is needed. With three voters the bounds leave the dictators and the rule of ties, and what whole numbers do is to remove the ties. The rule of ties is the solution with one half everywhere of Sato and Yamamoto (2009, Example 5.8), who show that from six alternatives and three voters on it comes from no lottery over rankings that is independent pair by pair. In the terms of *Contextuality and Symmetry*, Section 4, it is the point that the relaxation always has and that cannot be rounded.
+
+| | sums | bounds on heights | bounds on whole numbers |
+|---|---|---|---|
+| the tests | all totals | one-sided totals | one-sided totals, rounded, and again |
+| what lies between | nothing | the tie, at the edge | the half, inside |
+| the majority cycle | closes mod 3 | size zero, one bit | — |
+| Arrow, voters alike | | bounds hold the rule near the tie | none: one rounding |
+| Arrow | not a sum (Section 8b) | dictators and the rule of ties | dictators |
+
+*Reading.* The three tests are one test with more and more allowed in the certificate, and the examples of the notes sort by what the certificate needs. The Liar needs a remainder. The majority cycle in full needs a bound and one bit. Arrow's theorem needs both, a bound and then a remainder, and in the smallest case the remainder is that of the Liar. That "a tie is no value" does the last step in each of them is the same fact that Section 8d met at the edge.
+
+**What is not covered.** How many rounds Arrow's scenario needs without treating the voters alike, from three voters on. More than three alternatives. Whether the rule of ties is the only further solution for more voters.
+
 ## 9. What is not covered
 
 - Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
-- Relations in place of sums, beyond Sections 8b and 8d. Bounds on heights are covered in Section 8d, with the majority cycle in full; "transitive", the condition on the three comparisons of a triple, is a bound on whole-number values and is not.
+- Relations in place of sums, beyond Sections 8b, 8d and 8e: relations that are neither sums nor bounds.
 - The product of a claim with itself as an arrangement (Section 8c, end). The degree and the totals are one notion as cycles read against claims (Section 8c); that one voter carries the degree is not a fact about totals.
 
 ## References
@@ -306,6 +345,8 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 
 - Alon, N. (2006). Ranking tournaments. *SIAM Journal on Discrete Mathematics* 20, 137–142. †
 - Arkhipov, A. (2012). Extending and characterizing quantum magic games. arXiv:1209.3819. [Definitions and the statements of the main theorems.]
+- Caprara, A. and Fischetti, M. (1996). {0, 1/2}-Chvátal–Gomory cuts. *Mathematical Programming* 74, 221–235. †
+- Chvátal, V. (1973). Edmonds polytopes and a hierarchy of combinatorial problems. *Discrete Mathematics* 4, 305–337. †
 - Cuninghame-Green, R. A. (1979). *Minimax Algebra*. Lecture Notes in Economics and Mathematical Systems 166. Springer. †
 - de Boutray, H., Holweck, F., Giorgetti, A., Masson, P.-A. and Saniga, M. (2022). Contextuality degree of quadrics in multi-qubit symplectic polar spaces. *Journal of Physics A* 55, 475301. †
 - Dokow, E. and Holzman, R. (2010). Aggregation of binary evaluations. *Journal of Economic Theory* 145, 495–511. †
@@ -315,5 +356,7 @@ How far each was read is said in brackets. † cited from memory, not looked up.
 - Motzkin, T. S. (1936). *Beiträge zur Theorie der linearen Ungleichungen*. Dissertation, Basel. †
 - Okay, C., Roberts, S., Bartlett, S. D. and Raussendorf, R. (2017). Topological proofs of contextuality in quantum mechanics. *Quantum Information and Computation* 17, 1135–1166. arXiv:1701.01888. [Extracts; the square on a torus.]
 - Okay, C. and Raussendorf, R. (2020). Homotopical approach to quantum contextuality. *Quantum* 4, 217. arXiv:1905.03822. [Introduction and the statement of Theorem 4.6.]
+- Sato, K. and Yamamoto, Y. (2009). A study on linear inequality representation of social welfare functions. *Journal of the Operations Research Society of Japan* 52, 112–130. [Abstract, introduction and Example 5.8.]
+- Sethuraman, J., Teo, C. P. and Vohra, R. V. (2003). Integer programming and Arrovian social welfare functions. *Mathematics of Operations Research* 28, 309–326. †
 - Slater, P. (1961). Inconsistencies in a schedule of paired comparisons. *Biometrika* 48, 303–312. †
-- *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties*; *Contextuality and Symmetry*; *Theorem 5 for any number of alternatives* (working notes, this repository).
+- *Loops of Relations*; *Loops inside a System*; *Numbers on Loops*; *Agreement between Views*; *Where the Fixed Point Goes*; *How Cycles Compose*; *Equivariant Obstructions*; *The Global Form*; *A Ladder of Lost Properties*; *Contextuality and Symmetry*; *How Cycles Compose*; *Where the Fixed Point Goes*; *Theorem 5 for any number of alternatives* (working notes, this repository).
