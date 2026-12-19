@@ -29,8 +29,30 @@ zero.
 * `total`: the handicaps together rise by at most `(N + 1) D + B t` with `D`, `B` depending on the
   length `k` of the pieces; `layers`: with `k = ⌈√t⌉ + 1`, `U_x(t) ≤ a_x(0) − Z_x(0) + K (√t + 1)`.
 
-Not here: that strong components of at most three members give `Layers` (the maximal lottery of a
-cycle of three is `LeaderThree.pc`), and the step from the margins to the maximal lottery.
+Strong components, without `Layers` as a hypothesis. `Reach W x y`: `x` reaches `y` by a chain
+of majority defeats; `Same`, `comp W x`: the strong component; `level W x`: the number of
+candidates above the component of `x`.
+
+* `level_eq_iff`, `level_up`: with no margin zero, two candidates have the same level exactly when
+  they lie in one component, and a candidate of a lower level beats every candidate of a higher
+  one.
+* `beats_in`: a member of a component of two or more beats some member of it; so no component
+  has exactly two members, and one of three is a cycle `a → b → c → a`, whose lottery
+  `cyc W a b c` (weights `m b c`, `m c a`, `m a b`, normalised) has margin zero against each
+  member (`cycle_data`).
+* `layers_of_comp`: with no margin zero and every component of at most three members (`comp W x`
+  of card at most three) there is `π0 > 0`, the least weight in these lotteries, with
+  `Layers W π0`. `small_components`: **Proposition 7** with these hypotheses alone.
+* `freq W t`: the lottery of the past leaders at round `t` (`freq_lot`); `margin_freq`: the
+  margin of `x` against it is `U_x(t)/t`; `rate_of_bound`: a bound `U_x(t) ≤ b_x + K(√t + 1)`
+  gives margins at most `K'/√t` from the first round on. `small_components_rate`,
+  `three_rate`: **the closing clauses of Propositions 7 and 6**, in this form.
+
+Not here: that the frequencies approach the maximal lottery in distance at the rate `1/√t`. What
+is proved is that every margin against them is at most a constant times `1/√t`, so that every
+limit point of the frequencies is a maximal lottery (all margins against it at most zero); a
+rate in distance would need in addition a bound of the distance from the maximal lottery by the
+largest margin (an error bound for the linear programme), which is not set up.
 -/
 
 open Finset
@@ -617,5 +639,346 @@ theorem layers (Λ : Layers W π0) (hπ : 0 < π0) :
       (N + 1) * ((8 * c * μ / π0 + 3 * c * μ) * (Real.sqrt T + 1)) :=
     mul_le_mul_of_nonneg_left (by nlinarith) (by linarith)
   nlinarith
+
+/-! ### Strong components of at most three give `Layers` -/
+
+section Components
+
+/-- `x` reaches `y` by a chain of majority defeats (`x` beats the next, and so on). -/
+def Reach (W : Walk C) : C → C → Prop := Relation.ReflTransGen fun x y => 0 < W.m x y
+
+/-- `x` and `y` lie in the same strong component. -/
+def Same (W : Walk C) (x y : C) : Prop := Reach W x y ∧ Reach W y x
+
+omit [DecidableEq C] [Fintype C] in
+lemma reach_of_beats {x y : C} (h : 0 < W.m x y) : Reach W x y := Relation.ReflTransGen.single h
+
+omit [DecidableEq C] [Fintype C] in
+lemma Same.symm {x y : C} (h : Same W x y) : Same W y x := ⟨h.2, h.1⟩
+
+omit [DecidableEq C] [Fintype C] in
+lemma Same.trans {x y z : C} (h : Same W x y) (h' : Same W y z) : Same W x z :=
+  ⟨h.1.trans h'.1, h'.2.trans h.2⟩
+
+omit [DecidableEq C] [Fintype C] in
+include hs hnz in
+lemma tourn {x y : C} (hxy : x ≠ y) : 0 < W.m x y ∨ 0 < W.m y x := by
+  rcases lt_trichotomy (W.m x y) 0 with h | h | h
+  · right; rw [hs]; linarith
+  · exact absurd h (hnz x y hxy)
+  · left; exact h
+
+open Classical in
+/-- The strong component of `x`, as a finite set. -/
+noncomputable def comp (W : Walk C) (x : C) : Finset C := univ.filter fun y => Same W x y
+
+open Classical in
+/-- The level of a candidate: the number of candidates above its component. -/
+noncomputable def level (W : Walk C) (x : C) : ℕ :=
+  (univ.filter fun y => Reach W y x ∧ ¬ Reach W x y).card
+
+omit [DecidableEq C] in
+lemma level_same {x y : C} (h : Same W x y) : level W x = level W y := by
+  classical
+  unfold level
+  congr 1
+  ext z
+  simp only [mem_filter, mem_univ, true_and]
+  constructor
+  · rintro ⟨h1, h2⟩; exact ⟨h1.trans h.1, fun h3 => h2 (h.1.trans h3)⟩
+  · rintro ⟨h1, h2⟩; exact ⟨h1.trans h.2, fun h3 => h2 (h.2.trans h3)⟩
+
+omit [DecidableEq C] in
+lemma level_lt {x y : C} (hb : 0 < W.m y x) (hn : ¬ Same W x y) : level W y < level W x := by
+  classical
+  have hyx : Reach W y x := reach_of_beats hb
+  have hxy : ¬ Reach W x y := fun h => hn ⟨h, hyx⟩
+  unfold level
+  apply Finset.card_lt_card
+  rw [Finset.ssubset_iff_of_subset]
+  · refine ⟨y, by simp [hyx, hxy], by simp⟩
+  · intro z hz
+    simp only [mem_filter, mem_univ, true_and] at hz ⊢
+    exact ⟨hz.1.trans hyx, fun h => hz.2 (hyx.trans h)⟩
+
+omit [DecidableEq C] in
+include hs hnz in
+lemma level_eq_iff {x y : C} : level W y = level W x ↔ Same W x y := by
+  constructor
+  · intro h
+    by_contra hn
+    have hxy : x ≠ y := fun e => hn (e ▸ ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩)
+    rcases tourn hs hnz hxy with h1 | h1
+    · have := level_lt (W := W) h1 (fun h' => hn h'.symm); omega
+    · have := level_lt (W := W) h1 hn; omega
+  · intro h; exact (level_same h).symm
+
+omit [DecidableEq C] in
+include hs hnz in
+lemma level_up {x y : C} (h : level W x < level W y) : 0 < W.m x y := by
+  have hxy : x ≠ y := fun e => by rw [e] at h; exact lt_irrefl _ h
+  rcases tourn hs hnz hxy with h1 | h1
+  · exact h1
+  · by_cases hsm : Same W y x
+    · have := level_same hsm; omega
+    · have := level_lt (W := W) h1 (fun h' => hsm h'.symm); omega
+
+omit [DecidableEq C] [Fintype C] in
+/-- A member of a component with another member beats some member of it. -/
+lemma beats_in {x y w : C} (hy : Same W x y) (hw : Same W x w) (hyw : y ≠ w) :
+    ∃ z, Same W x z ∧ 0 < W.m y z := by
+  have hr : Reach W y w := hy.2.trans hw.1
+  rcases Relation.ReflTransGen.cases_head hr with h | ⟨z, hz, hzw⟩
+  · exact absurd h hyw
+  · exact ⟨z, ⟨hy.1.trans (reach_of_beats hz), hzw.trans hw.2⟩, hz⟩
+
+/-- The lottery of a cycle `a → b → c → a` (each beats the next): weights `m b c`, `m c a`,
+`m a b`, normalised (`LeaderThree.pc`). -/
+noncomputable def cyc (W : Walk C) (a b c : C) (y : C) : ℝ :=
+  ((if y = a then W.m b c else 0) + (if y = b then W.m c a else 0) +
+    (if y = c then W.m a b else 0)) / (W.m a b + W.m b c + W.m c a)
+
+/-- The least weight of the lottery of a cycle, and `1` for a triple that is not a cycle. -/
+noncomputable def least (W : Walk C) (q : C × C × C) : ℝ :=
+  if 0 < W.m q.1 q.2.1 ∧ 0 < W.m q.2.1 q.2.2 ∧ 0 < W.m q.2.2 q.1 then
+    min (W.m q.2.1 q.2.2) (min (W.m q.2.2 q.1) (W.m q.1 q.2.1)) /
+      (W.m q.1 q.2.1 + W.m q.2.1 q.2.2 + W.m q.2.2 q.1)
+  else 1
+
+omit [DecidableEq C] [Fintype C] in
+lemma least_pos (q : C × C × C) : 0 < least W q := by
+  unfold least
+  split_ifs with h
+  · obtain ⟨h1, h2, h3⟩ := h
+    exact div_pos (lt_min h2 (lt_min h3 h1)) (by linarith)
+  · exact one_pos
+
+omit [DecidableEq C] in
+lemma exists_floor : ∃ π0 : ℝ, 0 < π0 ∧ ∀ q, π0 ≤ least W q := by
+  by_cases h : (univ : Finset (C × C × C)).Nonempty
+  · obtain ⟨q, _, hq⟩ := Finset.exists_min_image univ (least W) h
+    exact ⟨least W q, least_pos q, fun q' => hq q' (mem_univ _)⟩
+  · exact ⟨1, one_pos, fun q => absurd ⟨q, mem_univ q⟩ h⟩
+
+include hs in
+/-- The data of a level of three from a cycle that is the whole component. -/
+lemma cycle_data {π0 : ℝ} (hπ : ∀ q, π0 ≤ least W q) {a b c : C} (hab : 0 < W.m a b)
+    (hbc : 0 < W.m b c) (hca : 0 < W.m c a) (L : C → Prop) (hL : ∀ y, L y ↔ y = a ∨ y = b ∨ y = c) :
+    ∃ p : C → ℝ, (∀ y, 0 ≤ p y) ∧ (∀ y, L y → π0 ≤ p y) ∧
+      (∀ y, ¬ L y → p y = 0) ∧ (∑ y, p y = 1) ∧
+      (∀ z, L z → ∑ y, p y * W.m y z = 0) ∧
+      (∀ a b c d, L a → L b → L c → L d →
+        a = b ∨ a = c ∨ a = d ∨ b = c ∨ b = d ∨ c = d) ∧
+      (∀ y, L y → ∃ y', L y' ∧ y' ≠ y) := by
+  have m0 := m_self hs
+  have hne_ab : a ≠ b := fun e => by rw [e, m0] at hab; exact lt_irrefl _ hab
+  have hne_bc : b ≠ c := fun e => by rw [e, m0] at hbc; exact lt_irrefl _ hbc
+  have hne_ca : c ≠ a := fun e => by rw [e, m0] at hca; exact lt_irrefl _ hca
+  have hS : 0 < W.m a b + W.m b c + W.m c a := by linarith
+  have hlq := hπ (a, b, c)
+  simp only [least, hab, hbc, hca, and_self, ite_true] at hlq
+  have hmin1 := min_le_left (W.m b c) (min (W.m c a) (W.m a b))
+  have hmin2 := (min_le_left (W.m c a) (W.m a b)).trans' (min_le_right (W.m b c) _)
+  have hmin3 := (min_le_right (W.m c a) (W.m a b)).trans' (min_le_right (W.m b c) _)
+  have va : cyc W a b c a = W.m b c / (W.m a b + W.m b c + W.m c a) := by
+    simp [cyc, hne_ab, hne_ca.symm]
+  have vb : cyc W a b c b = W.m c a / (W.m a b + W.m b c + W.m c a) := by
+    simp [cyc, hne_ab.symm, hne_bc]
+  have vc : cyc W a b c c = W.m a b / (W.m a b + W.m b c + W.m c a) := by
+    simp [cyc, hne_ca, hne_bc.symm]
+  have v0 : ∀ y, ¬ (y = a ∨ y = b ∨ y = c) → cyc W a b c y = 0 := by
+    intro y hy; push Not at hy; simp [cyc, hy.1, hy.2.1, hy.2.2]
+  have hsum : ∀ f : C → ℝ, ∑ y, cyc W a b c y * f y =
+      (W.m b c * f a + W.m c a * f b + W.m a b * f c) / (W.m a b + W.m b c + W.m c a) := by
+    intro f
+    simp only [cyc, div_mul_eq_mul_div, ← Finset.sum_div, add_mul, ite_mul, zero_mul,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', mem_univ, ite_true]
+  refine ⟨cyc W a b c, fun y => ?_, fun y hy => ?_, fun y hy => v0 y ((hL y).not.1 hy), ?_,
+    fun z hz => ?_, fun p q r t hp hq hr ht => ?_, fun y hy => ?_⟩
+  · unfold cyc
+    apply div_nonneg _ hS.le
+    split_ifs <;> linarith
+  · rcases (hL y).1 hy with rfl | rfl | rfl
+    · rw [va]; exact hlq.trans (div_le_div_of_nonneg_right hmin1 hS.le)
+    · rw [vb]; exact hlq.trans (div_le_div_of_nonneg_right hmin2 hS.le)
+    · rw [vc]; exact hlq.trans (div_le_div_of_nonneg_right hmin3 hS.le)
+  · have := hsum fun _ => 1
+    simp only [mul_one] at this
+    rw [this]; field_simp; ring
+  · rw [hsum fun y => W.m y z]
+    have hba := hs b a; have hcb := hs c b; have hac := hs a c
+    rcases (hL z).1 hz with e | e | e <;> rw [e]
+    · rw [m0, hba]; ring
+    · rw [m0, hcb]; ring
+    · rw [m0, hac]; ring
+  · rcases (hL p).1 hp with rfl | rfl | rfl <;> rcases (hL q).1 hq with rfl | rfl | rfl <;>
+      rcases (hL r).1 hr with rfl | rfl | rfl <;> rcases (hL t).1 ht with rfl | rfl | rfl <;>
+      simp
+  · rcases (hL y).1 hy with rfl | rfl | rfl
+    · exact ⟨_, (hL _).2 (Or.inr (Or.inl rfl)), hne_ab.symm⟩
+    · exact ⟨_, (hL _).2 (Or.inr (Or.inr rfl)), hne_bc.symm⟩
+    · exact ⟨_, (hL _).2 (Or.inl rfl), hne_ca.symm⟩
+
+include hs hnz in
+/-- **Strong components of at most three give levels.** With no margin zero and every strong
+component of at most three members, the components ordered by `level` form `Layers`: a component
+is one candidate or a cycle of three, whose maximal lottery has margin zero against each member,
+and `π0` is the least weight in these lotteries. -/
+theorem layers_of_comp (hcomp : ∀ x, (comp W x).card ≤ 3) :
+    ∃ π0 : ℝ, 0 < π0 ∧ Nonempty (Layers W π0) := by
+  classical
+  obtain ⟨π0, hπ0, hπ⟩ := exists_floor (W := W)
+  refine ⟨π0, hπ0, ⟨⟨level W, Fintype.card C, fun x => Finset.card_le_univ _,
+    fun x y h => level_up hs hnz h, fun x => ?_⟩⟩⟩
+  have hmem : ∀ y, y ∈ comp W x ↔ Same W x y := fun y => by simp [comp]
+  have hlv : ∀ y, level W y = level W x ↔ y ∈ comp W x := fun y => by
+    rw [hmem, level_eq_iff hs hnz]
+  have hx : x ∈ comp W x := (hmem x).2 ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
+  have hc := hcomp x
+  have hpos : 0 < (comp W x).card := Finset.card_pos.2 ⟨x, hx⟩
+  -- every member of a component of two or more beats another member
+  have hbeat : ∀ y ∈ comp W x, (∃ w ∈ comp W x, w ≠ y) → ∃ z ∈ comp W x, 0 < W.m y z := by
+    intro y hy ⟨w, hw, hwy⟩
+    obtain ⟨z, hz, hyz⟩ := beats_in ((hmem y).1 hy) ((hmem w).1 hw) (Ne.symm hwy)
+    exact ⟨z, (hmem z).2 hz, hyz⟩
+  have m0 := m_self hs
+  interval_cases h : (comp W x).card
+  · -- one candidate
+    left
+    intro y hy
+    obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h
+    have h1 := (hlv y).1 hy
+    rw [ha] at h1 hx
+    simp at h1 hx; rw [h1, hx]
+  · -- two candidates: impossible
+    exfalso
+    obtain ⟨a, b, hab, he⟩ := Finset.card_eq_two.1 h
+    have ha : a ∈ comp W x := by rw [he]; simp
+    have hb : b ∈ comp W x := by rw [he]; simp
+    obtain ⟨z, hz, hz'⟩ := hbeat a ha ⟨b, hb, hab.symm⟩
+    obtain ⟨z', hz2, hz2'⟩ := hbeat b hb ⟨a, ha, hab⟩
+    rw [he] at hz hz2
+    simp at hz hz2
+    rcases hz with rfl | rfl
+    · rw [m0] at hz'; exact lt_irrefl _ hz'
+    rcases hz2 with rfl | rfl
+    · rw [hs] at hz2'; linarith
+    · rw [m0] at hz2'; exact lt_irrefl _ hz2'
+  · -- three candidates: a cycle
+    right
+    obtain ⟨a, b, c, hab, hac, hbc, he⟩ := Finset.card_eq_three.1 h
+    have mem3 : ∀ y, y ∈ comp W x ↔ y = a ∨ y = b ∨ y = c := fun y => by rw [he]; simp
+    have ha := (mem3 a).2 (Or.inl rfl)
+    have hb := (mem3 b).2 (Or.inr (Or.inl rfl))
+    have hc' := (mem3 c).2 (Or.inr (Or.inr rfl))
+    obtain ⟨za, hza, hza'⟩ := hbeat a ha ⟨b, hb, hab.symm⟩
+    obtain ⟨zb, hzb, hzb'⟩ := hbeat b hb ⟨a, ha, hab⟩
+    obtain ⟨zc, hzc, hzc'⟩ := hbeat c hc' ⟨a, ha, hac⟩
+    have nb : ∀ u v, 0 < W.m u v → ¬ 0 < W.m v u := fun u v h h' => by rw [hs] at h'; linarith
+    have hL : ∀ y, level W y = level W x ↔ y = a ∨ y = b ∨ y = c := fun y => by
+      rw [hlv, mem3]
+    rw [mem3] at hza hzb hzc
+    -- orient the cycle
+    have key : (0 < W.m a b ∧ 0 < W.m b c ∧ 0 < W.m c a) ∨
+        (0 < W.m a c ∧ 0 < W.m c b ∧ 0 < W.m b a) := by
+      rcases hza with rfl | rfl | rfl
+      · rw [m0] at hza'; exact absurd hza' (lt_irrefl _)
+      · rcases hzb with rfl | rfl | rfl
+        · exact absurd hzb' (nb _ _ hza')
+        · rw [m0] at hzb'; exact absurd hzb' (lt_irrefl _)
+        · rcases hzc with rfl | rfl | rfl
+          · exact Or.inl ⟨hza', hzb', hzc'⟩
+          · exact absurd hzc' (nb _ _ hzb')
+          · rw [m0] at hzc'; exact absurd hzc' (lt_irrefl _)
+      · rcases hzc with rfl | rfl | rfl
+        · exact absurd hzc' (nb _ _ hza')
+        · rcases hzb with rfl | rfl | rfl
+          · exact Or.inr ⟨hza', hzc', hzb'⟩
+          · rw [m0] at hzb'; exact absurd hzb' (lt_irrefl _)
+          · exact absurd hzb' (nb _ _ hzc')
+        · rw [m0] at hzc'; exact absurd hzc' (lt_irrefl _)
+    rcases key with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
+    · exact cycle_data hs hπ h1 h2 h3 (fun y => level W y = level W x) hL
+    · exact cycle_data hs hπ h1 h2 h3 (fun y => level W y = level W x)
+        (fun y => by rw [hL]; tauto)
+
+include hs ht hμ hnz in
+/-- **Proposition 7**, without `Layers` as a hypothesis: with no margin zero and every strong
+component of the majority relation of at most three members, `U_x(t) ≤ a_x(0) − Z_x(0) + K (√t + 1)`
+for every candidate and every round, with `K` independent of the starting scores. -/
+theorem small_components (hcomp : ∀ x, (comp W x).card ≤ 3) :
+    ∃ K, ∀ (T : ℕ) (x : C), W.U T x ≤ W.handicap 0 x - W.Z0 x + K * (Real.sqrt T + 1) := by
+  obtain ⟨π0, hπ0, ⟨Λ⟩⟩ := layers_of_comp hs hnz hcomp
+  exact layers hs ht hμ hnz Λ hπ0
+
+end Components
+
+/-! ### The margins against the lottery of past leaders -/
+
+/-- The lottery of the past leaders at round `t`: the share of the rounds before `t` that `y`
+led. -/
+noncomputable def freq (W : Walk C) (t : ℕ) (y : C) : ℝ :=
+  (((range t).filter fun s => W.L s = y).card : ℝ) / t
+
+lemma freq_lot (t : ℕ) (ht0 : 0 < t) : (∀ y, 0 ≤ freq W t y) ∧ ∑ y, freq W t y = 1 := by
+  classical
+  refine ⟨fun y => by unfold freq; positivity, ?_⟩
+  unfold freq
+  rw [← Finset.sum_div, div_eq_one_iff_eq (by exact_mod_cast ht0.ne')]
+  have := Finset.card_eq_sum_card_fiberwise (s := range t) (t := univ) (f := W.L)
+    (fun _ _ => mem_univ _)
+  simp only [card_range] at this
+  exact_mod_cast this.symm
+
+/-- The margin of `x` against the lottery of past leaders is `U_x(t)/t`. -/
+lemma margin_freq (t : ℕ) (x : C) : ∑ y, freq W t y * W.m x y = W.U t x / t := by
+  classical
+  rw [U_eq_freq, Finset.sum_div]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  unfold freq; ring
+
+/-- From a bound `U_x(t) ≤ b_x + K (√t + 1)` to the rate: from the first round on, the margin of
+every candidate against the lottery of past leaders is at most `K' / √t`. -/
+theorem rate_of_bound {b : C → ℝ} {K : ℝ}
+    (h : ∀ (T : ℕ) (x : C), W.U T x ≤ b x + K * (Real.sqrt T + 1)) :
+    ∃ K', ∀ (t : ℕ), 1 ≤ t → ∀ x, ∑ y, freq W t y * W.m x y ≤ K' / Real.sqrt t := by
+  classical
+  refine ⟨∑ x, |b x| + 2 * |K|, fun t ht1 x => ?_⟩
+  rw [margin_freq]
+  have hT : (1 : ℝ) ≤ t := by exact_mod_cast ht1
+  have hsq1 : 1 ≤ Real.sqrt t := Real.one_le_sqrt.2 hT
+  have hsq0 : 0 < Real.sqrt t := by linarith
+  have htt : (t : ℝ) = Real.sqrt t * Real.sqrt t := (Real.mul_self_sqrt (by linarith)).symm
+  have hb : b x ≤ ∑ y, |b y| :=
+    (le_abs_self _).trans (single_le_sum (f := fun y => |b y|) (fun y _ => abs_nonneg _)
+      (mem_univ x))
+  have hB : 0 ≤ ∑ y, |b y| := sum_nonneg fun y _ => abs_nonneg _
+  have h1 := h t x
+  have h2 : W.U t x ≤ (∑ y, |b y| + 2 * |K|) * Real.sqrt t := by
+    have : K * (Real.sqrt t + 1) ≤ 2 * |K| * Real.sqrt t := by
+      have := le_abs_self K; have := abs_nonneg K
+      nlinarith
+    nlinarith
+  rw [div_le_div_iff₀ (by linarith) hsq0]
+  have h3 := mul_le_mul_of_nonneg_right h2 hsq0.le
+  have e : (∑ y, |b y| + 2 * |K|) * Real.sqrt t * Real.sqrt t = (∑ y, |b y| + 2 * |K|) * t := by
+    rw [mul_assoc, ← htt]
+  linarith
+
+include hs ht hμ hnz in
+/-- **The closing clause of Proposition 7**: from the first round on, the margin of every
+candidate against the lottery of past leaders is at most a constant times `1/√t`. -/
+theorem small_components_rate (hcomp : ∀ x, (comp W x).card ≤ 3) :
+    ∃ K', ∀ (t : ℕ), 1 ≤ t → ∀ x, ∑ y, freq W t y * W.m x y ≤ K' / Real.sqrt t := by
+  obtain ⟨K, hK⟩ := small_components hs ht hμ hnz hcomp
+  exact rate_of_bound hK
+
+/-- **The closing clause of Proposition 6**: for three candidates in a cycle, the margin of every
+candidate against the lottery of past leaders is at most a constant times `1/√t`. -/
+theorem three_rate {W : Walk (Fin 3)} (hs : W.Skew) (ht : W.Top) (hc : Cycle W) {μ : ℝ}
+    (hμ : ∀ x y, |W.m x y| ≤ μ) :
+    ∃ K', ∀ (t : ℕ), 1 ≤ t → ∀ x, ∑ y, freq W t y * W.m x y ≤ K' / Real.sqrt t := by
+  obtain ⟨K, hK⟩ := three hs ht hc hμ
+  exact rate_of_bound (b := fun _ => 0) fun T x => by rw [zero_add]; exact hK T x
 
 end LeaderLayers

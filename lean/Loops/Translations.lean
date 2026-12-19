@@ -18,8 +18,16 @@
     loop, into any relations on finitely many values, there is a section.
     `order_any`: the same for any system with finitely many variables and values.
 
-  Not here: loops of different lengths (by hand, and computed in
-  `scripts/contextuality/translations.py`).
+  * `run`, `run_add`, `translation_iff_equivariant`: for loops of the same length with
+    one-to-one steps `σ i`, `τ i` (permutations, periodic in `i`), a translation along the
+    same loop is exactly a map `f₀` with `f₀ ∘ h = g ∘ f₀` for the monodromies
+    `h = run σ n`, `g = run τ n`: its value map at variable 0 is one, and from one the value
+    maps at the other variables are `run τ i ∘ f₀ ∘ (run σ i)⁻¹`. `translation_iff`: with
+    `equivariant_iff`, Proposition 10 for loops of the same length with the variables kept.
+
+  Not here: loops of different lengths, translations that change which variable is read,
+  and the necessity by the winding of the walk of variables read, with the case of winding
+  zero (by hand, and computed in `scripts/contextuality/translations.py`).
 -/
 module
 
@@ -169,5 +177,69 @@ theorem order_any {I B K : Type*} [Finite I] [Finite W] [DecidableEq B] (read : 
   split_ifs
   · rfl
   · exact congrFun he i
+
+/-! ### A translation along the same loop is an equivariant map of the monodromies -/
+
+section SameLoop
+
+/-- The run of the first `k` steps, as a permutation: `run σ (k + 1) = σ k ∘ run σ k`. -/
+def run (σ : ℕ → Equiv.Perm V) : ℕ → Equiv.Perm V
+  | 0 => 1
+  | k + 1 => σ k * run σ k
+
+lemma run_add {σ : ℕ → Equiv.Perm V} {n : ℕ} (hσ : ∀ i, σ (i + n) = σ i) (i : ℕ) :
+    run σ (n + i) = run σ i * run σ n := by
+  induction i with
+  | zero => simp [run]
+  | succ i ih =>
+    rw [← add_assoc, run, ih, run, add_comm n i, hσ, mul_assoc]
+
+/-- **Proposition 10, same length, variables kept.** For loops of `n` contexts with one-to-one
+steps `σ i` and `τ i` (periodic in `i`), a translation along the same loop (value maps `f i`,
+periodic, sending the pairs allowed by `σ` to pairs allowed by `τ`) exists exactly when there
+is a map `f₀` with `f₀ ∘ h = g ∘ f₀` for the monodromies `h = run σ n` and `g = run τ n`. -/
+theorem translation_iff_equivariant {σ : ℕ → Equiv.Perm V} {τ : ℕ → Equiv.Perm W} {n : ℕ}
+    (hσ : ∀ i, σ (i + n) = σ i) (hτ : ∀ i, τ (i + n) = τ i) :
+    (∃ f : ℕ → V → W, (∀ i, f (i + n) = f i) ∧
+        ∀ i a b, b = σ i a → f (i + 1) b = τ i (f i a)) ↔
+      ∃ f₀ : V → W, ∀ x, f₀ (run σ n x) = run τ n (f₀ x) := by
+  constructor
+  · rintro ⟨f, hp, hf⟩
+    refine ⟨f 0, fun x => ?_⟩
+    have key : ∀ k x, f k (run σ k x) = run τ k (f 0 x) := by
+      intro k
+      induction k with
+      | zero => intro x; rfl
+      | succ k ih =>
+        intro x
+        show f (k + 1) (σ k (run σ k x)) = τ k (run τ k (f 0 x))
+        rw [hf k (run σ k x) _ rfl, ih]
+    have := key n x
+    rwa [show f n = f 0 by simpa using hp 0] at this
+  · rintro ⟨f₀, hf₀⟩
+    refine ⟨fun i a => run τ i (f₀ ((run σ i)⁻¹ a)), fun i => ?_, fun i a b hb => ?_⟩
+    · funext a
+      simp only
+      rw [add_comm i n, run_add hσ, run_add hτ, mul_inv_rev, Equiv.Perm.mul_apply,
+        Equiv.Perm.mul_apply]
+      congr 1
+      have : run σ n ((run σ n)⁻¹ ((run σ i)⁻¹ a)) = (run σ i)⁻¹ a := by simp
+      rw [← this, hf₀]
+      simp
+    · subst hb
+      show run τ (i + 1) (f₀ ((σ i * run σ i)⁻¹ (σ i a))) = τ i (run τ i (f₀ ((run σ i)⁻¹ a)))
+      simp [run, mul_inv_rev]
+
+/-- **Proposition 10 for loops of the same length, with the variables kept**: a translation
+exists exactly when the target closes after every number of turns after which the source
+closes. -/
+theorem translation_iff [Nonempty W] {σ : ℕ → Equiv.Perm V} {τ : ℕ → Equiv.Perm W} {n : ℕ}
+    (hσ : ∀ i, σ (i + n) = σ i) (hτ : ∀ i, τ (i + n) = τ i) :
+    (∃ f : ℕ → V → W, (∀ i, f (i + n) = f i) ∧
+        ∀ i a b, b = σ i a → f (i + 1) b = τ i (f i a)) ↔
+      ∀ j : ℕ, 0 < j → (∃ x, (run σ n ^ j) x = x) → ∃ y, (run τ n ^ j) y = y := by
+  rw [translation_iff_equivariant hσ hτ, ← equivariant_iff]
+
+end SameLoop
 
 end Translations

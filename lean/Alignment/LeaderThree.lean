@@ -33,8 +33,9 @@ deficit). The candidates are `Fin 3`, named so that every `x` is beaten by `x + 
   of past leaders.
 
 Differences from the note. The constants `A` and `B` of `wdef_sqrt` are those of the note but
-are not exported; `three` states the rate with an unnamed constant. The step from the bound on
-the margins to the distance of the frequencies from the maximal lottery is not taken.
+are not exported; `three` states the rate with an unnamed constant. The bound on the margins
+against the lottery of past leaders, `K'/√t`, is `LeaderLayers.three_rate`; the step from it to
+the distance of the frequencies from the maximal lottery is not taken.
 
 Not here: four or more candidates, where only statement (1) and `not_beaten`, `no_lead` hold as
 they stand.

@@ -27,6 +27,13 @@
     whole-number values.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
+  * `rev`, `Cyc`, `rev_cycles`, `rev_adjacent`, `rev_rev`, `rev_named`: **Proposition 17**, on
+    `Fin m`. After the claim between the places i < j of a ranking is reversed, the cycles of
+    three are exactly those of i, j and a place between them; for neighbours there is none; a
+    cycle that does not use a pair is untouched by reversing it (`cyc_rev_of_not`); reversing
+    the claim again repairs everything; and with two or more places between, the reversed
+    claim is the only single claim whose reversal leaves no cycle. Not here: for one place
+    between, that reversing either of the two other claims of the cycle repairs it.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
     any assignment shows is zero on every total; with five or more alternatives a
     triple is the intersection of the sets of four that contain it.
@@ -281,5 +288,94 @@ theorem alike_two (a b c : ℝ) (h1 : a + 1 + c ≤ 1) (h2 : -1 ≤ a - 1 + c) (
 /-- **Proposition 19**, three voters treated alike. The value `s` of two votes against one is
 between zero and one third, so it is not a whole number other than zero. -/
 theorem alike_three (s : ℤ) (h1 : 3 * s ≤ 1) (h2 : 1 - 2 * s ≤ 1) : s = 0 := by omega
+
+/-! ### Proposition 17: a reversed claim in a ranking -/
+
+section Reversal
+
+variable {m : ℕ}
+
+/-- The claims `A` with the claim between `u` and `v` reversed. -/
+def rev (A : Fin m → Fin m → Prop) (u v : Fin m) (x y : Fin m) : Prop :=
+  if (x = u ∧ y = v) ∨ (x = v ∧ y = u) then A y x else A x y
+
+/-- A cycle of three claims. -/
+def Cyc (A : Fin m → Fin m → Prop) (x y z : Fin m) : Prop := A x y ∧ A y z ∧ A z x
+
+/-- **Proposition 17, the step of the proof**: after the claim between the places `i < j` of a
+ranking is reversed, the cycles of three are exactly those of `i`, `j` and a place between
+them, in each of its three rotations. -/
+theorem rev_cycles {i j : Fin m} (hij : i < j) (x y z : Fin m) :
+    Cyc (rev (· < ·) i j) x y z ↔
+      (x = j ∧ y = i ∧ i < z ∧ z < j) ∨ (y = j ∧ z = i ∧ i < x ∧ x < j) ∨
+        (z = j ∧ x = i ∧ i < y ∧ y < j) := by
+  simp only [Cyc, rev, Fin.ext_iff, Fin.lt_def] at *
+  split_ifs <;> omega
+
+/-- Places next to each other: nothing fails. -/
+theorem rev_adjacent {i j : Fin m} (hij : i < j) (hn : j.val = i.val + 1) (x y z : Fin m) :
+    ¬ Cyc (rev (· < ·) i j) x y z := by
+  rw [rev_cycles hij]
+  simp only [Fin.ext_iff, Fin.lt_def]
+  omega
+
+lemma rev_iff (A : Fin m → Fin m → Prop) (u v x y : Fin m) :
+    rev A u v x y ↔ (((x = u ∧ y = v) ∨ (x = v ∧ y = u)) ∧ A y x) ∨
+      (¬ ((x = u ∧ y = v) ∨ (x = v ∧ y = u)) ∧ A x y) := by
+  unfold rev; split_ifs with h <;> tauto
+
+/-- A cycle that does not use the pair `u`, `v` is not touched by reversing it. -/
+lemma cyc_rev_of_not {A : Fin m → Fin m → Prop} {u v x y z : Fin m}
+    (hxy : ¬ ((x = u ∧ y = v) ∨ (x = v ∧ y = u))) (hyz : ¬ ((y = u ∧ z = v) ∨ (y = v ∧ z = u)))
+    (hzx : ¬ ((z = u ∧ x = v) ∨ (z = v ∧ x = u))) :
+    Cyc (rev A u v) x y z ↔ Cyc A x y z := by
+  simp only [Cyc, rev, hxy, hyz, hzx, ↓reduceIte]
+
+/-- Reversing the reversed claim again gives back the ranking. -/
+lemma rev_rev {i j : Fin m} {u v : Fin m} (huv : (u = i ∧ v = j) ∨ (u = j ∧ v = i))
+    (x y : Fin m) : rev (rev (· < ·) i j) u v x y ↔ x < y := by
+  simp only [rev_iff, Fin.ext_iff, Fin.lt_def] at *
+  omega
+
+lemma no_cyc_lt (x y z : Fin m) : ¬ Cyc (· < ·) x y z := by
+  simp only [Cyc, Fin.lt_def]; omega
+
+/-- **Proposition 17, two or more places between**: the reversed claim is the only single claim
+whose reversal leaves no cycle. -/
+theorem rev_named {i j : Fin m} (hij : i < j) (hn : i.val + 3 ≤ j.val) (u v : Fin m) :
+    (∀ x y z, ¬ Cyc (rev (rev (· < ·) i j) u v) x y z) ↔
+      (u = i ∧ v = j) ∨ (u = j ∧ v = i) := by
+  constructor
+  · intro h
+    by_contra hne
+    have k1 : i.val + 1 < m := by omega
+    have k2 : i.val + 2 < m := by omega
+    let a : Fin m := ⟨i.val + 1, k1⟩
+    let b : Fin m := ⟨i.val + 2, k2⟩
+    have c1 : Cyc (rev (· < ·) i j) j i a :=
+      (rev_cycles hij j i a).2 (Or.inl ⟨rfl, rfl, by simp [a, Fin.lt_def], by
+        simp only [a, Fin.lt_def]; omega⟩)
+    have c2 : Cyc (rev (· < ·) i j) j i b :=
+      (rev_cycles hij j i b).2 (Or.inl ⟨rfl, rfl, by simp [b, Fin.lt_def], by
+        simp only [b, Fin.lt_def]; omega⟩)
+    have ha : a.val = i.val + 1 := rfl
+    have hb : b.val = i.val + 2 := rfl
+    by_cases p1 : ((j = u ∧ i = v) ∨ (j = v ∧ i = u)) ∨ ((i = u ∧ a = v) ∨ (i = v ∧ a = u)) ∨
+        ((a = u ∧ j = v) ∨ (a = v ∧ j = u))
+    · by_cases p2 : ((j = u ∧ i = v) ∨ (j = v ∧ i = u)) ∨ ((i = u ∧ b = v) ∨ (i = v ∧ b = u)) ∨
+          ((b = u ∧ j = v) ∨ (b = v ∧ j = u))
+      · simp only [Fin.ext_iff, ha, hb] at p1 p2 hne
+        omega
+      · exact h j i b ((cyc_rev_of_not (fun h' => p2 (Or.inl h')) (fun h' => p2 (Or.inr (Or.inl h')))
+          (fun h' => p2 (Or.inr (Or.inr h')))).2 c2)
+    · exact h j i a ((cyc_rev_of_not (fun h' => p1 (Or.inl h')) (fun h' => p1 (Or.inr (Or.inl h')))
+        (fun h' => p1 (Or.inr (Or.inr h')))).2 c1)
+  · intro huv x y z hc
+    apply no_cyc_lt x y z
+    simp only [Cyc] at hc ⊢
+    rw [rev_rev huv, rev_rev huv, rev_rev huv] at hc
+    exact hc
+
+end Reversal
 
 end MoreThanLoops

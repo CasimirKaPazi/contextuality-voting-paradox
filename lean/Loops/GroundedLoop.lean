@@ -19,8 +19,12 @@
     `fixed_sub_approx_mass`: by (1 − ε)^k in total. So the solution is the limit of the
     rounds.
 
-  Not here: existence of the solution as the sum of the series (by hand in the note; with
-  `approx_le_fixed` and `fixed_sub_approx_mass` any solution is the limit), and the limit of
+  * `approx_le_one`, `fixed_exists`: **existence** (Theorem 10 (b)): for 0 < ε ≤ 1 the
+    answers within k rounds, growing and bounded, converge at every value, and the limit is a
+    lottery that solves the equation; with `fixed_unique` it is the only solution.
+
+  Not here: that the solution is the sum of the series Σ_t ε(1 − ε)^t g K^t (it is found as
+  the limit of the rounds instead, which is the same sum taken in order), and the limit of
   the solution as ε goes to zero.
 -/
 
@@ -205,5 +209,43 @@ theorem fixed_sub_approx_mass (K : V → V → ℝ) (hK : ∀ v, ∑ y, K v y = 
     ∑ y, (x y - approx K g ε k y) = (1 - ε) ^ k := by
   rw [Finset.sum_sub_distrib, mass_of_fixed K hK g hg ε hε x hx, mass_approx K hK g hg]
   ring
+
+/-- The answers within `k` rounds are at most one at each value. -/
+theorem approx_le_one (K : V → V → ℝ) (hK0 : ∀ v y, 0 ≤ K v y) (hK : ∀ v, ∑ y, K v y = 1)
+    (g : V → ℝ) (hg0 : ∀ y, 0 ≤ g y) (hg : ∑ y, g y = 1) (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
+    (k : ℕ) (y : V) : approx K g ε k y ≤ 1 := by
+  have h1 := single_le_sum (f := fun v => approx K g ε k v)
+    (fun v _ => approx_nonneg K hK0 g hg0 ε hε0 hε1 k v) (mem_univ y)
+  rw [mass_approx K hK g hg] at h1
+  have : 0 ≤ (1 - ε) ^ k := pow_nonneg (sub_nonneg.2 hε1) k
+  linarith
+
+/-- **Theorem 10 (b), existence.** For 0 < ε ≤ 1 the answers within `k` rounds, growing and
+bounded, converge at each value, and the limit solves `x = ε g + (1 − ε) x K`; it is a
+lottery. With `fixed_unique` it is the only solution. -/
+theorem fixed_exists (K : V → V → ℝ) (hK0 : ∀ v y, 0 ≤ K v y) (hK : ∀ v, ∑ y, K v y = 1)
+    (g : V → ℝ) (hg0 : ∀ y, 0 ≤ g y) (hg : ∑ y, g y = 1) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ x : V → ℝ, step K g ε x = x ∧ (∀ y, 0 ≤ x y) ∧ ∑ y, x y = 1 ∧
+      ∀ y, Filter.Tendsto (fun k => approx K g ε k y) Filter.atTop (nhds (x y)) := by
+  have hmono : ∀ y, Monotone fun k => approx K g ε k y := fun y =>
+    monotone_nat_of_le_succ fun k => approx_mono K hK0 g hg0 ε hε0.le hε1 k y
+  have hbdd : ∀ y, BddAbove (Set.range fun k => approx K g ε k y) := fun y =>
+    ⟨1, by rintro _ ⟨k, rfl⟩; exact approx_le_one K hK0 hK g hg0 hg ε hε0.le hε1 k y⟩
+  set x : V → ℝ := fun y => ⨆ k, approx K g ε k y
+  have hlim : ∀ y, Filter.Tendsto (fun k => approx K g ε k y) Filter.atTop (nhds (x y)) :=
+    fun y => tendsto_atTop_ciSup (hmono y) (hbdd y)
+  have hstep : ∀ y, Filter.Tendsto (fun k => step K g ε (approx K g ε k) y) Filter.atTop
+      (nhds (step K g ε x y)) := by
+    intro y
+    unfold step push
+    exact tendsto_const_nhds.add (tendsto_const_nhds.mul
+      (tendsto_finsetSum _ fun v _ => (hlim v).mul tendsto_const_nhds))
+  have hfix : step K g ε x = x := by
+    funext y
+    have h1 : Filter.Tendsto (fun k => approx K g ε (k + 1) y) Filter.atTop (nhds (x y)) :=
+      (hlim y).comp (Filter.tendsto_add_atTop_nat 1)
+    exact tendsto_nhds_unique (hstep y) h1
+  refine ⟨x, hfix, fun y => ?_, mass_of_fixed K hK g hg ε hε0.ne' x hfix, hlim⟩
+  exact ge_of_tendsto' (hlim y) fun k => approx_nonneg K hK0 g hg0 ε hε0.le hε1 k y
 
 end GroundedLoop
