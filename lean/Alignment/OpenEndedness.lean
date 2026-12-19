@@ -1,6 +1,6 @@
 /-
   *Open-Endedness Cannot Be Defined from Inside* (`notes/alignment/open-endedness.md`),
-  Propositions 1, 2, 3, 4, 6 and 7, the diagonal for programs and Corollary 5 for programs.
+  statements 1, 2, 3, 4, 6 and 7, the diagonal for programs and statement 5 for programs.
 
   Setting. A type `P` of processes and `E p n`, "p has ended by stage n". That ended processes
   stay ended is the hypothesis `hE : ∀ p, Monotone (E p)`, taken only where it is used.
@@ -10,37 +10,37 @@
   wherever `σ` gives one. A watcher with horizon `n` (`IsWatcher E n τ`) is a test whose
   answer on a process depends only on which of the stages `0, …, n` it has ended by.
 
-  * `watch_sound`, `watch_answers_iff`: **Proposition 1 (a)**. `watch E` says "done" on the
+  * `watch_sound`, `watch_answers_iff`: **Statement 1 (a)**. `watch E` says "done" on the
     done processes and nothing on the others (defined classically from `Done`). It is the
     watcher of the note seen over all stages, and is not itself a watcher with a horizon;
     `watchAt E n`, "done" if ended by stage `n`, is one (`watchAt_watcher`) and is sound
     (`watchAt_sound`).
-  * `watcher_never_open`: **Proposition 1 (b)**, with monotonicity, which the proof uses: a
+  * `watcher_never_open`: **Statement 1 (b)**, with monotonicity, which the proof uses: a
     process that ends after stage `n` has ended by none of the stages `0, …, n` only because
     ended processes stay ended.
   * `IsDiag E τ d`: `Done E d ↔ τ d = some .opn`. `diagonal_wrong_or_silent`, `diagonal_silent`:
-    **Proposition 2**, the three cases, and for sound `τ` silence on `d` with `d` open.
-  * `plus τ d`, `plus_sound`, `plus_silent`: **Proposition 3 (a)**: `τ⁺` is sound, reaches at
+    **Statement 2**, the three cases, and for sound `τ` silence on `d` with `d` open.
+  * `plus τ d`, `plus_sound`, `plus_silent`: **Statement 3 (a)**: `τ⁺` is sound, reaches at
     least as far as `τ` and answers on `d` where `τ` gives nothing; where every test has a
     diagonal, `τ⁺` is silent on one that is open. Part (b) is `diagonal_silent`.
-  * `below_silent`: **Proposition 3 (c)**.
-  * `open_refuted`, `done_by_refuted`, `done_unrefuted`: **Proposition 3 (d)**. A wrong "open"
+  * `below_silent`: **Statement 3 (c)**.
+  * `open_refuted`, `done_by_refuted`, `done_unrefuted`: **Statement 3 (d)**. A wrong "open"
     has a stage at which the process has ended, and `watchAt` at that stage says "done". A claim
     "done by stage n" is a value `some n` of a staged test `P → Option ℕ` (`StagedSound`: every
     claim is true); a false one is false at stage `n`, `watchAt E n` gives nothing there, and
     every process that agrees on the stages up to `n` has not ended by `n` either. A bare "done"
     on an open process: at no stage has it ended, and (with monotonicity and the hypothesis of
-    Proposition 1 (b)) for every `n` some done process agrees with it on the stages up to `n`,
+    statement 1 (b)) for every `n` some done process agrees with it on the stages up to `n`,
     so no watcher with horizon `n` tells the two apart.
-  * `limit_sound`, `limit_misses`: **Proposition 4**, for any `τinf` with
+  * `limit_sound`, `limit_misses`: **Statement 4**, for any `τinf` with
     `τinf p = some a ↔ ∃ n, τs n p = some a`; `limit_exists`: such a test exists for every
     sequence of sound tests, since true answers on one process agree (`holds_unique`).
-  * `rev E n p`: "done" if ended by stage `n`, "open" if not. **Proposition 6**:
+  * `rev E n p`: "done" if ended by stage `n`, "open" if not. **Statement 6**:
     `revisable_change_once` (a change between `n` and `n + 1` means "open" at every stage up to
     `n` and "done" at every later stage, so at most one change), `revisable_eventually`,
     `done_final` (both with monotonicity), `revisable_wrong` (the first half under the
-    hypothesis of Proposition 1 (b); that every answer "done" is right needs nothing).
-  * **Proposition 7**, floors. `floor_kept` for the states reached in finitely many steps
+    hypothesis of statement 1 (b); that every answer "done" is right needs nothing).
+  * **Statement 7**, floors. `floor_kept` for the states reached in finitely many steps
     (`Relation.ReflTransGen step s₀`), which covers courses that end, and `floor_kept_course`
     for a course that does not end; `floor_iff_invariant` (a) and (b) together, with the
     reached states as the kept set; `floor_by_choice` and `floor_by_choice_finite` (c) for
@@ -54,14 +54,14 @@
     (`progTest`). `exists_diagonal`: every such test has a diagonal, from
     `Nat.Partrec.Code.fixed_point₂`; `program_test_silent`: a sound test given by a code is
     silent on some process that does not halt.
-  * Corollary 5 for programs. `dovetail_limit`: for a computable sequence `f : ℕ → Code` whose
+  * statement 5 for programs. `dovetail_limit`: for a computable sequence `f : ℕ → Code` whose
     tests are all sound, some code runs them side by side (`search`, through `Code.evaln` and
     `Nat.rfindOpt`) and its test answers `a` on `d` exactly when some `f n` does; this is the
-    remark before Corollary 5. `dovetail_misses`: there is a process on which no `f n` answers
+    remark before statement 5. `dovetail_misses`: there is a process on which no `f n` answers
     and which does not halt.
 
-  Not here: the statements cited in Sections 5 and 6 (productive sets, progressions through
-  the ordinals, questions of higher kind), and that the open process of Corollary 5 "is found
+  Not here: the theorems cited in Section 1 (productive sets, progressions through
+  the ordinals, questions of higher kind), and that the open process of statement 5 "is found
   from the rule": `dovetail_misses` gives its existence, not a computable map from codes of
   `f` to it, although the construction is uniform.
 -/
@@ -106,7 +106,7 @@ def Reaches (τ σ : Test P) : Prop := ∀ p a, σ p = some a → τ p = some a
 def IsWatcher (n : ℕ) (τ : Test P) : Prop :=
   ∀ p q, (∀ k ≤ n, (E p k ↔ E q k)) → τ p = τ q
 
-/-! ## Proposition 1 -/
+/-! ## statement 1 -/
 
 open Classical in
 /-- The watcher: "done" once the process has ended, nothing before. -/
@@ -118,14 +118,14 @@ noncomputable def watchAt (n : ℕ) : Test P := fun p => if E p n then some .don
 
 variable {E}
 
-/-- **Proposition 1 (a)**, soundness. -/
+/-- **Statement 1 (a)**, soundness. -/
 theorem watch_sound : Sound E (watch E) := by
   intro p a h
   unfold watch at h
   split_ifs at h with hd
   · cases h; exact hd
 
-/-- **Proposition 1 (a)**: the watcher says "done" on exactly the done processes and never
+/-- **Statement 1 (a)**: the watcher says "done" on exactly the done processes and never
 "open". -/
 theorem watch_answers_iff (p : P) :
     (watch E p = some .done ↔ Done E p) ∧ watch E p ≠ some .opn ∧
@@ -148,7 +148,7 @@ theorem watchAt_sound (n : ℕ) : Sound E (watchAt E n) := by
   split_ifs at h with hd
   · cases h; exact ⟨n, hd⟩
 
-/-- **Proposition 1 (b)**: if for every `n` some process ends, and not by stage `n`, a sound
+/-- **Statement 1 (b)**: if for every `n` some process ends, and not by stage `n`, a sound
 watcher never says "open". -/
 theorem watcher_never_open (hE : ∀ p, Monotone (E p))
     (hlate : ∀ n, ∃ q, Done E q ∧ ¬ E q n) {n : ℕ} {τ : Test P}
@@ -161,13 +161,13 @@ theorem watcher_never_open (hE : ∀ p, Monotone (E p))
     fun h => (hqk k hk h).elim⟩)
   exact (hs q _ (this ▸ hp) : ¬ Done E q) hqd
 
-/-! ## Proposition 2 -/
+/-! ## statement 2 -/
 
 variable (E) in
 /-- `d` is a diagonal of `τ`: `d` is done exactly when `τ` says "open" on `d`. -/
 def IsDiag (τ : Test P) (d : P) : Prop := (Done E d ↔ τ d = some .opn)
 
-/-- **Proposition 2**, first part: on a diagonal the test is silent (and the diagonal open),
+/-- **Statement 2**, first part: on a diagonal the test is silent (and the diagonal open),
 or it is wrong. -/
 theorem diagonal_wrong_or_silent {τ : Test P} {d : P} (hd : IsDiag E τ d) :
     (τ d = none ∧ ¬ Done E d) ∨ (τ d = some .opn ∧ Done E d) ∨
@@ -178,7 +178,7 @@ theorem diagonal_wrong_or_silent {τ : Test P} {d : P} (hd : IsDiag E τ d) :
   · simp_all
   · simp_all
 
-/-- **Proposition 2**: a sound test is silent on its diagonal, and the diagonal is open. -/
+/-- **Statement 2**: a sound test is silent on its diagonal, and the diagonal is open. -/
 theorem diagonal_silent {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d) :
     τ d = none ∧ ¬ Done E d := by
   rcases diagonal_wrong_or_silent hd with h | ⟨h, h'⟩ | ⟨h, h'⟩
@@ -186,14 +186,14 @@ theorem diagonal_silent {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E �
   · exact absurd h' (hs d _ h)
   · exact absurd (hs d _ h) h'
 
-/-! ## Proposition 3 -/
+/-! ## statement 3 -/
 
 open Classical in
 /-- `τ⁺`: answers as `τ` does, and says "open" on `d`. -/
 noncomputable def plus (τ : Test P) (d : P) : Test P :=
   fun p => if p = d then some .opn else τ p
 
-/-- **Proposition 3 (a)**: `τ⁺` is sound, reaches at least as far as `τ`, and strictly
+/-- **Statement 3 (a)**: `τ⁺` is sound, reaches at least as far as `τ`, and strictly
 further: it answers on `d`, where `τ` gives nothing. -/
 theorem plus_sound {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d) :
     Sound E (plus τ d) ∧ Reaches (plus τ d) τ ∧ plus τ d d = some .opn ∧ τ d = none := by
@@ -210,7 +210,7 @@ theorem plus_sound {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d) 
     · subst hp; simp [hnone] at h
     · exact h
 
-/-- **Proposition 3 (a)**, last sentence: where every test has a diagonal, `τ⁺` has one of its
+/-- **Statement 3 (a)**, last sentence: where every test has a diagonal, `τ⁺` has one of its
 own, on which it is silent and which is open. -/
 theorem plus_silent {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d)
     (hdiag : ∀ σ : Test P, ∃ d', IsDiag E σ d') :
@@ -218,7 +218,7 @@ theorem plus_silent {τ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d)
   obtain ⟨d', hd'⟩ := hdiag (plus τ d)
   exact ⟨d', diagonal_silent (plus_sound hs hd).1 hd'⟩
 
-/-- **Proposition 3 (c)**: every test that a sound `τ` reaches at least as far as gives
+/-- **Statement 3 (c)**: every test that a sound `τ` reaches at least as far as gives
 nothing on the diagonal of `τ`. -/
 theorem below_silent {τ σ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E τ d)
     (hr : Reaches τ σ) : σ d = none := by
@@ -228,7 +228,7 @@ theorem below_silent {τ σ : Test P} {d : P} (hs : Sound E τ) (hd : IsDiag E �
     rw [(diagonal_silent hs hd).1] at this
     cases this
 
-/-- **Proposition 3 (d)**, first sentence: a wrong answer "open" is refuted by a stage at which
+/-- **Statement 3 (d)**, first sentence: a wrong answer "open" is refuted by a stage at which
 the process has ended, and the watcher at that stage finds it. -/
 theorem open_refuted {τ : Test P} {p : P} (_hτ : τ p = some .opn) (hp : Done E p) :
     ∃ n, E p n ∧ watchAt E n p = some .done := by
@@ -242,7 +242,7 @@ variable (E) in
 /-- Every claim "ended by stage n" of the staged test is true. -/
 def StagedSound (σ : StagedTest P) : Prop := ∀ p n, σ p = some n → E p n
 
-/-- **Proposition 3 (d)**, second sentence: a wrong claim "done by stage n" is refuted at stage
+/-- **Statement 3 (d)**, second sentence: a wrong claim "done by stage n" is refuted at stage
 `n`: the claim is false, so the staged test is not sound, the watcher at stage `n` gives
 nothing, and every process that agrees with `p` on the stages up to `n` has not ended by `n`
 either, so the refutation uses the stages up to `n` alone. -/
@@ -253,7 +253,7 @@ theorem done_by_refuted {σ : StagedTest P} {p : P} {n : ℕ} (hσ : σ p = some
   ⟨fun hs => hn (hs p n hσ), by simp [watchAt, hn],
     fun q hq hqn => hn ((hq n le_rfl).2 hqn)⟩
 
-/-- **Proposition 3 (d)**, last clause: a bare "done" on an open process is refuted by no stage.
+/-- **Statement 3 (d)**, last clause: a bare "done" on an open process is refuted by no stage.
 The process has not ended at any stage, and, when ended processes stay ended and for every `n`
 some process ends but not by stage `n`, for every `n` there is a done process that agrees with
 it on the stages up to `n`, so every watcher with horizon `n` answers alike on the two. -/
@@ -266,9 +266,9 @@ theorem done_unrefuted (hE : ∀ p, Monotone (E p))
   refine ⟨q, hqd, fun τ hw => hw q p (fun k hk => ?_)⟩
   exact ⟨fun h => (hqn (hE q hk h)).elim, fun h => (hp ⟨k, h⟩).elim⟩
 
-/-! ## Proposition 4 -/
+/-! ## statement 4 -/
 
-/-- **Proposition 4**: the limit of sound tests is sound. -/
+/-- **Statement 4**: the limit of sound tests is sound. -/
 theorem limit_sound {τs : ℕ → Test P} {τinf : Test P}
     (hinf : ∀ p a, τinf p = some a ↔ ∃ n, τs n p = some a) (hs : ∀ n, Sound E (τs n)) :
     Sound E τinf := by
@@ -276,7 +276,7 @@ theorem limit_sound {τs : ℕ → Test P} {τinf : Test P}
   obtain ⟨n, hn⟩ := (hinf p a).1 h
   exact hs n p a hn
 
-/-- **Proposition 4**: on a diagonal of the limit no test of the sequence answers, and the
+/-- **Statement 4**: on a diagonal of the limit no test of the sequence answers, and the
 diagonal is open. -/
 theorem limit_misses {τs : ℕ → Test P} {τinf : Test P}
     (hinf : ∀ p a, τinf p = some a ↔ ∃ n, τs n p = some a) (hs : ∀ n, Sound E (τs n))
@@ -313,7 +313,7 @@ theorem limit_exists {τs : ℕ → Test P} (hs : ∀ n, Sound E (τs n)) :
     · intro h'; cases h'
     · rintro ⟨n, hn⟩; exact (h n a hn).elim
 
-/-! ## Proposition 6 -/
+/-! ## statement 6 -/
 
 variable (E) in
 open Classical in
@@ -327,7 +327,7 @@ theorem rev_done_iff {n : ℕ} {p : P} : rev E n p = .done ↔ E p n := by
 theorem rev_opn_iff {n : ℕ} {p : P} : rev E n p = .opn ↔ ¬ E p n := by
   unfold rev; split_ifs with h <;> simp [h]
 
-/-- **Proposition 6 (a)**, at most one change: if the answer changes between stages `n` and
+/-- **Statement 6 (a)**, at most one change: if the answer changes between stages `n` and
 `n + 1`, it is "open" at every stage up to `n` and "done" at every later stage. -/
 theorem revisable_change_once (hE : ∀ p, Monotone (E p)) {p : P} {n : ℕ}
     (h : rev E n p ≠ rev E (n + 1) p) :
@@ -341,7 +341,7 @@ theorem revisable_change_once (hE : ∀ p, Monotone (E p)) {p : P} {n : ℕ}
   exact ⟨fun m hm => rev_done_iff.2 (hE p hm hn1),
     fun m hm => rev_opn_iff.2 (fun hm' => hn (hE p hm hm'))⟩
 
-/-- **Proposition 6 (a)**: the answer is right from some stage on. -/
+/-- **Statement 6 (a)**: the answer is right from some stage on. -/
 theorem revisable_eventually (hE : ∀ p, Monotone (E p)) (p : P) :
     ∃ N, ∀ n ≥ N, (rev E n p = .done ↔ Done E p) := by
   by_cases hp : Done E p
@@ -349,12 +349,12 @@ theorem revisable_eventually (hE : ∀ p, Monotone (E p)) (p : P) :
     exact ⟨N, fun n hn => ⟨fun _ => ⟨N, hN⟩, fun _ => rev_done_iff.2 (hE p hn hN)⟩⟩
   · exact ⟨0, fun n _ => ⟨fun h => ⟨n, rev_done_iff.1 h⟩, fun h => (hp h).elim⟩⟩
 
-/-- **Proposition 6 (b)**: an answer "done" is never withdrawn. -/
+/-- **Statement 6 (b)**: an answer "done" is never withdrawn. -/
 theorem done_final (hE : ∀ p, Monotone (E p)) {p : P} {n : ℕ} (h : rev E n p = .done) :
     ∀ m ≥ n, rev E m p = .done :=
   fun _ hm => rev_done_iff.2 (hE p hm (rev_done_iff.1 h))
 
-/-- **Proposition 6 (c)**: if for every `n` some process ends, and not by stage `n`, then at
+/-- **Statement 6 (c)**: if for every `n` some process ends, and not by stage `n`, then at
 every stage the answer is wrong on some process, and every wrong answer is "open". -/
 theorem revisable_wrong (hlate : ∀ n, ∃ q, Done E q ∧ ¬ E q n) (n : ℕ) :
     (∃ p, rev E n p = .opn ∧ Done E p) ∧ (∀ p, rev E n p = .done → Done E p) := by
@@ -363,13 +363,13 @@ theorem revisable_wrong (hlate : ∀ n, ∃ q, Done E q ∧ ¬ E q n) (n : ℕ) 
 
 end Abstract
 
-/-! ## Proposition 7: floors -/
+/-! ## statement 7: floors -/
 
 section Floors
 
 variable {S : Type*}
 
-/-- **Proposition 7 (a)**, for the states that some course reaches in finitely many steps:
+/-- **Statement 7 (a)**, for the states that some course reaches in finitely many steps:
 a floor that holds at the first state and is kept by every step holds at every reached
 state. -/
 theorem floor_kept (step : S → S → Prop) {s₀ : S} {F : Set S} (h0 : s₀ ∈ F)
@@ -380,7 +380,7 @@ theorem floor_kept (step : S → S → Prop) {s₀ : S} {F : Set S} (h0 : s₀ �
   | refl => exact h0
   | tail _ hst ih => exact hF _ ih _ hst
 
-/-- **Proposition 7 (a)**, for a course that does not end. -/
+/-- **Statement 7 (a)**, for a course that does not end. -/
 theorem floor_kept_course (step : S → S → Prop) {F : Set S}
     (hF : ∀ s ∈ F, ∀ t, step s t → t ∈ F) (c : ℕ → S) (h0 : c 0 ∈ F)
     (hc : ∀ n, step (c n) (c (n + 1))) : ∀ n, c n ∈ F := by
@@ -389,7 +389,7 @@ theorem floor_kept_course (step : S → S → Prop) {F : Set S}
   | zero => exact h0
   | succ n ih => exact hF _ ih _ (hc n)
 
-/-- **Proposition 7 (a) and (b)**: the floor holds at every reached state exactly when some
+/-- **Statement 7 (a) and (b)**: the floor holds at every reached state exactly when some
 set inside it contains the first state and is kept by every step. -/
 theorem floor_iff_invariant (step : S → S → Prop) (s₀ : S) (F : Set S) :
     (∀ s, Relation.ReflTransGen step s₀ s → s ∈ F) ↔
@@ -401,7 +401,7 @@ theorem floor_iff_invariant (step : S → S → Prop) (s₀ : S) (F : Set S) :
   · rintro ⟨I, h0, hIF, hI⟩ s hs
     exact hIF (floor_kept step h0 hI s hs)
 
-/-- **Proposition 7 (c)**: if the participant has at every state of `F` a choice after which
+/-- **Statement 7 (c)**: if the participant has at every state of `F` a choice after which
 every step leads into `F`, whatever the others choose, then a policy that makes these choices
 keeps every course from a first state in `F` in `F`, for every sequence of choices of the
 others. The others' choice at a stage may depend on anything (the course so far, the
@@ -421,7 +421,7 @@ theorem floor_by_choice {A B : Type*} (step : S → A → B → S) {F : Set S} {
     simp only [ih, dite_true]
     exact (hF (c n) ih).choose_spec (b n)
 
-/-- **Proposition 7 (c)** for a course that ends after `N` steps. -/
+/-- **Statement 7 (c)** for a course that ends after `N` steps. -/
 theorem floor_by_choice_finite {A B : Type*} (step : S → A → B → S) {F : Set S} {s₀ : S}
     (h0 : s₀ ∈ F) (hF : ∀ s ∈ F, ∃ a, ∀ b, step s a b ∈ F) :
     ∃ π : S → A, ∀ (N : ℕ) (b : ℕ → B) (c : ℕ → S), c 0 = s₀ →
@@ -511,7 +511,7 @@ theorem exists_diagonal (t : Code) : ∃ d : Code, IsDiag Halted (progTest t) d 
     rw [h]
     simp
 
-/-- **Proposition 2 for programs**: a sound test given by a program is silent on some
+/-- **Statement 2 for programs**: a sound test given by a program is silent on some
 process, and that process is open (does not halt). -/
 theorem program_test_silent (t : Code) (hs : Sound Halted (progTest t)) :
     ∃ d : Code, progTest t d = none ∧ ¬ (Code.eval d 0).Dom := by
@@ -563,7 +563,7 @@ theorem search_some {f : ℕ → Code} {x k v : ℕ} (h : search f x k = some v)
   cases h'
   exact ⟨hle, Part.eq_some_iff.2 (Code.evaln_sound hw)⟩
 
-/-- **Corollary 5 for programs, the combination.** For a computable sequence of programs
+/-- **statement 5 for programs, the combination.** For a computable sequence of programs
 whose tests are all sound, there is a program whose test gives an answer on a process exactly
 when the test of some program of the sequence gives it. -/
 theorem dovetail_limit {f : ℕ → Code} (hf : Computable f)
@@ -595,7 +595,7 @@ theorem dovetail_limit {f : ℕ → Code} (hf : Computable f)
     rw [holds_unique (hs _ d b hb) (hs n d a ha)] at hw
     exact Part.eq_some_iff.2 hw
 
-/-- **Corollary 5 for programs.** For a computable sequence of programs whose tests are all
+/-- **statement 5 for programs.** For a computable sequence of programs whose tests are all
 sound, there is a process on which no test of the sequence answers, and which is open. -/
 theorem dovetail_misses {f : ℕ → Code} (hf : Computable f)
     (hs : ∀ n, Sound Halted (progTest (f n))) :
