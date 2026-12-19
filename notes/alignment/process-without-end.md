@@ -1,0 +1,116 @@
+# A Process without a Fixed End
+
+*Working note for key question 4 of the alignment roadmap and thread T3. The overview says that alignment is not a fixed target but an open-ended process, and that what can be secured are floors; "a process without a fixed end" had no formal statement. The roadmap asks for one in which the course cannot be computed by the participants themselves, and for what can still be said of such a course. This note gives a statement for a decision that is taken again and again by participants who can run each other's rules. It is put together from known theorems: the diagonal, Hannan's theorem on rules that look back, and the minimax theorem. Proposition 1 is Hannan's theorem in the form with weights, with the usual proof; Propositions 2 to 4 are short consequences, proved here. Computed: `scripts/strategy/process_without_end.py`. Not in Lean. What is interpretation is marked.*
+
+## 1. The setting
+
+A decision is taken at stages 1, 2, 3, … by the same participants. At every stage each participant chooses one of finitely many actions, and u_i(a, c) is what participant i has from its action a when the others together choose c; the values lie between 0 and 1. A *rule* of a participant gives, for every history of earlier stages, an action or a lottery over actions, from which the action is then drawn. A *course* is the sequence of what was chosen.
+
+Three numbers of participant i, taken from the single stage:
+
+- the *pure floor* w_i: the most that one action secures against every c;
+- the *floor* v_i: the most that a lottery secures in the mean against every c, also against the others acting together;
+- the top, 1.
+
+Always w_i ≤ v_i, and w_i < v_i exactly when i has to hide its action to do as well as it can; matching pennies has w = 0 and v = 1/2. In the terms of *Loops of Relations*, Section 5b, the floor is the row that asks a bound of every member, with the member chosen by the lottery and not by the draw.
+
+*Who can run whom.* The others *can run* a rule if they can compute, at every stage, what it gives for the history so far. If the rule gives an action they then know the action; if it gives a lottery they know the lottery and not the draw. This is the assumption under which the whole note stands: draws are private until the stage is over.
+
+## 2. A rule that looks back
+
+**The rule of weights.** Let U_t(a) be the sum, over the stages before t, of what the action a would have earned against what the others did. At stage t draw the action from the lottery p_t in which a has a weight proportional to exp(η U_t(a)).
+
+**Proposition 1 (Hannan's theorem, in the form with weights).** Let participant i have m actions and follow the rule of weights with η = √(8 ln m / T). Then for every course of the others over T stages, also one in which they choose at every stage knowing the rule, the history and the lottery of that stage,
+
+  Σ_t ⟨p_t, u_t⟩ ≥ max_a Σ_t u_t(a) − √(T ln m / 2),
+
+where u_t(a) is what a earns at stage t and ⟨p_t, u_t⟩ the mean under the lottery of the stage. *(Hannan 1957 † for the statement with another rule; the rule and this bound are those of Freund and Schapire 1997 † as in Cesa-Bianchi and Lugosi 2006 †.)*
+
+*Proof.* Let W_t be the sum over a of exp(η U_t(a)). Then W_{T+1}/W_1 is at least exp(η max_a U_{T+1}(a))/m. And W_{t+1}/W_t is the mean of exp(η u_t(a)) under p_t, which is at most exp(η ⟨p_t, u_t⟩ + η²/8) for values between 0 and 1 (Hoeffding's lemma †). Taking logarithms, η max_a U_{T+1}(a) − ln m ≤ η Σ ⟨p_t, u_t⟩ + η² T/8. ∎ *(Computed on 552 sequences: random ones, ones with payoffs 0 and 1 only, and answers that see the lottery of the stage and give nothing to its likeliest action; the largest share of the bound that was used was 0.82.)*
+
+The inequality is about numbers, not chances: u_t may depend on everything before the draw of stage t. What is drawn differs from the mean under the lotteries by an amount of order √T with high probability (Azuma and Hoeffding †), which is not proved here.
+
+**Corollary 2 (a floor along the course).** Under the rule of weights the mean over the first T stages is at least v_i − √(ln m / (2T)), whatever the others do. More: it is at least what the best single action would have earned against what the others did on average, less the same term.
+
+*Proof.* The best single action against the frequencies of the others' choices earns at least the least, over all lotteries on their choices, of the best reply, and that is v_i (the minimax theorem †). ∎
+
+So the floor of a single stage, which a participant could secure by solving its game beforehand, is secured along the course by a rule that only looks back. It needs to know neither the others' aims nor their rules, and not the value v_i.
+
+## 3. A course that can be computed is a course on which someone is held down
+
+**Proposition 3.** Let P be a rule that gives an action of i for every history, a forecast of what i does, and let the others answer each stage with what is worst for i against the forecast action, which they can if they can run P. If the forecast is right at the share ρ of the first T stages, the total of i is at most ρT w_i + (1 − ρ)T. So if i has the mean v_i − ε over these stages, then
+
+  ρ ≤ (1 − v_i + ε) / (1 − w_i).
+
+In particular a rule without draws that the others can run earns at most w_i at every stage against them.
+
+*Proof.* At a stage where the forecast is right, i has at most the least that its action earns, which is at most w_i. At the others at most 1. A rule without draws is a forecast of itself that is always right. ∎ *(Computed for matching pennies, 4000 stages: a rule without draws earns nothing against an opponent who runs it, the rule of weights 0.495 per stage against an opponent who sees its lottery and not its draw.)*
+
+**Proposition 4 (the statement).** Let the others be able to run every rule of a class 𝒫, and let w_i < v_i. Then:
+
+(a) every rule of i in 𝒫 that gives actions is held to w_i by some conduct of the others;
+(b) the rule of weights holds the mean to v_i − √(ln m / (2T)) against every conduct of the others;
+(c) on a course on which i holds the mean v_i − ε against the conduct of Proposition 3, no forecast in 𝒫 is right about i at a larger share of the stages than (1 − v_i + ε)/(1 − w_i), which is less than 1 for small ε.
+
+*Proof.* Propositions 1 and 3 and Corollary 2. ∎
+
+So among participants who can run each other, a participant keeps more than its pure floor only on a course that the others cannot compute, and it can always keep its floor on such a course. This is the place of the diagonal. In *Loops inside a System*, Theorems 3 and 4, a participant who reads a forecast and acts otherwise is a loop without section through the forecaster. Here that participant is everyone with w_i < v_i who holds its floor, and what "acts otherwise" needs is a draw that the forecaster does not see, or a rule outside what the forecaster can run.
+
+## 4. What is known of the course
+
+The course is not computed by those who take part in it. Three things about it are theorems.
+
+- *The floors.* Corollary 2, for every participant who follows such a rule, against all others.
+- *The averages, with opposed payoffs.* If two sides with opposed payoffs both follow rules with the bound of Proposition 1, the means of each side's lotteries over T stages secure the value of the game up to the sum of the two bounds divided by T (Freund and Schapire 1999 †). The next proposition is the case of the game of margins, with its proof.
+- *The averages in general.* If all follow such rules, the frequencies of the joint choices approach the set of joint lotteries from which no participant gains by a single action chosen beforehand (the Hannan set, or coarse correlated equilibria; Hart and Mas-Colell 2000 † for a stronger rule and the smaller set of correlated equilibria). This is cited and not used below. It says nothing about rest: the play may go round for ever.
+
+**Proposition 5 (the game of margins).** Let M be the margins of an electorate with m candidates, values between −1 and 1, and let a poll be a lottery on the candidates. Let the poll of stage t give the candidate a a weight proportional to exp(η × the sum of the margins of a against the earlier polls), with η = √(2 ln m / T). Then no candidate beats the mean of the first T polls by more than √(2 ln m / T). So the means approach the maximal lotteries, at this rate, for every number of candidates and every majority relation.
+
+*Proof.* This is the rule of weights of a side whose opponent plays the same polls, with payoffs between −1 and 1, for which the bound of Proposition 1 is √(2T ln m). A poll has margin zero against itself, so the left side of Proposition 1 is zero, and the right side is T times the largest margin of a candidate against the mean poll, less the bound. ∎ *(Computed on 120 electorates and tournaments of three to seven candidates, half of them tournaments in one strong component with margins at levels far apart, for T = 100, 1000 and 10000: the bound held in all, and the largest share of it that was used was 0.51.)*
+
+*What this does and does not say on key question 1.* The open step there is the convergence of the leader rule with memory in rounds for a strong component of four or more candidates. The leader rule is the limit of large η of the rule above: all weight on the candidate with the largest sum. Proposition 5 is not that step. It is a neighbouring play, in which the choice of the challenger is smoothed, for which the approach to the maximal lottery holds for all cases with a rate and a proof of three lines. Whether voters' conduct can be described by the smoothed rule as it is by the leader rule in *The Leader Rule with Memory as Fictitious Play* is not examined. In the computed cases the leader rule itself stayed within the same bound, which is no proof.
+
+## 5. What the statement is, and what it is not
+
+*As an answer to the roadmap's question.* The roadmap asked which processes contain a participant that no program available to the participants predicts, what can still be said of their course, and how this differs from mere absence of rest.
+
+- *Which.* Every repeated decision in which some participant has w_i < v_i, the others can run its rules, and it holds its floor. Nothing has to be added to the process to make it so; it is forced on a participant by the others' ability to model it.
+- *What can be said.* The floors, for each participant by itself, and the averages where payoffs are opposed.
+- *The difference from absence of rest.* A run of a fixed loop never rests and can be computed from its first state (*Runs, Models and Grounds of a Loop*, Section 9). On such a course, by Proposition 3, a participant is held to its pure floor by anyone who does the computing. The course of Proposition 4 can be at rest in its lotteries, which may be the same at every stage, and still not be computed in its draws. So "without a fixed end" in the sense wanted is not that the state keeps moving. It is that the state at the next stage is not available beforehand to those whom it concerns, while what each of them keeps is.
+
+*Limits.*
+
+- The same decision is repeated, and each participant sees afterwards what every one of its actions would have earned. With less to see the bounds are weaker and of another form †.
+- The floor is held in the mean over the stages, not at each stage, and it is the floor of the single stage. A decision that cannot be repeated or undone is not covered: there the floor has to be held at once, as in *A Floor at Every Stage of a Decision*.
+- Draws are private. Between participants who can read each other completely, with no private draw, only the pure floors are secured by this argument, and what is then available is of another kind (*Cooperation and Regard*).
+- Nothing here improves. The rule of weights secures the floor and what the best single action would have given; it does not find agreements above the floor. That is the part of consent.
+- The process does not change its own rules. The negative half for a rule that revises itself is in *What Cannot Be Defined from Inside*.
+
+*Reading for the alignment argument.* The overview's constructive half says that the ideal can be approached without being possessed and that what can be secured are floors. The statement here is one exact form of that sentence, for the smallest setting in which it can be asked. A course that some participant could compute in advance would be one on which that participant could hold the others to their pure floors. So for participants who model each other, that the course is open is not a defect that better modelling removes. It is what each of them needs in order to keep its floor, and it leaves the floors and the averages as the things that can be known and agreed beforehand. *(Interpretation. The setting is a repeated game, and the step from it to conduct is not a theorem.)*
+
+## 6. What is not shown
+
+- The statement for a process whose stages are not the same decision, or whose rules change.
+- Forecasts in lotteries. A forecast that gives chances can be calibrated against any course (Foster and Vohra 1998 †), which would be the counterpart of Corollary 2 for the forecaster: no forecast of the action is right, and a forecast of the chances can still be honest in its averages. Not worked out here.
+- The play of voters. Proposition 5 is about polls that follow a rule; that some conduct of voters produces these polls is not shown.
+- Rates for the drawn course, and rules for a horizon that is not known beforehand, which the literature has with larger constants †.
+
+## For Lean
+
+Nothing is checked. The step that carries the note is the inequality of Proposition 1, for any sequence of payoff vectors and with the lottery computed from the earlier ones; then Proposition 3, which is a count, and Proposition 5, which follows in three lines from Proposition 1 and the skew symmetry of the margins. Corollary 2 needs the minimax theorem for one side, which `lean/Consent/Farkas.lean` or the existence of maximal lotteries in `lean/Symmetry/MaximalLotteries.lean` may give.
+
+## Computations
+
+`scripts/strategy/process_without_end.py`: part 1, the inequality of Proposition 1 on random sequences, on sequences at the corners and against answers that see the lottery; part 2, matching pennies against an opponent who runs the rule; part 3, Proposition 5 on random electorates and on tournaments in one strong component, with the leader rule beside it.
+
+## References
+
+† cited from memory, not looked up.
+
+- Cesa-Bianchi, N. and Lugosi, G. (2006). *Prediction, Learning, and Games*. Cambridge University Press. †
+- Foster, D. P. and Vohra, R. V. (1998). Asymptotic calibration. *Biometrika* 85, 379–390. †
+- Freund, Y. and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences* 55, 119–139. †
+- Freund, Y. and Schapire, R. E. (1999). Adaptive game playing using multiplicative weights. *Games and Economic Behavior* 29, 79–103. †
+- Hannan, J. (1957). Approximation to Bayes risk in repeated play. *Contributions to the Theory of Games* 3, 97–139. †
+- Hart, S. and Mas-Colell, A. (2000). A simple adaptive procedure leading to correlated equilibrium. *Econometrica* 68, 1127–1150. †
+- *Loops of Relations*; *Loops inside a System*; *Runs, Models and Grounds of a Loop*; *A Floor at Every Stage of a Decision*; *The Leader Rule with Memory as Fictitious Play*; *Cooperation and Regard*; *What Cannot Be Defined from Inside* (this repository).
