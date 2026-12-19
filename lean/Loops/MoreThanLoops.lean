@@ -24,7 +24,10 @@
   * `bounds_total`, `bounds_total_strict`, `cover_bound`, `cover_sum`: Section 8d, bounds in
     place of sums.
   * `odd_exclusions`, `odd_exclusions_half`, `alike_two`, `alike_three`: Section 8e, bounds on
-    whole-number values.
+    whole-number values. `odd_exclusions_n`, `odd_exclusions_n_half`: **Proposition 18** for
+    every odd number 2k + 1 of variables, whole values (not only 0 and 1) add up to at most k,
+    halves to (2k + 1)/2; `even_exclusions`: for an even number the alternating values reach
+    half the number of variables.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
   * `rev`, `Cyc`, `rev_cycles`, `rev_adjacent`, `rev_rev`, `rev_named`: **Proposition 17**, on
@@ -278,6 +281,47 @@ theorem odd_exclusions (x y z : ℤ) (h1 : x + y ≤ 1) (h2 : y + z ≤ 1) (h3 :
 /-- The value one half at each of the three meets the bounds and adds up to three halves. -/
 theorem odd_exclusions_half :
     ((1 : ℝ) / 2 + 1 / 2 ≤ 1) ∧ ((1 : ℝ) / 2 + 1 / 2 + 1 / 2 = 3 / 2) := by norm_num
+
+/-- **Proposition 18** for every odd number 2k + 1 of variables in a loop, each excluding the
+next (`finRotate`): whole values add up to at most k. Values 0 or 1 are not needed, only whole
+numbers. -/
+theorem odd_exclusions_n (k : ℕ) (x : Fin (2 * k + 1) → ℤ)
+    (h : ∀ i, x i + x (finRotate _ i) ≤ 1) : ∑ i, x i ≤ k := by
+  have e : ∑ i, (x i + x (finRotate _ i)) = 2 * ∑ i, x i := by
+    rw [Finset.sum_add_distrib, Equiv.sum_comp (finRotate _) x]; ring
+  have : ∑ i, (x i + x (finRotate _ i)) ≤ ∑ _i : Fin (2 * k + 1), (1 : ℤ) := Finset.sum_le_sum fun i _ => h i
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at this
+  push_cast at this
+  omega
+
+/-- With values between 0 and 1 the sum can be n/2: one half everywhere meets the bounds. -/
+theorem odd_exclusions_n_half (k : ℕ) :
+    (∀ _i : Fin (2 * k + 1), (1 : ℝ) / 2 + 1 / 2 ≤ 1) ∧
+      ∑ _i : Fin (2 * k + 1), (1 : ℝ) / 2 = (2 * k + 1) / 2 := by
+  refine ⟨fun _ => by norm_num, ?_⟩
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  push_cast; ring
+
+/-- For an even number 2(k + 1) there is no difference: the values 1, 0, 1, 0, … are whole,
+meet the bounds with equality, and add up to k + 1, half the number of variables. -/
+theorem even_exclusions (k : ℕ) :
+    let x : Fin (2 * k + 2) → ℤ := fun i => if i.val % 2 = 0 then 1 else 0
+    (∀ i, x i + x (finRotate _ i) = 1) ∧ ∑ i, x i = k + 1 := by
+  intro x
+  have hx : ∀ i, x i + x (finRotate _ i) = 1 := fun i => by
+    have hr : (finRotate (2 * k + 1 + 1) i).val = if i = Fin.last _ then 0 else i.val + 1 := by
+      exact coe_finRotate i
+    show (if i.val % 2 = 0 then (1 : ℤ) else 0) +
+      (if (finRotate (2 * k + 1 + 1) i).val % 2 = 0 then 1 else 0) = 1
+    rw [hr]
+    split_ifs with h1 h2 h2 <;> simp_all [Fin.ext_iff] <;> omega
+  refine ⟨hx, ?_⟩
+  have e : ∑ i, (x i + x (finRotate _ i)) = 2 * ∑ i, x i := by
+    rw [Finset.sum_add_distrib, Equiv.sum_comp (finRotate _) x]; ring
+  simp only [hx, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    mul_one] at e
+  push_cast at e
+  omega
 
 /-- **Proposition 19**, two voters treated alike. The bounds of six profiles force the value of
 a split vote to be zero on each of the three pairs. -/

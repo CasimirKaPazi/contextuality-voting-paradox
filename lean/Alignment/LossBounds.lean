@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import Alignment.LeaderThree
 public import Alignment.LeaderVariants
+public import Alignment.LeaderLayers
 
 @[expose] public noncomputable section
 
@@ -26,6 +27,10 @@ the number of voters, for the `b` with the largest total.
 * `base_three`: **Corollary 3**, for the walk of `LeaderFictitious.lean` on the margins of the
   utilities, with three candidates in a cycle (`LeaderThree.Cycle`): the loss of the leaders'
   lottery after `t` rounds is at most `n/2 + K (√t + 1)/t`. From `prop2` and `LeaderThree.three`.
+* `base_small`: **Corollary 3** for any number of candidates, with no margin zero and every
+  strong component of the majority relation of at most three members (`LeaderLayers.comp`): the
+  loss of the leaders' lottery (`LeaderLayers.freq`) after `t ≥ 1` rounds is at most
+  `n/2 + K/√t`. From `prop2` and `LeaderLayers.small_components_rate`.
 * `tally_S`, `tally_next`, `never_S`, `S_condorcet`, `uf_fits`, `total_x`, `loss_latest`:
   **Proposition 4**, for `k = n + 5` voters (so `k ≥ 5`): at every poll led by `x_j`, `S` has
   `k − 2` approvals under the leader rule (`LeaderVariants.tally`) and `x_{j+1}` has `k − 1`; a
@@ -35,7 +40,10 @@ the number of voters, for the `b` with the largest total.
 
 Differences from the note. Corollary 3 is stated for the margins of utilities with strict
 preferences counted, which is how the walk's margins arise; the continuous-time half of the
-corollary is not here, since continuous time is not formalised.
+corollary is not here, since continuous time is not formalised. For any number of candidates
+(`base_small`) the hypothesis that no margin is zero is added, as in Proposition 7 of *The Leader
+Rule with Memory as Fictitious Play*, and the term is `K/√t`, which is of the same order as the
+note's `C (√t + 1)/t` (equal up to the constant for t ≥ 1).
 
 -/
 
@@ -214,6 +222,39 @@ theorem base_three {V : Type*} [Fintype V] {u : V → Fin 3 → ℝ} (hu0 : ∀ 
   have h4 : W.U t b / t ≤ K * (Real.sqrt t + 1) / t := div_le_div_of_nonneg_right h3 htpos.le
   have h5 : (Fintype.card V : ℝ) * (1 - freq W t b) ≤ Fintype.card V := by nlinarith
   have : K / 2 * (Real.sqrt t + 1) / t = (K * (Real.sqrt t + 1) / t) / 2 := by ring
+  rw [this]
+  linarith
+
+/-- **Corollary 3** for any number of candidates. Let the walk run on the margins of utilities
+between 0 and 1, with no margin zero and every strong component of the majority relation of at
+most three members. Then the loss of the leaders' lottery after `t ≥ 1` rounds, against every
+candidate, is at most half the number of voters plus `K/√t`. From `prop2` and
+`LeaderLayers.small_components_rate`. -/
+theorem base_small {V C : Type*} [Fintype V] [Fintype C] [DecidableEq C] {u : V → C → ℝ}
+    (hu0 : ∀ v x, 0 ≤ u v x) (hu1 : ∀ v x, u v x ≤ 1) {W : Walk C}
+    (hm : ∀ x y, W.m x y = (cnt u x y : ℝ) - cnt u y x) (ht : W.Top)
+    (hnz : ∀ x y, x ≠ y → W.m x y ≠ 0) (hcomp : ∀ x, (LeaderLayers.comp W x).card ≤ 3) :
+    ∃ K : ℝ, ∀ t : ℕ, 1 ≤ t → ∀ b, lossAgainst u (LeaderLayers.freq W t) b ≤
+      (Fintype.card V : ℝ) / 2 + K / Real.sqrt t := by
+  have hs : W.Skew := fun x y => by rw [hm, hm]; ring
+  obtain ⟨μ, hμ⟩ : ∃ μ, ∀ x y, |W.m x y| ≤ μ :=
+    ⟨∑ x, ∑ y, |W.m x y|, fun x y =>
+      (single_le_sum (f := fun y => |W.m x y|) (fun _ _ => abs_nonneg _) (mem_univ y)).trans
+        (single_le_sum (f := fun x => ∑ y, |W.m x y|) (fun _ _ => sum_nonneg fun _ _ => abs_nonneg _)
+          (mem_univ x))⟩
+  obtain ⟨K, hK⟩ := LeaderLayers.small_components_rate hs ht hμ hnz hcomp
+  refine ⟨K / 2, fun t ht1 b => ?_⟩
+  obtain ⟨hp0, hp1⟩ := LeaderLayers.freq_lot (W := W) t ht1
+  have h2 := prop2 hu0 hu1 hp0 hp1 b
+  have hU : ∑ x, LeaderLayers.freq W t x * ((cnt u b x : ℝ) - cnt u x b) =
+      ∑ y, LeaderLayers.freq W t y * W.m b y :=
+    sum_congr rfl fun x _ => by rw [hm]
+  rw [hU] at h2
+  have h3 := hK t ht1 b
+  have hpb := hp0 b
+  have hn : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
+  have h5 : (Fintype.card V : ℝ) * (1 - LeaderLayers.freq W t b) ≤ Fintype.card V := by nlinarith
+  have : K / 2 / Real.sqrt t = (K / Real.sqrt t) / 2 := by ring
   rw [this]
   linarith
 

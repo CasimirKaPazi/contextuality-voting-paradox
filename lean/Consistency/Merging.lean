@@ -25,6 +25,12 @@
 
   * `may4_level3`: with four voters and all their permutations, level 3: the exchange of the
     alternatives with the exchange of the two halves fixes the tied profile.
+  * `may_even_level3`, `may_odd_level4`: for every number of voters. With 2k voters and all
+    their permutations, level 3: the exchange of the alternatives with the exchange of the two
+    halves (`halves`, i ↔ i + k) fixes the tied profile (`tiedEven`); for k = 0 the empty
+    profile is fixed by the exchange of the alternatives alone. With 2k + 1 voters and any
+    group K of their permutations, level 4: majority rule (`majority`, from the number
+    `forTrue` of voters for `true`) is a symmetric global section.
   * `mergeMay`: merging the first two voters is a restriction, onto the profiles of three
     voters.
   * `may_merged_level4`: with the permutations that keep the composite voter, level 4: the rule
@@ -248,6 +254,91 @@ theorem may_merged_level4 : Level4 (maySym keep0) := by
     rw [MulAction.mem_stabilizer_iff] at this
     exact this]
   simp
+
+/-! ### May's tie for every number of voters -/
+
+/-- The exchange of the two halves of 2k voters, `i ↔ i + k`. -/
+def halves (k : ℕ) : Equiv.Perm (Fin (2 * k)) where
+  toFun i := ⟨if i.val < k then i.val + k else i.val - k, by split_ifs <;> omega⟩
+  invFun i := ⟨if i.val < k then i.val + k else i.val - k, by split_ifs <;> omega⟩
+  left_inv i := by ext; simp only; split_ifs <;> omega
+  right_inv i := by ext; simp only; split_ifs <;> omega
+
+/-- The tied profile of 2k voters: the first k for `true`, the others for `false`. -/
+def tiedEven (k : ℕ) : Fin (2 * k) → Bool := fun i => decide (i.val < k)
+
+/-- **Two alternatives, an even number of voters: level 3.** Every assignment of winners is a
+global section, and none is fixed by the exchange of the alternatives together with the
+exchange of the two halves of the voters, which fixes the tied profile. For k = 0 the empty
+profile is fixed by the exchange of the alternatives alone. -/
+theorem may_even_level3 (k : ℕ) : Level3 (maySym (n := 2 * k) ⊤) := by
+  refine ⟨⟨fun _ => true, fun _ _ => trivial⟩, ?_⟩
+  rintro ⟨f, -, hsym⟩
+  let g : (⊤ : Subgroup (Equiv.Perm (Fin (2 * k)))) × Equiv.Perm Bool :=
+    (⟨halves k, Subgroup.mem_top _⟩, Equiv.swap true false)
+  have hfix : act ⊤ g⁻¹ (tiedEven k) = tiedEven k := by
+    funext i
+    simp only [act, g, Prod.snd_inv, Prod.fst_inv, Subgroup.coe_inv, inv_inv, tiedEven,
+      Equiv.swap_inv]
+    show Equiv.swap true false (decide ((halves k i).val < k)) = decide (i.val < k)
+    simp only [halves, Equiv.coe_fn_mk]
+    by_cases h : i.val < k
+    · simp [h]
+    · have h' : i.val - k < k := by omega
+      simp [h, h']
+  have := congrFun (hsym g) (tiedEven k)
+  simp only [maySym, hfix] at this
+  have e : Equiv.swap true false (f (tiedEven k)) = f (tiedEven k) := this
+  cases h : f (tiedEven k) <;> rw [h] at e <;> simp at e
+
+/-- The number of voters for `true`. -/
+def forTrue {n : ℕ} (π : Fin n → Bool) : ℕ := ∑ i, if π i = true then 1 else 0
+
+lemma forTrue_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) (π : Fin n → Bool) :
+    forTrue (fun i => π (σ i)) = forTrue π :=
+  Equiv.sum_comp σ (fun i => if π i = true then 1 else 0)
+
+lemma forTrue_not {n : ℕ} (π : Fin n → Bool) : forTrue (fun i => !π i) + forTrue π = n := by
+  unfold forTrue
+  rw [← Finset.sum_add_distrib]
+  have : ∀ i, ((if (!π i) = true then 1 else 0) + if π i = true then 1 else 0) = 1 := fun i => by
+    cases π i <;> rfl
+  rw [Finset.sum_congr rfl fun i _ => this i]; simp
+
+/-- Majority rule for an odd number of voters. -/
+def majority {n : ℕ} (π : Fin n → Bool) : Bool := decide (n < 2 * forTrue π)
+
+/-- **Two alternatives, an odd number of voters: level 4**, for any group of permutations of
+the voters together with the exchange of the alternatives: majority rule is a symmetric global
+section. -/
+theorem may_odd_level4 (k : ℕ) (K : Subgroup (Equiv.Perm (Fin (2 * k + 1)))) :
+    Level4 (maySym K) := by
+  refine ⟨majority, fun _ _ => trivial, fun g => ?_⟩
+  funext π
+  have hact : act K g⁻¹ π = fun i => g.2⁻¹ (π ((g.1 : Equiv.Perm (Fin (2 * k + 1))) i)) := by
+    funext i; simp [act]
+  show g.2 (majority (act K g⁻¹ π)) = majority π
+  rw [hact]
+  have two : ∀ e : Equiv.Perm Bool, e = 1 ∨ e = Equiv.swap true false := by decide
+  rcases two g.2 with h | h
+  · rw [h]
+    simp only [inv_one, Equiv.Perm.coe_one, id_eq]
+    unfold majority
+    rw [forTrue_perm (g.1 : Equiv.Perm (Fin (2 * k + 1))) π]
+  · rw [h]
+    simp only [Equiv.swap_inv]
+    set σ : Equiv.Perm (Fin (2 * k + 1)) := (g.1 : Equiv.Perm (Fin (2 * k + 1)))
+    have e1 : (fun i => Equiv.swap true false (π (σ i))) = fun i => !π (σ i) := by
+      funext i; cases π (σ i) <;> rfl
+    rw [e1]
+    have h1 := forTrue_not (fun j => π (σ j))
+    rw [forTrue_perm σ π] at h1
+    unfold majority
+    by_cases hc : 2 * k + 1 < 2 * forTrue π
+    · have : ¬ 2 * k + 1 < 2 * forTrue (fun i => !π (σ i)) := by omega
+      rw [decide_eq_false this, decide_eq_true hc]; rfl
+    · have : 2 * k + 1 < 2 * forTrue (fun i => !π (σ i)) := by omega
+      rw [decide_eq_true this, decide_eq_false hc]; rfl
 
 end May
 
