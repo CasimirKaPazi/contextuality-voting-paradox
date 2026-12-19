@@ -11,6 +11,7 @@ the probability that a voter drawn at random prefers y to x, and leaves x otherw
 4. The identity of Proposition 4: the flow between two candidates is the sum over third
    candidates of the weights of the triples, plus the differences of the margins against p.
 5. The cross flows of Proposition 6 in the two examples with four candidates.
+6. Proposition 7: the part of the margins that goes around, from a lottery p.
 """
 import itertools
 import numpy as np
@@ -110,6 +111,20 @@ def several():
         p = maximal_lottery(M)
         worst = max(worst, abs(triples(M, p) - np.outer(p, p) * M).max())
     print("   at the maximal lottery, flow less sum over triples, largest error:", worst)
+
+    worst = 0
+    for _ in range(300):
+        m = rng.integers(3, 7)
+        M = margins(m, int(rng.integers(2, 20)))
+        p = rng.dirichlet(np.ones(m))
+        g = M @ p
+        c = M - g[:, None] + g[None, :]
+        first = (p @ c)[None, :] - c    # gain of the first player from a draw from p, at (i, j)
+        second = (p @ c)[:, None] - c.T  # gain of the second, who is paid c(j, i)
+        worst = max(worst, abs(c @ p).max(), abs(c + c.T).max(), abs(first + second).max(),
+                    abs(p @ channel(c, p) - p).max())
+    print("6. the part that goes around, from p: paid zero against p, skew, harmonic with the")
+    print("   weights p, and its channel leaves p in place; largest error:", worst)
 
     def cross(M, p, q):
         return (np.outer(p, q) + np.outer(q, p)) * M
