@@ -80,14 +80,16 @@ So a bound of the kind of Proposition 4 survives one rescue and not two. With on
 
   φ = 2G / E,  ψ = φ/(1 + φ).
 
-1. Moving b to the first place of a ballot changes its value by at least E(u_b − u_L) − 2G(M − u_b), with M the voter's largest utility.
+1. For a voter who does not prefer L to b, moving b to the first place of a ballot that does not have it there changes the value by at least E(u_b − u_L) − 2G(M − u_b), with M the voter's largest utility.
 2. A voter who likes no candidate better than b, and b better than L, puts b first.
 3. A voter who does not put b first prefers b to L by at most ψ.
 4. L loses at most 1/m + (1 − 1/m)ψ per voter against b.
 
-*(Proved here; the arithmetic of 3 and 4 is checked in Lean, `one_rescue_voter` and `one_rescue_loss`. For four candidates the largest loss in linear programmes stays below the bound in all of 400 sets of weights and comes within 0.003 of it.)*
+*(Proved here and checked in Lean, all four parts, `lean/Strategy/OneRescue.lean`: `first_place_change`, `best_puts_first`, `not_first_prefers_little`, `one_rescue`. That at most 1/m of the voters put b first is a hypothesis there. For four candidates the largest loss in linear programmes stays below the bound in all of 400 sets of weights and comes within 0.003 of it.)*
 
-*Proof.* (1) Events without b are not changed, since the ballot supports the same candidate as before, and events in which b is present and not in the tie have the value zero before and after. In the first round the new ballot supports b in each of its ties, where b staying gives b and b going gives L; the old one supported its first candidate against b, if they were tied. The change is at least E(u_b − u_L). In a later tie or final of b the new ballot supports b where the old one supported another candidate or none, and the change is the weight, counted at most twice, times u_b less the utility of whoever wins if b goes out there, which is at least −2 times the weight times (M − u_b). (2) Then M = u_b. (3) For her the change in (1) is not positive, so E d ≤ 2G(1 − u_b) ≤ 2G(1 − d) with d = u_b − u_L. (4) The voters who put b first are at most 1/m of all and lose at most 1 each; the others at most ψ. ∎
+*Proof.* (1) Events without b are not changed, since the ballot supports the same candidate as before, and events in which b is present and not in the tie have the value zero before and after. In the first round the new ballot supports b in each of its ties, where b staying gives b and b going gives L; the old one did not support b, and supported its first candidate against b if they were tied. The change in such a tie is once or twice the weight times u_b − u_L, which is not negative, so in all at least E(u_b − u_L). In a later tie or final of b the new ballot supports b where the old one supported another candidate or none, and the change is the weight, counted at most twice, times u_b less the utility of whoever wins if b goes out there, which is at least −2 times the weight times (M − u_b). (2) Then M = u_b. (3) If she prefers L to b there is nothing to show. Otherwise the change in (1) is not positive for her, so E d ≤ 2G(1 − u_b) ≤ 2G(1 − d) with d = u_b − u_L. (4) The voters who put b first are at most 1/m of all and lose at most 1 each; the others at most ψ. ∎
+
+*What the check in Lean changed.* Part 1 was first stated for every ballot and every voter. It fails for a ballot that has b first already, where nothing changes while the bound can be positive, and for a voter who prefers L to b, where the change in a first-round tie can be twice the weight times a negative number. Parts 2 to 4 use it only in the form given now, so they stand as they were.
 
 So the loss is governed, as in Proposition 4, by how likely b is to be in a tie again after it has been rescued, against how likely it is to need the rescue. If the later ties are rare, the loss is the share of b's first places, at most 1/m. By (2), a candidate whom every voter likes best and better than L cannot be last at all.
 
@@ -154,7 +156,7 @@ For the roadmap's question, whether strategic play has a floor, the methods diff
 
 ## For Lean
 
-`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4), `irv_four_L` (Proposition 5, the formula), `one_rescue_voter` and `one_rescue_loss` (Proposition 6, the arithmetic of parts 3 and 4). Not checked: part 1 of Proposition 6, that the bounds are sharp, and the honest start of Section 1.
+`lean/Strategy/LossByMethod.lean`: `plurality_voter` and `plurality_loss` (Proposition 1), `plurality_trap` (Proposition 2, the replies of one camp), `irv_L` and `irv_R` (Lemma 3, for all six ballots), `irv_loss`, `irv_three_quarters`, `irv_half` (Proposition 4), `irv_four_L` (Proposition 5, the formula), `one_rescue_voter` and `one_rescue_loss` (Proposition 6, the arithmetic of parts 3 and 4). `lean/Strategy/OneRescue.lean`: Proposition 6 in full, with ballots as rankings, events as ties among the candidates present with a winner either way, and the assumptions on b as a structure: `event_change` (the change in one event), `first_place_change` (part 1), `best_puts_first` (part 2), `not_first_prefers_little` (part 3), `one_rescue` (part 4, with the share of first places for b as a hypothesis). Not checked: that the events of instant runoff with four candidates in the script are of this form, that the bounds are sharp, and the honest start of Section 1.
 
 ## Computations
 
