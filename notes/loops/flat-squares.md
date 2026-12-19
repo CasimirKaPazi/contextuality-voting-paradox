@@ -1,6 +1,6 @@
 # Flat Squares: What a Product of Loops Keeps
 
-*Working note for key question K3 of the roadmap, of whose remainder it takes "products of loops". Two arguments in the notes rest on squares. In the proof of the Gibbard–Satterthwaite theorem from the winding, a strategy-proof rule has no winding around the square made of one step of one voter and one step of another, and from this each voter has a winding of her own (*The Global Form*, Section 7; *Loops inside a System*, Section 9). In the division of a game, the part that goes around vanishes exactly when the gains add up to zero around every square of two participants' changes (*The Three Parts of a Game*, Proposition 8). This note states the one lemma behind both, says what the squares measure when they are not flat, and says where the lemma stops: it is a statement about steps that are numbers, and fails for steps that are permutations of a set of values.*
+*Working note for key question K3 of the roadmap, of whose remainder it takes "products of loops". Two arguments in the notes rest on squares. In the proof of the Gibbard–Satterthwaite theorem from the winding, a strategy-proof rule has no winding around the square made of one step of one voter and one step of another, and from this each voter has a winding of her own (*The Global Form*, Section 7; *Loops inside a System*, Section 9). In the division of a game, the part that goes around vanishes exactly when the gains add up to zero around every square of two participants' changes (*The Three Parts of a Game*, Proposition 8). This note states the one lemma behind both, says what the squares measure when they are not flat, and says where the lemma stops: it is a statement about steps that are numbers, and fails for steps that are permutations of a set of values. Lotteries repair the failure when the squares are flat, at a price that is a number (Section 4).*
 
 ## 1. The lemma
 
@@ -53,19 +53,70 @@ Let every step carry a one-to-one map of a finite set of values, and let the squ
 
 In the words of *The Line and the Circle*: the lemma holds on the line, where the monodromy is a slide, and a slide that rests anywhere rests everywhere. Gibbard's theorem from the winding and the potential of a game are both statements on the line. The common section that can fail on a torus is a matter of turns and exchanges, where resting somewhere says little about the rest.
 
-## 4. What is not shown
+## 4. Steps that are channels: lotteries on a product
+
+Section 3 leaves a product of loops without a common section where each loop has one. On a single loop a lottery repairs the missing section: a product of channels always leaves some lottery in place, and that lottery is a model (*Runs, Models and Grounds of a Loop*, Proposition 5). The question is whether the same holds on a product.
+
+Take two loops through one root, with every step a channel, and write M and N for the products of the channels around the first and the second, both channels on the values of the root. As on a loop, lotteries at all places with the tables they give form a model exactly when the lottery at the root is left in place by every closed way, here by M and by N. The squares are *flat* if going around a square is the same channel either way, which makes MN = NM.
+
+**Proposition 4 (models on a product).**
+(a) With flat squares a model exists: commuting channels have a lottery that both leave in place. If π is left in place by M, the average of π, πN, πN², … is left in place by both.
+(b) For steps that are one-to-one maps m and n, the models are the mixtures of the uniform lotteries on the orbits of the group that m and n generate. So the product of Section 3 without a common section has models, as a loop without section has.
+(c) Without flat squares there may be none: let M send every value to one value and N every value to another.
+(d) For one-to-one maps and a model π, the noncontextual fraction of the product is the weight f of the values that both leave in place, and that of each loop alone is the weight f₁, f₂ of the values that its map leaves in place. So
+
+  f₁ + f₂ − 1 ≤ f ≤ min(f₁, f₂),
+
+and both bounds are reached. Where the loops have no common section, f₁ + f₂ ≤ 1: a model can make either loop noncontextual, at the price of making the other strongly contextual, and what the two can have together is one.
+(e) The same with channels at the root, all other steps being copies: f = Σ_x π(x) min(M(x, x), N(x, x)), against f₁ = Σ_x π(x) M(x, x) and f₂ = Σ_x π(x) N(x, x), and the bounds of (d) hold.
+*(Proved; (a) is the theorem of Markov and Kakutani in its finite case, which* Where the Fixed Point Goes, *Section 3, has in its fourth row. Computed, `scripts/contextuality/torus_models.py`: (a) on 200 pairs of commuting channels; (d) on 300 pairs of commuting permutations, the lower bound reached in 259 and the upper in 239; (e) by linear programming on a torus of 3 × 3 variables in 12 cases. Not in Lean.)*
+
+*Proof.* (a) The averages of π, πN, …, πN^(k−1) are lotteries, each left in place by M since πN^j M = πM N^j = πN^j, and moved by N by at most 2/k; a limit of them is left in place by both. (b) A lottery left in place by both maps is constant on every orbit. (c) A lottery left in place by M sits on the one value and by N on the other. (d) With maps for channels a global assignment inside the supports is a common section, fixed by its value at the root, and its weight is at most π of that value; the single loops are the case of *Runs, Models and Grounds*, Section 4. The bounds are those for the weight of the intersection of two sets; for the example of Section 3, π with weight a on the first two values and 1 − a on the last two has f₁ = 1 − a, f₂ = a, f = 0. (e) The copies force one value at all places, and a constant assignment x has weight at most π(x) M(x, x) and π(x) N(x, x). ∎
+
+So the answer is yes with a condition and a price. With flat squares, lotteries give a product of loops a point left in place one level up, as they do for a loop; the family of ways around is commutative, and that is what the lemma on a point left in place needs. Without flat squares the family need not have one. And where there is no common section, the model exists but cannot be noncontextual on both loops: the sum of the two fractions is the number that the missing common section costs. This gives the fourth row of the table of *Where the Fixed Point Goes*, a family without a common fixed point, a number in the commuting case: 1 + f − f₁ − f₂ is at least zero, and it is the weight on which the loops cannot both rest. *(The last sentence is a reading of (d).)*
+
+For channels on every step and not only at the root, the noncontextual fraction of a loop is not a function of the product M alone (*Runs, Models and Grounds*, Theorem 6 and the remark on memory), and (e) does not cover that case.
+
+## 5. The squares that are not flat, as a measure
+
+*The Three Parts of a Game*, Section 6, found that the size of the part that goes around depends on the standpoint, and that the sums around squares do not. This section asks what the squares measure, for games and for rules.
+
+**Games.** Let κ be the largest size of a sum K around a square. It is zero exactly when the game has a potential.
+
+**Proposition 5 (changes that cannot go around).** (a) In a game of two participants with κ > 0, every closed path of single changes has a change that gains less than κ/2. So play by single changes that each gain at least κ/2 ends, at a profile at which no change gains that much.
+(b) With n participants the same holds with (n − 1) κ in place of κ/2.
+(c) A square reaches κ/4, in the game with two choices in which one wants to match and the other not; the game with three or more choices in which one wants to match and the other to be one ahead reaches κ/3.
+*(Proved; computed, `scripts/contextuality/flat_squares.py`: on 3000 random games of two participants the largest gain that goes around was at most 0.24 κ, and the cyclic games give the values of (c). Whether a value between κ/3 and κ/2 is reached is not known. Not in Lean. The statement is of the kind of the near-potential games of Candogan, Ozdaglar and Parrilo (2013), where the distance to the nearest game with a potential bounds what play by improving changes can do; that paper is cited from memory and was not reread, and for two participants κ and the largest difference in gains from a nearest such game bound each other within a factor of four.)*
+
+*Proof.* (a) Changes of the same participant that follow one another add up to one change, and if each gains at least g > 0 so does the sum. So let the path alternate: (a₁, b₁) → (a₂, b₁) → (a₂, b₂) → … → (a₁, b_k) → (a₁, b₁), with 2k changes. Replacing the first two changes by (a₁, b₁) → (a₁, b₂) → (a₂, b₂) alters the sum by one square, and then two changes of the first participant follow one another and add up. So the sum around the path is the sum of k − 1 squares, at most (k − 1) κ. If every change gained g or more, 2kg ≤ (k − 1) κ. (b) Fix a profile s⁰ and let φ(s) be the sum of the gains along the way from s⁰ to s that changes the participants' choices in turn. A change of participant i differs from the change of φ by the squares that carry it past the later participants, at most n − 1 of them. So changes that each gain more than (n − 1) κ raise φ. (c) By computing. ∎
+
+For the votes among three sides of *The Three Parts of a Game*, with utilities between 0 and 1, κ is 3 under plurality with a cycle and 2 with two ends and a middle, and zero in the four other cases. No change can gain more than 1 there, so (b) says nothing for these games: the number orders the two cases as the cycles of improving changes do (four profiles on such a cycle in the first, none in the second), and the bound is too weak to explain it.
+
+**Rules.** For rules on rankings the count of squares that are not flat is a measure of something else than manipulation.
+
+**Proposition 6.** For a rule of two voters on three alternatives, call a step *open to manipulation* if the outcome changes at it otherwise than from the alternative lowered to the alternative raised.
+(a) Such a step is a profile at which the voter gains by reporting the neighbouring ranking, or the neighbouring profile at which she gains by reporting this one.
+(b) A square that is not flat has a step open to manipulation, so the squares that are not flat number at most twice such steps.
+(c) The converse fails altogether: the rule that takes the first voter's second choice has no square that is not flat and 18 of its 72 steps open to manipulation.
+*(Proved, (b) from the lemma on squares of* The Global Form *and each step lying in two squares; computed in the same script: (b) on 3000 random rules; Borda's rule with ties by the alphabet has 2 squares not flat and 14 steps open to manipulation, plurality 2 and 4.)*
+
+So flat squares do not say that a rule is close to strategy-proof. They say that the voters do not interfere: each has a winding of her own. A rule in which one voter decides badly has flat squares. What the squares count is the places where one voter's winding depends on another's report, which by Section 2 is where the degree stops being a number of the voter. For a measure of manipulation the steps themselves are the thing to count, and that is the known count of manipulable profiles.
+
+*In sum.* For games the squares give a number that needs no standpoint, with a theorem for two participants and a weak one beyond. For rules they measure interference between voters and not manipulation. In neither case is the number a replacement for the two shares that *The Three Parts of a Game* proposed for thread T7: it says how far a procedure is from having a potential, in units of payoff, and nothing about the part without strategic effect.
+
+## 6. What is not shown
 
 - Proposition 2 is standard and is not claimed as new; what is noted is that Lemma 5 of *The Global Form* and the criterion for a potential are its two cases, with the roles of loops and squares exchanged.
-- Which tables of sums K occur as the squares of a game, beyond the condition on strips, and whether a measure of how far a procedure fails to settle can be made of them (thread T7 of the alignment roadmap).
+- Which tables of sums K occur as the squares of a game, beyond the condition on strips. The best constant in Proposition 5 (a), between 1/3 and 1/2, and a bound for three or more participants that says something for the votes among three sides.
 - For more than three alternatives the factor is not a loop but the sphere of rankings, and the degree is a total over faces (*More than Loops*); the lemma for products of spheres, where the squares become products of a line with a face, is not written. The reduction to triples makes it unnecessary for the theorem.
-- Steps that are relations, or channels, on a product: when a product of loops with a model in each factor has a model. For lotteries on a torus of commuting one-to-one maps the uniform lottery is left in place by both; for channels in general nothing is shown.
-- Where the squares that are not flat lie for a rule, and whether their number or place says how far the rule is from strategy-proof, beyond the two examples.
+- For channels on every step of a product, the noncontextual fraction and its relation to those of the factors, beyond Proposition 4 (e); the analogue of Theorem 6 of *Runs, Models and Grounds* for a product, as the largest probability that a run returns on both loops. Steps that are relations: whether commuting relations that can be run have a model.
 
 ## For Lean
 
-`lean/Loops/FlatSquares.lean`, for two factors and steps with values in any commutative group. Proposition 1 (`strip`), as an identity that needs no edges and no negative for the step back. Proposition 2 (a) relative to two graphs (`total_eq_of_flat`: flat squares of edges, a loop along edges, contexts joined by a path). Proposition 2 (c) where every pair is an edge, with "steps add up within a factor" for "every total is zero" (`exists_potential_iff`), and from it the criterion for games of two participants in both directions (`game_potential_iff`). Not in Lean: Proposition 2 (b) and (d), (c) for graphs in general, more than two factors, Proposition 3.
+`lean/Loops/FlatSquares.lean`, for two factors and steps with values in any commutative group. Proposition 1 (`strip`), as an identity that needs no edges and no negative for the step back. Proposition 2 (a) relative to two graphs (`total_eq_of_flat`: flat squares of edges, a loop along edges, contexts joined by a path). Proposition 2 (c) where every pair is an edge, with "steps add up within a factor" for "every total is zero" (`exists_potential_iff`), and from it the criterion for games of two participants in both directions (`game_potential_iff`). Not in Lean: Proposition 2 (b) and (d), (c) for graphs in general, more than two factors, Propositions 3 to 6.
 
 ## References
 
+- Candogan, O., Ozdaglar, A. and Parrilo, P. A. (2013). Near-potential games: geometry and dynamics. *ACM Transactions on Economics and Computation* 1(2), article 11. Cited from memory, not reread.
 - Monderer, D. and Shapley, L. S. (1996). Potential games. *Games and Economic Behavior* 14, 124–143. For the criterion by closed paths of four steps; cited from memory of its Theorem 2.8 and Corollary 2.9, not reread.
-- *The Global Form*; *Loops inside a System*; *More than Loops*; *The Three Parts of a Game*; *The Line and the Circle* (working notes, this repository).
+- *The Global Form*; *Loops inside a System*; *More than Loops*; *The Three Parts of a Game*; *The Line and the Circle*; *Runs, Models and Grounds of a Loop*; *Where the Fixed Point Goes* (working notes, this repository).

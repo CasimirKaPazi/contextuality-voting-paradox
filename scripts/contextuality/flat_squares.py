@@ -11,11 +11,19 @@ alphabet:
 2.  for strategy-proof rules of the sample all squares are flat, and the windings of the
     two voters do not depend on the context.
 
+3.  a square that is not flat has a step open to manipulation by a swap of neighbours,
+    and the squares not flat are at most twice such steps; the counts for Borda's rule,
+    plurality and the rule "the second choice of the first voter";
+4.  games of two participants: changes that each gain half the largest square or more do
+    not go around; the largest gain that does go around, on random games and on cyclic
+    games.
+
 Needs numpy.  Takes a few seconds.
 """
 import itertools
 import numpy as np
 
+rng = np.random.default_rng(2)
 HEX = ['abc', 'bac', 'bca', 'cba', 'cab', 'acb']
 IDX = {'a': 0, 'b': 1, 'c': 2}
 
@@ -75,7 +83,6 @@ def plurality(i, j):
     return int(np.argmax(sc))
 
 
-rng = np.random.default_rng(2)
 bad = 0
 for _ in range(2000):
     G = rng.integers(0, 3, size=(6, 6))
@@ -100,3 +107,67 @@ for vals in itertools.product(range(3), repeat=9):
         flat += int((K == 0).all() and len(set(T1)) == 1 and len(set(T2)) == 1)
 print("2. strategy-proof rules among those that depend on the two tops: %d; with all squares flat and windings "
       "that do not depend on the context: %d" % (found, flat))
+
+
+def raised(i):  # step i -> i+1 raises y over x
+    r,r2=HEX[i],HEX[(i+1)%6]
+    for p in range(2):
+        if r[p]!=r2[p]: return 'abc'.index(r[p]), 'abc'.index(r2[p])  # x (was higher), y (now higher)
+def viol(G):
+    V1=np.zeros((6,6),int);V2=np.zeros((6,6),int)
+    for i in range(6):
+        x,y=raised(i)
+        for j in range(6):
+            o,o2=G[i,j],G[(i+1)%6,j]
+            V1[i,j]= not (o==o2 or (o==x and o2==y))
+            o,o2=G[j,i],G[j,(i+1)%6]
+            V2[j,i]= not (o==o2 or (o==x and o2==y))
+    return V1,V2
+bad=0;ratio=[]
+def stats(G):
+    K=squares(G);V1,V2=viol(G)
+    ok=True
+    for i in range(6):
+        for j in range(6):
+            if K[i,j]!=0:
+                if V1[i,j]+V1[i,(j+1)%6]+V2[i,j]+V2[(i+1)%6,j]==0: ok=False
+    return ok,int((K!=0).sum()),int(V1.sum()+V2.sum())
+for _ in range(3000):
+    G=rng.integers(0,3,size=(6,6)); ok,nk,nv=stats(G); bad+=not ok
+    assert nv>=nk/2
+print("3. 3000 random rules: squares that are not flat without a step open to manipulation: %d" % bad)
+for name,rule in (("Borda",borda),("plurality",plurality)):
+    G=np.array([[rule(i,j) for j in range(6)] for i in range(6)]); print("   %s: squares not flat %d, steps open to manipulation %d of 72" % ((name,) + stats(G)[1:]))
+# rule: voter 1's second choice (flat, not SP)
+G=np.array([['abc'.index(HEX[i][1]) for j in range(6)] for i in range(6)]); print("   the second choice of the first voter: squares not flat %d, steps open to manipulation %d of 72" % stats(G)[1:])
+# games: bottleneck cycle vs kappa
+def kappa(A,B):
+    h1,h2=A.shape; k=0
+    for a,a2 in itertools.permutations(range(h1),2):
+        for b,b2 in itertools.permutations(range(h2),2):
+            K=(A[a2,b]-A[a,b])+(B[a2,b2]-B[a2,b])+(A[a,b2]-A[a2,b2])+(B[a,b]-B[a,b2]); k=max(k,abs(K))
+    return k
+def bottleneck(A,B):
+    h1,h2=A.shape; n=h1*h2; W=np.full((n,n),-np.inf)
+    for a in range(h1):
+        for b in range(h2):
+            for a2 in range(h1):
+                if a2!=a: W[a*h2+b,a2*h2+b]=A[a2,b]-A[a,b]
+            for b2 in range(h2):
+                if b2!=b: W[a*h2+b,a*h2+b2]=B[a,b2]-B[a,b]
+    # max-min closure
+    D=W.copy()
+    for k in range(n):
+        D=np.maximum(D,np.minimum(D[:,[k]],D[[k],:]))
+    return max(D[i,i] for i in range(n))
+best=0
+for _ in range(3000):
+    h=int(rng.integers(2,6)); A=rng.normal(size=(h,h));B=rng.normal(size=(h,h))
+    k=kappa(A,B); g=bottleneck(A,B); best=max(best,g/k)
+print("4. 3000 random games of two participants: the largest gain g such that changes gaining g or more go around, over the largest square: at most %.3f" % best)
+for h in (2,3,4,5,6,8):
+    # cyclic game: player 1 wants to match shifted, player 2 wants to match
+    A=np.zeros((h,h));B=np.zeros((h,h))
+    for a in range(h):
+        A[a,(a)%h]=1; B[a,(a+1)%h]=1
+    print("   cyclic game of %d choices: largest square %.2f, gain around %.2f, ratio %.3f" % (h, kappa(A, B), bottleneck(A, B), bottleneck(A, B) / kappa(A, B)))
