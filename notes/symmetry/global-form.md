@@ -116,7 +116,7 @@ Along the loop abc → bac → bca → cba → cab → acb → abc, the six swap
 
 *In* Loops inside a System, *Section 9, Proposition 3 is joined to the diagonal lemma of* Walls and Strategy: *for rules on rankings of three alternatives, the absence of a dictator leaves some voter without a dominant report and so without a correct strategist, with the degree in place of Arrow's theorem (checked in Lean, `lean/Loops/WindingToDiagonal.lean`).*
 
-**More alternatives.** The degree is used only on triples. The usual steps lead from there to all alternatives. *(Proved; standard.)*
+**More alternatives.** The degree is used only on triples. The usual steps lead from there to all alternatives. *(Proved; standard. Lean, `lean/Symmetry/GibbardMany.lean`, for rankings of any finite set of alternatives: steps 1 and 2 (`mono`, `pareto`, `unanimous`), and the theorem for three alternatives in that encoding from the degree, `gs3`, through a bridge to the hexagon. Steps 3 to 6 are not in Lean.)*
 1. Strategy-proofness implies monotonicity: if y wins and no voter lowers y below anything, y still wins.
 2. Monotonicity with unanimity gives the Pareto condition: move x to the top and y to second for everyone.
 3. For a triple T, the rule restricted to profiles in which every voter ranks T in the top three, over fixed tails, is SP and unanimous on T. So it has a dictator.
