@@ -44,10 +44,30 @@
     positive weight wherever the model does, the divergence being infinite
     otherwise (`div` has no infinite value).
 
-  Not here: the convexity step that gives `(1 − φ) log (n/(n − 1))` for a
-  fraction φ > 0, and so the "exactly when" of Proposition 1 in the direction
-  φ > 0; "no other" in Proposition 2; the count of faces (by hand, and
-  computed in `scripts/contextuality/loop_measures.py`).
+  * `logsum2`, `div_add_le`: the log-sum inequality for two terms, so the
+    divergence of a sum from a sum is at most the sum of the divergences (the
+    convexity of the divergence in both arguments together).
+  * `loss_le_fraction`: **the upper bound with the fraction**. For every law ν
+    of assignments, not negative, whose marginals lie below the model, of mass
+    φ, there is a whole, positive wherever the model is, every divergence from
+    which is at most `(1 − φ) log ((K + 1)/K)`: the rest of the model, scaled
+    to mass one, is a model, and ν plus `1 − φ` times its whole from
+    `loss_le` is the whole. The noncontextual fraction is the largest such φ,
+    so the bound of the note follows with it; the statement here holds for
+    every such ν, the largest one not being needed.
+  * `loss_reaches_iff`: **"exactly when"**. The divergences from every whole
+    positive where the model is add up to at least `(K + 1) log ((K + 1)/K)`
+    exactly when no law of positive mass lies below the model.
+  * `place`, `sat`, `share`, `condorcet`, `div_certain`, `prop2_condorcet`:
+    **Proposition 2**. The six rankings of three candidates, the three
+    statements of the majority cycle, the share of an electorate agreeing with
+    each; the divergence of a certain view from the electorate is
+    log (1/share). For every electorate in which each statement has a positive
+    share, the three divergences add up to at least 3 log (3/2), with equality
+    exactly for one third each of abc, bca and cab ("no other").
+
+  Not here: the count of faces (by hand, and computed in
+  `scripts/contextuality/loop_measures.py`).
 -/
 module
 
@@ -495,6 +515,286 @@ theorem loss_ge_loop {e : Fin (K + 1) → V → V → ℝ} (he : LoopModel e) (h
         Fintype.card_fin, nsmul_eq_mul]
       simp
 
+/-! ### Proposition 1 with the noncontextual fraction -/
+
+lemma sum_marg2_left {m : ℕ} (P : (Fin m → V) → ℝ) (j j' : Fin m) (a : V) :
+    ∑ b, marg2 P j j' a b = marg1 P j a := by
+  unfold marg2 marg1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : x j = a <;> simp [h]
+
+lemma mass_marg2 {m : ℕ} (P : (Fin m → V) → ℝ) (j j' : Fin m) :
+    ∑ a, ∑ b, marg2 P j j' a b = ∑ x, P x := by
+  rw [Finset.sum_comm]
+  simp only [sum_marg2, sum_marg1]
+
+lemma marg2_nonneg {m : ℕ} {P : (Fin m → V) → ℝ} (hP : ∀ x, 0 ≤ P x) (j j' : Fin m) (a b : V) :
+    0 ≤ marg2 P j j' a b :=
+  Finset.sum_nonneg fun x _ => by split_ifs <;> simp [hP x]
+
+lemma marg2_add {m : ℕ} (P Q : (Fin m → V) → ℝ) (c : ℝ) (j j' : Fin m) (a b : V) :
+    marg2 (fun x => P x + c * Q x) j j' a b = marg2 P j j' a b + c * marg2 Q j j' a b := by
+  unfold marg2
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  split_ifs <;> simp
+
+omit [Fintype V] [DecidableEq V] in
+/-- One term of the log-sum inequality: for u, s ≥ 0 with s > 0 where u > 0 and any W > 0,
+    u − s W ≤ u log (u/s) − u log W. -/
+lemma logsum_term {u s W : ℝ} (hu : 0 ≤ u) (hs : 0 ≤ s) (hus : 0 < u → 0 < s) (hW : 0 < W) :
+    u - s * W ≤ u * Real.log (u / s) - u * Real.log W := by
+  rcases hu.eq_or_lt with rfl | hu
+  · simp only [zero_sub, zero_mul, sub_zero, neg_nonpos]; positivity
+  · have hs := hus hu
+    have h := Real.one_sub_inv_le_log_of_pos (show 0 < u / (s * W) by positivity)
+    rw [Real.log_div hu.ne' (by positivity), Real.log_mul hs.ne' hW.ne'] at h
+    rw [Real.log_div hu.ne' hs.ne']
+    have e : u * (1 - (u / (s * W))⁻¹) = u - s * W := by field_simp
+    nlinarith [mul_le_mul_of_nonneg_left h hu.le]
+
+omit [Fintype V] [DecidableEq V] in
+/-- **The log-sum inequality for two terms**, the convexity of the divergence in both
+    arguments together. -/
+lemma logsum2 {u v s t : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hus : 0 < u → 0 < s) (hvt : 0 < v → 0 < t) :
+    (u + v) * Real.log ((u + v) / (s + t)) ≤ u * Real.log (u / s) + v * Real.log (v / t) := by
+  rcases (add_nonneg hu hv).eq_or_lt with h0 | h0
+  · have hu0 : u = 0 := by linarith
+    have hv0 : v = 0 := by linarith
+    subst hu0 hv0; simp
+  have hst : 0 < s + t := by
+    rcases hu.eq_or_lt with h1 | h1
+    · have : 0 < v := by linarith
+      linarith [hvt this]
+    · linarith [hus h1]
+  have hW : 0 < (u + v) / (s + t) := div_pos h0 hst
+  have h1 := logsum_term hu hs hus hW
+  have h2 := logsum_term hv ht hvt hW
+  have e : s * ((u + v) / (s + t)) + t * ((u + v) / (s + t)) = u + v := by field_simp
+  nlinarith
+
+/-- The divergence of a sum from a sum is at most the sum of the divergences. -/
+lemma div_add_le {A : Type*} [Fintype A] {x y s t : A → ℝ} (hx : ∀ a, 0 ≤ x a)
+    (hy : ∀ a, 0 ≤ y a) (hs : ∀ a, 0 ≤ s a) (ht : ∀ a, 0 ≤ t a) (hxs : ∀ a, 0 < x a → 0 < s a)
+    (hyt : ∀ a, 0 < y a → 0 < t a) :
+    LoopMeasures.div (fun a => x a + y a) (fun a => s a + t a) ≤
+      LoopMeasures.div x s + LoopMeasures.div y t := by
+  unfold LoopMeasures.div
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun a _ => logsum2 (hx a) (hy a) (hs a) (ht a) (hxs a) (hyt a)
+
+lemma div_self_eq {A : Type*} [Fintype A] (x : A → ℝ) : LoopMeasures.div x x = 0 := by
+  unfold LoopMeasures.div
+  refine Finset.sum_eq_zero fun a _ => ?_
+  by_cases h : x a = 0 <;> simp [h]
+
+lemma div_smul {A : Type*} [Fintype A] {c : ℝ} (hc : 0 < c) (y t : A → ℝ) :
+    LoopMeasures.div (fun a => c * y a) (fun a => c * t a) = c * LoopMeasures.div y t := by
+  unfold LoopMeasures.div
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [mul_div_mul_left _ _ hc.ne']; ring
+
+/-- **Proposition 1, the upper bound with the noncontextual fraction.** If ν is a law of
+assignments, not negative, whose marginals lie below the model, of mass φ, there is a whole p,
+positive wherever the model is, every divergence from which is at most
+`(1 − φ) log ((K + 1)/K)`. The noncontextual fraction is the largest such φ, so the bound holds
+with it. -/
+theorem loss_le_fraction {e : Fin (K + 1) → V → V → ℝ} (he : LoopModel e) (hK : 1 ≤ K)
+    {ν : (Fin (K + 1) → V) → ℝ} (hν0 : ∀ g, 0 ≤ ν g)
+    (hνe : ∀ i a b, marg2 ν i (i + 1) a b ≤ e i a b) :
+    ∃ p : (Fin (K + 1) → V) → ℝ, (∀ g, 0 ≤ p g) ∧ ∑ g, p g = 1 ∧
+      (∀ i a b, 0 < e i a b → 0 < marg2 p i (i + 1) a b) ∧
+      ∀ D, div (fun ab : V × V => e D ab.1 ab.2) (fun ab => marg2 p D (D + 1) ab.1 ab.2) ≤
+        (1 - ∑ g, ν g) * Real.log ((K + 1) / K) := by
+  obtain ⟨he0, he1, hec⟩ := he
+  set φ := ∑ g, ν g with hφ
+  have hd0 : ∀ i a b, 0 ≤ e i a b - marg2 ν i (i + 1) a b := fun i a b => by
+    linarith [hνe i a b]
+  have hdm : ∀ i, ∑ a, ∑ b, (e i a b - marg2 ν i (i + 1) a b) = 1 - φ := fun i => by
+    simp only [Finset.sum_sub_distrib, he1 i, mass_marg2, hφ]
+  have hφ1 : φ ≤ 1 := by
+    have := Finset.sum_nonneg fun a (_ : a ∈ univ) =>
+      Finset.sum_nonneg fun b (_ : b ∈ univ) => hd0 0 a b
+    linarith [hdm 0]
+  rcases hφ1.eq_or_lt with h1 | h1
+  · -- φ = 1: the marginals of ν are the model
+    have heq : ∀ i a b, marg2 ν i (i + 1) a b = e i a b := fun i a b => by
+      have h0 : ∑ a, ∑ b, (e i a b - marg2 ν i (i + 1) a b) = 0 := by rw [hdm, h1]; ring
+      have ha := (Finset.sum_eq_zero_iff_of_nonneg fun a _ =>
+        Finset.sum_nonneg fun b _ => hd0 i a b).mp h0 a (mem_univ a)
+      have hb := (Finset.sum_eq_zero_iff_of_nonneg fun b _ => hd0 i a b).mp ha b (mem_univ b)
+      linarith
+    refine ⟨ν, hν0, h1, fun i a b h => by rwa [heq], fun D => ?_⟩
+    simp only [heq, div_self_eq, ← h1, sub_self, zero_mul, le_refl]
+  · -- φ < 1: the rest of the model, scaled to mass one, is a model
+    have hc : 0 < 1 - φ := by linarith
+    set e' : Fin (K + 1) → V → V → ℝ := fun i a b => (e i a b - marg2 ν i (i + 1) a b) / (1 - φ)
+    have he' : LoopModel e' := by
+      refine ⟨fun i a b => div_nonneg (hd0 i a b) hc.le, fun i => ?_, fun i b => ?_⟩
+      · simp only [e', ← Finset.sum_div, hdm i]; field_simp
+      · simp only [e', ← Finset.sum_div, Finset.sum_sub_distrib, hec i b, sum_marg2,
+          sum_marg2_left]
+    obtain ⟨p', hp0, hp1, hkey, hdiv⟩ := loss_le he' hK
+    have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
+    have hp'pos : ∀ i a b, 0 < e' i a b → 0 < marg2 p' i (i + 1) a b := fun i a b h => by
+      have := hkey i a b
+      have : 0 < (K / (K + 1) : ℝ) * e' i a b := by positivity
+      linarith
+    have hsplit : ∀ i a b, e i a b = marg2 ν i (i + 1) a b + (1 - φ) * e' i a b :=
+      fun i a b => by simp only [e']; field_simp; ring
+    refine ⟨fun g => ν g + (1 - φ) * p' g, fun g => by
+      have := hp0 g; have := hν0 g; positivity, ?_, fun i a b h => ?_, fun D => ?_⟩
+    · rw [Finset.sum_add_distrib, ← Finset.mul_sum, hp1, ← hφ]; ring
+    · rw [marg2_add]
+      have h0 := marg2_nonneg hν0 i (i + 1) a b
+      have h0' := marg2_nonneg hp0 i (i + 1) a b
+      rw [hsplit] at h
+      rcases h0.eq_or_lt with h2 | h2
+      · rw [← h2] at h ⊢
+        have : 0 < e' i a b := by
+          by_contra hn; push Not at hn; nlinarith
+        have := hp'pos i a b this
+        positivity
+      · positivity
+    · have hD : (fun ab : V × V => e D ab.1 ab.2) = fun ab =>
+          marg2 ν D (D + 1) ab.1 ab.2 + (1 - φ) * e' D ab.1 ab.2 := by
+        funext ab; exact hsplit D ab.1 ab.2
+      have hP : (fun ab : V × V => marg2 (fun g => ν g + (1 - φ) * p' g) D (D + 1) ab.1 ab.2) =
+          fun ab => marg2 ν D (D + 1) ab.1 ab.2 + (1 - φ) * marg2 p' D (D + 1) ab.1 ab.2 := by
+        funext ab; exact marg2_add _ _ _ _ _ _ _
+      rw [hD, hP]
+      refine le_trans (div_add_le (fun ab => marg2_nonneg hν0 _ _ _ _)
+        (fun ab => mul_nonneg hc.le (he'.1 _ _ _)) (fun ab => marg2_nonneg hν0 _ _ _ _)
+        (fun ab => mul_nonneg hc.le (marg2_nonneg hp0 _ _ _ _)) (fun _ h => h)
+        (fun ab h => mul_pos hc (hp'pos D ab.1 ab.2 (pos_of_mul_pos_right h hc.le)))) ?_
+      rw [div_self_eq, zero_add,
+        div_smul hc (fun ab : V × V => e' D ab.1 ab.2) (fun ab => marg2 p' D (D + 1) ab.1 ab.2)]
+      exact mul_le_mul_of_nonneg_left (hdiv D) hc.le
+
+/-- **Proposition 1, "exactly when".** For a loop of `K + 1 ≥ 2` contexts the divergences from
+every whole that is positive where the model is add up to at least `(K + 1) log ((K + 1)/K)`
+exactly when the noncontextual fraction is zero, that is, when no law of assignments of positive
+mass lies below the model. If one of mass φ > 0 does, some whole gives at most
+`(K + 1)(1 − φ) log ((K + 1)/K)`, which is less. -/
+theorem loss_reaches_iff {e : Fin (K + 1) → V → V → ℝ} (he : LoopModel e) (hK : 1 ≤ K) :
+    (∀ p : (Fin (K + 1) → V) → ℝ, (∀ g, 0 ≤ p g) → ∑ g, p g = 1 →
+      (∀ i a b, 0 < e i a b → 0 < marg2 p i (i + 1) a b) →
+      ((K + 1 : ℕ) : ℝ) * Real.log ((K + 1 : ℕ) / ((K + 1 : ℕ) - 1)) ≤
+        ∑ i, div (fun ab : V × V => e i ab.1 ab.2) (fun ab => marg2 p i (i + 1) ab.1 ab.2)) ↔
+    (∀ ν : (Fin (K + 1) → V) → ℝ, (∀ g, 0 ≤ ν g) →
+      (∀ i a b, marg2 ν i (i + 1) a b ≤ e i a b) → ∑ g, ν g = 0) := by
+  constructor
+  · intro hall ν hν0 hνe
+    by_contra hne
+    have hpos : 0 < ∑ g, ν g := lt_of_le_of_ne (Finset.sum_nonneg fun g _ => hν0 g) (Ne.symm hne)
+    obtain ⟨p, hp0, hp1, hpp, hdiv⟩ := loss_le_fraction he hK hν0 hνe
+    have h := hall p hp0 hp1 hpp
+    have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
+    have hL : 0 < Real.log ((K + 1) / K) :=
+      Real.log_pos ((one_lt_div hK0).mpr (by linarith))
+    have hK' : ((K + 1 : ℕ) : ℝ) - 1 = K := by push_cast; ring
+    rw [hK'] at h
+    push_cast at h
+    have hsum : ∑ i : Fin (K + 1), div (fun ab : V × V => e i ab.1 ab.2)
+        (fun ab => marg2 p i (i + 1) ab.1 ab.2) ≤
+        ∑ _i : Fin (K + 1), (1 - ∑ g, ν g) * Real.log ((K + 1) / K) :=
+      Finset.sum_le_sum fun i _ => hdiv i
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+    push_cast at hsum
+    have : (K + 1 : ℝ) * ((1 - ∑ g, ν g) * Real.log ((K + 1) / K)) <
+        (K + 1) * Real.log ((K + 1) / K) := by
+      have := mul_pos hpos hL
+      nlinarith
+    linarith
+  · intro hφ p hp0 hp1 hpp
+    exact loss_ge_loop he hK hφ hp0 hp1 hpp
+
 end LoopLoss
+
+/-! ### Proposition 2: the electorate nearest to a certain majority cycle -/
+
+section Condorcet
+
+/-- The six rankings of a, b, c (candidates 0, 1, 2), in the order abc, acb, bac, bca, cab, cba,
+    each given by the place of every candidate (0 at the top). -/
+def place : Fin 6 → Fin 3 → Fin 3 :=
+  ![![0, 1, 2], ![0, 2, 1], ![1, 0, 2], ![2, 0, 1], ![1, 2, 0], ![2, 1, 0]]
+
+/-- The statement i of the majority cycle, "candidate i above candidate i + 1" (a above b,
+    b above c, c above a), is one for a ranking that satisfies it and zero otherwise. -/
+def sat (i : Fin 3) (r : Fin 6) : ℝ := if place r i < place r (i + 1) then 1 else 0
+
+/-- The share of voters of the electorate w who agree with statement i. -/
+noncomputable def share (w : Fin 6 → ℝ) (i : Fin 3) : ℝ := ∑ r, sat i r * w r
+
+/-- The Condorcet electorate: one third each of abc, bca and cab. -/
+noncomputable def condorcet : Fin 6 → ℝ := ![1 / 3, 0, 0, 1 / 3, 1 / 3, 0]
+
+lemma share_eq (w : Fin 6 → ℝ) :
+    share w 0 = w 0 + w 1 + w 4 ∧ share w 1 = w 0 + w 2 + w 3 ∧ share w 2 = w 3 + w 4 + w 5 := by
+  simp only [share, sat, place, Fin.sum_univ_six]
+  refine ⟨?_, ?_, ?_⟩ <;> simp
+
+/-- The divergence of the certain view of statement i from what the electorate gives it is
+    log (1/share). -/
+lemma div_certain (s : ℝ) :
+    div (fun b : Bool => if b then 1 else 0) (fun b => if b then s else 1 - s) =
+      Real.log (1 / s) := by
+  simp [div]
+
+/-- **Proposition 2.** For every electorate w of the six rankings in which each statement of the
+    majority cycle has a positive share (else its divergence is infinite), the divergences
+    log (1/share) add up to at least 3 log (3/2); they reach it exactly for the Condorcet
+    electorate. -/
+theorem prop2_condorcet {w : Fin 6 → ℝ} (hw0 : ∀ r, 0 ≤ w r) (hw1 : ∑ r, w r = 1)
+    (hpos : ∀ i, 0 < share w i) :
+    3 * Real.log (3 / 2) ≤ ∑ i, Real.log (1 / share w i) ∧
+      (∑ i, Real.log (1 / share w i) = 3 * Real.log (3 / 2) ↔ w = condorcet) := by
+  obtain ⟨h0, h1, h2⟩ := share_eq w
+  rw [Fin.sum_univ_six] at hw1
+  have hsum : share w 0 + share w 1 + share w 2 = 2 - (w 1 + w 2 + w 5) := by
+    rw [h0, h1, h2]; linarith
+  have hmin : 0 ≤ w 1 + w 2 + w 5 := by linarith [hw0 1, hw0 2, hw0 5]
+  have hlog : Real.log (3 / 2) = -Real.log (2 / 3) := by
+    rw [← Real.log_inv]; norm_num
+  -- the tangent at 2/3: log (1/s) ≥ log (3/2) + 1 − (3/2) s, with equality only at s = 2/3
+  have tan : ∀ s : ℝ, 0 < s →
+      Real.log (3 / 2) + 1 - 3 / 2 * s ≤ Real.log (1 / s) := fun s hs => by
+    have := Real.log_le_sub_one_of_pos (show 0 < 3 / 2 * s by positivity)
+    rw [Real.log_mul (by norm_num) hs.ne'] at this
+    rw [one_div, Real.log_inv]; linarith
+  have tan_eq : ∀ s : ℝ, 0 < s → s ≠ 2 / 3 →
+      Real.log (3 / 2) + 1 - 3 / 2 * s < Real.log (1 / s) := fun s hs hne => by
+    have := Real.log_lt_sub_one_of_pos (show 0 < 3 / 2 * s by positivity)
+      (by intro h; apply hne; linarith)
+    rw [Real.log_mul (by norm_num) hs.ne'] at this
+    rw [one_div, Real.log_inv]; linarith
+  have t0 := tan _ (hpos 0); have t1 := tan _ (hpos 1); have t2 := tan _ (hpos 2)
+  rw [Fin.sum_univ_three]
+  refine ⟨by linarith, ⟨fun heq => ?_, fun hc => ?_⟩⟩
+  · have hz : w 1 + w 2 + w 5 = 0 := by
+      by_contra hne
+      have : 0 < w 1 + w 2 + w 5 := lt_of_le_of_ne hmin (Ne.symm hne)
+      linarith
+    have e0 : share w 0 = 2 / 3 := by
+      by_contra hne; have := tan_eq _ (hpos 0) hne; linarith
+    have e1 : share w 1 = 2 / 3 := by
+      by_contra hne; have := tan_eq _ (hpos 1) hne; linarith
+    have e2 : share w 2 = 2 / 3 := by
+      by_contra hne; have := tan_eq _ (hpos 2) hne; linarith
+    have z1 : w 1 = 0 := by linarith [hw0 1, hw0 2, hw0 5]
+    have z2 : w 2 = 0 := by linarith [hw0 1, hw0 2, hw0 5]
+    have z5 : w 5 = 0 := by linarith [hw0 1, hw0 2, hw0 5]
+    funext r
+    fin_cases r <;> simp [condorcet] <;> linarith
+  · subst hc
+    have : share condorcet 0 = 2 / 3 ∧ share condorcet 1 = 2 / 3 ∧ share condorcet 2 = 2 / 3 := by
+      rw [h0, h1, h2]; simp [condorcet]; norm_num
+    rw [this.1, this.2.1, this.2.2, one_div, Real.log_inv, ← hlog]; ring
+
+end Condorcet
 
 end LoopMeasures

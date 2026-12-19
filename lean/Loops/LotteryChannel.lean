@@ -26,8 +26,19 @@
     when no candidate beats it.
   * `circ_div`, `prop3_circulation`: **Proposition 3 (1)**, the first statement. For the
     current c(x → y) = p_x p_y max(M y x, 0), what comes in at y less what goes out is
-    p_y (Mp)_y; so the current is a circulation when p is left in place. The decomposition
-    of a circulation into cycles is not here; (2) and (3) are proved without it.
+    p_y (Mp)_y; so the current is a circulation when p is left in place.
+  * `around`, `exists_cycle`, `circulation_cycles`, `prop3_cycles`: **Proposition 3 (1)**, the
+    second statement. A cycle is a list of distinct candidates, at least two, run by
+    `List.formPerm` (each to the next, the last to the first); `around l` is one on each of its
+    steps. A function f ≥ 0 on ordered pairs, zero on the diagonal, with inflow equal to outflow
+    at every candidate, carries a cycle every step of which has positive weight if it is not
+    zero (`exists_cycle`: follow a step with weight out of each candidate until one repeats);
+    taking off the least weight on that cycle leaves such a function with fewer pairs of
+    positive weight, and induction on their number gives f as a sum of positive multiples of
+    `around l` over cycles each step of which carries weight (`circulation_cycles`). For the
+    current at rest of a lottery (p ≥ 0) every step x → y of each cycle is a majority within
+    the support, x and y in it and y beating x (`prop3_cycles`). (2) and (3) are proved
+    without the decomposition.
   * `cut`, `cut_terms`: summing p_b (Mp)_b over the candidates outside a set A gives
     Σ_{b ∉ A, a ∈ A} p_b p_a M b a; at rest, if all these terms are at most zero, all are zero.
   * `prop3_split`: **Proposition 3 (3)**, the step. At rest the support does not fall into
@@ -70,16 +81,17 @@
     **Proposition 7 (4)**, the channel played with c leaves p in place, played with the
     differences of g it moves p by p_y g_y. `prop7f`: **Proposition 7 (6)**, the part used
     there: some score from a lottery is at least zero. The statement on what playing p secures
-    is not here beyond this. Proposition 7 (3) is here only as the weighted harmonic
-    condition (`prop7c`).
+    is not here beyond this. Proposition 7 (3): the weighted harmonic condition
+    (`prop7c`), and the first part as a game with the potential g_p(x) + g_p(y), with the
+    division of M into the three parts (`prop7_potential`; arithmetic once g_p is defined).
   * Orientation: `N` and `J` are taken with `M y x` (the flow from x to y, y beating x); the
     note's N_p(x, y) and J_pq(x, y) are taken with M_xy, so they are `N M p y x`, `J M p q y x`.
   * `example4`: the cycle of four a, b, c, d with margins 1 and zero margins between a, c and
     between b, d: p = (1/2, 0, 1/2, 0) and q = (0, 1/2, 0, 1/2) are maximal, N_p = N_q = 0,
     and J(x, y) = M y x / 4, so 1/4 on each step b → a → d → c → b of the cycle.
 
-  Not here: the decomposition of a circulation into cycles (the second sentence of
-  Proposition 3 (1)), and everything that Section 4 of the note lists as not shown.
+  Not here: the dimension of the space of circulations and the example of five candidates
+  (Section 3), and everything that Section 4 of the note lists as not shown.
 -/
 
 module
@@ -420,6 +432,198 @@ theorem prop3_cycle' {M : C → C → ℝ} (hM : Skew M) {p : C → ℝ} (hp : �
     (h : ∀ y, push p (chan M p) y = p y) {x y : C} (px : 0 < p x) (py : 0 < p y)
     (hxy : 0 < M y x) : Relation.TransGen (Up p M) x x :=
   Relation.TransGen.head' ⟨px, py, hxy⟩ (prop3_cycle hM hp h px py hxy)
+
+
+/-- The current around the cycle l, one on each step x → (the next of x in l). -/
+def around (l : List C) (x y : C) : ℝ := if x ∈ l ∧ l.formPerm x = y then 1 else 0
+
+omit [Fintype C] in
+lemma around_nonneg (l : List C) (x y : C) : 0 ≤ around l x y := by
+  unfold around; split_ifs <;> norm_num
+
+lemma around_out (l : List C) (y : C) : ∑ z, around l y z = if y ∈ l then 1 else 0 := by
+  unfold around
+  by_cases hy : y ∈ l
+  · simp [hy]
+  · simp [hy]
+
+lemma around_in (l : List C) (y : C) : ∑ x, around l x y = if y ∈ l then 1 else 0 := by
+  unfold around
+  have e : ∀ x, (x ∈ l ∧ l.formPerm x = y) ↔ (x = l.formPerm.symm y ∧ y ∈ l) := fun x => by
+    constructor
+    · rintro ⟨hx, rfl⟩; exact ⟨by simp, List.formPerm_mem_iff_mem.mpr hx⟩
+    · rintro ⟨rfl, hy⟩
+      refine ⟨?_, by simp⟩
+      rw [← List.formPerm_mem_iff_mem]; simpa using hy
+  simp_rw [e]
+  by_cases hy : y ∈ l <;> simp [hy]
+
+omit [Fintype C] in
+lemma around_diag {l : List C} (hl : l.Nodup) (h2 : 2 ≤ l.length) (x : C) : around l x x = 0 := by
+  unfold around
+  split_ifs with hh
+  · obtain ⟨hx, h⟩ := hh
+    exact absurd h ((List.formPerm_apply_mem_ne_self_iff l hl x hx).mpr h2)
+  · rfl
+
+/-- A non-zero circulation, not negative and zero on the diagonal, carries a cycle: a list of
+    distinct candidates, at least two, with positive weight on each step to the next. -/
+theorem exists_cycle {f : C → C → ℝ} (h0 : ∀ x y, 0 ≤ f x y) (hd : ∀ x, f x x = 0)
+    (hc : ∀ y, ∑ x, f x y = ∑ z, f y z) {a b : C} (hab : 0 < f a b) :
+    ∃ l : List C, l.Nodup ∧ 2 ≤ l.length ∧ ∀ x ∈ l, 0 < f x (l.formPerm x) := by
+  classical
+  let V : C → Prop := fun x => ∃ z, 0 < f x z
+  let s : C → C := fun x => if h : V x then h.choose else x
+  have hs : ∀ x, V x → 0 < f x (s x) := fun x hx => by
+    simp only [s, hx, ↓reduceDIte]; exact hx.choose_spec
+  have hV : ∀ x, V x → V (s x) := fun x hx => by
+    have h1 : f x (s x) ≤ ∑ w, f w (s x) :=
+      Finset.single_le_sum (fun w _ => h0 w (s x)) (mem_univ x)
+    rw [hc] at h1
+    by_contra hn
+    have : ∀ z, f (s x) z ≤ 0 := fun z => by
+      by_contra hz; exact hn ⟨z, not_le.mp hz⟩
+    have : ∑ z, f (s x) z ≤ 0 := Finset.sum_nonpos fun z _ => this z
+    linarith [hs x hx]
+  have hit : ∀ n, V (s^[n] a) := fun n => by
+    induction n with
+    | zero => exact ⟨b, hab⟩
+    | succ n ih => rw [Function.iterate_succ_apply']; exact hV _ ih
+  obtain ⟨i, j, hij, he⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => s^[n] a)
+  wlog hlt : i < j generalizing i j
+  · exact this j i hij.symm he.symm (lt_of_le_of_ne (not_lt.mp hlt) hij.symm)
+  set y := s^[i] a with hy
+  have hper : Function.IsPeriodicPt s (j - i) y := by
+    show s^[j - i] (s^[i] a) = s^[i] a
+    rw [← Function.iterate_add_apply, Nat.sub_add_cancel hlt.le]; exact he.symm
+  have hmem : y ∈ Function.periodicPts s := Function.mk_mem_periodicPts (by omega) hper
+  set k := Function.minimalPeriod s y with hk
+  have kpos : 0 < k := Function.minimalPeriod_pos_of_mem_periodicPts hmem
+  have hVy : ∀ n, V (s^[n] y) := fun n => by
+    rw [hy, ← Function.iterate_add_apply]; exact hit _
+  have k1 : k ≠ 1 := by
+    intro h1
+    have hf : s y = y := (Function.minimalPeriod_eq_one_iff_isFixedPt.mp h1)
+    have : 0 < f y (s y) := hs y (by simpa using hVy 0)
+    rw [hf, hd] at this; exact lt_irrefl _ this
+  let l : List C := (List.range k).map fun n => s^[n] y
+  have hlen : l.length = k := by simp [l]
+  have hnd : l.Nodup := by
+    refine List.Nodup.map_on ?_ List.nodup_range
+    intro m hm n hn hmn
+    exact Function.iterate_injOn_Iio_minimalPeriod (List.mem_range.mp hm) (List.mem_range.mp hn) hmn
+  refine ⟨l, hnd, by omega, ?_⟩
+  intro x hx
+  obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hx
+  have hn' : n < l.length := by rw [hlen]; exact List.mem_range.mp hn
+  have hget : l[n] = s^[n] y := by simp [l]
+  have := List.formPerm_apply_getElem l hnd n hn'
+  rw [hget] at this
+  rw [this]
+  have hget2 : l[(n + 1) % l.length]'(Nat.mod_lt _ (by omega)) = s (s^[n] y) := by
+    simp only [l, List.getElem_map, List.getElem_range]
+    rw [hlen, Function.iterate_mod_minimalPeriod_eq, Function.iterate_succ_apply']
+  rw [hget2]
+  exact hs _ (hVy n)
+
+/-- **Decomposition of a circulation into cycles.** A circulation with weights that are not
+    negative and zero on the diagonal is a sum, with positive weights, of the currents around
+    cycles each of whose steps carries weight. -/
+theorem circulation_cycles : ∀ (n : ℕ) (f : C → C → ℝ),
+    (univ.filter fun e : C × C => 0 < f e.1 e.2).card = n →
+    (∀ x y, 0 ≤ f x y) → (∀ x, f x x = 0) → (∀ y, ∑ x, f x y = ∑ z, f y z) →
+    ∃ L : List (List C × ℝ), (∀ c ∈ L, c.1.Nodup ∧ 2 ≤ c.1.length ∧ 0 < c.2 ∧
+        ∀ x ∈ c.1, 0 < f x (c.1.formPerm x)) ∧
+      ∀ x y, f x y = (L.map fun c => c.2 * around c.1 x y).sum := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro f hn h0 hd hc
+  by_cases hz : ∃ a b, 0 < f a b
+  swap
+  · push Not at hz
+    exact ⟨[], by simp, fun x y => by simp; exact le_antisymm (hz x y) (h0 x y)⟩
+  obtain ⟨a, b, hab⟩ := hz
+  obtain ⟨l, hnd, h2, hpos⟩ := exists_cycle h0 hd hc hab
+  have hne : l.toFinset.Nonempty := by
+    obtain ⟨x, hx⟩ := List.exists_mem_of_length_pos (by omega : 0 < l.length)
+    exact ⟨x, List.mem_toFinset.mpr hx⟩
+  obtain ⟨x₀, hx₀, hwx₀⟩ := Finset.exists_mem_eq_inf' hne (fun x => f x (l.formPerm x))
+  set w := l.toFinset.inf' hne (fun x => f x (l.formPerm x)) with hw
+  have wpos : 0 < w := by
+    rw [hwx₀]; exact hpos x₀ (List.mem_toFinset.mp hx₀)
+  have wle : ∀ x ∈ l, w ≤ f x (l.formPerm x) := fun x hx =>
+    Finset.inf'_le _ (List.mem_toFinset.mpr hx)
+  let f' : C → C → ℝ := fun x y => f x y - w * around l x y
+  have h0' : ∀ x y, 0 ≤ f' x y := fun x y => by
+    simp only [f']
+    unfold around
+    split_ifs with h
+    · obtain ⟨hx, rfl⟩ := h; linarith [wle x hx]
+    · simp [h0 x y]
+  have hd' : ∀ x, f' x x = 0 := fun x => by simp [f', hd, around_diag hnd h2]
+  have hc' : ∀ y, ∑ x, f' x y = ∑ z, f' y z := fun y => by
+    simp only [f', Finset.sum_sub_distrib, ← Finset.mul_sum, around_in, around_out, hc]
+  have hsub : (univ.filter fun e : C × C => 0 < f' e.1 e.2) ⊂
+      (univ.filter fun e : C × C => 0 < f e.1 e.2) := by
+    rw [Finset.ssubset_iff_of_subset]
+    · refine ⟨(x₀, l.formPerm x₀), ?_, ?_⟩
+      · simp only [mem_filter, mem_univ, true_and]
+        exact hpos x₀ (List.mem_toFinset.mp hx₀)
+      · simp only [mem_filter, mem_univ, true_and, not_lt, f']
+        have : around l x₀ (l.formPerm x₀) = 1 := by
+          unfold around; simp [List.mem_toFinset.mp hx₀]
+        rw [this, ← hwx₀]; simp
+    · intro e he
+      simp only [mem_filter, mem_univ, true_and, f'] at he ⊢
+      have := around_nonneg l e.1 e.2
+      nlinarith
+  obtain ⟨L, hL, hsum⟩ := ih _ (hn ▸ Finset.card_lt_card hsub) f' rfl h0' hd' hc'
+  refine ⟨(l, w) :: L, ?_, ?_⟩
+  · intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨hnd, h2, wpos, hpos⟩
+    · obtain ⟨a1, a2, a3, a4⟩ := hL c hc
+      refine ⟨a1, a2, a3, fun x hx => ?_⟩
+      have := a4 x hx
+      simp only [f'] at this
+      have := around_nonneg l x (c.1.formPerm x)
+      nlinarith
+  · intro x y
+    simp only [List.map_cons, List.sum_cons, ← hsum x y, f']
+    ring
+
+/-- **Proposition 3 (1)**, the second statement. At rest the current is a sum, with positive
+    weights, of currents around cycles of distinct candidates, each step x → (the next of x)
+    a majority within the support: x and the next in the support, the next beating x. -/
+theorem prop3_cycles {M : C → C → ℝ} (hM : Skew M) {p : C → ℝ} (hp : ∀ x, 0 ≤ p x)
+    (h : ∀ y, push p (chan M p) y = p y) :
+    ∃ L : List (List C × ℝ), (∀ c ∈ L, c.1.Nodup ∧ 2 ≤ c.1.length ∧ 0 < c.2 ∧
+        ∀ x ∈ c.1, Up p M x (c.1.formPerm x)) ∧
+      ∀ x y, current M p x y = (L.map fun c => c.2 * around c.1 x y).sum := by
+  obtain ⟨L, hL, hs⟩ := circulation_cycles _ (current M p) rfl
+    (fun x y => mul_nonneg (mul_nonneg (hp x) (hp y)) (le_max_right _ _))
+    (fun x => by simp [current, diag_zero hM x]) (prop3_circulation hM h)
+  refine ⟨L, fun c hc => ?_, hs⟩
+  obtain ⟨a1, a2, a3, a4⟩ := hL c hc
+  refine ⟨a1, a2, a3, fun x hx => ?_⟩
+  have hpos := a4 x hx
+  unfold current at hpos
+  set y := c.1.formPerm x
+  have hm : 0 < M y x := by
+    by_contra hn; push Not at hn
+    rw [max_eq_right hn] at hpos; simp at hpos
+  have hxy : 0 < p x * p y := by
+    by_contra hn; push Not at hn
+    have := mul_nonpos_of_nonpos_of_nonneg hn (le_max_right (M y x) 0)
+    linarith
+  refine ⟨?_, ?_, hm⟩
+  · rcases (hp x).lt_or_eq with h1 | h1
+    · exact h1
+    · rw [← h1] at hxy; simp at hxy
+  · rcases (hp y).lt_or_eq with h1 | h1
+    · exact h1
+    · rw [← h1] at hxy; simp at hxy
 
 /-- **Proposition 3 (3).** At rest, with no zero margin within the support, every candidate of
     the support reaches every other by a chain of majorities within the support. -/
@@ -857,5 +1061,21 @@ theorem prop7f {M : C → C → ℝ} (hM : Skew M) {p : C → ℝ} (hp : IsLot p
     Finset.sum_lt_sum (fun x _ => mul_nonpos_of_nonpos_of_nonneg (h x).le (hp.1 x))
       ⟨y, mem_univ y, mul_neg_of_neg_of_pos (h y) hy⟩
   rw [Finset.sum_const_zero] at this; linarith
+
+
+omit [DecidableEq C] in
+/-- **Proposition 7 (3)**, the first part. Paying the player who names x the score g_p(x),
+    whatever the other names, is a game with the potential g_p(x) + g_p(y): a change of name by
+    either player changes her payoff and the potential by the same amount; and
+    M x y = g_p(x) + (−g_p(y)) + c_p(x, y), the second term not depending on the first player's
+    own name. Since the payoff g_p(x) does not depend on the other's name, a candidate with the
+    largest score from p is a dominant choice; that needs no proof beyond the definition. -/
+theorem prop7_potential (M : C → C → ℝ) (p : C → ℝ) :
+    (∀ x x' y : C, adv M p x' - adv M p x =
+        (adv M p x' + adv M p y) - (adv M p x + adv M p y)) ∧
+      (∀ x y y' : C, adv M p y' - adv M p y =
+        (adv M p x + adv M p y') - (adv M p x + adv M p y)) ∧
+      ∀ x y : C, M x y = adv M p x + -adv M p y + cpart M p x y := by
+  refine ⟨fun _ _ _ => by ring, fun _ _ _ => by ring, fun x y => by unfold cpart; ring⟩
 
 end LotteryChannel

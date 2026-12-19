@@ -70,6 +70,13 @@
   * `best_full_tie`, `rule_full_tie`: Proposition 15 (c) for best first and
     worst last: with all margins zero, every voter's first candidate gets
     the voter's share, which is random ballot.
+  * `cyc3`, `apart`, `mixApart`, `apart_maximal`: *How Cycles Compose*
+    (`notes/loops/how-cycles-compose.md`, Section 2, "Apart"). For two cycles
+    of three, a, b, c with margin μ > 0 inside and d, e, f with margin ν > 0
+    inside, and every comparison between the two groups tied, the maximal
+    lotteries are exactly t times the uniform lottery on a, b, c plus 1 − t
+    times that on d, e, f, for t in [0, 1]. The margins of the two cycles may
+    differ.
 
   Not here: Proposition 9
   for profiles of rankings with equal ranks (here on margins);
@@ -1026,5 +1033,58 @@ theorem prop9 {G : α → α → ℤ} (hskew : ∀ x y, G x y = -G y x) {r : α 
   simp at hdet
 
 end Prop9
+
+/-! ### Two cycles apart (*How Cycles Compose*, Section 2) -/
+
+section CyclesApart
+
+/-- The margins of a cycle of three, 0 → 1 → 2 → 0, each beating the next by one. -/
+def cyc3 (i j : Fin 3) : ℝ := if j = i + 1 then 1 else if i = j + 1 then -1 else 0
+
+/-- Two cycles of three apart: a, b, c (`Sum.inl`) with margin μ inside, d, e, f (`Sum.inr`)
+    with margin ν inside, and every comparison between the two groups tied. -/
+def apart (μ ν : ℝ) : Fin 3 ⊕ Fin 3 → Fin 3 ⊕ Fin 3 → ℝ
+  | Sum.inl i, Sum.inl j => μ * cyc3 i j
+  | Sum.inr i, Sum.inr j => ν * cyc3 i j
+  | _, _ => 0
+
+/-- The mixture with weight t on the uniform lottery of a, b, c and 1 − t on that of d, e, f. -/
+noncomputable def mixApart (t : ℝ) : Fin 3 ⊕ Fin 3 → ℝ
+  | Sum.inl _ => t / 3
+  | Sum.inr _ => (1 - t) / 3
+
+/-- **Two cycles apart.** For margins μ, ν > 0 inside the two cycles and all comparisons between
+    them tied, the maximal lotteries are exactly the mixtures of the two uniform lotteries. -/
+theorem apart_maximal {μ ν : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (π : Fin 3 ⊕ Fin 3 → ℝ) :
+    ClonesMaximal.IsMaxL (apart μ ν) π ↔ ∃ t, 0 ≤ t ∧ t ≤ 1 ∧ π = mixApart t := by
+  have col : ∀ p : Fin 3 ⊕ Fin 3 → ℝ, ∀ b, ∑ a, p a * apart μ ν a b =
+      match b with
+      | Sum.inl j => μ * (p (Sum.inl (j + 2)) - p (Sum.inl (j + 1)))
+      | Sum.inr j => ν * (p (Sum.inr (j + 2)) - p (Sum.inr (j + 1))) := by
+    intro p b
+    rcases b with j | j <;> fin_cases j <;>
+      simp [Fintype.sum_sum_type, Fin.sum_univ_three, apart, cyc3] <;> ring
+  constructor
+  · rintro ⟨h0, h1, hb⟩
+    rw [Fintype.sum_sum_type, Fin.sum_univ_three, Fin.sum_univ_three] at h1
+    have c0 := hb (Sum.inl 0); have c1 := hb (Sum.inl 1); have c2 := hb (Sum.inl 2)
+    have d0 := hb (Sum.inr 0); have d1 := hb (Sum.inr 1); have d2 := hb (Sum.inr 2)
+    simp only [col] at c0 c1 c2 d0 d1 d2
+    simp only [show (0 : Fin 3) + 2 = 2 from rfl, show (1 : Fin 3) + 2 = 0 from rfl,
+      show (2 : Fin 3) + 2 = 1 from rfl, show (0 : Fin 3) + 1 = 1 from rfl,
+      show (1 : Fin 3) + 1 = 2 from rfl, show (2 : Fin 3) + 1 = 0 from rfl] at c0 c1 c2 d0 d1 d2
+    have a1 : π (Sum.inl 0) = π (Sum.inl 1) := by nlinarith
+    have a2 : π (Sum.inl 1) = π (Sum.inl 2) := by nlinarith
+    have b1 : π (Sum.inr 0) = π (Sum.inr 1) := by nlinarith
+    have b2 : π (Sum.inr 1) = π (Sum.inr 2) := by nlinarith
+    refine ⟨3 * π (Sum.inl 0), by linarith [h0 (Sum.inl 0)], by linarith [h0 (Sum.inr 0)], ?_⟩
+    funext x
+    rcases x with j | j <;> fin_cases j <;> simp [mixApart] <;> linarith
+  · rintro ⟨t, ht0, ht1, rfl⟩
+    refine ⟨fun x => by rcases x with j | j <;> simp [mixApart] <;> linarith, ?_, fun b => ?_⟩
+    · simp [Fintype.sum_sum_type, mixApart]; ring
+    · rw [col]; rcases b with j | j <;> simp [mixApart]
+
+end CyclesApart
 
 end MaximalLotteries
