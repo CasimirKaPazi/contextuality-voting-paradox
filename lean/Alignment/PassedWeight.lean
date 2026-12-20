@@ -30,7 +30,9 @@
   Drift of the body under passing (*Consent across Levels of Delegation*, Proposition 9):
   `shift_le`, a change of a lottery changes an expectation by at most the range times the total
   variation distance; `drift_le`, final holders distributed as `a` times the first holders plus
-  `1 − a` times any lottery differ from them by at most `1 − a`.
+  `1 − a` times any lottery differ from them by at most `1 − a`. `shift_attained`: some utility with
+  values 0 and 1 changes by exactly the total variation distance. `no_drift_iff`: for 0 < a < 1 the
+  final holders are distributed as the members exactly when the columns of the rule add up to one.
 -/
 
 module
@@ -391,5 +393,39 @@ theorem drift_le {a : ℝ} (ha : a ≤ 1) (π u q : X → ℝ) (h : ∀ x, π x 
     _ = 2 * (1 - a) := by rw [← Finset.mul_sum, Finset.sum_add_distrib, su, sq]; ring
 
 end Drift
+
+/-- The bound of `shift_le` is attained, by the utility that is 1 where the second lottery gives more:
+    its expectation changes by half the sum of the differences. -/
+theorem shift_attained {X : Type*} [Fintype X] {ν ν' : X → ℝ} (h : ∑ x, ν x = ∑ x, ν' x) :
+    ∑ x, (ν' x - ν x) * (if ν x < ν' x then 1 else 0) = (∑ x, |ν' x - ν x|) / 2 := by
+  have h0 : ∑ x, (ν' x - ν x) = 0 := by rw [Finset.sum_sub_distrib, h, sub_self]
+  have e : ∀ x, (ν' x - ν x) * (if ν x < ν' x then 1 else 0) =
+      (|ν' x - ν x| + (ν' x - ν x)) / 2 := fun x => by
+    split_ifs with hx
+    · rw [abs_of_pos (sub_pos.2 hx)]; ring
+    · rw [abs_of_nonpos (sub_nonpos.2 (not_lt.1 hx))]; ring
+  rw [Finset.sum_congr rfl fun x _ => e x, ← Finset.sum_div, Finset.sum_add_distrib, h0, add_zero]
+
+/-- **No drift.** Seats first go to every member with the same chance, every holder serves with the
+    probability a, 0 < a < 1, and otherwise passes by the rule P. The final holders are distributed
+    as the members exactly when every member is passed, in total, as much as one member passes. -/
+theorem no_drift_iff {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] {a : ℝ} (h0 : 0 < a)
+    (h1 : a < 1) {P : X → X → ℝ} (hP : ∀ i j, 0 ≤ P i j) (hs : ∀ i, ∑ j, P i j = 1) {π : X → ℝ}
+    (hπ : Walk.IsPageRank P a (fun _ => (Fintype.card X : ℝ)⁻¹) π) :
+    (∀ x, π x = (Fintype.card X : ℝ)⁻¹) ↔ ∀ x, ∑ i, P i x = 1 := by
+  have hn : (0 : ℝ) < (Fintype.card X : ℝ)⁻¹ := inv_pos.2 (by exact_mod_cast Fintype.card_pos)
+  set u := (Fintype.card X : ℝ)⁻¹
+  constructor
+  · intro h x
+    have e := hπ x
+    simp only [h, ← Finset.mul_sum] at e
+    have h2 : (1 - a) * u * (∑ i, P i x - 1) = 0 := by linear_combination -e
+    rcases mul_eq_zero.1 h2 with h3 | h3
+    · exact absurd h3 (mul_pos (by linarith) hn).ne'
+    · linarith
+  · intro h
+    have hu : Walk.IsPageRank P a (fun _ => u) fun _ => u := fun x => by
+      rw [← Finset.mul_sum, h x]; ring
+    exact fun x => congrFun (Walk.pageRank_unique h0 h1.le hP hs hπ hu) x
 
 end PassedWeight

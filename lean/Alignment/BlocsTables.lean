@@ -28,10 +28,10 @@
   * `threshold_*`: the table of the largest chance q of being in the larger bloc at which
     refusing takeovers is still preferred, to two decimals, and the entries "always".
 
-  Not here: that `majNum` is the chance `Blocs.majority` of `lean/Alignment/Blocs.lean`. The file checks
-  the tables against the formula of the script in exact arithmetic, and the formula against
-  enumeration for three small pairs of sizes; the general identity between the formula and
-  the definition over all votes is not proved. Between grid points nothing is claimed.
+  The file checks the tables against the formula of the script in exact arithmetic, and the formula
+  against enumeration for three small pairs of sizes. That `majNum` over `den` is the chance
+  `Blocs.majority` of `lean/Alignment/Blocs.lean`, for all sizes, is `BlocsFormula.majority_eq` in
+  `lean/Alignment/BlocsFormula.lean`. Between grid points nothing is claimed.
 -/
 
 module
