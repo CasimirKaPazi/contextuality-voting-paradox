@@ -144,7 +144,7 @@ So "the cut stays in place" is a theorem for the filled map, and for the count i
 
 ## 3b. A total for maps with cuts
 
-*(Test 6. The literature was searched, and what was found is reported first. Propositions 11 and 12 are elementary; in Lean are the statement of Proposition 11 for a sequence and, of Proposition 12, the sum that telescopes (`lean/Loops/Cuts.lean`), not the filled graph, the cuts and that the side changes only at fixed points and cuts, which are by hand, with the count also computed, `scripts/topology/cuts_total.py`. The statement on the circle is elementary.)*
+*(Test 6. The literature was searched, and what was found is reported first. Propositions 11 and 12 are elementary; both are in Lean (`lean/Loops/Cuts.lean`: `crossing` and `total`), where the filled graph enters by the side of the diagonal just before and just after a point; the count is also computed, `scripts/topology/cuts_total.py`. The statement on the circle is elementary.)*
 
 **What exists.** A total of the kind asked for exists in two forms, and neither is for a cut map taken as a map of points.
 
@@ -160,7 +160,7 @@ So the answer to the test is the first form, and what remains is to say what it 
 
 *Proof.* Take for c the least upper bound of the points at which f is at or above the diagonal; the left end is one. Points of this kind lie as near below c as one likes, or c is one, and to the right of c there are none. ∎
 
-**Proposition 12 (what a cut carries).** Let f be continuous on finitely many pieces of an interval, and fill each jump with the values between. Give a fixed point or a cut the number +1 if the filled graph passes the diagonal there from above to below, −1 if from below to above, and 0 if it touches and turns back. The numbers add up to 1, the count of the interval. *(Lean for the sum, `index_sum`; computed for 20,000 maps with up to six cuts.)*
+**Proposition 12 (what a cut carries).** Let f carry an interval to itself, be continuous on finitely many pieces of it and have finitely many fixed points, and fill each jump with the values between. Give a fixed point or a cut the number +1 if the filled graph passes the diagonal there from above to below, −1 if from below to above, and 0 if it touches and turns back. The numbers add up to 1, the count of the interval. *(Lean, `total`, with `sides_exist` and `index_zero`; computed for 20,000 maps with up to six cuts.)*
 
 *Proof.* The filled graph is at or above the diagonal at the left end and at or below it at the right end. The side changes only at fixed points and at cuts, and the changes downwards exceed those upwards by one. ∎
 
