@@ -121,6 +121,12 @@ Found by reading every note against the others and against the Lean files. They 
 - **K5.** Set aside; what is left open is listed under the key question.
 - **D.** Whether forms with six or more outcomes need a common veto to lack a rational diagonal; randomised strategists against more than one rational opponent; sequential voting in random order.
 - **H.** The open questions other than existence: the matching of polls, ranked methods with more than three candidates, a bound from the strategic count, the corners.
+- **A, the double covering at eight voters** (*Covers and Division*, Section 4). A rule that depends only on the class of a profile needs 13 crosswise pairs, with or without participation, and eight of them hold a Condorcet cycle of three voters (computed). Open: whether rules on profiles rather than classes need as few, why the crossings gather at the cycles, and a proof of the lower bound without a search.
+- **A, four alternatives** (*Consistency as an Extension Problem*, Section 3f). Whether one tie-break gives a neutral lottery rule with joins and participation at every size up to six, where the rule in Lean uses two; for five and more alternatives, whether a deterministic rule exists up to four voters.
+- **B and K3, totals and degrees** (*More than Loops*, Proposition 13). Unanimity alone does not make the degrees add up to one; independence does, and so do at most four voters. Open: five voters, and the number of independent totals.
+- **K1, the leader rule in continuous time** (*The Leader Rule with Memory as Fictitious Play*, Section 2). For three candidates in a cycle the play is periodic and shares the leads of each turn as the maximal lottery does. Open: four and more candidates, where a weighted sum of the distances below the leaders need not be constant.
+- **K1, polls that stay separated** (*What a Leader Can Lose under Approval*, after Proposition 9). Shown for small normal errors when 3 s_r < 1 + s_x for every third candidate x. Open: the case where the closest rival lies above the middle between the leader and a third, so that the third ties with either and the replies are not those of the leader rule; whether the Condorcet winner still leads there.
+- **K1, ties of three in large electorates** (*Ties of Three*, Section 2). The binomial limit is proved without an estimate of the error, so how large an electorate must be is not known; ρ₂ ≥ 1 is open.
 
 ### Closed or set aside
 

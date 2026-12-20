@@ -32,7 +32,12 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Loops.**
 
+- ***More than Loops***, Proposition 13 (c): the rule of the hub on six voters, unanimous and with small steps, has all degrees 0, so heights exist; by hand, moderate, on `TorusPaths.lean`.
 - ***What Amplitudes Hold***: the second construction of Proposition 3, large. Propositions 1 and 2 are in `Loops/CoinEffects.lean` and `Loops/UnsharpOperators.lean`.
+
+**Alignment.**
+
+- ***The Leader Rule with Memory as Fictitious Play***, Section 2: for three candidates in a cycle the play in continuous time is periodic, and in each turn the leads are shared as the maximal lottery shares them; the period and the shares, and the case of a Condorcet winner. The step: the times between changes of lead in one turn, from the constant weighted sum. Moderate, on `LeaderPlayExists.lean`.
 
 ### Proved for a fixed number, where the general statement matters
 
