@@ -13,7 +13,7 @@
     also with ties, with equality for strict ones, and so at most (m − 1)/(2m).
   * `nearest_iff`, `full_support`, `sub_injective`: **Proposition 2 (c)**.
   * `meeting`, `motion_toward`: **Proposition 2 (d)**, the formula for the chance and the inequality by
-    which the distance V falls. Not here: the convergence of the motion.
+    which the distance V falls. The convergence of the motion is in `PairMotion.lean`.
   * `prop1a`: **Proposition 1 (a)**, from the pair lottery; with ties.
   * `prop1b`: **Proposition 1 (b)**, one voter for each of the m rotations.
   * `prop1c`: **Proposition 1 (c)**.
