@@ -25,10 +25,12 @@ Part 5: a rule at eight voters that depends only on the class of a profile (its 
         of voters ranking a above b, b above c, c above a), stored in two files next to this script:
         double_cover8_classes.csv    the class and the winners of its two copies
         double_cover8_crosswise.csv  the pairs of classes joined crosswise; all other pairs are straight
-        The files are read and checked against the definition on every join, without any search.
+        The files are read and checked against the definition on every join and every extension,
+        without any search.
         Its average over the two copies is an empirical model for the reading with one variable for
         p + p. `python3 complex_covers.py --search` finds such a rule anew and rewrites the files;
-        the number of crosswise pairs is the fewest found within the time limit, not a minimum.
+        the number of crosswise pairs is the fewest found within the time limit. The stored rule has 13
+        and comes from double_cover8_fewest.py, which finds none with 12.
 Sections are found by integer programming and then checked directly against the definition.
 Used in notes/consistency/covers-and-division.md, Section 4, and papers/drafts/levels-of-obstruction.md, Section 4.
 Run: python3 complex_covers.py   (needs numpy, scipy; about a minute)
@@ -214,7 +216,7 @@ def whole(label, n, extensions):
 
 def classes(n):
     """The class of a profile: its size and the numbers of voters ranking a above b, b above c, c above a."""
-    free, ctx, edges, tri, (R, profiles, index, winner) = scenario(n)
+    free, ctx, edges, tri, (R, profiles, index, winner) = scenario(n, extensions=True)
     above = lambda r, x, y: R[r].index(x) < R[r].index(y)
     cls = {q: (sum(profiles[q]),) + tuple(sum(c for r, c in enumerate(profiles[q]) if above(r, x, y))
                                           for x, y in ((0, 1), (1, 2), (2, 0))) for q in free}
@@ -257,7 +259,7 @@ def part5():
     print(f"Part 5. the rule stored by class ({DATA[0]}, {DATA[1]}): {len(win)} classes of profiles without a "
           f"Condorcet winner, {sum(a != b for a, b in win.values())} with two different winners; "
           f"{len(cross)} of {len(together)} pairs of classes that occur together are joined crosswise; "
-          f"checked on all {len(ctx)} joins and both copies")
+          f"checked on all {len(ctx)} joins and extensions and both copies")
 
 
 if __name__ == "__main__":

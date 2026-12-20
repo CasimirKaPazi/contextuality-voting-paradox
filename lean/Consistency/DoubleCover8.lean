@@ -7,7 +7,7 @@
   The data (`tab8`, `cross`) is the rule by class of `scripts/consistency/complex_covers.py`,
   stored in `double_cover8_classes.csv` and `double_cover8_crosswise.csv`: every class without a
   Condorcet winner (size and the numbers of voters ranking a above b, b above c and c above a,
-  coded as `ConsistencyExistence.key`) has two copies with a winner each (`look8`), and the 18
+  coded as `ConsistencyExistence.key`) has two copies with a winner each (`look8`), and the 13
   pairs of classes in `cross` are joined crosswise, all others straight (`bitK`). A class with a
   Condorcet winner elects it on both copies (`Wk8`, `win_cond`). Here the data is only data; every
   property is checked. The table is a search tree, so that a look-up takes the kernel few steps.
@@ -27,10 +27,17 @@
   * `level2`: at eight voters the electorate scenario is at level 2, with
     `ElectorateScenario.no_global`.
 
-  Not here: participation on the double covering. That two copies are needed, since there is
-  no deterministic rule, is `ElectorateScenario.no_global`. The check is the definition of the covering by classes; that
-  it is a covering of the complex of contexts is the parity condition, which the data satisfies
-  with no crosswise pair inside a join of three classes without a Condorcet winner.
+  * `checkPart`, `G_part`: **participation on both copies**: a voter who joins an electorate never makes the winner worse
+    for that voter, in either copy. The electorate p, the voter and p with the voter form a join, so this is a further
+    condition on the same contexts. `model8_part`: so every assignment that the model at eight voters gives a
+    positive probability satisfies participation.
+
+  That two copies are needed, since there is no deterministic rule, is `ElectorateScenario.no_global`. The check is the
+  definition of the covering by classes; that it is a covering of the complex of contexts is the parity condition: in a
+  join of three profiles without a Condorcet winner the crosswise pairs are none or two.
+
+  Not here: that no rule by class has fewer than 13 crosswise pairs, which is computed
+  (`scripts/consistency/double_cover8_fewest.py`).
 -/
 
 module
@@ -54,52 +61,56 @@ open Tab in
 set_option maxRecDepth 10000 in
 /-- For each class without a Condorcet winner (as its code `key`), the winners of copy 0 and copy 1. -/
 def tab8 : Tab :=
-  n 2564 1 2 (n 1723 1 1 (n 1014 1 2 (n 812 0 0 (n 294 1 2 (n 193 1 2 (n 101 1 2 (n 92 1 1 o o) (n 184 1 1 o o))
-  (n 276 1 1 (n 202 1 2 o o) (n 285 1 2 o o))) (n 386 1 2 (n 368 1 1 (n 303 1 2 o o) (n 377 1 0 o o)) (n 404 1 2
-  (n 395 1 2 o o) (n 740 2 2 o o)))) (n 913 1 1 (n 832 2 2 (n 822 1 0 (n 821 1 2 o o) (n 830 2 2 o o)) (n 902 1
-  1 (n 893 1 1 o o) (n 904 1 1 o o))) (n 931 1 2 (n 922 1 2 (n 914 1 2 o o) (n 924 2 2 o o)) (n 1005 1 1 (n 996
-  1 1 o o) (n 1006 1 1 o o))))) (n 1572 2 2 (n 1124 1 2 (n 1088 1 1 (n 1023 1 2 (n 1016 2 2 o o) (n 1032 1 2 o
-  o)) (n 1106 1 2 (n 1097 1 1 o o) (n 1115 1 2 o o))) (n 1550 0 0 (n 1469 2 2 (n 1133 1 2 o o) (n 1480 2 2 o o))
+  n 2564 1 2 (n 1723 1 1 (n 1014 1 1 (n 812 0 0 (n 294 2 1 (n 193 2 1 (n 101 2 1 (n 92 1 1 o o) (n 184 1 1 o o))
+  (n 276 1 1 (n 202 2 1 o o) (n 285 1 1 o o))) (n 386 2 1 (n 368 1 1 (n 303 2 1 o o) (n 377 1 1 o o)) (n 404 2 1
+  (n 395 2 1 o o) (n 740 2 2 o o)))) (n 913 1 1 (n 832 2 2 (n 822 1 0 (n 821 1 2 o o) (n 830 2 2 o o)) (n 902 1
+  1 (n 893 1 1 o o) (n 904 1 1 o o))) (n 931 2 1 (n 922 1 2 (n 914 1 2 o o) (n 924 2 2 o o)) (n 1005 1 1 (n 996
+  1 1 o o) (n 1006 1 1 o o))))) (n 1572 2 2 (n 1124 2 1 (n 1088 1 1 (n 1023 2 1 (n 1016 2 2 o o) (n 1032 2 1 o
+  o)) (n 1106 1 1 (n 1097 1 1 o o) (n 1115 1 1 o o))) (n 1550 0 0 (n 1469 2 2 (n 1133 2 1 o o) (n 1480 2 2 o o))
   (n 1561 2 2 (n 1552 0 0 o o) (n 1562 0 0 o o)))) (n 1651 2 2 (n 1641 0 2 (n 1633 0 0 (n 1624 0 0 o o) (n 1634
-  1 0 o o)) (n 1643 1 0 (n 1642 1 2 o o) (n 1644 1 0 o o))) (n 1664 2 2 (n 1654 1 2 (n 1653 2 2 o o) (n 1660 2 2
-  o o)) (n 1714 1 0 (n 1705 1 0 o o) (n 1716 1 1 o o)))))) (n 2380 2 2 (n 1826 1 1 (n 1745 1 2 (n 1734 1 1 (n
-  1726 1 0 (n 1725 1 1 o o) (n 1732 1 1 o o)) (n 1736 1 1 (n 1735 1 2 o o) (n 1743 1 2 o o))) (n 1795 1 1 (n
-  1761 2 2 (n 1752 1 2 o o) (n 1786 1 1 o o)) (n 1808 1 1 (n 1804 1 1 o o) (n 1817 1 1 o o)))) (n 2292 0 0 (n
-  1862 1 2 (n 1844 1 2 (n 1835 1 2 o o) (n 1853 1 2 o o)) (n 2220 2 2 (n 2209 2 2 o o) (n 2290 0 2 o o))) (n
-  2364 0 0 (n 2302 0 0 (n 2301 2 2 o o) (n 2312 2 2 o o)) (n 2373 0 0 (n 2371 0 0 o o) (n 2374 0 0 o o))))) (n
-  2471 1 2 (n 2452 0 0 (n 2393 2 2 (n 2383 0 2 (n 2382 0 2 o o) (n 2384 2 0 o o)) (n 2445 0 0 (n 2436 0 0 o o)
-  (n 2446 0 0 o o))) (n 2462 0 2 (n 2455 1 0 (n 2454 0 0 o o) (n 2456 1 0 o o)) (n 2464 1 0 (n 2463 1 2 o o) (n
-  2465 1 0 o o)))) (n 2535 1 0 (n 2490 2 2 (n 2474 2 2 (n 2472 2 2 o o) (n 2481 2 2 o o)) (n 2526 1 0 (n 2517 0
-  0 o o) (n 2528 1 1 o o))) (n 2546 1 0 (n 2543 0 0 (n 2537 1 0 o o) (n 2544 1 0 o o)) (n 2555 1 2 (n 2553 1 1 o
-  o) (n 2562 1 1 o o))))))) (n 3455 1 1 (n 3210 2 2 (n 3019 0 2 (n 2634 1 1 (n 2598 1 0 (n 2582 2 2 (n 2573 1 2
-  o o) (n 2591 2 2 o o)) (n 2616 1 1 (n 2607 1 0 o o) (n 2625 1 1 o o))) (n 2706 1 1 (n 2688 1 1 (n 2679 1 1 o
+  1 0 o o)) (n 1643 1 0 (n 1642 1 2 o o) (n 1644 1 0 o o))) (n 1664 2 2 (n 1654 2 2 (n 1653 2 2 o o) (n 1660 2 2
+  o o)) (n 1714 1 0 (n 1705 1 0 o o) (n 1716 1 1 o o)))))) (n 2380 2 2 (n 1826 1 1 (n 1745 2 2 (n 1734 1 2 (n
+  1726 1 1 (n 1725 1 1 o o) (n 1732 1 1 o o)) (n 1736 1 2 (n 1735 1 2 o o) (n 1743 1 2 o o))) (n 1795 1 1 (n
+  1761 2 2 (n 1752 2 2 o o) (n 1786 1 1 o o)) (n 1808 1 1 (n 1804 1 1 o o) (n 1817 1 1 o o)))) (n 2292 0 0 (n
+  1862 2 1 (n 1844 2 1 (n 1835 1 2 o o) (n 1853 2 2 o o)) (n 2220 2 2 (n 2209 2 2 o o) (n 2290 0 2 o o))) (n
+  2364 0 0 (n 2302 2 0 (n 2301 2 2 o o) (n 2312 2 2 o o)) (n 2373 0 0 (n 2371 0 0 o o) (n 2374 0 0 o o))))) (n
+  2471 1 2 (n 2452 0 0 (n 2393 2 2 (n 2383 0 2 (n 2382 0 2 o o) (n 2384 0 0 o o)) (n 2445 0 0 (n 2436 0 0 o o)
+  (n 2446 0 0 o o))) (n 2462 0 2 (n 2455 1 0 (n 2454 0 0 o o) (n 2456 1 0 o o)) (n 2464 1 2 (n 2463 1 2 o o) (n
+  2465 1 0 o o)))) (n 2535 1 0 (n 2490 2 2 (n 2474 2 2 (n 2472 1 2 o o) (n 2481 2 2 o o)) (n 2526 1 0 (n 2517 0
+  0 o o) (n 2528 1 1 o o))) (n 2546 1 1 (n 2543 0 0 (n 2537 1 1 o o) (n 2544 1 0 o o)) (n 2555 1 2 (n 2553 1 1 o
+  o) (n 2562 1 1 o o))))))) (n 3455 1 1 (n 3210 2 2 (n 3019 0 2 (n 2634 1 1 (n 2598 1 1 (n 2582 2 2 (n 2573 1 2
+  o o) (n 2591 2 2 o o)) (n 2616 1 1 (n 2607 1 1 o o) (n 2625 1 1 o o))) (n 2706 1 1 (n 2688 1 1 (n 2679 1 1 o
   o) (n 2697 1 1 o o)) (n 2949 2 2 (n 2938 2 2 o o) (n 2960 2 2 o o)))) (n 3122 2 2 (n 3100 0 0 (n 3032 0 0 (n
   3030 2 2 o o) (n 3041 2 2 o o)) (n 3111 0 2 (n 3104 0 0 o o) (n 3113 0 0 o o))) (n 3192 0 0 (n 3185 0 0 (n
-  3176 0 0 o o) (n 3191 0 2 o o)) (n 3201 2 2 (n 3194 0 0 o o) (n 3203 0 2 o o))))) (n 3338 1 0 (n 3284 1 2 (n
-  3273 0 0 (n 3257 0 0 (n 3248 0 0 o o) (n 3266 0 0 o o)) (n 3282 0 2 (n 3275 0 0 o o) (n 3283 1 2 o o))) (n
-  3302 2 2 (n 3293 1 2 (n 3292 1 2 o o) (n 3301 1 2 o o)) (n 3320 2 2 (n 3311 2 2 o o) (n 3329 0 0 o o)))) (n
-  3383 1 2 (n 3364 1 1 (n 3354 0 0 (n 3347 1 0 o o) (n 3356 1 0 o o)) (n 3373 1 2 (n 3365 1 0 o o) (n 3374 1 0 o
-  o))) (n 3428 1 0 (n 3410 1 0 (n 3392 1 1 o o) (n 3419 1 0 o o)) (n 3445 1 1 (n 3437 1 0 o o) (n 3446 1 1 o
-  o)))))) (n 4112 0 2 (n 3770 2 2 (n 3572 1 1 (n 3509 1 1 (n 3491 1 0 (n 3464 1 1 o o) (n 3500 1 1 o o)) (n 3527
+  3176 0 0 o o) (n 3191 0 2 o o)) (n 3201 2 2 (n 3194 0 0 o o) (n 3203 0 2 o o))))) (n 3338 0 0 (n 3284 1 2 (n
+  3273 0 0 (n 3257 0 0 (n 3248 0 0 o o) (n 3266 0 0 o o)) (n 3282 0 2 (n 3275 0 0 o o) (n 3283 0 2 o o))) (n
+  3302 2 2 (n 3293 1 2 (n 3292 1 2 o o) (n 3301 2 2 o o)) (n 3320 2 2 (n 3311 2 2 o o) (n 3329 0 0 o o)))) (n
+  3383 1 1 (n 3364 1 0 (n 3354 0 0 (n 3347 1 0 o o) (n 3356 1 0 o o)) (n 3373 1 1 (n 3365 1 0 o o) (n 3374 1 1 o
+  o))) (n 3428 1 0 (n 3410 1 0 (n 3392 1 1 o o) (n 3419 1 0 o o)) (n 3445 1 0 (n 3437 1 0 o o) (n 3446 1 1 o
+  o)))))) (n 4112 1 2 (n 3770 2 2 (n 3572 1 1 (n 3509 1 1 (n 3491 1 1 (n 3464 1 1 o o) (n 3500 1 1 o o)) (n 3527
   1 1 (n 3518 1 1 o o) (n 3536 1 1 o o))) (n 3608 1 1 (n 3590 1 1 (n 3581 1 1 o o) (n 3599 1 1 o o)) (n 3689 2 2
-  (n 3678 2 2 o o) (n 3759 2 2 o o)))) (n 4013 0 0 (n 3930 2 2 (n 3851 0 2 (n 3840 0 2 o o) (n 3921 0 0 o o)) (n
+  (n 3678 2 2 o o) (n 3759 0 2 o o)))) (n 4013 0 0 (n 3930 2 2 (n 3851 0 2 (n 3840 0 2 o o) (n 3921 0 0 o o)) (n
   4002 0 0 (n 3932 0 2 o o) (n 4012 0 2 o o))) (n 4040 2 2 (n 4022 2 2 (n 4021 2 2 o o) (n 4031 2 2 o o)) (n
-  4094 0 0 (n 4093 0 0 o o) (n 4103 0 2 o o))))) (n 4823 0 0 (n 4569 0 2 (n 4407 2 2 (n 4184 0 1 (n 4175 0 0 o
-  o) (n 4256 0 0 o o)) (n 4488 2 2 (n 4418 2 2 o o) (n 4499 2 2 o o))) (n 4741 0 0 (n 4650 0 0 (n 4580 0 2 o o)
-  (n 4661 0 2 o o)) (n 4751 1 2 (n 4742 0 0 o o) (n 4760 2 2 o o)))) (n 5480 2 2 (n 5228 2 2 (n 4904 0 0 (n 4832
-  0 2 o o) (n 5147 2 2 o o)) (n 5390 0 2 (n 5309 0 2 o o) (n 5471 0 0 o o))) (n 6038 0 2 (n 5876 2 2 (n 5552 0 0
-  o o) (n 5957 2 2 o o)) (n 6200 0 0 (n 6119 0 2 o o) o))))))
+  4094 0 0 (n 4093 0 0 o o) (n 4103 0 2 o o))))) (n 4823 0 0 (n 4569 0 0 (n 4407 2 2 (n 4184 0 0 (n 4175 0 0 o
+  o) (n 4256 0 0 o o)) (n 4488 0 2 (n 4418 2 2 o o) (n 4499 2 2 o o))) (n 4741 0 0 (n 4650 0 0 (n 4580 0 2 o o)
+  (n 4661 0 2 o o)) (n 4751 2 2 (n 4742 0 0 o o) (n 4760 2 2 o o)))) (n 5480 2 2 (n 5228 0 2 (n 4904 0 0 (n 4832
+  0 2 o o) (n 5147 2 2 o o)) (n 5390 0 0 (n 5309 0 2 o o) (n 5471 0 0 o o))) (n 6038 0 2 (n 5876 2 2 (n 5552 0 0
+  o o) (n 5957 0 2 o o)) (n 6200 0 0 (n 6119 0 0 o o) o))))))
 
 /-- The winner of a copy of a class in a search tree. -/
 def Tab.find (k : ℕ) (i : Bool) : Tab → Fin 3
   | .o => 0
   | .n k' w0 w1 l r => if k = k' then (if i then w1 else w0) else if k < k' then l.find k i else r.find k i
 
-/-- The classes joined crosswise to a class, each of the 18 pairs listed once; all other pairs are joined straight. -/
+/-- The classes joined crosswise to a class, each of the 13 pairs listed once; all other pairs are joined straight. -/
 def cross (k : ℕ) : List ℕ :=
-  if k = 101 then [822, 1641, 914, 1643, 2462, 2471]
-  else if k = 822 then [193, 202, 922, 931, 1705, 1714]
-  else if k = 1641 then [193, 202, 922, 931, 2290, 3019]
+  if k = 822 then [922, 1705, 1714, 1844]
+  else if k = 1641 then [922, 2290, 3019, 1844]
+  else if k = 193 then [2573]
+  else if k = 904 then [1835]
+  else if k = 922 then [1844]
+  else if k = 931 then [1835]
+  else if k = 2380 then [2573]
   else []
 
 /-! ### The rule on the copies -/
@@ -245,6 +256,43 @@ lemma checkPair_of (p q : Prof) (hp : 0 < size p) (hq : 0 < size q) (hs : size (
   have h := check8 (size p) (size q) hp hq (by omega)
   unfold checkN at h
   exact List.all_eq_true.1 (List.all_eq_true.1 h (key p) (key_mem p)) (key q) (key_mem q)
+
+/-- The check of participation over all classes of n voters, all rankings of the voter who joins and both copies. -/
+def checkPart (n : ℕ) : Bool :=
+  (classes n).all fun k => (List.finRange 6).all fun v => [false, true].all fun i =>
+    decide (rk v (Wk8 (k + oneK v) (xor i (bitK k (k + oneK v)))) ≤ rk v (Wk8 k i))
+
+set_option maxRecDepth 100000 in
+lemma part1 : checkPart 1 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part2 : checkPart 2 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part3 : checkPart 3 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part4 : checkPart 4 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part5 : checkPart 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part6 : checkPart 6 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+lemma part7 : checkPart 7 = true := by decide +kernel
+
+/-- Participation on the copies of an electorate with and without the voter. -/
+lemma part_of (p : Prof) (v : Fin 6) (hp : 0 < size p) (hs : size p ≤ 7) (i : Bool) :
+    rk v (Wk8 (key p + oneK v) (xor i (bitK (key p) (key p + oneK v)))) ≤ rk v (Wk8 (key p) i) := by
+  have h : checkPart (size p) = true := by
+    generalize size p = n at hp hs
+    interval_cases n <;> simp only [part1, part2, part3, part4, part5, part6, part7]
+  unfold checkPart at h
+  have h2 := List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 h (key p) (key_mem p)) v
+    (List.mem_finRange v)) i (by cases i <;> simp)
+  exact of_decide_eq_true h2
 
 /-! ### Facts about the rule on the copies -/
 
@@ -440,6 +488,47 @@ theorem model8_model (hn : n ≤ 8) : Model (scen n) model8 where
     · rfl
     · simp only [Bool.false_xor, Bool.true_xor, Bool.not_true]
       ring
+
+/-- **Participation on both copies.** In every context that holds an electorate and the same electorate with one more
+voter, neither copy makes the winner worse for that voter. -/
+theorem G_part (hn : n ≤ 8) {c : Finset (V n)} (hc : c ∈ (scen n).ctx) {p r : V n} (hp : p ∈ c) (hr : r ∈ c)
+    {v : Fin 6} (h : r.1 = p.1 + one v) (i : Bool) : rk v (G c i r) ≤ rk v (G c i p) := by
+  have hk : key r.1 = key p.1 + oneK v := by rw [h, key_add, key_one]
+  have hs : size p.1 ≤ 7 := by
+    have h1 : size r.1 = size p.1 + 1 := by
+      rw [h]; fin_cases v <;> simp [size, one] <;> ring
+    have := r.2.2
+    omega
+  have e := part_of p.1 v p.2.1 hs (copyOf c i p)
+  rw [← hk] at e
+  unfold G
+  by_cases fp : freeP p
+  · by_cases fr : freeP r
+    · have ha : ∃ a ∈ c, freeP a := ⟨p, hp, fp⟩
+      have s : copyOf c i r = xor (copyOf c i p) (bitK (key p.1) (key r.1)) := by
+        unfold copyOf
+        rw [dite_eq_left_of_eq_true (eq_true ha), dite_eq_left_of_eq_true (eq_true ha),
+          tri hn hc ha.choose_spec.1 hp hr ha.choose_spec.2 fp fr, ← Bool.xor_assoc]
+        rfl
+      rw [s]; exact e
+    · rwa [Wk8_const (by simpa [freeP] using fr) (copyOf c i r)]
+  · have e := part_of p.1 v p.2.1 hs (xor (copyOf c i r) (bitK (key p.1) (key r.1)))
+    rw [← hk, Bool.xor_assoc, Bool.xor_self, Bool.xor_false] at e
+    rwa [Wk8_const (by simpa [freeP] using fp) (copyOf c i p)]
+
+/-- **The model at eight voters satisfies participation**: so does every assignment with a positive probability. -/
+theorem model8_part (hn : n ≤ 8) {c : Finset (V n)} (hc : c ∈ (scen n).ctx) {ρ : Loc (V n) (Fin 3)}
+    (hρ : model8 c ρ ≠ 0) {p r : V n} (hp : p ∈ c) (hr : r ∈ c) {v : Fin 6} (h : r.1 = p.1 + one v) {x y : Fin 3}
+    (hx : ρ p = some x) (hy : ρ r = some y) : rk v y ≤ rk v x := by
+  have : ∃ i, ρ = ofGlobal c (G c i) := by
+    by_contra hne
+    push Not at hne
+    exact hρ (by unfold model8; rw [ite_eq_right (hne false), ite_eq_right (hne true), add_zero])
+  obtain ⟨i, rfl⟩ := this
+  rw [ofG_mem _ hp, Option.some.injEq] at hx
+  rw [ofG_mem _ hr, Option.some.injEq] at hy
+  rw [← hx, ← hy]
+  exact G_part hn hc hp hr h i
 
 end Model
 
