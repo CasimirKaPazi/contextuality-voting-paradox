@@ -60,10 +60,16 @@
     first sentence of statement 5. `dovetail_misses`: there is a process on which no `f n` answers
     and which does not halt.
 
-  Not here: the theorems cited in Section 1 (productive sets, progressions through
-  the ordinals, questions of higher kind), and that the open process of statement 5 "is found
-  from the rule": `dovetail_misses` gives its existence, not a computable map from codes of
-  `f` to it, although the construction is uniform.
+  * `rule_misses_computable`: statement 5, the open process found from the rule. One computable
+    map takes the program of a rule for tests to a process that is open and on which none of the
+    tests answers, if they are sound. From the recursion theorem with a parameter
+    (`fixed_point_param`), by which the diagonal is computed from the test
+    (`diagonal_computable`), and the program that runs all side by side (`dovetail_computable`).
+  * `open_productive`: the programs that do not halt are a productive set (`Productive`).
+  * `course_property_undecidable`: Rice's theorem for courses, from `ComputablePred.rice`.
+
+  Not here: the other theorems cited in Section 1 (Gödel's second, progressions through the
+  ordinals, questions of higher kind).
 -/
 module
 
@@ -604,6 +610,186 @@ theorem dovetail_misses {f : ℕ → Code} (hf : Computable f)
   obtain ⟨d, hd⟩ := exists_diagonal u
   obtain ⟨h1, h2⟩ := limit_misses hu hs hd
   exact ⟨d, h1, by rwa [← done_iff_halts]⟩
+
+/-! ## The open process found from the rule -/
+
+/-- Kleene's recursion theorem with a parameter: the program that refers to itself is computed from
+the parameter. -/
+theorem fixed_point_param {g : Code × Code → ℕ →. ℕ} (hg : Partrec₂ g) :
+    ∃ D : Code → Code, Computable D ∧ ∀ t, Code.eval (D t) = g (t, D t) := by
+  -- a program c that on ⟨t, n⟩ does what g does on t, the program `curry c t`, and n
+  have hf : Partrec₂ fun (c : Code) (z : ℕ) =>
+      g (Denumerable.ofNat Code z.unpair.1, Code.curry c z.unpair.1) z.unpair.2 := by
+    have hu : Computable fun p : Code × ℕ => p.2.unpair := Computable.unpair.comp Computable.snd
+    have h1 : Computable fun p : Code × ℕ => p.2.unpair.1 := Computable.fst.comp hu
+    exact hg.comp (((Computable.ofNat Code).comp h1).pair
+      (Code.primrec₂_curry.to_comp.comp Computable.fst h1)) (Computable.snd.comp hu)
+  obtain ⟨c, hc⟩ := Code.fixed_point₂ hf
+  refine ⟨fun t => Code.curry c (encode t),
+    Code.primrec₂_curry.to_comp.comp (Computable.const c) Computable.encode, fun t => ?_⟩
+  funext n
+  rw [Code.eval_curry, hc]
+  simp
+
+/-- **The diagonal, computed from the test.** -/
+theorem diagonal_computable :
+    ∃ D : Code → Code, Computable D ∧ ∀ t, IsDiag Halted (progTest t) (D t) := by
+  have hg : Partrec₂ fun (p : Code × Code) (_ : ℕ) =>
+      (Code.eval p.1 (encode p.2)).bind
+        fun v => cond (decide (v = 0)) (Part.some 0) (Part.none : Part ℕ) := by
+    have h1 : Partrec fun q : (Code × Code) × ℕ => Code.eval q.1.1 (encode q.1.2) :=
+      Code.eval_part.comp (Computable.fst.comp Computable.fst)
+        (Computable.encode.comp (Computable.snd.comp Computable.fst))
+    have h2 : Partrec₂ fun (_ : (Code × Code) × ℕ) (v : ℕ) =>
+        cond (decide (v = 0)) (Part.some 0) (Part.none : Part ℕ) :=
+      Partrec.cond ((Primrec.eq.decide).to_comp.comp Computable.snd (Computable.const 0))
+        (Computable.const 0).partrec Partrec.none
+    exact h1.bind h2
+  obtain ⟨D, hD, h⟩ := fixed_point_param hg
+  refine ⟨D, hD, fun t => ?_⟩
+  unfold IsDiag
+  rw [done_iff_halts, progTest_opn, h]
+  constructor
+  · rintro ⟨hdom, hv⟩
+    have h' : (Code.eval t (encode (D t))).get hdom = 0 := by
+      by_contra hne
+      simp [hne] at hv
+    rw [Part.eq_some_iff, ← h']
+    exact Part.get_mem hdom
+  · intro hv
+    simp [hv]
+
+/-- The search of `search` through a sequence that is itself given by a program e: entry k runs e
+on `k.unpair.1` and then the program found, each for `k.unpair.2` steps. -/
+def searchIn (e : Code) (x k : ℕ) : Option ℕ :=
+  (Code.evaln k.unpair.2 e k.unpair.1).bind fun c =>
+    (Code.evaln k.unpair.2 (Denumerable.ofNat Code c) x).bind
+      fun v => if v ≤ 1 then some v else none
+
+/-- The inner step of `searchIn`: the program with number c, run on x for s steps. -/
+def runAt (p : ℕ × ℕ) (c : ℕ) : Option ℕ :=
+  (Code.evaln p.1 (Denumerable.ofNat Code c) p.2).bind fun v => if v ≤ 1 then some v else none
+
+theorem runAt_computable : Computable₂ runAt := by
+  have h2 : Computable fun q : (ℕ × ℕ) × ℕ =>
+      Code.evaln q.1.1 (Denumerable.ofNat Code q.2) q.1.2 :=
+    Code.primrec_evaln.to_comp.comp
+      (((Computable.fst.comp Computable.fst).pair
+        ((Computable.ofNat Code).comp Computable.snd)).pair (Computable.snd.comp Computable.fst))
+  have h3 : Computable₂ fun (_ : (ℕ × ℕ) × ℕ) (v : ℕ) =>
+      if v ≤ 1 then some v else (none : Option ℕ) :=
+    (Primrec.ite (Primrec.nat_le.comp Primrec.snd (Primrec.const 1))
+      (Primrec.option_some.comp Primrec.snd) (Primrec.const none)).to_comp
+  exact h2.option_bind h3
+
+theorem searchIn_computable :
+    Computable fun q : (Code × ℕ) × ℕ => searchIn q.1.1 q.1.2 q.2 := by
+  have hu : Computable fun q : (Code × ℕ) × ℕ => q.2.unpair :=
+    Computable.unpair.comp Computable.snd
+  have hs : Computable fun q : (Code × ℕ) × ℕ => q.2.unpair.2 := Computable.snd.comp hu
+  have h1 : Computable fun q : (Code × ℕ) × ℕ => Code.evaln q.2.unpair.2 q.1.1 q.2.unpair.1 :=
+    Code.primrec_evaln.to_comp.comp
+      ((hs.pair (Computable.fst.comp Computable.fst)).pair (Computable.fst.comp hu))
+  have hx : Computable fun q : (Code × ℕ) × ℕ => (q.2.unpair.2, q.1.2) :=
+    hs.pair (Computable.snd.comp Computable.fst)
+  have h2 : Computable₂ fun (q : (Code × ℕ) × ℕ) (c : ℕ) => runAt (q.2.unpair.2, q.1.2) c :=
+    runAt_computable.comp (hx.comp Computable.fst) Computable.snd
+  exact (h1.option_bind h2).of_eq fun q => rfl
+
+theorem searchIn_some {e : Code} {x k v : ℕ} (h : searchIn e x k = some v) :
+    v ≤ 1 ∧ ∃ c : Code, encode c ∈ Code.eval e k.unpair.1 ∧ Code.eval c x = Part.some v := by
+  unfold searchIn at h
+  obtain ⟨c, hc, h'⟩ := Option.bind_eq_some_iff.1 h
+  obtain ⟨w, hw, h''⟩ := Option.bind_eq_some_iff.1 h'
+  split_ifs at h'' with hle
+  cases h''
+  exact ⟨hle, Denumerable.ofNat Code c, by simpa using Code.evaln_sound hc,
+    Part.eq_some_iff.2 (Code.evaln_sound hw)⟩
+
+seal searchIn in
+/-- The program that runs the programs of the sequence e side by side, computed from e. -/
+theorem dovetail_computable :
+    ∃ U : Code → Code, Computable U ∧ ∀ e x, Code.eval (U e) x = Nat.rfindOpt (searchIn e x) := by
+  have hg : Partrec₂ fun (p : Code × Code) (x : ℕ) => Nat.rfindOpt (searchIn p.1 x) := by
+    refine Partrec.rfindOpt (f := fun (q : (Code × Code) × ℕ) k => searchIn q.1.1 q.2 k) ?_
+    have hp : Computable fun r : ((Code × Code) × ℕ) × ℕ => ((r.1.1.1, r.1.2), r.2) :=
+      ((Computable.fst.comp (Computable.fst.comp Computable.fst)).pair
+        (Computable.snd.comp Computable.fst)).pair Computable.snd
+    have hc : Computable fun r : ((Code × Code) × ℕ) × ℕ => searchIn r.1.1.1 r.1.2 r.2 :=
+      Computable.comp (f := fun q : (Code × ℕ) × ℕ => searchIn q.1.1 q.1.2 q.2)
+        (g := fun r : ((Code × Code) × ℕ) × ℕ => ((r.1.1.1, r.1.2), r.2)) searchIn_computable hp
+    exact hc
+  obtain ⟨U, hU, h⟩ := fixed_point_param hg
+  exact ⟨U, hU, fun e x => by rw [h]⟩
+
+/-- **Statement 5 for programs, found from the rule.** There is one computable map M that takes the
+program e of a rule for tests to a process: if all tests that e produces are sound, the process
+`M e` is open, and none of these tests answers on it. The rule may give nothing at some places. -/
+theorem rule_misses_computable :
+    ∃ M : Code → Code, Computable M ∧ ∀ e : Code,
+      (∀ n c, encode c ∈ Code.eval e n → Sound Halted (progTest c)) →
+        ¬ (Code.eval (M e) 0).Dom ∧
+          ∀ n c, encode c ∈ Code.eval e n → progTest c (M e) = none := by
+  obtain ⟨U, hU, hu⟩ := dovetail_computable
+  obtain ⟨D, hD, hd⟩ := diagonal_computable
+  refine ⟨fun e => D (U e), hD.comp hU, fun e hs => ?_⟩
+  have hsound : Sound Halted (progTest (U e)) := by
+    intro p a h
+    rw [progTest_eq_some, hu] at h
+    obtain ⟨k, hk⟩ := Nat.rfindOpt_spec (Part.eq_some_iff.1 h)
+    obtain ⟨-, c, hc, hev⟩ := searchIn_some hk
+    exact hs _ c hc p a (progTest_eq_some.2 hev)
+  obtain ⟨h1, h2⟩ := diagonal_silent hsound (hd (U e))
+  refine ⟨by rwa [← done_iff_halts], fun n c hc => ?_⟩
+  rcases ha : progTest c (D (U e)) with _ | a
+  · rfl
+  exfalso
+  -- an answer of c would be found by the search, so the program `U e` would answer
+  obtain ⟨s₁, hs₁⟩ := Code.evaln_complete.1 hc
+  obtain ⟨s₂, hs₂⟩ := Code.evaln_complete.1 (Part.eq_some_iff.1 (progTest_eq_some.1 ha))
+  have e₁ : Code.evaln (max s₁ s₂) e n = some (encode c) :=
+    Code.evaln_mono (le_max_left _ _) hs₁
+  have e₂ : Code.evaln (max s₁ s₂) c (encode (D (U e))) = some (ansCode a) :=
+    Code.evaln_mono (le_max_right _ _) hs₂
+  have hdom : (Nat.rfindOpt (searchIn e (encode (D (U e))))).Dom := by
+    refine Nat.rfindOpt_dom.2 ⟨Nat.pair n (max s₁ s₂), ansCode a, ?_⟩
+    have hle : ansCode a ≤ 1 := by cases a <;> simp [ansCode]
+    simp [searchIn, Nat.unpair_pair, e₁, e₂, hle]
+  obtain ⟨w, hw⟩ := Part.dom_iff_mem.1 hdom
+  obtain ⟨k, hk⟩ := Nat.rfindOpt_spec hw
+  obtain ⟨hle, -⟩ := searchIn_some hk
+  obtain ⟨b, rfl⟩ : ∃ b, ansCode b = w := by
+    rcases (show w = 0 ∨ w = 1 by omega) with rfl | rfl
+    · exact ⟨.opn, rfl⟩
+    · exact ⟨.done, rfl⟩
+  have hb : progTest (U e) (D (U e)) = some b :=
+    progTest_eq_some.2 (by rw [hu]; exact Part.eq_some_iff.2 hw)
+  rw [h1] at hb
+  cases hb
+
+/-- A set of programs is productive: one computable map takes every program w that accepts (halts
+on) members of the set only to a member of the set that w does not accept. -/
+def Productive (A : Set Code) : Prop :=
+  ∃ ψ : Code → Code, Computable ψ ∧ ∀ w : Code, (∀ d, (Code.eval w (encode d)).Dom → d ∈ A) →
+    ψ w ∈ A ∧ ¬ (Code.eval w (encode (ψ w))).Dom
+
+/-- **The open processes are a productive set** (Post, Dekker). -/
+theorem open_productive : Productive {d : Code | ¬ (Code.eval d 0).Dom} := by
+  have hg : Partrec₂ fun (p : Code × Code) (_ : ℕ) => Code.eval p.1 (encode p.2) :=
+    Code.eval_part.comp (Computable.fst.comp Computable.fst)
+      (Computable.encode.comp (Computable.snd.comp Computable.fst))
+  obtain ⟨ψ, hψ, h⟩ := fixed_point_param hg
+  refine ⟨ψ, hψ, fun w hw => ?_⟩
+  have hn : ¬ (Code.eval w (encode (ψ w))).Dom := fun hdom =>
+    hw _ hdom (by rw [h]; exact hdom)
+  exact ⟨by rw [Set.mem_ofPred_eq, h]; exact hn, hn⟩
+
+/-- **Rice's theorem for courses**, the last sentence of statement 7. The course of a program c gives at
+stage n the state `eval c n`. A property C of courses that some program has and some has not is
+not decided by any program. -/
+theorem course_property_undecidable (C : Set (ℕ →. ℕ)) {c₁ c₂ : Code} (h₁ : Code.eval c₁ ∈ C)
+    (h₂ : Code.eval c₂ ∉ C) : ¬ ComputablePred fun c : Code => Code.eval c ∈ C := fun h =>
+  h₂ (ComputablePred.rice C h (Code.exists_code.2 ⟨c₁, rfl⟩) (Code.exists_code.2 ⟨c₂, rfl⟩) h₁)
 
 end Programs
 
