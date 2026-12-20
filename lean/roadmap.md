@@ -29,7 +29,7 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 **Consistency.**
 
-- **Both conditions in full** (same note, Theorem 1; `Consistency/TwoDirections.lean`). Open: profiles on electorates and agendas as a type; Step 2, the reduction to Arrow's theorem, with Proposition 2; the voters' half of Lemma 1; Proposition 4 (a) to (c); and Step 3 without assuming the rule to be of the form "first alternative of d(N)". Medium; Arrow's theorem is in `Consistency/ArrowBase.lean` in another encoding. Theorem 2 (four or more alternatives) from the theorem of Pattanaik and Peleg as a hypothesis: the induction on the voters with its two cases. Medium.
+- **Theorem 2 of *Electorates and Agendas*** (four or more alternatives), from the theorem of Pattanaik and Peleg as a hypothesis: the induction on the voters with its two cases. Medium.
 - **The coin rule for four and five alternatives** (*Four Levels*, Section 5; `Consistency/CoinRule.lean`). `coin_weak` and `coin_not_model` are for three alternatives; four and five rest on Dridi's description of the polytope of rankings, cited. Listed for completeness; not planned (below).
 
 **Symmetry.**
