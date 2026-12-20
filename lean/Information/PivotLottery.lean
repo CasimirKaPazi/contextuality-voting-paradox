@@ -29,9 +29,9 @@ less her threshold `q_x / (q_x + q_z)`. The tallies `Ta`, `Tb`, `Tc` and the mar
 * `variance_split`, `separate`: the beliefs of the model, for ties, as independent noise with the
   variances `β_x − (T_x − T_y)(T_x − T_z)`, `β_x` the share of ballots that separate `x`.
 
-Not here: Corollary 2 (3) and (4) and Corollary 4, which are limits, that log-concave densities have
-a reverse hazard that does not increase, and the model of beliefs that gives the
-probabilities of ties.
+Not here: Corollary 2 (3) and (4) and Corollary 4, which are limits, and the model of beliefs that gives the
+probabilities of ties. That log-concave densities have a reverse hazard that does not increase, and the
+strict half of Proposition 3, are in `Alignment/LogConcaveErrors.lean`.
 -/
 
 namespace PivotLottery

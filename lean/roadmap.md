@@ -40,7 +40,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 **Alignment and consent.**
 
 - **The distance to the maximal lotteries** (*The Leader Rule with Memory as Fictitious Play*, Propositions 6 and 7; `Alignment/LeaderLayers.lean`). The bound on the margins against the lottery of past leaders, a constant over √t, is in place from the condition on the components. Open: that the distance of the frequencies from the set of maximal lotteries is at most a constant times the largest margin (Hoffman's bound for linear inequalities), which gives the rate for the frequencies themselves. Medium.
-- **A poll with a fall-back** (`Consent/PollFallback.lean`). Proposition 1 is close to the definition of the fall-back in Lean; rankings, the poll and the maximal lottery are not set up. Open: Proposition 3, the table of results at rest for two blocs, which needs them (the larger bloc decides the maximal lottery; best replies over the pairs of rankings), with its boundary cases v = q and w = 1 − q settled; medium.
 
 ### Proved by hand, without a Lean counterpart
 
@@ -51,7 +50,7 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 - ***Who Can Compute Whom*** (`notes/alignment/who-computes-whom.md`; `Alignment/WhoComputesWhom.lean` and `Alignment/FloorOnCourse.lean` have the numbered statements). Open: the bound for what is drawn (Azuma and Hoeffding), medium.
 - ***The Pair Lottery*** (`notes/alignment/pair-lottery.md`; `Alignment/PairLottery.lean` has Propositions 1 to 4). Open: the convergence of the motion in Proposition 2 (d), from `motion_toward`; needs the differential equation set up, large.
 - ***An Urn with K Draws*** (`notes/alignment/urn-with-samples.md`; `Alignment/UrnDraws.lean` has Propositions 1 to 3). Open: that an equilibrium exists for K ≥ 3, which needs a fixed point theorem (Brouwer or Kakutani), large if Mathlib has none.
-- ***The Leader Rule with Memory as Fictitious Play***, Propositions 1 and 2 (continuous time), which need the continuous play set up, large; the remark that the weights of a cycle of three are the Pfaffians (`Symmetry/Pfaffian.lean`), small. Proposition 5 (existence by Kakutani's theorem) is not planned.
+- ***The Leader Rule with Memory as Fictitious Play***, Propositions 1 and 2 (continuous time), which need the continuous play set up, large. Proposition 5 (existence by Kakutani's theorem) is not planned.
 
 **Consent and CORE** (*CORE and the Formal Results*, unless named).
 

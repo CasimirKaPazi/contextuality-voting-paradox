@@ -1,6 +1,6 @@
 # A Poll with a Fall-back
 
-*Working note for thread G of the roadmap. A toy model for the range between a majoritarian vote and the random ballot that CORE falls back on: a vote whose result stands unless enough voters call for the lottery. One number, the share of voters whose call suffices, runs from majority rule to the condition of CORE's one-shot variant. Propositions 1 and 2 are proved and Proposition 1 is checked in Lean (`lean/Consent/PollFallback.lean`); Proposition 3 is proved and computed; Section 4 is computed (`scripts/core/poll_fallback.py`). The model is an illustration and is not proposed as a method.*
+*Working note for thread G of the roadmap. A toy model for the range between a majoritarian vote and the random ballot that CORE falls back on: a vote whose result stands unless enough voters call for the lottery. One number, the share of voters whose call suffices, runs from majority rule to the condition of CORE's one-shot variant. Propositions 1 to 3 are proved and checked in Lean (`lean/Consent/PollFallback.lean`, `lean/Consent/PollTwoBlocs.lean`), and Proposition 3 is also computed; Section 4 is computed (`scripts/core/poll_fallback.py`). The model is an illustration and is not proposed as a method.*
 
 ## 1. The question
 
@@ -34,12 +34,14 @@ Let a share q > 1/2 of the voters have a as best and b as worst option, and let 
 | | | result |
 |---|---|---|
 | 1 − q < τ | | a |
-| 1 − q ≥ τ | v > q and w > 1 − q | c |
-| 1 − q ≥ τ | otherwise | the random ballot |
+| 1 − q ≥ τ | v > q and w ≥ 1 − q | c |
+| 1 − q ≥ τ | v < q or w < 1 − q | the random ballot |
 
-With sincere rankings the result is a in the first row and the random ballot in the other two. *(Proved; computed for all 36 pairs of rankings at 600 values of q, v, w and τ, with no exception.)*
+For v = q and w ≥ 1 − q the larger bloc is indifferent between c and the lot: every pair of rankings is at rest, and the result is c or the random ballot.
 
-*Proof.* The larger bloc decides the poll, so x is the top of its ranking. If the smaller bloc is below the threshold, a stands. Otherwise a is called off, and b is called off by the larger bloc itself if it reaches the threshold and is in any case worse for it than the lot. There remains c, which stands if nobody prefers the lot to it (Lean, `majority_offers`), and which the larger bloc prefers to the lot when v > q. ∎
+With sincere rankings the result is a in the first row and the random ballot in the other two. *(Proved; checked in Lean, `lean/Consent/PollTwoBlocs.lean`: `proposal`, `below`, `compromise`, `lot`, `indifferent`, `sincere`. Computed for all 36 pairs of rankings at 600 values of q, v, w and τ, with no exception.)*
+
+*Proof.* The larger bloc decides the poll, so x is the top of its ranking. If the smaller bloc is below the threshold, a stands. Otherwise a is called off, and b is called off by the larger bloc itself if it reaches the threshold and is in any case worse for it than the lot. There remains c, which stands if nobody prefers the lot to it (Lean, `majority_offers`), and which the larger bloc prefers to the lot when v > q. If one of the two blocs prefers the lot to c, its call suffices, since both reach the threshold. ∎
 
 So where a compromise exists that both blocs prefer to the lot, the fall-back makes the larger bloc vote for it, and the lottery is not run. It is run where there is no such option. The step lies at the size of the smaller bloc: below the threshold it gets nothing.
 
