@@ -40,18 +40,22 @@ In statement 2 the stakes may grow. The condition bounds each stake by the stake
 
 **Reading and watching compared.** Reading certifies before the act and is bounded by the reader. Watching corrects after the act, is open to the weakest, and costs one stake. Between unequal sides the first asks the stronger to make itself legible to the weaker; the second asks only that stakes stay small against the future and that the future stay open.
 
+**Where no stake is needed.** In a single decision under CORE nothing is staked. An agreement is adopted by all at once and is then the outcome, so no side is exposed to another between its own step and theirs; each keeps its endowment by the call and accepts only what is no worse (*A Floor at Every Stage of a Decision*, Proposition 2). That is why CORE gives agreement above the floor in one decision with a known end, where watching gives nothing (statement 3), and why it needs none of the three conditions. The conduct "cooperate with whoever cooperates, be exploited by no one" is there consent above the fallback, as *Cooperation and Regard*, Section 3.1e, finds from the side of programs. A stake appears only where steps are taken in turn and nothing binds: between decisions, when one side gives way now for a return later, or when an agreement is carried out part by part. For these the statements of Section 2 apply as they stand, with the concession as the stake. So the two kinds of floor divide the ground: a procedure that binds gives a floor without trust, and where no procedure binds, the floor is one stake and the rest is the three conditions.
+
 ## 4. Limits
 
 *Each assumption removed.* Takes that are seen late or never: statement 4. A known end: statement 3. A stage of unbounded stake: statement 2. An S that does not weigh the future, or takes whatever happens: nothing is honoured, and W still loses one stake only, by statement 1. A W that takes up its stakes again after some stages: a take then costs S less, and the condition of statement 2 becomes harder to meet *(not computed)*.
 
-*Not shown.* That a plan of stakes is the best for W; W has a floor and, where S honours, a gain. Observations with error, where a watcher that never forgives ends the cooperation by mistake †. More than two sides. The conduct "cooperate with whoever cooperates, be exploited by no one" for the procedures of the other notes, which is the second open point of key question 5.
+*Not shown.* That a plan of stakes is the best for W; W has a floor and, where S honours, a gain. Observations with error, where a watcher that never forgives ends the cooperation by mistake †. More than two sides. What linking several decisions gains over deciding each by itself, which is studied elsewhere (Jackson and Sonnenschein 2007 †; Casella 2005 †) and is where the stakes between decisions would be worth taking.
 
 ## References
 
 † cited from memory, not looked up.
 
 - Berg, J., Dickhaut, J. and McCabe, K. (1995). Trust, reciprocity, and social history. *Games and Economic Behavior* 10, 122–142. †
+- Casella, A. (2005). Storable votes. *Games and Economic Behavior* 51, 391–419. †
 - Friedman, J. W. (1971). A non-cooperative equilibrium for supergames. *Review of Economic Studies* 38, 1–12. †
+- Jackson, M. O. and Sonnenschein, H. F. (2007). Overcoming incentive constraints by linking decisions. *Econometrica* 75, 241–257. †
 - Luce, R. D. and Raiffa, H. (1957). *Games and Decisions*. Wiley. †
 - Watson, J. (1999). Starting small and renegotiation. *Journal of Economic Theory* 85, 52–90. †
-- *Cooperation and Regard*; *When the Refusal of Takeover Is Forced*; *Open-Endedness Cannot Be Defined from Inside*; *Who Can Compute Whom*; *Advice When a Conflict of Interests Is Possible* (this repository).
+- *Cooperation and Regard*; *A Floor at Every Stage of a Decision*; *When the Refusal of Takeover Is Forced*; *Open-Endedness Cannot Be Defined from Inside*; *Who Can Compute Whom*; *Advice When a Conflict of Interests Is Possible* (this repository).
