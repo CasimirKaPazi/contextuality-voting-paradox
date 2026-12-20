@@ -34,12 +34,6 @@ variable {n : ℕ}
 
 /-! ### Distances -/
 
-lemma dist_self (r : Rk n) : dist r r = 0 := by
-  unfold dist disagree
-  rw [card_eq_zero, filter_eq_empty_iff]
-  rintro p - ⟨h1, h2⟩
-  exact lt_asymm h1 h2
-
 lemma dist_triangle (r s t : Rk n) : dist r t ≤ dist r s + dist s t := by
   unfold dist disagree
   refine (card_le_card fun p hp => ?_).trans (card_union_le _ _)
@@ -79,14 +73,6 @@ lemma step_away {r z : Rk n} {x y : Fin n} (hxy : (r y : ℕ) = r x + 1) (hz : z
     rw [e1, e2, hr', ← mul_assoc, Equiv.swap_mul_self, one_mul]
   rw [e3] at h
   exact h.symm
-
-/-- A ranking one step away is the ranking with two neighbours exchanged. -/
-lemma near {r s : Rk n} (hne : s ≠ r) (h : dist r s ≤ 1) :
-    ∃ p q, (s q : ℕ) = s p + 1 ∧ r = Equiv.swap (s p) (s q) * s := by
-  obtain ⟨p, q, hpq, hr⟩ := exists_adjacent hne
-  have h1 := (step_towards hpq hr).2
-  rw [dist_symm s r] at h1
-  exact ⟨p, q, hpq, (eq_of_dist_zero (by omega)).symm⟩
 
 /-! ### First and last -/
 
