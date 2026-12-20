@@ -20,8 +20,8 @@
     `lowerRule_full_tie`: at a full tie each candidate gets the share of the
     voters who rank it last.
 
-  Not here: the removal of whole voters, which is not independent of clones
-  (`scripts/symmetry/equality_removal.py`), and that a rule which no removal
+  The removal of whole voters, which is not independent of clones, is in
+  `RemovalExamples.lean`. Not here: that a rule which no removal
   changes on average is random ballot, which is `CoreDraw.eq_of_step`.
 -/
 module

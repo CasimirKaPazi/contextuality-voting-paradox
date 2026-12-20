@@ -63,10 +63,19 @@
     candidate. The ballots of p′ correspond one to one to those of p, so
     the drawn sequences have the same probabilities.
 
-  Not here: the probabilities written out as a sum over the sequences of
-  drawn ballots; that a ballot and its reverse leave the order of the totals and the
-  margins unchanged (they add K to every total and nothing to any margin);
-  and the example with seven candidates and the Paley tournament.
+  * `OrderFree`, `settled`, `settled_lottery`: a ballot and its reverse add K
+    to every total and nothing to any margin, so if BTR elects the same
+    candidate in every order sorted by the totals, it still does after
+    balanced profiles are added. Then the rule elects this candidate with
+    probability one, for every distribution over orders sorted by the
+    totals, such as that of the drawn sequences of ballots with any way of
+    breaking the remaining ties (`tot_le_of_keyS`).
+  * `prop13_two_prime`: condition 2′ on score profiles. For every profile
+    of ballots from 0 to K ≥ 1 there are k ≥ 1 and a ballot such that k
+    copies of the profile with the ballot are settled.
+
+  Not here: the probabilities of the drawn sequences written out, and the
+  example with seven candidates and the Paley tournament.
 -/
 
 module
@@ -944,5 +953,137 @@ theorem prop13_score [Nonempty X] (p : Multiset (Ballot (Option O)))
   rwa [e, e] at h
 
 end Score
+
+/-! ### Settled profiles and condition 2′ on score profiles -/
+
+section Settled
+
+open ScoreVoting (Ballot tot tot_add Balanced)
+
+variable {α : Type*}
+
+lemma btr_congr {B C : α → α → Prop} [DecidableRel B] [DecidableRel C]
+    (h : ∀ u v, B u v ↔ C u v) (l : List α) : btr B l = btr C l := by
+  have e : B = C := funext fun u => funext fun v => propext (h u v)
+  subst e
+  congr!
+
+lemma margS_add (p q : Multiset (Ballot α)) (u v : α) :
+    margS (p + q) u v = margS p u v + margS q u v := by
+  simp [margS]
+
+/-- A balanced profile adds nothing to any margin. -/
+lemma margS_balanced {K : ℕ} {Q : Multiset (Ballot α)} (hQ : Balanced K Q) (u v : α) :
+    margS Q u v = 0 := by
+  obtain ⟨bs, hbs, rfl⟩ := hQ
+  induction bs with
+  | nil => simp [margS]
+  | cons b bs ih =>
+    have hb := hbs b (by simp)
+    have ih := ih fun e he => hbs e (by simp [he])
+    rw [List.map_cons, List.sum_cons, margS_add, ih, add_zero]
+    have e : ((K - b u : ℕ) : ℤ) - ((K - b v : ℕ) : ℤ) = -((b u : ℤ) - b v) := by
+      have := hb u; have := hb v; omega
+    simp only [margS, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+      Multiset.sum_cons, Multiset.sum_singleton, ScoreVoting.rev, e, Int.sign_neg]
+    ring
+
+/-- BTR elects a in every order sorted by the totals. -/
+def OrderFree (p : Multiset (Ballot α)) (a : α) : Prop :=
+  ∀ l : List α, l.Nodup → (∀ c, c ∈ l) → (l.Pairwise fun c d => tot p c ≤ tot p d) →
+    btr (BS p) l = some a
+
+/-- **Proposition 13, settled.** A balanced profile changes nothing. -/
+theorem settled {K : ℕ} {p Q : Multiset (Ballot α)} {a : α} (h : OrderFree p a)
+    (hQ : Balanced K Q) : OrderFree (p + Q) a := by
+  intro l hn hall hs
+  obtain ⟨m, hm⟩ := ScoreVoting.balanced hQ
+  rw [btr_congr (C := BS p) fun u v => by rw [BS, margS_add, margS_balanced hQ, add_zero]; rfl]
+  exact h l hn hall (hs.imp fun {c d} h => by rw [tot_add, tot_add, hm, hm] at h; omega)
+
+/-- The key of the drawn ballots puts the totals first. -/
+lemma tot_le_of_keyS {p : Multiset (Ballot α)} {σ : List (Ballot α)} {c d : α}
+    (h : keyS p σ c ≤ keyS p σ d) : tot p c ≤ tot p d := by
+  by_contra hlt
+  exact absurd h (not_le.2 (List.cons_lt_cons_iff.2 (Or.inl (not_le.1 hlt))))
+
+/-- The lottery of the rule, when the order is drawn with the weights μ: the probability that BTR
+    elects c. -/
+noncomputable def lottery [DecidableEq α] {Ω : Type*} [Fintype Ω] (p : Multiset (Ballot α)) (μ : Ω → ℝ)
+    (o : Ω → List α) (c : α) : ℝ := ∑ ω, if btr (BS p) (o ω) = some c then μ ω else 0
+
+/-- Then the rule elects a with probability one, before and after a balanced profile is added,
+    for every distribution over orders sorted by the totals. -/
+theorem settled_lottery [DecidableEq α] {K : ℕ} {p Q : Multiset (Ballot α)} {a : α}
+    (h : OrderFree p a) (hQ : Balanced K Q) {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} (h1 : ∑ ω, μ ω = 1)
+    {o : Ω → List α} (ho : ∀ ω, μ ω ≠ 0 → (o ω).Nodup ∧ (∀ c, c ∈ o ω) ∧
+      (o ω).Pairwise fun c d => tot (p + Q) c ≤ tot (p + Q) d) :
+    lottery (p + Q) μ o = Pi.single a 1 := by
+  have key : ∀ c ω, (if btr (BS (p + Q)) (o ω) = some c then μ ω else 0) =
+      if a = c then μ ω else 0 := by
+    intro c ω
+    by_cases hμ : μ ω = 0
+    · simp [hμ]
+    · obtain ⟨n, al, s⟩ := ho ω hμ
+      rw [settled h hQ _ n al s]
+      simp
+  funext c
+  simp only [lottery, key]
+  by_cases hc : a = c
+  · subst hc; simp [h1]
+  · simp [hc, Ne.symm hc]
+
+/-- **Proposition 13, condition 2′**, on score profiles with ballots from 0 to K. -/
+theorem prop13_two_prime [Fintype α] [DecidableEq α] [Nonempty α] {K : ℕ} (hK : 1 ≤ K)
+    (p : Multiset (Ballot α)) (hp : ∀ b ∈ p, ∀ c, b c ≤ K) :
+    ∃ (k : ℕ) (r : Ballot α) (a : α), 1 ≤ k ∧ (∀ c, r c ≤ K) ∧ OrderFree (k • p + {r}) a ∧
+      ∀ Q, Balanced K Q → OrderFree (k • p + {r} + Q) a := by
+  suffices H : ∃ (k : ℕ) (r : Ballot α) (a : α), 1 ≤ k ∧ (∀ c, r c ≤ K) ∧
+      OrderFree (k • p + {r}) a by
+    obtain ⟨k, r, a, h1, h2, h3⟩ := H
+    exact ⟨k, r, a, h1, h2, h3, fun Q hQ => settled h3 hQ⟩
+  rcases hK.eq_or_lt with rfl | hK
+  · obtain ⟨w, -, hw⟩ := exists_max_image univ (totA p) univ_nonempty
+    have e : ∀ q : Multiset (Ballot α), ∀ c, totA q c = (tot q c : ℤ) := fun q c => by
+      simp [totA, tot, Multiset.map_map]
+    refine ⟨1, approveOnly w, w, le_rfl, fun c => by unfold approveOnly; split_ifs <;> simp, ?_⟩
+    intro l _ hall hs
+    rw [one_smul] at hs ⊢
+    exact prop13_approval hp (fun c => hw c (mem_univ c)) hall
+      (hs.imp fun {c d} h => by rw [e, e]; exact_mod_cast h)
+  · have hskew : ∀ u v, margS p u v = -margS p v u := fun u v => by
+      unfold margS
+      rw [← Multiset.sum_map_neg]
+      refine congrArg Multiset.sum (Multiset.map_congr rfl fun b _ => ?_)
+      rw [← Int.sign_neg]; congr 1; ring
+    let t : α → ℤ := fun c => tot p c
+    set q := (K + 1) • p + {ballot t (margS p) hskew} with hq
+    have ht : ∀ c, tot' K t (margS p) hskew c = (tot q c : ℤ) := fun c => by
+      simp [hq, tot', tot, t, Multiset.map_nsmul, Multiset.sum_nsmul]
+    have hB : ∀ u v, B' K t (margS p) hskew u v ↔ BS q u v := fun u v => by
+      unfold B' BS
+      rw [hq, margS_add]
+      simp [margS, Multiset.map_nsmul, Multiset.sum_nsmul]
+    have hadm : ∀ l : List α, l.Nodup → (∀ c, c ∈ l) →
+        (l.Pairwise fun c d => tot q c ≤ tot q d) → Admissible K t (margS p) hskew l :=
+      fun l hn hall hs => ⟨hn, hall, hs.imp fun {c d} h => by rw [ht, ht]; exact_mod_cast h⟩
+    let l₀ := (univ : Finset α).toList.mergeSort fun c d => decide (tot q c ≤ tot q d)
+    have hperm : l₀.Perm univ.toList := List.mergeSort_perm _ _
+    have h₀ : l₀.Nodup ∧ (∀ c, c ∈ l₀) ∧ l₀.Pairwise fun c d => tot q c ≤ tot q d := by
+      refine ⟨hperm.nodup_iff.2 (nodup_toList _), fun c => hperm.mem_iff.2 (by simp), ?_⟩
+      have := List.pairwise_mergeSort (le := fun c d : α => decide (tot q c ≤ tot q d))
+        (fun a b c h1 h2 => by simp only [decide_eq_true_eq] at *; omega)
+        (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) univ.toList
+      exact this.imp fun {a b} h => by simpa using h
+    obtain ⟨a, ha⟩ : ∃ a, btr (BS q) l₀ = some a := by
+      cases hl : l₀ with
+      | nil => have := h₀.2.1 (Classical.arbitrary α); rw [hl] at this; simp at this
+      | cons x l => exact ⟨_, rfl⟩
+    refine ⟨K + 1, ballot t (margS p) hskew, a, by omega,
+      fun c => (ballot_le c).trans hK, fun l hn hall hs => ?_⟩
+    rw [← ha, ← btr_congr hB, ← btr_congr hB]
+    exact prop13_order_free hK (hadm l hn hall hs) (hadm l₀ h₀.1 h₀.2.1 h₀.2.2)
+
+end Settled
 
 end BTRScore

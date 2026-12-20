@@ -37,8 +37,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 **Symmetry.**
 
-- **BTR-score is settled where one ballot decides** (*Equality of Voters and Alternatives*, Proposition 13, condition 2′; `Symmetry/BTRScore.lean`). `prop13_order_free` and `prop13_approval` give the same winner in every order sorted by the totals. Open: the step to *settled*, that a ballot and its reverse add the same to every total and nothing to any margin, and the rule as a lottery over the drawn sequences, as `prop19_two_prime` and `prop20_two_prime` have it for ranked pairs and the Schulze method. Small.
-- **Removing one voter at a tie** (same note, Proposition 21 (c), and condition 2′ for (b); `Symmetry/VoterRemoval.lean`). Open: the two failures of (c), by the exact values of the examples ((7/12, 1/3, 1/12), and 12/35 against 23/70), with uniqueness after removal from `prop7c_profile` in `MaximalLotteries.lean`. Small, in the style of `EqualityExamples.lean`.
 - **Theorem 16 of *Equivariant Obstructions*** (`Symmetry/Permutohedron.lean`). `thm16` assumes that every slice is an automorphism (`hsl`), which is Theorem 10 with the first step of its proof and the independence of the degree from the context. Open with Theorem 10 (below, large).
 
 **Strategy.**
