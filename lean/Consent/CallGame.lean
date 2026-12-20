@@ -44,9 +44,10 @@
     lottery proposals, and its outcome at every group is the random ballot
     over the members' ideals, which gives each participant their endowment.
 
-  Not formalised: history-dependent strategies (the one-shot condition is
-  taken as the definition of subgame perfection for Markov profiles), and
-  the computations.
+  Here the one-shot condition is taken as the definition of subgame
+  perfection for Markov profiles. That such an equilibrium withstands every
+  deviation, also one that depends on the history, is in `CallHistory.lean`.
+  Not formalised: the computations.
 -/
 
 module
