@@ -27,10 +27,9 @@
     satisfies the join inequality (J) of Lemma 3 inside each join context (`lot_cons`), against
     `ConsistencyCertificates.lot9`.
 
-  Not here: that at eight voters the scenario has an empirical model, which completes level 2.
-  `ConsistencyModels.model8` gives one for the reading of p + p with two separate draws; for the
-  reading with one variable it is to come from the double covering of
-  `scripts/consistency/complex_covers.py`.
+  Not here: that at eight voters the scenario has an empirical model, which completes level 2. It is
+  the average over the two copies of a rule on a double covering, `DoubleCover8.level2`.
+  `ConsistencyModels.model8` gives a model for the reading of p + p with two separate draws.
 -/
 
 module
