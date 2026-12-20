@@ -16,6 +16,8 @@ the fall-back is strictly better. The fall-back is run when at least `t` voters 
   gets it.
 * `stands_few_below` (Proposition 1): if the proposal stands, fewer than `t` voters are below
   what the fall-back gives them.
+* `call_sincere`, `no_call_sincere` (Proposition 2): whatever the others do, calling exactly when the
+  fall-back is better is at least as good as the other choice, and better when the call decides.
 * `majority_offers` (Proposition 3, the comparison behind the table): with two blocs, the larger
   of share `q`, the compromise is at least as good as the fall-back for both exactly when it is
   worth at least `q` to the larger and `1 - q` to the smaller.
@@ -45,6 +47,38 @@ theorem group_guarded (ux ur : V → ℝ) (t : ℕ) (G : Finset V) (hG : t ≤ G
 fall-back gives them. -/
 theorem stands_few_below (ux ur : V → ℝ) (t : ℕ) (h : ¬ runs ux ur t) :
     (callers ux ur).card < t := not_le.mp h
+
+/-- What the voters in `C` get by calling: the fall-back if there are at least `t` of them, and the proposal
+otherwise. -/
+def value (t : ℕ) (x r : ℝ) (C : Finset V) : ℝ := if t ≤ C.card then r else x
+
+omit [Fintype V] in
+/-- **Proposition 2 (calls are sincere).** Whatever the others do, a voter who likes the fall-back `r`
+better than the proposal `x` does at least as well by calling, and better when the call decides. -/
+theorem call_sincere [DecidableEq V] (t : ℕ) {x r : ℝ} (h : x < r) (C : Finset V) (i : V) :
+    value t x r (C.erase i) ≤ value t x r (insert i C) ∧
+      (value t x r (C.erase i) ≠ value t x r (insert i C) →
+        value t x r (C.erase i) < value t x r (insert i C)) := by
+  have hc : (C.erase i).card ≤ (insert i C).card :=
+    card_le_card ((erase_subset i C).trans (subset_insert i C))
+  have hle : value t x r (C.erase i) ≤ value t x r (insert i C) := by
+    unfold value
+    split_ifs with h1 h2 <;> first | exact le_rfl | exact h.le | exact absurd (h1.trans hc) h2
+  exact ⟨hle, fun hne => lt_of_le_of_ne hle hne⟩
+
+omit [Fintype V] in
+/-- **Proposition 2**, the other case: a voter who likes the proposal at least as well as the fall-back does at
+least as well by not calling, and better when the call decides. -/
+theorem no_call_sincere [DecidableEq V] (t : ℕ) {x r : ℝ} (h : r ≤ x) (C : Finset V) (i : V) :
+    value t x r (insert i C) ≤ value t x r (C.erase i) ∧
+      (value t x r (insert i C) ≠ value t x r (C.erase i) →
+        value t x r (insert i C) < value t x r (C.erase i)) := by
+  have hc : (C.erase i).card ≤ (insert i C).card :=
+    card_le_card ((erase_subset i C).trans (subset_insert i C))
+  have hle : value t x r (insert i C) ≤ value t x r (C.erase i) := by
+    unfold value
+    split_ifs with h1 h2 h2 <;> first | exact le_rfl | exact h | exact absurd (h2.trans hc) h1
+  exact ⟨hle, fun hne => lt_of_le_of_ne hle hne⟩
 
 /-- **Proposition 3**, the comparison behind the table. With utilities 1, 0 and `v` for the
 larger bloc and 0, 1 and `w` for the smaller, the random ballot is worth `q` and `1 - q`; nobody

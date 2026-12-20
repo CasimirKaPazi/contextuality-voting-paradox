@@ -17,7 +17,7 @@ In the random ballot it is best to name one's true favourite, whatever the other
 
 **Proposition 1 (the guarantee).** Let every voter call exactly when r is strictly better than x. Whatever the rankings handed in, the result is r, or it is a proposal that fewer than τ of the voters like less than r. So a group of share at least τ, all of whose members would be worse off than by the lot, gets the lot. *(Lean, `group_guarded` and `stands_few_below`.)*
 
-**Proposition 2 (calls are sincere).** In the second stage a voter's call can only turn x into r. So calling exactly when r is better is never worse than the other choice, whatever the others do, and it is strictly better whenever the voter's call decides. A threat to call against a proposal that one prefers to r is therefore not carried out. *(Proved by the sentence before.)*
+**Proposition 2 (calls are sincere).** In the second stage a voter's call can only turn x into r. So calling exactly when r is better is never worse than the other choice, whatever the others do, and it is strictly better whenever the voter's call decides. A threat to call against a proposal that one prefers to r is therefore not carried out. *(Proved by the sentence before; checked in Lean, `call_sincere` and `no_call_sincere` in `lean/Consent/PollFallback.lean`.)*
 
 Three readings follow.
 

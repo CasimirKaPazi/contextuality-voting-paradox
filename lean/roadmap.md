@@ -20,8 +20,8 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 - **The rule of the mean with memory** (`Strategy/MeanMemoryPlay.lean`). Proposition 3 is in place, with the existence of the end, the rate and the limit. Open: that there is a play from every start (a path with the property of `Play`), from the plays in rounds by a compactness argument. Medium.
 - **Ties of three** (`Strategy/TiesOfThreeCut.lean`). The weights of Proposition 1 as sums and the sharpness of Proposition 3 are in place. Open: that binomial tallies with lost marks follow the geometric law near the level in the limit of large electorates, which the note does not write out either. Medium, and a proof by hand comes first.
-- **Around the order of the ties** (*What a Leader Can Lose under Approval*; the order itself, Corollary 3 and the last clause of Proposition 4 are in `Alignment/TiesFromErrors.lean`). Open: that the polls which follow in Proposition 14 stay separated (the note assumes it), that each tally of Proposition 12 is 1 − 1/m, and that log-concave densities have the shape asked for. Small each.
-- **Self-confirming polls** (`Information/PivotLottery.lean`, `Information/PivotLimits.lean`). Corollary 2 is in place. Open: the strict half of Proposition 3, small; Corollary 4, by integrals of the normal density along three rays, large.
+- **Around the order of the ties** (*What a Leader Can Lose under Approval*; the order itself, Corollary 3 and the last clause of Proposition 4 are in `Alignment/TiesFromErrors.lean`). Log-concave and normal errors are in `Alignment/LogConcaveErrors.lean`. Open: that the polls which follow in Proposition 9 stay separated, which the note assumes as well.
+- **Self-confirming polls** (`Information/PivotLottery.lean`, `Information/PivotLimits.lean`). Corollary 2 and Proposition 3 are in place. Open: Corollary 4, by integrals of the normal density along three rays, large.
 
 **Loops.**
 
@@ -40,7 +40,7 @@ These come first. In each the note's proof has a step where a mistake could be, 
 **Alignment and consent.**
 
 - **The distance to the maximal lotteries** (*The Leader Rule with Memory as Fictitious Play*, Propositions 6 and 7; `Alignment/LeaderLayers.lean`). The bound on the margins against the lottery of past leaders, a constant over √t, is in place from the condition on the components. Open: that the distance of the frequencies from the set of maximal lotteries is at most a constant times the largest margin (Hoffman's bound for linear inequalities), which gives the rate for the frequencies themselves. Medium.
-- **A poll with a fall-back** (`Consent/PollFallback.lean`). Proposition 1 is close to the definition of the fall-back in Lean; rankings, the poll and the maximal lottery are not set up. Open: Proposition 3, the table of results at rest for two blocs, which needs them (the larger bloc decides the maximal lottery; best replies over the pairs of rankings), with its boundary cases v = q and w = 1 − q settled; medium. Proposition 2, small.
+- **A poll with a fall-back** (`Consent/PollFallback.lean`). Proposition 1 is close to the definition of the fall-back in Lean; rankings, the poll and the maximal lottery are not set up. Open: Proposition 3, the table of results at rest for two blocs, which needs them (the larger bloc decides the maximal lottery; best replies over the pairs of rankings), with its boundary cases v = q and w = 1 − q settled; medium.
 
 ### Proved by hand, without a Lean counterpart
 

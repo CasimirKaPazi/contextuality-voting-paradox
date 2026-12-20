@@ -32,7 +32,8 @@ every tie is possible.
   errors of scale `σ` have this shape, and the tie of `x` and `y` is `exp ((T x + T y) / σ)` times a
   number that is the same for all pairs.
 
-Not here: that log-concave densities have this shape; normal errors.
+That log-concave densities have this shape, and normal errors, for which nothing remains to be assumed, are
+in `LogConcaveErrors.lean`.
 -/
 
 namespace TiesFromErrors

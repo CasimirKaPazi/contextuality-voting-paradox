@@ -27,7 +27,7 @@ its rivals weighted with the ties (`Reply`).
 * `loss_separated` (Proposition 6, Section 3): when the two first tie nearly only with each other
   and `κ` of the ties of `b` are with the leader, it is at most `1 - κ/2`, plus what the voters who
   are nearly indifferent between the two first can add.
-* `leave_reply`, `leave_loss` (Proposition 7): a family in which every camp leaves out one
+* `leave_reply`, `leave_loss`, `leave_tally` (Proposition 7): a family in which every camp leaves out one
   candidate, with separated tallies and a loss near `1 - 1 / m`.
 * `leaveD_reply`, `leaveD_honest` (Proposition 8, Section 4): with enough candidates added whom
   everybody values at 0, the poll of that family is the honest one.
@@ -619,6 +619,20 @@ theorem leave_loss (h : ℝ) (a : S) :
     simp [card_univ, mul_sub]
   rw [← mul_sum, Fintype.sum_option, e]
   simp only [leave]
+  ring
+
+/-- With camps of equal size, where each camp approves everybody but its own candidate, every one of the
+`m = q + 1` candidates has the tally `1 - 1 / m`. -/
+theorem leave_tally (x : Option S) :
+    ∑ c : Option S, 1 / ((Fintype.card S : ℝ) + 1) * (if x ≠ c then 1 else 0)
+      = 1 - 1 / ((Fintype.card S : ℝ) + 1) := by
+  have e : ∑ c : Option S, (if x ≠ c then (1 : ℝ) else 0) = Fintype.card S := by
+    have : ∀ c : Option S, (if x ≠ c then (1 : ℝ) else 0) = 1 - if x = c then 1 else 0 := fun c => by
+      by_cases h : x = c <;> simp [h]
+    rw [sum_congr rfl fun c _ => this c, sum_sub_distrib, sum_ite_eq univ x]
+    simp [card_univ]
+  rw [← mul_sum, e]
+  field_simp
   ring
 
 end LeaveOne
