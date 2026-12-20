@@ -21,7 +21,7 @@ These come first. In each the note's proof has a step where a mistake could be, 
 - **The rule of the mean with memory** (`Strategy/MeanMemoryPlay.lean`). Proposition 3 is in place, with the existence of the end, the rate and the limit. Open: that there is a play from every start (a path with the property of `Play`), from the plays in rounds by a compactness argument. Medium.
 - **Ties of three** (`Strategy/TiesOfThreeCut.lean`). The weights of Proposition 1 as sums and the sharpness of Proposition 3 are in place. Open: that binomial tallies with lost marks follow the geometric law near the level in the limit of large electorates, which the note does not write out either. Medium, and a proof by hand comes first.
 - **Around the order of the ties** (*What a Leader Can Lose under Approval*; the order itself, Corollary 3 and the last clause of Proposition 4 are in `Alignment/TiesFromErrors.lean`). Open: that the polls which follow in Proposition 14 stay separated (the note assumes it), that each tally of Proposition 12 is 1 − 1/m, and that log-concave densities have the shape asked for. Small each.
-- **Self-confirming polls** (`Information/PivotLottery.lean`). Corollary 2 (3) and (4), from `tally_a` and `margin_bound` by an argument on limit points, small to medium; the strict half of Proposition 3; Corollary 4, by integrals of the normal density along three rays, large.
+- **Self-confirming polls** (`Information/PivotLottery.lean`, `Information/PivotLimits.lean`). Corollary 2 is in place. Open: the strict half of Proposition 3, small; Corollary 4, by integrals of the normal density along three rays, large.
 
 **Loops.**
 
