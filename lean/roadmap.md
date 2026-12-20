@@ -59,7 +59,7 @@ Results that Lean has for a fixed number of alternatives, voters or steps, and w
 - The pivot lottery, three candidates (`Information/PivotLottery.lean`); the rule of the mean and ties of three, three candidates.
 - Degrees for more than three alternatives (`LocalPareto.lean`, `SPDegree.lean`, `Gibbard1977.lean`, `ContextualFraction.lean`), partly listed under "Large" and "Not planned".
 - The rational diagonal for six or more outcomes (`ThreeOutcomes.lean`, `FourOutcomes.lean`, `ChainReduction.lean`).
-- Arrow's scenario as bounds for any number of voters (`MoreThanLoops.lean`, `alike_two`, `alike_three`).
+- Arrow's scenario as bounds: the solutions are described for any number of voters (`ArrowBounds.lean`, `bounds_iff`), and their corners are known for two, three and, by computation, four voters.
 - Two programs that answer each other, for three or more (`LoopGround.lean`, `GroundedCooperation.lean`); the rational floor for three or more levels (`Consent/ConsentFloors.lean`); bargaining and blocs for three sides.
 - The lottery threshold of the electorate scenario for five and more alternatives: that there is no rule at seven voters is in place for every number of alternatives from four on (`ManyAlternatives.lean`, `lot7_many`); open is up to how many voters there is one, which for four is six.
 

@@ -10,12 +10,15 @@
    The range of every value, and whether values +1 and -1 alone can meet the bounds.
 4. The same without treating the voters alike, for two and three voters: the points of the set of
    solutions found by maximising random directions, against the dictators.
+5. The same for three and four voters: all corners of the set of solutions, from its description by heights of sets
+   of voters.
 Run: python3 whole_values.py   (numpy, scipy; under a minute)
 """
 import itertools
 
 import numpy as np
 from scipy.optimize import linprog
+from scipy.spatial import HalfspaceIntersection
 
 PAIRS = (("a", "b"), ("b", "c"), ("c", "a"))
 RANKS = list(itertools.permutations("abc"))
@@ -120,6 +123,39 @@ def not_alike(n, tries=400, seed=0):
     return len(var), pts, dict_pts
 
 
+def corners(n):
+    """All corners of the set of solutions for n voters, as heights w(A) of sets of voters (More than Loops,
+    Proposition 20): w(none) = 0, w(complement) = 1 - w, monotone, subadditive on disjoint sets."""
+    full = (1 << n) - 1
+    reps = [A for A in range(1, full) if A & 1]     # the sets with voter 1; the others are complements
+    col, d = {A: i for i, A in enumerate(reps)}, len(reps)
+
+    def height(A):
+        v = np.zeros(d + 1)
+        if A == full:
+            v[d] = 1
+        elif A in col:
+            v[col[A]] = 1
+        elif A:
+            v[col[full ^ A]], v[d] = -1, 1
+        return v
+
+    H = set()
+    for A, B in itertools.product(range(full + 1), repeat=2):
+        if A & B == A and A != B:
+            H.add(tuple(height(A) - height(B)))
+        if A & B == 0 and A and B:
+            H.add(tuple(height(A | B) - height(A) - height(B)))
+    H = np.array([h for h in H if any(h[:d])])
+    inside = np.array([0.6 * bin(A).count("1") / n + 0.2 for A in reps])
+    assert (H[:, :d] @ inside + H[:, d] < -1e-9).all()
+    pts = {tuple(np.round(v, 6) + 0.0) for v in HalfspaceIntersection(H, inside).intersections}
+    ties = {T: tuple(1.0 if T & A == T else 0.0 if T & A == 0 else 0.5 for A in reps) for T in range(1, full + 1)}
+    dictators = {v for T, v in ties.items() if bin(T).count("1") == 1}
+    larger = {v for T, v in ties.items() if bin(T).count("1") > 2}
+    return d, pts, dictators, larger
+
+
 if __name__ == "__main__":
     print("1. loop of n exclusions, largest sum with values between 0 and 1, and with whole values:",
           "; ".join(f"n = {n}: {exclusions(n)[0]:.1f}, {exclusions(n)[1]}" for n in range(3, 9)))
@@ -131,3 +167,8 @@ if __name__ == "__main__":
         d, pts, dp = not_alike(n)
         print(f"4. {n} voters: {d} values; points found {len(pts)}, of them dictators {len(pts & dp)} of {len(dp)},"
               f" others {len(pts - dp)}" + (f", for example {sorted(pts - dp)[0]}" if pts - dp else ""))
+    for n in (3, 4):
+        d, pts, dictators, ties = corners(n)
+        rest = pts - dictators - ties
+        print(f"5. {n} voters: {d} free heights, {len(pts)} corners: {len(pts & dictators)} dictators, {len(pts & ties)} rules of"
+              f" ties among three or more voters, {len(rest)} others" + (f" with the heights {sorted({float(x) for v in rest for x in v})}" if rest else ""))
