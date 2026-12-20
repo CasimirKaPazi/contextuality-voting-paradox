@@ -61,7 +61,7 @@ Results that Lean has for a fixed number of alternatives, voters or steps, and w
 - The rational diagonal for six or more outcomes (`ThreeOutcomes.lean`, `FourOutcomes.lean`, `ChainReduction.lean`).
 - Arrow's scenario as bounds for any number of voters (`MoreThanLoops.lean`, `alike_two`, `alike_three`).
 - Two programs that answer each other, for three or more (`LoopGround.lean`, `GroundedCooperation.lean`); the rational floor for three or more levels (`Consent/ConsentFloors.lean`); bargaining and blocs for three sides.
-- The lottery threshold of the electorate scenario for every number of alternatives from four on (`FourAlternatives.lean`, `lot7`, for four): padding with alternatives ranked last looks possible and is not written down.
+- The lottery threshold of the electorate scenario for five and more alternatives: that there is no rule at seven voters is in place for every number of alternatives from four on (`ManyAlternatives.lean`, `lot7_many`); open is up to how many voters there is one, which for four is six.
 
 ### Medium: further items
 
