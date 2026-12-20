@@ -39,7 +39,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 **Alignment and consent.**
 
-- **The distance to the maximal lotteries** (*The Leader Rule with Memory as Fictitious Play*, Propositions 6 and 7; `Alignment/LeaderLayers.lean`). The bound on the margins against the lottery of past leaders, a constant over √t, is in place from the condition on the components. Open: that the distance of the frequencies from the set of maximal lotteries is at most a constant times the largest margin (Hoffman's bound for linear inequalities), which gives the rate for the frequencies themselves. Medium.
 
 ### Proved by hand, without a Lean counterpart
 
