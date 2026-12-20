@@ -683,6 +683,44 @@ theorem dvd_sum_orbits (P : Subgroup (Equiv.Perm ι)) (d : ι → ℤ)
   rw [sum_congr rfl hconst, sum_const, nsmul_eq_mul, hcard, ← hsize]
   exact Dvd.dvd.mul_right (Int.natCast_dvd_natCast.mpr (hg i0)) _
 
+/-- **The arithmetic of Proposition 1.** Whole numbers that are constant on the orbits of P and add up to
+    1 exist exactly when the orbit sizes have no common divisor but 1. -/
+theorem exists_const_sum_one_iff (P : Subgroup (Equiv.Perm ι)) :
+    (∃ d : ι → ℤ, (∀ σ ∈ P, ∀ i, d (σ i) = d i) ∧ ∑ i, d i = 1) ↔
+      ∀ g : ℕ, (∀ i, g ∣ orbSize P i) → g = 1 := by
+  classical
+  constructor
+  · rintro ⟨d, hd, h1⟩ g hg
+    have h := dvd_sum_orbits P d hd g hg
+    rw [h1] at h
+    exact Nat.dvd_one.mp (by exact_mod_cast h)
+  · intro h
+    -- the sums of such vectors are the multiples of one number
+    let I : Ideal ℤ :=
+      { carrier := {s | ∃ d : ι → ℤ, (∀ σ ∈ P, ∀ i, d (σ i) = d i) ∧ ∑ i, d i = s}
+        add_mem' := by
+          rintro _ _ ⟨d, hd, rfl⟩ ⟨e, he, rfl⟩
+          exact ⟨fun i => d i + e i, fun σ hσ i => by simp only [hd σ hσ, he σ hσ],
+            sum_add_distrib⟩
+        zero_mem' := ⟨fun _ => 0, fun _ _ _ => rfl, sum_const_zero⟩
+        smul_mem' := by
+          rintro c _ ⟨d, hd, rfl⟩
+          exact ⟨fun i => c * d i, fun σ hσ i => by simp only [hd σ hσ],
+            by rw [smul_eq_mul, mul_sum]⟩ }
+    obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal I).principal
+    have hI : ∀ s, s ∈ I ↔ g ∣ s := fun s => by rw [hg]; exact Ideal.mem_span_singleton
+    have h1 : g.natAbs = 1 := h _ fun i => by
+      have hm : ((orbSize P i : ℕ) : ℤ) ∈ I := by
+        refine ⟨fun j => if ∃ σ ∈ P, σ i = j then 1 else 0, fun σ hσ j => ?_, ?_⟩
+        · have : (∃ τ ∈ P, τ i = σ j) ↔ ∃ τ ∈ P, τ i = j :=
+            ⟨fun ⟨τ, hτ, e⟩ => ⟨σ⁻¹ * τ, P.mul_mem (P.inv_mem hσ) hτ, by simp [e]⟩,
+              fun ⟨τ, hτ, e⟩ => ⟨σ * τ, P.mul_mem hσ hτ, by simp [e]⟩⟩
+          simp only [this]
+        · rw [sum_boole, orbSize, Nat.card_eq_fintype_card, Fintype.card_subtype]
+      have := Int.natAbs_dvd_natAbs.2 ((hI _).1 hm)
+      rwa [Int.natAbs_natCast] at this
+    exact (hI 1).2 (Int.isUnit_iff_natAbs_eq.2 h1).dvd
+
 /-! ### Propositions 1 and 3 -/
 
 /-- **Proposition 1.** Let F be local, Pareto and symmetric under every element

@@ -75,9 +75,8 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Symmetry.**
 
-- ***Equivariant Obstructions***, Proposition 1, the arithmetic converse: whole-number vectors with both properties exist exactly when the greatest common divisor of the orbit sizes is 1. On `orbSize` and `dvd_sum_orbits` of `LocalPareto.lean`. Small. That the real degree of a lottery rule with the Pareto condition lies in [0, 1], small on `RealDegreeWinding.lean`.
+- ***Equivariant Obstructions***: that the real degree of a lottery rule with the Pareto condition lies in [0, 1], small on `RealDegreeWinding.lean`.
 - ***The Global Form***, Section 7: under unanimity the real degrees of a strategy-proof lottery rule add up to 1 (the staircase with probabilities). On `SPDegree.lean`, or through `Gibbard1977.lean` and `ContextualFraction.prop5_decomp`. Small to medium. The stack of degrees of Section 8 (the coefficients as degrees on faces, neutral lotteries as finite differences, the top degree of positional rules), medium.
-- ***The Equality Criterion and Reversal***, Section 2: a positional rule passes exactly when w_k + w_(m+1−k) is constant, rules of margins pass, and the random ballot fails with (n + 1)/(n + 2). Small.
 
 **Strategic information.**
 
@@ -89,7 +88,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 - ***Loops of Relations***, Corollary 10: the guaranteed margin is at most 0, and is 0 exactly when some maximal lottery has its support in one cell. From Proposition 9 at t = 0 (`guarantee_cells` in `JointAnswers.lean`) and that the symmetric game has the value 0. Small given that fact.
 - ***What Amplitudes Hold***, Proposition 2: the step from "below both effects" to the two conditions, D ≥ c·|ψ⟩⟨ψ| for the top eigenvector and c·|ψ⟩⟨ψ| ≤ E± exactly when c⟨ψ, E±⁻¹ψ⟩ ≤ 1; needs operators, on Mathlib's matrices over ℂ. Medium. Proposition 1, small after it; the second construction of Proposition 3, large.
-- ***How Cycles Compose***: Proposition 3, the first half (every triple satisfies the condition), small beside `fence` in `LossAsPrice.lean`.
 - ***Where the Fixed Point Goes***: the theorem on bets for any family of maps with finite lotteries, by a separation theorem for bounded functions, building on `JointAnswers.no_common_iff` for the finite case; large. The loss of the staircase, small.
 - ***A tight form without a rational diagonal***: the check that does not depend on the size behind the result for five outcomes (every witness stays unrefuted on the subform; the count of the lines kept), small to medium on `Subforms.lean`; ultimatums, small on `DemandsConcession.lean`.
 

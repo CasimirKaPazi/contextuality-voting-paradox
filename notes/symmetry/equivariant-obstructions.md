@@ -57,7 +57,7 @@ This is May's theorem at a tie. The other voters are split evenly on the pair, a
 
 Unanimity prescribes F on Δ: the identity of Y. The question is whether it extends to an equivariant map on X, and the last obstruction is the degree.
 
-**Proposition 1.** Let F be a local, Pareto and K-equivariant rule, and let g be the greatest common divisor of the sizes of the orbits of P on the voters. Then the degree vector is constant on the orbits of P and sums to 1. Integer vectors with both properties exist exactly when g = 1, so the rule can exist only then. The obstruction is the class of 1 in ℤ/g. *(Proved. Checked in Lean, `lean/Symmetry/LocalPareto.lean`, except the arithmetic converse that such integer vectors exist when g = 1.)*
+**Proposition 1.** Let F be a local, Pareto and K-equivariant rule, and let g be the greatest common divisor of the sizes of the orbits of P on the voters. Then the degree vector is constant on the orbits of P and sums to 1. Integer vectors with both properties exist exactly when g = 1, so the rule can exist only then. The obstruction is the class of 1 in ℤ/g. *(Proved. Checked in Lean, `lean/Symmetry/LocalPareto.lean` (`prop1`; that such integer vectors exist exactly when g = 1 is `exists_const_sum_one_iff`).)*
 
 *Proof.*
 - **Constant on orbits.** Let k = (σ, γ) be in K. The map k acts on H¹(X) by permuting the coordinates by σ and multiplying them by the degree χ(γ) = ±1 of γ on the hexagon, and γ acts on H¹(Y) by the same χ(γ). Equivariance gives k*[F] = F*γ*[Y], so χ(γ)·σd = χ(γ)·d, and σd = d.

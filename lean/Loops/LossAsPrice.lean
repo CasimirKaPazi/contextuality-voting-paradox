@@ -275,4 +275,39 @@ theorem fence {R N O : Type*} [Fintype R] [Fintype N] [DecidableEq N] [LinearOrd
   have : (#{i | r s (a i) < r s (b i)} : ℝ) ≤ 1 := by exact_mod_cast hc
   nlinarith
 
+/-- Twice the share of voters who put x over y, in the table of *How Cycles Compose*, Proposition 3: the
+alternatives are a_i (`false`) and b_j (`true`), all voters put b_j over a_i for i ≠ j, and every other
+pair is tied. -/
+def twice (x y : Bool × Fin 3) : ℕ :=
+  if x.1 = true ∧ y.1 = false ∧ x.2 ≠ y.2 then 2
+  else if x.1 = false ∧ y.1 = true ∧ x.2 ≠ y.2 then 0 else 1
+
+/-- The two shares of a pair add up to 1, and around every triple the shares add up to at least 1 and at
+most 2: every triple satisfies the condition. -/
+theorem twice_triples : (∀ x y, twice x y + twice y x = 2) ∧
+    ∀ x y z, 2 ≤ twice x y + twice y z + twice z x ∧ twice x y + twice y z + twice z x ≤ 4 := by
+  unfold twice
+  decide
+
+/-- **Proposition 3 of *How Cycles Compose*.** No electorate has these shares. -/
+theorem twice_no_electorate {R O : Type*} [Fintype R] [LinearOrder O] (r : R → Bool × Fin 3 → O)
+    (p : R → ℝ) (hp : ∀ s, 0 ≤ p s) (h1 : ∑ s, p s = 1) :
+    ¬ ∀ x y, x ≠ y → ∑ s with r s x < r s y, p s = (twice x y : ℝ) / 2 := by
+  intro h
+  have h2 : ∀ s, 0 < p s → ∀ i j : Fin 3, i ≠ j → r s (true, j) < r s (false, i) := by
+    intro s hs i j hij
+    by_contra hno
+    have e := h (true, j) (false, i) (by simp)
+    have e2 : twice (true, j) (false, i) = 2 := by simp [twice, hij.symm]
+    rw [e2] at e
+    have h3 := sum_filter_add_sum_filter_not univ (fun s => r s (true, j) < r s (false, i)) p
+    have h4 := single_le_sum (f := p) (fun t _ => hp t)
+      (mem_filter.2 ⟨mem_univ s, hno⟩ : s ∈ univ.filter fun s => ¬ r s (true, j) < r s (false, i))
+    push_cast at e
+    linarith
+  have h3 := fence r (fun i : Fin 3 => (false, i)) (fun i => (true, i)) p hp h1 h2
+  rw [sum_congr rfl fun i _ => h (false, i) (true, i) (by simp)] at h3
+  simp [twice] at h3
+  norm_num at h3
+
 end LossAsPrice
