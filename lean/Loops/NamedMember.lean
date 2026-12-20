@@ -35,7 +35,7 @@
     this is `LotteryChannel.prop1` with `prop1_support`.
   * `prop13d`: **Proposition 13 (d)**, for the cycle of three with margins 1/3.
 
-  Not here: Proposition 12 (c), which needs the theorems of Brouwer and Kakutani.
+  Proposition 12 (c), from Brouwer's theorem, is in `FilledNaming.lean`.
 -/
 module
 
