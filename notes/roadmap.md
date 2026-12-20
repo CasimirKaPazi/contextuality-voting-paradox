@@ -89,7 +89,7 @@ Found by reading every note against the others and against the Lean files. They 
   - Thread D: the statements on the rational diagonal are checked without the kind of the opponent's order.
 - *By hand, with nothing in Lean.* CORE's two variants as procedures with a floor at every stage; the play with a memory of a fixed number of polls; *The Pair Lottery* and *An Urn with K Draws* as wholes; the propositions of *CORE and the Formal Results* on concave and linear members, the rational floor and what the protocol keeps.
 - *Resting on a search, without a proof.*
-  - The figure m − 2 of *More than Loops*, the least number of triples on which two satisfiable sets of claims differ. (Proved since this list was made: what the bounds of Arrow's scenario leave for two and three voters, and the figure (n − 2)/n; same note, Propositions 19 and 20.)
+  - (Proved since this list was made, all in *More than Loops*: what the bounds of Arrow's scenario leave for two and three voters, and the figure (n − 2)/n, Propositions 19 and 20; and that two satisfiable sets of claims differ on at least m − 2 triples, Section 8b.)
   - That below unanimity some electorates have no lottery that nobody can block (*Power and Rest with Lotteries*; a grid and a local search).
   - One rescue in the second round under instant runoff (K1; not pursued, see there).
   - That the methods at the frontier are not ordered (*The Smooth Model across Methods*; 40 profiles per setting).
