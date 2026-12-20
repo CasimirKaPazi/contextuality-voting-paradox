@@ -36,8 +36,7 @@
     every participant weakly prefers the next state.
 
   Not here: Proposition 3 (convergence along infinite plays) needs martingale convergence and is
-  not a target; Proposition 4 applies Theorem 1 to CORE's two variants, which are not encoded as
-  staged procedures (the fair call is `CoreDraw.fair_call`).
+  not a target. Proposition 4, Theorem 1 applied to CORE's two variants, is in `FloorCore.lean`.
 -/
 
 module

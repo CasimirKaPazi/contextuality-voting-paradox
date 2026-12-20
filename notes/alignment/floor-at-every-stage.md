@@ -49,7 +49,7 @@ In CORE the state is the agreement in force, or, where there is none, the random
 1. *One-shot variant.* An agreement needs every participant, and without one the random ballot is drawn. Every participant has a safe action at every move history, to refuse. The procedure gives a floor at every stage, and the floor at the root is the endowment.
 2. *Sequential variant.* After a removal the remaining group can agree without those removed, who keep their stake. A removed participant has no action. The procedure gives a floor at every stage to the participants present, with respect to changes made while they are present, and gives none to those removed, as soon as some group without them has an agreement open to it that is worse for them than that group's random ballot. Against groups that are only assumed individually rational, a participant keeps the endowment exactly when no single group, facing its own random ballot, can harm an outsider.
 
-*(Part 1 and the first sentences of part 2 are Theorem 1 applied; the last sentence is the criterion of* CORE and the Formal Results, *Section 3b.)*
+*(Part 1 and the first sentences of part 2 are Theorem 1 applied; the last sentence is the criterion of* CORE and the Formal Results, *Section 3b. Lean, `lean/Alignment/FloorCore.lean`, with any finite number of steps of deliberation: part 1 as `prop4_one` and `prop4_one_root`; part 2 for the participants present, with the procedure cut off when the participant is removed, as `prop4_two_present`, and for those removed as `prop4_two_removed`. There the comparison is with the state, which is the agreement in force if there is one and the group's random ballot otherwise. The last sentence is not checked there.)*
 
 Theorem 1 thus explains the difference between the two variants that the CORE paper states as two floors. The sequential variant gives up safe actions for the removed, which is why its guarantee against arbitrary others falls below the endowment, and why the endowment returns exactly when groups cannot or do not harm outsiders. A sequential variant with a floor at every stage for everyone would have to let the removed refuse what harms them, and would lose what removal is for (the paper's Section 7.3). The loss of voice lasts for the one decision: a later decision is a new process with everyone present (the paper's Section 2).
 
@@ -74,7 +74,7 @@ The process itself ends. What does not end is the series of decisions that a gro
 
 ## 7. For Lean
 
-Theorem 1 and Proposition 2 are checked for finite trees (`lean/Alignment/FloorStages.lean`): every play ends, chance has finitely many successors, and action sets may be of any size. The others and the stop are taken together as one adversary that sees the whole history. Proposition 3 needs martingale convergence and is not a target; Proposition 4 would need CORE's variants as staged procedures. The martingale of the CORE draw is in place (`lean/Consent/CoreDraw.lean`).
+Theorem 1 and Proposition 2 are checked for finite trees (`lean/Alignment/FloorStages.lean`): every play ends, chance has finitely many successors, and action sets may be of any size. The others and the stop are taken together as one adversary that sees the whole history. Proposition 3 needs martingale convergence and is not a target; Proposition 4 is checked in `lean/Alignment/FloorCore.lean`, where CORE's two variants are written as staged procedures, except for its last sentence; the fair call is taken from `lean/Consent/CoreDraw.lean`.
 
 ## Computations
 
