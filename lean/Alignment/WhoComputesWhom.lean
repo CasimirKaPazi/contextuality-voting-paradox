@@ -48,8 +48,8 @@
     margin zero against itself, Σ_a p_a (M p)_a = 0 (`ClonesMaximal.inner_zero`).
   * `prop5_tuned`: with η = √(2 log m / T) the bound is √(2 log m / T), for m ≥ 2.
 
-  Not here: Corollary 2 (it needs the minimax theorem for one side), Proposition 4, which
-  puts the others together, and the statements on what is drawn as against the lotteries.
+  Corollary 2 and Propositions 4 and 6 are in `FloorOnCourse.lean`. Not here: the statements on
+  what is drawn as against the lotteries.
 -/
 module
 
