@@ -21,8 +21,10 @@
   * `reaches`: that player can reach every outcome against every profile of the
     others' strategies.
 
-  What is not here: more than three outcomes, rankings with ties, and that with
-  two players the player of `nash3` forces every outcome.
+  * `forces_two`: with two players, if every profile of rankings has an
+    equilibrium, that player has for every outcome a strategy that forces it.
+
+  What is not here: more than three outcomes, and rankings with ties.
 -/
 
 module
@@ -256,5 +258,29 @@ theorem reaches (g : (∀ i, S i) → Fin 3) (i : ι)
       rw [this, ← hk']
       exact top_best k' _
   rw [hi _ _ hN, setS_apply_self, hk]
+
+lemma exists_last : ∀ x : Fin 3, ∃ k : Fin 6, ∀ y, y ≠ x → pref k y x := by decide
+
+omit [Fintype ι] in
+/-- **Theorem 8b (c), the last sentence.** With two players, i and j, if every profile of rankings
+has an equilibrium and the outcome of every equilibrium is player i's top, player i forces every
+outcome: let i have x on top and j have x last, and play i's part of an equilibrium. -/
+theorem forces_two (g : (∀ i, S i) → Fin 3) {i j : ι} (hij : i ≠ j) (h2 : ∀ l, l = i ∨ l = j)
+    (hE : ∀ π, ∃ s, Nash g π s) (hi : ∀ π s, Nash g π s → g s = top (π i)) : Forces g i := by
+  intro x
+  obtain ⟨k, hk⟩ := WindingToDiagonal.exists_top x
+  obtain ⟨k', hk'⟩ := exists_last x
+  obtain ⟨s, hs⟩ := hE fun l => if l = i then k else k'
+  have hx : g s = x := by rw [hi _ _ hs]; simpa using hk
+  refine ⟨s i, fun s' => ?_⟩
+  have e : Function.update s' i (s i) = Function.update s j (s' j) := by
+    funext l
+    rcases h2 l with rfl | rfl
+    · simp [hij]
+    · simp [Ne.symm hij]
+  rw [e]
+  by_contra hne
+  refine hs j (s' j) ?_
+  simpa [Ne.symm hij, hx] using hk' _ hne
 
 end GameForms

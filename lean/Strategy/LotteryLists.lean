@@ -25,6 +25,12 @@ utility `v`, reads the lottery `β` of the strategist and answers with a best re
   strikes out one outcome and the strategist chooses from the other two, some lottery is right
   for all injective utilities, the opponent can impose no outcome, and at one pair of orders no
   single strategy is right.
+* `lottery_best`, `universal_iff`, `universal_exists`: Section 10, Theorem 9 with lotteries as
+  weights. A lottery has the largest expected utility against `c` exactly when every strategy of
+  its support is a best reply to `c`.
+* `prop10a`, `prop10a_lottery`: Proposition 10 (a), a form with a rational diagonal against single
+  strategies at exactly the orders in which y is best for the opponent and worst for the
+  strategist, and with none against lotteries.
 * `best_is_answer`, `window`, `window_ends`: Section 10b, two opponents who answer each other.
 -/
 
@@ -428,6 +434,118 @@ theorem strike_out (u v : Fin 3 → ℝ) (hu : Function.Injective u) (hv : Funct
   | (refine two 1 2 0 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
   | (refine two 0 2 1 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
   | (refine two 3 2 2 ?_ ?_ ?_ ?_ <;> simp [strike, Fin.forall_fin_succ] <;> grind)
+
+/-! ### Section 10: lotteries as weights -/
+
+/-- A lottery has the largest expected utility exactly when its support consists of best replies. -/
+theorem lottery_best [Fintype A] {β : A → ℝ} (hβ : IsLottery β) (w : A → ℝ) :
+    (∀ β', IsLottery β' → ∑ b, β' b * w b ≤ ∑ b, β b * w b) ↔ ∀ b, 0 < β b → ∀ x, w x ≤ w b := by
+  classical
+  constructor
+  · intro h b hb x
+    have hne : Nonempty A := ⟨b⟩
+    obtain ⟨m, hm⟩ := Finite.exists_max w
+    have h1 := h (Pi.single m 1) ⟨fun a => by
+      by_cases ha : a = m
+      · subst ha; simp
+      · simp [ha], by simp⟩
+    simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ,
+      ite_true] at h1
+    have h2 : ∑ a, β a * (w m - w a) ≤ 0 := by
+      simp only [mul_sub, sum_sub_distrib, ← sum_mul, hβ.2, one_mul]
+      linarith
+    have h3 : β b * (w m - w b) ≤ 0 := le_trans
+      (single_le_sum (f := fun a => β a * (w m - w a))
+        (fun a _ => mul_nonneg (hβ.1 a) (sub_nonneg.2 (hm a))) (mem_univ b)) h2
+    have h4 : w m ≤ w b := by
+      by_contra h5
+      exact absurd (mul_pos hb (sub_pos.2 (not_le.1 h5))) (not_lt.2 h3)
+    exact (hm x).trans h4
+  · intro h β' hβ'
+    obtain ⟨b, hb⟩ : ∃ b, 0 < β b := by
+      by_contra h0
+      push Not at h0
+      have := sum_nonpos fun b (_ : b ∈ univ) => h0 b
+      rw [hβ.2] at this
+      linarith
+    have e1 : ∑ a, β a * w a = w b := by
+      rw [← one_mul (w b), ← hβ.2, sum_mul]
+      refine sum_congr rfl fun a _ => ?_
+      rcases (hβ.1 a).eq_or_lt with h0 | h0
+      · rw [← h0, zero_mul, zero_mul]
+      · rw [le_antisymm (h b hb a) (h a h0 b)]
+    rw [e1, ← one_mul (w b), ← hβ'.2, sum_mul]
+    exact sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (h b hb a) (hβ'.1 a)
+
+/-- **Theorem 9.** If the answers allowed do not depend on the lottery, it is a best reply to all of
+them exactly when every strategy of its support is. -/
+theorem universal_iff {C : Type*} [Fintype A] (pay : A → C → ℝ) (Al : C → Prop) {β : A → ℝ}
+    (hβ : IsLottery β) :
+    (∀ c, Al c → ∀ β', IsLottery β' → ∑ b, β' b * pay b c ≤ ∑ b, β b * pay b c) ↔
+      ∀ b, 0 < β b → ∀ c, Al c → ∀ x, pay x c ≤ pay b c := by
+  constructor
+  · exact fun h b hb c hc => (lottery_best hβ fun b => pay b c).1 (h c hc) b hb
+  · exact fun h c hc => (lottery_best hβ fun b => pay b c).2 fun b hb => h b hb c hc
+
+/-- So there is such a lottery exactly when there is such a strategy. -/
+theorem universal_exists {C : Type*} [Fintype A] (pay : A → C → ℝ) (Al : C → Prop) :
+    (∃ β, IsLottery β ∧
+        ∀ c, Al c → ∀ β', IsLottery β' → ∑ b, β' b * pay b c ≤ ∑ b, β b * pay b c) ↔
+      ∃ b, ∀ c, Al c → ∀ x, pay x c ≤ pay b c := by
+  classical
+  constructor
+  · rintro ⟨β, hβ, h⟩
+    obtain ⟨b, hb⟩ : ∃ b, 0 < β b := by
+      by_contra h0
+      push Not at h0
+      have := sum_nonpos fun b (_ : b ∈ univ) => h0 b
+      rw [hβ.2] at this
+      linarith
+    exact ⟨b, (universal_iff pay Al hβ).1 h b hb⟩
+  · rintro ⟨b, h⟩
+    have hβ : IsLottery (Pi.single b 1 : A → ℝ) := ⟨fun a => by
+      by_cases ha : a = b
+      · subst ha; simp
+      · simp [ha], by simp⟩
+    refine ⟨_, hβ, (universal_iff pay Al hβ).2 fun a ha => ?_⟩
+    by_cases hab : a = b
+    · subst hab; exact h
+    · simp [hab] at ha
+
+/-- The form of Proposition 10 (a), with the outcomes x = 0, y = 1, z = 2: the rows T, M, B are
+zyy, yyx, yyy. -/
+def steer : Fin 3 → Fin 3 → Fin 3 := ![![2, 1, 1], ![1, 1, 0], ![1, 1, 1]]
+
+/-- **Proposition 10 (a)**, single strategies: no row is a best reply to every best reply to it
+exactly when y is the best outcome of the opponent and the worst of the strategist. -/
+theorem prop10a {u v : Fin 3 → ℝ} (hu : Function.Injective u) (hv : Function.Injective v) :
+    (∀ b, ¬∀ c, (∀ c', v (steer b c') ≤ v (steer b c)) → ∀ x, u (steer x c) ≤ u (steer b c)) ↔
+      (v 0 < v 1 ∧ v 2 < v 1) ∧ u 1 < u 0 ∧ u 1 < u 2 := by
+  have v01 : v 0 ≠ v 1 := hv.ne (by decide)
+  have v21 : v 2 ≠ v 1 := hv.ne (by decide)
+  have u01 : u 0 ≠ u 1 := hu.ne (by decide)
+  have u21 : u 2 ≠ u 1 := hu.ne (by decide)
+  simp only [Fin.forall_fin_succ, steer]
+  simp
+  grind
+
+/-- **Proposition 10 (a)**, lotteries: there every lottery that gives weight to T and to M is right, and c₂ is
+the only best reply to it. -/
+theorem prop10a_lottery {u v : Fin 3 → ℝ} (h0 : v 0 < v 1) (h2 : v 2 < v 1) {β : Fin 3 → ℝ}
+    (hT : 0 < β 0) (hM : 0 < β 1) :
+    (∀ c, (∀ c', mean steer v β c' ≤ mean steer v β c) → c = 1) ∧ Right steer u v β := by
+  have hc : ∀ c, (∀ c', mean steer v β c' ≤ mean steer v β c) → c = 1 := by
+    intro c hc
+    have h := hc 1
+    fin_cases c
+    · simp [mean, steer, Fin.sum_univ_three] at h
+      exact absurd (mul_lt_mul_of_pos_left h2 hT) (not_lt.2 h)
+    · rfl
+    · simp [mean, steer, Fin.sum_univ_three] at h
+      exact absurd (mul_lt_mul_of_pos_left h0 hM) (not_lt.2 h)
+  refine ⟨hc, fun c h b _ x => ?_⟩
+  rw [hc c h]
+  fin_cases b <;> fin_cases x <;> simp [steer]
 
 /-! ### Two opponents who answer each other (Section 10b) -/
 
