@@ -25,8 +25,8 @@
     anybody, since the renaming fixes no alternative.
 
   The existence side (a lottery rule up to six voters and a deterministic rule up to four) is in
-  `FourAlternativesRules.lean`. Not here: that no deterministic rule exists from five voters (computed only), that there are six stars and none within six
-  voters (computed), and that a neutral rule exists for one voter.
+  `FourAlternativesRules.lean`. Not here: that no deterministic rule exists from five voters (computed only),
+  that there are six stars and none within six voters (computed), and that a neutral rule exists for one voter.
 -/
 
 module

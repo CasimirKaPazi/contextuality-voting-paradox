@@ -1,177 +1,35 @@
 /-
-  *Consistency as an Extension Problem*, Section 3f, four alternatives: the existence side of the two thresholds for
-  joins, by rules that are given by a formula.
+  *Consistency as an Extension Problem*, Section 3f, four alternatives: the existence side of the thresholds, for joins
+  and for participation, by rules that are given by a formula.
 
   Encoding as in `FourAlternatives.lean`. The support of an alternative x is the least number of voters who rank x above
   another alternative; x is the Condorcet winner exactly if its support is more than half of the voters.
 
-  * The lottery rule (`lottery`): a Condorcet winner has probability 1. Otherwise the alternatives with the largest
-    support (the maximin winners) share evenly, with one exception: at four voters a single maximin winner that is tied
-    with other alternatives in pairs has 3/4, and the rest goes to those with the largest support among the tied ones.
-    The rule is neutral by its form: `va` is one function of the six pairwise counts as an alternative x sees them,
-    with x first (`view`), and so one check of the join inequality serves all four alternatives.
-  * `threshold_lot`: up to six voters this rule is a lottery, elects the Condorcet winner and satisfies the join
-    inequality (J), and by `lot7` no rule does up to seven.
-  * The deterministic rule (`black`): the Condorcet winner, and otherwise the Borda winner, ties broken in the order
-    a, b, c, d (Black's rule).
-  * `det4`: up to four voters it is consistent on joins: if two electorates elect x, so does their union.
+  * The lottery rule (`lottery`): the alternatives with the largest support share evenly, where ties are broken first, at
+    four and five voters by the second smallest of the three counts, and at three and six voters by the pairs won less the
+    pairs lost (`key`). What is still tied shares. A Condorcet winner is alone at the top, so it has probability 1.
+  * `threshold_lot`: up to six voters this rule is a lottery, elects the Condorcet winner, satisfies the join inequality
+    (J) and participation (E), and by `lot7` no rule satisfies even the first three up to seven.
+  * The deterministic rule (`black`): the Condorcet winner, and otherwise the Borda winner, ties broken by the larger
+    support and then in the order a, b, c, d.
+  * `exists_det`: up to four voters it is consistent on joins, and no voter gains by staying away.
 
-  The kernel checks run over all six-tuples of counts that satisfy the triangle inequalities (`tuples`), which contain
-  the counts of every profile (`view_mem`). For (J) only pairs matter in which one part gives x more than 1/2 and the
-  other has x not as Condorcet winner (`join_nat`); these are about 133,000 (`checkJ`).
+  The kernel checks are in `FourAlternativesTables.lean`, `FourAlternativesJoins.lean` and
+  `FourAlternativesExtensions.lean`. They run over all six-tuples of counts that satisfy the triangle inequalities
+  (`tuples`), which contain the counts of every profile in every order of the alternatives (`view_mem`). The lottery rule
+  treats the alternatives alike (`lottery_eq`), so (J) is checked for the first alternative of the order only, with the
+  counts of the one part sorted, and (E) for one ranking of the added voter only.
 
-  Not here: rules that satisfy participation as well. Neither of these two does from three voters on; that such rules
-  exist up to the same sizes is computed (`scripts/consistency/four_alternatives.py`). That no deterministic rule exists
-  from five voters is computed only.
+  Not here: that no deterministic rule exists from five voters (computed only).
 -/
 module
 
 public import Mathlib
-public import Consistency.FourAlternatives
+public import Consistency.FourAlternativesExtensions
 
 @[expose] public section
 
 namespace FourAlternatives
-
-/-! ### The rules on six counts -/
-
-/-- Six counts ab, ac, ad, bc, bd, cd. -/
-abbrev Six := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
-
-def min3 (x y z : ℕ) : ℕ := min x (min y z)
-
-/-- The supports of the four alternatives. -/
-def sa : Six → ℕ | (ab, ac, ad, _, _, _) => min3 ab ac ad
-def sb (s : ℕ) : Six → ℕ | (ab, _, _, bc, bd, _) => min3 (s - ab) bc bd
-def sc (s : ℕ) : Six → ℕ | (_, ac, _, bc, _, cd) => min3 (s - ac) (s - bc) cd
-def sd (s : ℕ) : Six → ℕ | (_, _, ad, _, bd, cd) => min3 (s - ad) (s - bd) (s - cd)
-
-/-- The part of 6 for the first of three alternatives, of which those marked `true` share, with supports a, b, c: those
-with the largest support share evenly. -/
-def part (t1 : Bool) (a : ℕ) (t2 : Bool) (b : ℕ) (t3 : Bool) (c : ℕ) : ℕ :=
-  if t1 && (!t2 || b ≤ a) && (!t3 || c ≤ a) then
-    6 / (1 + (if t2 && a == b then 1 else 0) + (if t3 && a == c then 1 else 0)) else 0
-
-/-- The probability of the first alternative, in 24ths. -/
-def va (s : ℕ) : Six → ℕ
-  | (ab, ac, ad, bc, bd, cd) =>
-    let A := min3 ab ac ad
-    let B := min3 (s - ab) bc bd
-    let C := min3 (s - ac) (s - bc) cd
-    let D := min3 (s - ad) (s - bd) (s - cd)
-    let M := max (max A B) (max C D)
-    if s < 2 * M then (if A = M then 24 else 0)
-    else
-      let k := (if A = M then 1 else 0) + (if B = M then 1 else 0) + (if C = M then 1 else 0) + (if D = M then 1 else 0)
-      if s = 4 ∧ k = 1 then
-        if A = M then (if ab = 2 ∨ ac = 2 ∨ ad = 2 then 18 else 24)
-        else if B = M then part (ab == 2) A (bc == 2) C (bd == 2) D
-        else if C = M then part (ac == 2) A (bc == 2) B (cd == 2) D
-        else part (ad == 2) A (bd == 2) B (cd == 2) C
-      else if A = M then 24 / k else 0
-
-/-- The counts as the second alternative sees them. -/
-def turn (s : ℕ) : Six → Six | (ab, ac, ad, bc, bd, cd) => (bc, bd, s - ab, cd, s - ac, s - ad)
-
-def add6 : Six → Six → Six
-  | (a, b, c, d, e, f), (a', b', c', d', e', f') => (a + a', b + b', c + c', d + d', e + e', f + f')
-
-/-- The triangle inequalities for three alternatives, with the counts of xy, yz and xz. -/
-def tri (s xy yz xz : ℕ) : Bool := xz ≤ xy + yz && xy + yz ≤ xz + s
-
-/-- All six-tuples up to s with the triangle inequalities and the first count ab. -/
-def tuplesAt (s ab : ℕ) : List Six :=
-  (List.range (s + 1)).flatMap fun ac => (List.range (s + 1)).flatMap fun ad =>
-    ((List.range (s + 1)).filter fun bc => tri s ab bc ac).flatMap fun bc =>
-      ((List.range (s + 1)).filter fun bd => tri s ab bd ad).flatMap fun bd =>
-        ((List.range (s + 1)).filter fun cd => tri s ac cd ad && tri s bc cd bd).map fun cd => (ab, ac, ad, bc, bd, cd)
-
-def tuples (s : ℕ) : List Six := (List.range (s + 1)).flatMap (tuplesAt s)
-
-lemma mem_tuples {s ab ac ad bc bd cd : ℕ} (h1 : ab ≤ s) (h2 : ac ≤ s) (h3 : ad ≤ s) (h4 : bc ≤ s) (h5 : bd ≤ s)
-    (h6 : cd ≤ s) (t1 : tri s ab bc ac) (t2 : tri s ab bd ad) (t3 : tri s ac cd ad) (t4 : tri s bc cd bd) :
-    (ab, ac, ad, bc, bd, cd) ∈ tuples s := by
-  simp only [tuples, tuplesAt, List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range, Bool.and_eq_true]
-  exact ⟨ab, by omega, ac, by omega, ad, by omega, bc, ⟨by omega, t1⟩, bd, ⟨by omega, t2⟩, cd, ⟨by omega, t3, t4⟩, rfl⟩
-
-lemma of_mem_tuples {s ab ac ad bc bd cd : ℕ} (h : (ab, ac, ad, bc, bd, cd) ∈ tuples s) : ab ≤ s ∧ ac ≤ s ∧ ad ≤ s ∧
-    bc ≤ s ∧ bd ≤ s ∧ cd ≤ s ∧ tri s ab bc ac ∧ tri s ab bd ad ∧ tri s ac cd ad ∧ tri s bc cd bd := by
-  simp only [tuples, tuplesAt, List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range, Bool.and_eq_true,
-    Prod.mk.injEq] at h
-  obtain ⟨_, h1, _, h2, _, h3, _, ⟨h4, t1⟩, _, ⟨h5, t2⟩, _, ⟨h6, t3, t4⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, t1, t2, t3, t4⟩
-
-/-! ### The checks -/
-
-/-- The four probabilities have the sum 1. -/
-def checkSum (s : ℕ) : Bool :=
-  (tuples s).all fun c => va s c + va s (turn s c) + va s (turn s (turn s c)) + va s (turn s (turn s (turn s c))) == 24
-
-/-- The join inequality, for parts of s and t voters of which the first gives more than 1/2 and has the first count
-i. -/
-def checkJ (s t i : ℕ) : Bool :=
-  ((tuples t).filter fun d => 2 * sa d ≤ t && 0 < va t d).all fun d =>
-    ((tuplesAt s i).filter fun c => 12 < va s c).all fun c => va s c + va t d ≤ 24 + va (s + t) (add6 c d)
-
-/-- The winner of Black's rule, as a number. -/
-def bl (s : ℕ) : Six → ℕ
-  | (ab, ac, ad, bc, bd, cd) =>
-    if s < 2 * min3 ab ac ad then 0
-    else if s < 2 * min3 (s - ab) bc bd then 1
-    else if s < 2 * min3 (s - ac) (s - bc) cd then 2
-    else if s < 2 * min3 (s - ad) (s - bd) (s - cd) then 3
-    else
-      let A := ab + ac + ad
-      let B := (s - ab) + bc + bd
-      let C := (s - ac) + (s - bc) + cd
-      let D := (s - ad) + (s - bd) + (s - cd)
-      if B ≤ A ∧ C ≤ A ∧ D ≤ A then 0 else if C ≤ B ∧ D ≤ B then 1 else if D ≤ C then 2 else 3
-
-/-- Consistency of Black's rule, for parts of s and t voters that elect w. -/
-def checkB (w s t : ℕ) : Bool :=
-  ((tuples s).filter fun c => bl s c == w).all fun c =>
-    ((tuples t).filter fun d => bl t d == w).all fun d => bl (s + t) (add6 c d) == w
-
-lemma sum_four : checkSum 4 = true := by decide +kernel
-
-lemma j1 : ∀ s < 6, ∀ i < s + 1, checkJ s 1 i = true := by decide +kernel
-lemma j12 : ∀ i < 2, checkJ 1 2 i = true := by decide +kernel
-lemma j13 : ∀ i < 2, checkJ 1 3 i = true := by decide +kernel
-lemma j14 : ∀ i < 2, checkJ 1 4 i = true := by decide +kernel
-lemma j15 : ∀ i < 2, checkJ 1 5 i = true := by decide +kernel
-lemma j22 : ∀ i < 3, checkJ 2 2 i = true := by decide +kernel
-lemma j23 : ∀ i < 3, checkJ 2 3 i = true := by decide +kernel
-lemma j24 : ∀ i < 3, checkJ 2 4 i = true := by decide +kernel
-lemma j32 : ∀ i < 4, checkJ 3 2 i = true := by decide +kernel
-lemma j33a : ∀ i < 3, checkJ 3 3 i = true := by decide +kernel
-lemma j33b : checkJ 3 3 3 = true := by decide +kernel
-lemma j42a : ∀ i < 3, checkJ 4 2 i = true := by decide +kernel
-lemma j42b : checkJ 4 2 3 = true := by decide +kernel
-lemma j42c : checkJ 4 2 4 = true := by decide +kernel
-
-lemma joins_all {s t i : ℕ} (hs : 0 < s) (ht : 0 < t) (hst : s + t ≤ 6) (hi : i < s + 1) : checkJ s t i = true := by
-  obtain rfl | ht1 : t = 1 ∨ 1 < t := by omega
-  · exact j1 s (by omega) i hi
-  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ : (s = 1 ∧ t = 2) ∨ (s = 1 ∧ t = 3) ∨ (s = 1 ∧ t = 4) ∨ (s = 1 ∧ t = 5) ∨
-      (s = 2 ∧ t = 2) ∨ (s = 2 ∧ t = 3) ∨ (s = 2 ∧ t = 4) ∨ (s = 3 ∧ t = 2) ∨ (s = 3 ∧ t = 3) ∨ (s = 4 ∧ t = 2) := by
-    omega
-  · exact j12 i hi
-  · exact j13 i hi
-  · exact j14 i hi
-  · exact j15 i hi
-  · exact j22 i hi
-  · exact j23 i hi
-  · exact j24 i hi
-  · exact j32 i hi
-  · obtain h | rfl : i < 3 ∨ i = 3 := by omega
-    exacts [j33a i h, j33b]
-  · obtain h | rfl | rfl : i < 3 ∨ i = 3 ∨ i = 4 := by omega
-    exacts [j42a i h, j42b, j42c]
-
-lemma black_all : ∀ w < 4, ∀ s < 4, 0 < s → ∀ t < 5 - s, 0 < t → checkB w s t = true := by decide +kernel
-
-/-! ### Counts of a profile -/
 
 lemma size_eq (p : Prof) : size p = ∑ i, p i := (Fin.sum_univ_def _).symm
 
@@ -202,242 +60,403 @@ lemma pref_tri (p : Prof) {x y z : Fin 4} (hxy : x ≠ y) (hyz : y ≠ z) :
     have := rk_ne i y z hyz
     split_ifs <;> omega
 
-/-- The six counts as x sees them: x first, then the others in the order of the cycle. -/
-def view (p : Prof) (x : Fin 4) : Six :=
-  (pref p x (x + 1), pref p x (x + 2), pref p x (x + 3), pref p (x + 1) (x + 2), pref p (x + 1) (x + 3),
-    pref p (x + 2) (x + 3))
+/-- Four alternatives in some order. -/
+def Order (a b c d : Fin 4) : Prop := a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d
 
-lemma ne_shift : ∀ x : Fin 4, x ≠ x + 1 ∧ x ≠ x + 2 ∧ x ≠ x + 3 ∧ x + 1 ≠ x + 2 ∧ x + 1 ≠ x + 3 ∧ x + 2 ≠ x + 3 := by
-  decide
+instance (a b c d : Fin 4) : Decidable (Order a b c d) := by unfold Order; infer_instance
 
-lemma view_mem (p : Prof) (x : Fin 4) : view p x ∈ tuples (size p) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := ne_shift x
+/-- The six counts in the order a, b, c, d. -/
+def view (p : Prof) (a b c d : Fin 4) : Six := (pref p a b, pref p a c, pref p a d, pref p b c, pref p b d, pref p c d)
+
+lemma view_mem (p : Prof) {a b c d : Fin 4} (h : Order a b c d) : view p a b c d ∈ tuples (size p) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   have b : ∀ {y z : Fin 4}, y ≠ z → pref p y z ≤ size p := fun h => by have := pref_swap p h; omega
   exact mem_tuples (b h1) (b h2) (b h3) (b h4) (b h5) (b h6) (pref_tri p h1 h4) (pref_tri p h1 h5) (pref_tri p h2 h6)
     (pref_tri p h4 h6)
 
-lemma view_add (p q : Prof) (x : Fin 4) : view (p + q) x = add6 (view p x) (view q x) := by
+lemma view_add (p q : Prof) (a b c d : Fin 4) : view (p + q) a b c d = add6 (view p a b c d) (view q a b c d) := by
   simp only [view, add6, pref_add]
 
-lemma view_turn (p : Prof) (x : Fin 4) : view p (x + 1) = turn (size p) (view p x) := by
-  obtain ⟨h1, h2, h3, -⟩ := ne_shift x
-  have e : x + 1 + 1 = x + 2 ∧ x + 1 + 2 = x + 3 ∧ x + 1 + 3 = x := by revert x; decide
-  have s1 := pref_swap p h1
-  have s2 := pref_swap p h2
-  have s3 := pref_swap p h3
-  simp only [view, turn, e.1, e.2.1, e.2.2, Prod.mk.injEq, true_and]
-  omega
+/-! ### The keys do not depend on the order of the others -/
 
-/-- x is the Condorcet winner exactly if its support is more than half. -/
-lemma cw_iff (p : Prof) (x : Fin 4) : CW p x ↔ size p < 2 * sa (view p x) := by
-  obtain ⟨h1, h2, h3, -⟩ := ne_shift x
-  have s1 := pref_swap p h1
-  have s2 := pref_swap p h2
-  have s3 := pref_swap p h3
-  have all : ∀ y, y ≠ x → y = x + 1 ∨ y = x + 2 ∨ y = x + 3 := by clear s1 s2 s3 h1 h2 h3; revert x; decide
-  simp only [view, sa, min3]
-  constructor
-  · intro h
-    have := h _ h1.symm
-    have := h _ h2.symm
-    have := h _ h3.symm
-    omega
-  · intro h y hy
-    rcases all y hy with rfl | rfl | rfl <;> omega
+lemma key_swap1 (s a b c : ℕ) : key s a b c = key s b a c := by
+  unfold key
+  generalize won s a = x, won s b = y, won s c = z
+  split_ifs <;> omega
+
+lemma key_swap2 (s a b c : ℕ) : key s a b c = key s a c b := by
+  unfold key
+  generalize won s a = x, won s b = y, won s c = z
+  split_ifs <;> omega
+
+lemma sh_swap1 (A B C D : ℕ) : sh A B C D = sh A C B D := by
+  unfold sh
+  rw [if_congr (by tauto : (B ≤ A ∧ C ≤ A ∧ D ≤ A) ↔ (C ≤ A ∧ B ≤ A ∧ D ≤ A)) rfl rfl, add_right_comm 1]
+
+lemma sh_swap2 (A B C D : ℕ) : sh A B C D = sh A B D C := by
+  unfold sh
+  rw [if_congr (by tauto : (B ≤ A ∧ C ≤ A ∧ D ≤ A) ↔ (B ≤ A ∧ D ≤ A ∧ C ≤ A)) rfl rfl, add_right_comm (1 + _)]
+
+lemma others : ∀ a b c d : Fin 4, Order a b c d →
+    (b = a + 1 ∧ c = a + 2 ∧ d = a + 3) ∨ (b = a + 2 ∧ c = a + 1 ∧ d = a + 3) ∨ (b = a + 1 ∧ c = a + 3 ∧ d = a + 2) ∨
+      (b = a + 2 ∧ c = a + 3 ∧ d = a + 1) ∨ (b = a + 3 ∧ c = a + 1 ∧ d = a + 2) ∨ (b = a + 3 ∧ c = a + 2 ∧ d = a + 1) := by
+  decide
+
+/-- A function that does not change when neighbours among its three places are exchanged is the same in every order. -/
+lemma any_order {f : ℕ → ℕ → ℕ → ℕ} (h1 : ∀ x y z, f x y z = f y x z) (h2 : ∀ x y z, f x y z = f x z y)
+    (g : Fin 4 → ℕ) {a b c d : Fin 4} (h : Order a b c d) : f (g (a + 1)) (g (a + 2)) (g (a + 3)) = f (g b) (g c) (g d) := by
+  rcases others a b c d h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+    ⟨rfl, rfl, rfl⟩
+  · rfl
+  · exact h1 _ _ _
+  · exact h2 _ _ _
+  · exact (h1 _ _ _).trans (h2 _ _ _)
+  · exact (h2 _ _ _).trans (h1 _ _ _)
+  · exact ((h1 _ _ _).trans (h2 _ _ _)).trans (h1 _ _ _)
+
+/-- The key of x at the profile p. -/
+def K (p : Prof) (x : Fin 4) : ℕ := key (size p) (pref p x (x + 1)) (pref p x (x + 2)) (pref p x (x + 3))
+
+/-- The lottery rule in 24ths. -/
+def lot (p : Prof) (x : Fin 4) : ℕ := sh (K p x) (K p (x + 1)) (K p (x + 2)) (K p (x + 3))
+
+lemma K_eq (p : Prof) {a b c d : Fin 4} (h : Order a b c d) :
+    K p a = key (size p) (pref p a b) (pref p a c) (pref p a d) :=
+  any_order (key_swap1 _) (key_swap2 _) (pref p a) h
+
+lemma lot_eq (p : Prof) {a b c d : Fin 4} (h : Order a b c d) : lot p a = sh (K p a) (K p b) (K p c) (K p d) :=
+  any_order (sh_swap1 _) (sh_swap2 _) (K p) h
+
+/-- The rule read off the six counts in any order of the alternatives. -/
+lemma lottery_eq (p : Prof) {a b c d : Fin 4} (h : Order a b c d) :
+    lot p a = va (size p) (view p a b c d) ∧ lot p b = vb (size p) (view p a b c d) ∧
+      lot p c = vc (size p) (view p a b c d) ∧ lot p d = vd (size p) (view p a b c d) := by
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+  have s := fun {x y : Fin 4} (h : x ≠ y) => (by have := pref_swap p h; omega : pref p y x = size p - pref p x y)
+  have oa : Order a b c d := ⟨h1, h2, h3, h4, h5, h6⟩
+  have ob : Order b a c d := ⟨h1.symm, h4, h5, h2, h3, h6⟩
+  have oc : Order c a b d := ⟨h2.symm, h4.symm, h6, h1, h3, h5⟩
+  have od : Order d a b c := ⟨h3.symm, h5.symm, h6.symm, h1, h2, h4⟩
+  have ea : K p a = ka (size p) (view p a b c d) := K_eq p oa
+  have eb : K p b = kb (size p) (view p a b c d) := by rw [K_eq p ob, s h1]; rfl
+  have ec : K p c = kc (size p) (view p a b c d) := by rw [K_eq p oc, s h2, s h4]; rfl
+  have ed : K p d = kd (size p) (view p a b c d) := by rw [K_eq p od, s h3, s h5, s h6]; rfl
+  rw [lot_eq p oa, lot_eq p ob, lot_eq p oc, lot_eq p od, ea, eb, ec, ed]
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### The lottery rule -/
 
-lemma va_win {s : ℕ} {c : Six} (h : s < 2 * sa c) : va s c = 24 := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  simp only [sa] at h
-  have hB : min3 (s - ab) bc bd < min3 ab ac ad := by unfold min3 at *; omega
-  have hC : min3 (s - ac) (s - bc) cd < min3 ab ac ad := by unfold min3 at *; omega
-  have hD : min3 (s - ad) (s - bd) (s - cd) < min3 ab ac ad := by unfold min3 at *; omega
-  have hM : max (max (min3 ab ac ad) (min3 (s - ab) bc bd))
-      (max (min3 (s - ac) (s - bc) cd) (min3 (s - ad) (s - bd) (s - cd))) = min3 ab ac ad := by omega
-  simp only [va, hM, h, ite_true]
+lemma sh_max (A B C D : ℕ) : sh A B C D = if A = max (max A B) (max C D) then
+    24 / (1 + (if B = max (max A B) (max C D) then 1 else 0) + (if C = max (max A B) (max C D) then 1 else 0) +
+      (if D = max (max A B) (max C D) then 1 else 0)) else 0 := by
+  unfold sh
+  by_cases h : B ≤ A ∧ C ≤ A ∧ D ≤ A
+  · have e : max (max A B) (max C D) = A := by omega
+    rw [ite_eq_left h, e, ite_eq_left rfl]
+  · rw [ite_eq_right h, ite_eq_right (by omega)]
 
-/-- The even share of the first of four numbers among the largest, for s voters. -/
-def share (s A B C D : ℕ) : ℕ :=
-  if s < 2 * max (max A B) (max C D) then (if A = max (max A B) (max C D) then 24 else 0)
-  else if A = max (max A B) (max C D) then
-    24 / ((if A = max (max A B) (max C D) then 1 else 0) + (if B = max (max A B) (max C D) then 1 else 0) +
-      (if C = max (max A B) (max C D) then 1 else 0) + (if D = max (max A B) (max C D) then 1 else 0)) else 0
-
-lemma share_sum {s A B C D : ℕ} (h1 : A + B ≤ s) (h2 : A + C ≤ s) (h3 : A + D ≤ s) (h4 : B + C ≤ s) (h5 : B + D ≤ s)
-    (h6 : C + D ≤ s) : share s A B C D + share s B C D A + share s C D A B + share s D A B C = 24 := by
-  have e1 : max (max B C) (max D A) = max (max A B) (max C D) := by omega
-  have e2 : max (max C D) (max A B) = max (max A B) (max C D) := by omega
+lemma sh_sum (A B C D : ℕ) : sh A B C D + sh B A C D + sh C A B D + sh D A B C = 24 := by
+  have e1 : max (max B A) (max C D) = max (max A B) (max C D) := by omega
+  have e2 : max (max C A) (max B D) = max (max A B) (max C D) := by omega
   have e3 : max (max D A) (max B C) = max (max A B) (max C D) := by omega
   have hM : A = max (max A B) (max C D) ∨ B = max (max A B) (max C D) ∨ C = max (max A B) (max C D) ∨
       D = max (max A B) (max C D) := by omega
-  have hA : A ≤ max (max A B) (max C D) := by omega
-  simp only [share, e1, e2, e3]
+  rw [sh_max A, sh_max B, sh_max C, sh_max D, e1, e2, e3]
   generalize max (max A B) (max C D) = M at *
-  by_cases a : A = M <;> by_cases b : B = M <;> by_cases c : C = M <;> by_cases d : D = M <;>
-    simp only [a, b, c, d, ite_true, ite_false] at hM ⊢ <;> split_ifs <;> omega
+  by_cases a : A = M <;> by_cases b : B = M <;> by_cases c : C = M <;> by_cases d : D = M <;> simp [a, b, c, d] at hM ⊢
 
-lemma va_share {s : ℕ} (hs : s ≠ 4) (c : Six) : va s c = share s (sa c) (sb s c) (sc s c) (sd s c) := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  simp only [va, share, sa, sb, sc, sd, hs, false_and, ite_false]
-  rfl
+lemma lot_sum (p : Prof) : lot p 0 + lot p 1 + lot p 2 + lot p 3 = 24 := by
+  obtain ⟨a, b, c, d⟩ := lottery_eq p (by decide : Order 0 1 2 3)
+  rw [a, b, c, d]
+  exact sh_sum _ _ _ _
 
-lemma sup_turn {s : ℕ} {c : Six} (h : c ∈ tuples s) : sa (turn s c) = sb s c ∧ sb s (turn s c) = sc s c ∧
-    sc s (turn s c) = sd s c ∧ sd s (turn s c) = sa c ∧ sa c + sb s c ≤ s ∧ sa c + sc s c ≤ s ∧ sa c + sd s c ≤ s ∧
-    sb s c + sc s c ≤ s ∧ sb s c + sd s c ≤ s ∧ sc s c + sd s c ≤ s := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := of_mem_tuples h
-  simp only [sa, sb, sc, sd, turn, min3]
-  omega
+lemma lot_le (p : Prof) (x : Fin 4) : lot p x ≤ 24 := by
+  have := lot_sum p
+  have c : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by revert x; decide
+  rcases c with rfl | rfl | rfl | rfl <;> omega
 
-lemma turn_bound {s : ℕ} {c : Six} (h : c ∈ tuples s) : turn s c ∈ tuples s := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  obtain ⟨h1, h2, h3, h4, h5, h6, t1, t2, t3, t4⟩ := of_mem_tuples h
-  simp only [tri, Bool.and_eq_true, decide_eq_true_eq] at t1 t2 t3 t4
-  refine mem_tuples h4 h5 (by omega) h6 (by omega) (by omega) ?_ ?_ ?_ ?_ <;>
-    simp only [tri, Bool.and_eq_true, decide_eq_true_eq] <;> omega
+lemma order_from : ∀ x : Fin 4, Order x (x + 1) (x + 2) (x + 3) := by decide
 
-lemma va_sum {s : ℕ} {c : Six} (h : c ∈ tuples s) :
-    va s c + va s (turn s c) + va s (turn s (turn s c)) + va s (turn s (turn s (turn s c))) = 24 := by
-  by_cases hs : s = 4
-  · subst hs
-    simpa using List.all_eq_true.1 sum_four c h
-  obtain ⟨a1, b1, c1, d1, k1, k2, k3, k4, k5, k6⟩ := sup_turn h
-  obtain ⟨a2, b2, c2, d2, -⟩ := sup_turn (turn_bound h)
-  obtain ⟨a3, b3, c3, d3, -⟩ := sup_turn (turn_bound (turn_bound h))
-  simp only [va_share hs, a3, b3, c3, d3, a2, b2, c2, d2, a1, b1, c1, d1]
-  exact share_sum k1 k2 k3 k4 k5 k6
+lemma cw_iff (p : Prof) {a b c d : Fin 4} (h : Order a b c d) : CW p a ↔ size p < 2 * sa (view p a b c d) := by
+  have all : ∀ a b c d : Fin 4, Order a b c d → ∀ y, y ≠ a → y = b ∨ y = c ∨ y = d := by decide
+  have s1 := pref_swap p h.1
+  have s2 := pref_swap p h.2.1
+  have s3 := pref_swap p h.2.2.1
+  simp only [view, sa]
+  constructor
+  · intro hw
+    have := hw _ h.1.symm
+    have := hw _ h.2.1.symm
+    have := hw _ h.2.2.1.symm
+    omega
+  · intro hw y hy
+    rcases all a b c d h y hy with rfl | rfl | rfl <;> omega
 
-lemma sa_add (c d : Six) : sa c + sa d ≤ sa (add6 c d) := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  obtain ⟨ab', ac', ad', bc', bd', cd'⟩ := d
-  simp only [sa, add6, min3]
-  omega
+lemma key_bound {s a b c : ℕ} (ha : a ≤ s) (hb : b ≤ s) (hc : c ≤ s) :
+    16 * min a (min b c) ≤ key s a b c ∧ key s a b c ≤ 16 * min a (min b c) + 6 := by
+  unfold key won
+  constructor
+  · omega
+  · split_ifs <;> omega
 
-lemma add6_comm (c d : Six) : add6 c d = add6 d c := by
-  simp only [add6, add_comm]
+lemma lot_cw (p : Prof) (x : Fin 4) (h : CW p x) : lot p x = 24 := by
+  have o := order_from x
+  have le : ∀ {y z : Fin 4}, y ≠ z → pref p y z ≤ size p := fun h => by have := pref_swap p h; omega
+  have small : ∀ y, y ≠ x → K p y < K p x := fun y hy => by
+    have o' := order_from y
+    have b := key_bound (le o.1) (le o.2.1) (le o.2.2.1)
+    have b' := key_bound (le o'.1) (le o'.2.1) (le o'.2.2.1)
+    have hx := (cw_iff p o).1 h
+    have s := pref_swap p hy
+    have hlt := h y hy
+    have all : ∀ x y : Fin 4, y ≠ x → x = y + 1 ∨ x = y + 2 ∨ x = y + 3 := by decide
+    simp only [view, sa] at hx
+    unfold K
+    have : min (pref p y (y + 1)) (min (pref p y (y + 2)) (pref p y (y + 3))) ≤ pref p y x := by
+      rcases all x y hy with e | e | e <;> rw [e] <;> omega
+    omega
+  have a := small _ o.1.symm
+  have b := small _ o.2.1.symm
+  have c := small _ o.2.2.1.symm
+  rw [lot, sh, ite_eq_left ⟨a.le, b.le, c.le⟩, ite_eq_right a.ne, ite_eq_right b.ne, ite_eq_right c.ne]
+
+/-- The others can be taken in an order in which the counts grow. -/
+lemma exists_sorted (g : Fin 4 → ℕ) (x : Fin 4) : ∃ b c d, Order x b c d ∧ g b ≤ g c ∧ g c ≤ g d := by
+  have o : ∀ x : Fin 4, Order x (x + 1) (x + 2) (x + 3) ∧ Order x (x + 1) (x + 3) (x + 2) ∧
+      Order x (x + 2) (x + 1) (x + 3) ∧ Order x (x + 2) (x + 3) (x + 1) ∧ Order x (x + 3) (x + 1) (x + 2) ∧
+      Order x (x + 3) (x + 2) (x + 1) := by decide
+  obtain ⟨o1, o2, o3, o4, o5, o6⟩ := o x
+  rcases le_total (g (x + 1)) (g (x + 2)) with a | a <;> rcases le_total (g (x + 2)) (g (x + 3)) with b | b <;>
+    rcases le_total (g (x + 1)) (g (x + 3)) with c | c
+  · exact ⟨_, _, _, o1, a, b⟩
+  · exact ⟨_, _, _, o1, a, b⟩
+  · exact ⟨_, _, _, o2, c, b⟩
+  · exact ⟨_, _, _, o5, c, a⟩
+  · exact ⟨_, _, _, o3, a, c⟩
+  · exact ⟨_, _, _, o4, b, c⟩
+  · exact ⟨_, _, _, o6, b, a⟩
+  · exact ⟨_, _, _, o6, b, a⟩
 
 /-- The join inequality in 24ths. -/
-lemma join_nat {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (hst : s + t ≤ 6) {c d : Six} (hc : c ∈ tuples s)
-    (hd : d ∈ tuples t) : va s c + va t d ≤ 24 + va (s + t) (add6 c d) := by
-  have key : ∀ {s t : ℕ}, 0 < s → 0 < t → s + t ≤ 6 → ∀ {c d : Six}, c ∈ tuples s → d ∈ tuples t → 12 < va s c →
-      2 * sa d ≤ t → va s c + va t d ≤ 24 + va (s + t) (add6 c d) := by
-    intro s t hs ht hst c d hc hd h1 h2
-    have b1 := va_sum hc
-    rcases Nat.eq_zero_or_pos (va t d) with h0 | h0
-    · omega
-    obtain ⟨i, hi, hci⟩ := List.mem_flatMap.1 hc
-    have h := List.all_eq_true.1 (joins_all hs ht hst (List.mem_range.1 hi)) d
-      (List.mem_filter.2 ⟨hd, by simpa using ⟨h2, h0⟩⟩)
-    simpa using List.all_eq_true.1 h c (List.mem_filter.2 ⟨hci, by simpa using h1⟩)
-  have b1 := va_sum hc
-  have b2 := va_sum hd
-  by_cases wc : s < 2 * sa c <;> by_cases wd : t < 2 * sa d
-  · have := sa_add c d
-    rw [va_win (c := add6 c d) (by omega)]
+lemma join_nat {p q : Prof} (hp : 0 < size p) (hq : 0 < size q) (hN : size p + size q ≤ 6) (x : Fin 4) :
+    lot p x + lot q x ≤ 24 + lot (p + q) x := by
+  have key : ∀ {p q : Prof}, 0 < size p → 0 < size q → size p + size q ≤ 6 → 12 < lot p x → ¬ CW q x →
+      lot p x + lot q x ≤ 24 + lot (p + q) x := by
+    intro p q hp hq hN h1 h2
+    rcases Nat.eq_zero_or_pos (lot q x) with h0 | h0
+    · have := lot_le p x; omega
+    obtain ⟨b, c, d, o, g1, g2⟩ := exists_sorted (pref p x) x
+    have mp := view_mem p o
+    have mq := view_mem q o
+    rw [cw_iff q o] at h2
+    rw [(lottery_eq p o).1] at h1 ⊢
+    rw [(lottery_eq q o).1] at h0 ⊢
+    rw [(lottery_eq (p + q) o).1, size_add, view_add]
+    obtain ⟨i, hi, hci⟩ := List.mem_flatMap.1 mp
+    have h := List.all_eq_true.1 (joins_all hp hq hN (List.mem_range.1 hi)) _
+      (List.mem_filter.2 ⟨mq, by simpa using ⟨not_lt.1 h2, h0⟩⟩)
+    have so : sorted (view p x b c d) = true := by
+      simp only [sorted, view, Bool.and_eq_true]
+      exact ⟨decide_eq_true g1, decide_eq_true g2⟩
+    simpa using List.all_eq_true.1 h _ (List.mem_filter.2 ⟨hci, by simpa [so] using h1⟩)
+  have b1 := lot_le p x
+  have b2 := lot_le q x
+  by_cases wp : CW p x <;> by_cases wq : CW q x
+  · have : CW (p + q) x := fun y hy => by rw [pref_add, pref_add]; exact add_lt_add (wp y hy) (wq y hy)
+    rw [lot_cw _ _ this]; omega
+  · exact key hp hq hN (by rw [lot_cw _ _ wp]; omega) wq
+  · have := key hq hp (by omega) (by rw [lot_cw _ _ wq]; omega) wp
+    rw [add_comm q p] at this; omega
+  · by_cases h1 : 12 < lot p x
+    · exact key hp hq hN h1 wq
+    by_cases h2 : 12 < lot q x
+    · have := key hq hp (by omega) h2 wp
+      rw [add_comm q p] at this; omega
     omega
-  · exact key hs ht hst hc hd (by rw [va_win wc]; omega) (by omega)
-  · have := key ht hs (by omega) hd hc (by rw [va_win wd]; omega) (by omega)
-    rw [add6_comm, add_comm t s] at this
-    omega
-  · by_cases h1 : 12 < va s c
-    · exact key hs ht hst hc hd h1 (by omega)
-    by_cases h2 : 12 < va t d
-    · have := key ht hs (by omega) hd hc h2 (by omega)
-      rw [add6_comm, add_comm t s] at this
-      omega
-    omega
+
+/-- The profile of one voter. -/
+def voter (i : Fin 24) : Prof := fun j => if j = i then 1 else 0
+
+lemma size_voter : ∀ i, size (voter i) = 1 := by decide +kernel
+
+lemma pref_voter : ∀ i x y, pref (voter i) x y = if rk i x < rk i y then 1 else 0 := by decide +kernel
+
+/-- The alternatives in the order of a ranking. -/
+lemma in_order : ∀ i, ∃ a b c d, Order a b c d ∧ rk i a = 0 ∧ rk i b = 1 ∧ rk i c = 2 ∧ rk i d = 3 := by decide +kernel
+
+/-- Participation in 24ths, for a voter who ranks a, b, c, d in this order. -/
+lemma ext_nat {p : Prof} (hN : size p < 6) {i : Fin 24} {a b c d : Fin 4} (o : Order a b c d) (ha : rk i a = 0)
+    (hb : rk i b = 1) (hc : rk i c = 2) (hd : rk i d = 3) : lot p a ≤ lot (p + voter i) a ∧
+      lot p a + lot p b ≤ lot (p + voter i) a + lot (p + voter i) b ∧
+      lot p a + lot p b + lot p c ≤ lot (p + voter i) a + lot (p + voter i) b + lot (p + voter i) c := by
+  obtain ⟨e1, e2, e3, -⟩ := lottery_eq p o
+  obtain ⟨f1, f2, f3, -⟩ := lottery_eq (p + voter i) o
+  have v : view (voter i) a b c d = one := by simp [view, one, pref_voter, ha, hb, hc, hd]
+  rw [size_add, size_voter, view_add, v] at f1 f2 f3
+  rw [e1, e2, e3, f1, f2, f3]
+  obtain ⟨j, hj, hcj⟩ := List.mem_flatMap.1 (view_mem p o)
+  simpa using List.all_eq_true.1 (ext_all hN (List.mem_range.1 hj)) _ hcj
 
 /-- The lottery rule. -/
-noncomputable def lottery (p : Prof) (x : Fin 4) : ℝ := (va (size p) (view p x) : ℝ) / 24
+noncomputable def lottery (p : Prof) (x : Fin 4) : ℝ := (lot p x : ℝ) / 24
 
-theorem lottery_lot : Lot 6 lottery := fun p hp => by
+/-- Participation (E) for joint draws, up to N voters with the added one: for every z the added voter finds something at
+least as good as z with at least the probability that it had before. -/
+def PartLot (N : ℕ) (L : Prof → Fin 4 → ℝ) : Prop := ∀ p i z, size p + 1 ≤ N →
+  ∑ x with rk i x ≤ rk i z, L p x ≤ ∑ x with rk i x ≤ rk i z, L (p + voter i) x
+
+theorem lottery_lot (N : ℕ) : Lot N lottery := fun p _ => by
   refine ⟨fun x => by unfold lottery; positivity, ?_⟩
-  have h := va_sum (view_mem p 0)
-  rw [← view_turn, ← view_turn, ← view_turn] at h
-  have h' : (va (size p) (view p 0) : ℝ) + va (size p) (view p 1) + va (size p) (view p 2) + va (size p) (view p 3)
-      = 24 := by exact_mod_cast h
+  have h' : (lot p 0 : ℝ) + lot p 1 + lot p 2 + lot p 3 = 24 := by exact_mod_cast lot_sum p
   simp only [lottery, Fin.sum_univ_four]
   linarith
 
 theorem lottery_cond (N : ℕ) : CondLot N lottery := fun p x _ h => by
-  rw [lottery, va_win ((cw_iff p x).1 h)]
+  rw [lottery, lot_cw p x h]
   norm_num
 
 theorem lottery_cons : ConsLot 6 lottery := fun p q hp hq hN x => by
   rw [size_add] at hN
-  have h := join_nat hp hq hN (view_mem p x) (view_mem q x)
-  rw [← view_add, ← size_add] at h
-  have h' : (va (size p) (view p x) : ℝ) + va (size q) (view q x) ≤ 24 + va (size (p + q)) (view (p + q) x) := by
-    exact_mod_cast h
+  have h' : (lot p x : ℝ) + lot q x ≤ 24 + lot (p + q) x := by exact_mod_cast join_nat hp hq hN x
   unfold lottery
   linarith
 
+theorem lottery_part : PartLot 6 lottery := fun p i z hN => by
+  obtain ⟨a, b, c, d, o, ha, hb, hc, hd⟩ := in_order i
+  obtain ⟨h1, h2, h3⟩ := ext_nat (p := p) (by omega) o ha hb hc hd
+  have all : ∀ a b c d : Fin 4, Order a b c d → ∀ z, z = a ∨ z = b ∨ z = c ∨ z = d := by decide
+  have four : ∀ f : Fin 4 → ℝ, ∑ x, f x = f a + f b + f c + f d := fun f => by
+    have u : (Finset.univ : Finset (Fin 4)) = {a, b, c, d} := by
+      ext z; simpa using all a b c d o z
+    rw [u, Finset.sum_insert (by simp [o.1, o.2.1, o.2.2.1]), Finset.sum_insert (by simp [o.2.2.2.1, o.2.2.2.2.1]),
+      Finset.sum_pair o.2.2.2.2.2]
+    ring
+  have h1' : (lot p a : ℝ) ≤ lot (p + voter i) a := by exact_mod_cast h1
+  have h2' : (lot p a : ℝ) + lot p b ≤ lot (p + voter i) a + lot (p + voter i) b := by exact_mod_cast h2
+  have h3' : (lot p a : ℝ) + lot p b + lot p c ≤ lot (p + voter i) a + lot (p + voter i) b + lot (p + voter i) c := by
+    exact_mod_cast h3
+  have s1 := (lottery_lot 6 p (by omega)).2
+  have s2 := (lottery_lot 6 (p + voter i) (by rw [size_add, size_voter]; omega)).2
+  rw [four] at s1 s2
+  simp only [Finset.sum_filter, four, ha, hb, hc, hd]
+  simp only [lottery] at s1 s2 ⊢
+  have e := all a b c d o z
+  generalize (lot p a : ℝ) = A, (lot p b : ℝ) = B, (lot p c : ℝ) = C, (lot p d : ℝ) = D,
+    (lot (p + voter i) a : ℝ) = A', (lot (p + voter i) b : ℝ) = B', (lot (p + voter i) c : ℝ) = C',
+    (lot (p + voter i) d : ℝ) = D' at h1' h2' h3' s1 s2 ⊢
+  rcases e with e | e | e | e <;> simp only [e, ha, hb, hc, hd] <;> norm_num <;> linarith
+
 /-- **Lotteries, four alternatives**: a rule that elects the Condorcet winner with probability 1 and satisfies the join
-inequality exists up to six voters and not up to seven. -/
+inequality exists up to six voters, with participation as well, and not up to seven, even without it. -/
 theorem threshold_lot :
-    (∃ L : Prof → Fin 4 → ℝ, Lot 6 L ∧ CondLot 6 L ∧ ConsLot 6 L) ∧
+    (∃ L : Prof → Fin 4 → ℝ, Lot 6 L ∧ CondLot 6 L ∧ ConsLot 6 L ∧ PartLot 6 L) ∧
       ¬ ∃ L : Prof → Fin 4 → ℝ, Lot 7 L ∧ CondLot 7 L ∧ ConsLot 7 L :=
-  ⟨⟨lottery, lottery_lot, lottery_cond 6, lottery_cons⟩, lot7⟩
+  ⟨⟨lottery, lottery_lot 6, lottery_cond 6, lottery_cons, lottery_part⟩, lot7⟩
 
 /-! ### The deterministic rule -/
 
-lemma bl_lt (s : ℕ) (c : Six) : bl s c < 4 := by
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  simp only [bl]
-  split_ifs <;> omega
+/-- The Condorcet winner, and otherwise the Borda winner, ties broken by the larger support and then in the order
+a, b, c, d. -/
+def black (p : Prof) : Fin 4 := bl (size p) (view p 0 1 2 3)
 
-/-- Black's rule: the Condorcet winner, and otherwise the Borda winner, ties broken in the order a, b, c, d. -/
-def black (p : Prof) : Fin 4 := ⟨bl (size p) (view p 0), bl_lt _ _⟩
+lemma base : Order 0 1 2 3 := by decide
 
-lemma black_val (p : Prof) : (black p).val = bl (size p) (view p 0) := by rw [black]
+lemma bl_eq (s ab ac ad bc bd cd : ℕ) : bl s (ab, ac, ad, bc, bd, cd) =
+    if bk s (s - ab) bc bd ≤ bk s ab ac ad ∧ bk s (s - ac) (s - bc) cd ≤ bk s ab ac ad ∧
+      bk s (s - ad) (s - bd) (s - cd) ≤ bk s ab ac ad then 0
+    else if bk s (s - ac) (s - bc) cd ≤ bk s (s - ab) bc bd ∧ bk s (s - ad) (s - bd) (s - cd) ≤ bk s (s - ab) bc bd then 1
+    else if bk s (s - ad) (s - bd) (s - cd) ≤ bk s (s - ac) (s - bc) cd then 2 else 3 := rfl
 
-lemma bl_win {s : ℕ} {c : Six} (h : c ∈ tuples s) : (s < 2 * sa c → bl s c = 0) ∧ (s < 2 * sb s c → bl s c = 1) ∧
-    (s < 2 * sc s c → bl s c = 2) ∧ (s < 2 * sd s c → bl s c = 3) := by
-  obtain ⟨-, -, -, -, k1, k2, k3, k4, k5, k6⟩ := sup_turn h
-  obtain ⟨ab, ac, ad, bc, bd, cd⟩ := c
-  simp only [sa, sb, sc, sd] at *
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
-  · rw [bl, ite_eq_left h]
-  · rw [bl, ite_eq_right (by omega), ite_eq_left h]
-  · rw [bl, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h]
-  · rw [bl, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h]
+/-- The Condorcet winner is elected, as long as the keys of the others are below 1000. -/
+theorem black_cond (p : Prof) (x : Fin 4) (hN : size p ≤ 4) (h : CW p x) : black p = x := by
+  have s1 := pref_swap p (show (0 : Fin 4) ≠ 1 by decide)
+  have s2 := pref_swap p (show (0 : Fin 4) ≠ 2 by decide)
+  have s3 := pref_swap p (show (0 : Fin 4) ≠ 3 by decide)
+  have s4 := pref_swap p (show (1 : Fin 4) ≠ 2 by decide)
+  have s5 := pref_swap p (show (1 : Fin 4) ≠ 3 by decide)
+  have s6 := pref_swap p (show (2 : Fin 4) ≠ 3 by decide)
+  have top : ∀ {s a b c : ℕ}, s < 2 * min a (min b c) → bk s a b c = 1000 := fun h => by rw [bk, ite_eq_left h]
+  have low : ∀ {s a b c : ℕ}, s ≤ 4 → a ≤ s → b ≤ s → c ≤ s → ¬ s < 2 * min a (min b c) → bk s a b c < 1000 :=
+    fun h1 h2 h3 h4 h => by rw [bk, ite_eq_right h]; omega
+  have c : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by clear h; revert x; decide
+  rcases c with rfl | rfl | rfl | rfl
+  · have h1 := h 1 (by decide)
+    have h2 := h 2 (by decide)
+    have h3 := h 3 (by decide)
+    have A := top (s := size p) (a := pref p 0 1) (b := pref p 0 2) (c := pref p 0 3) (by omega)
+    have B := low (s := size p) (a := size p - pref p 0 1) (b := pref p 1 2) (c := pref p 1 3) hN (by omega) (by omega) (by omega) (by omega)
+    have C := low (s := size p) (a := size p - pref p 0 2) (b := size p - pref p 1 2) (c := pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    have D := low (s := size p) (a := size p - pref p 0 3) (b := size p - pref p 1 3) (c := size p - pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    rw [black, view, bl_eq]
+    rw [ite_eq_left ⟨by omega, by omega, by omega⟩]
+  · have h1 := h 0 (by decide)
+    have h2 := h 2 (by decide)
+    have h3 := h 3 (by decide)
+    have A := low (s := size p) (a := pref p 0 1) (b := pref p 0 2) (c := pref p 0 3) hN (by omega) (by omega) (by omega) (by omega)
+    have B := top (s := size p) (a := size p - pref p 0 1) (b := pref p 1 2) (c := pref p 1 3) (by omega)
+    have C := low (s := size p) (a := size p - pref p 0 2) (b := size p - pref p 1 2) (c := pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    have D := low (s := size p) (a := size p - pref p 0 3) (b := size p - pref p 1 3) (c := size p - pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    rw [black, view, bl_eq]
+    rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
+  · have h1 := h 0 (by decide)
+    have h2 := h 1 (by decide)
+    have h3 := h 3 (by decide)
+    have A := low (s := size p) (a := pref p 0 1) (b := pref p 0 2) (c := pref p 0 3) hN (by omega) (by omega) (by omega) (by omega)
+    have B := low (s := size p) (a := size p - pref p 0 1) (b := pref p 1 2) (c := pref p 1 3) hN (by omega) (by omega) (by omega) (by omega)
+    have C := top (s := size p) (a := size p - pref p 0 2) (b := size p - pref p 1 2) (c := pref p 2 3) (by omega)
+    have D := low (s := size p) (a := size p - pref p 0 3) (b := size p - pref p 1 3) (c := size p - pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    rw [black, view, bl_eq]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+  · have h1 := h 0 (by decide)
+    have h2 := h 1 (by decide)
+    have h3 := h 2 (by decide)
+    have A := low (s := size p) (a := pref p 0 1) (b := pref p 0 2) (c := pref p 0 3) hN (by omega) (by omega) (by omega) (by omega)
+    have B := low (s := size p) (a := size p - pref p 0 1) (b := pref p 1 2) (c := pref p 1 3) hN (by omega) (by omega) (by omega) (by omega)
+    have C := low (s := size p) (a := size p - pref p 0 2) (b := size p - pref p 1 2) (c := pref p 2 3) hN (by omega) (by omega) (by omega) (by omega)
+    have D := top (s := size p) (a := size p - pref p 0 3) (b := size p - pref p 1 3) (c := size p - pref p 2 3) (by omega)
+    rw [black, view, bl_eq]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
-/-- The Condorcet winner is elected, at every size. -/
-theorem black_cond (p : Prof) (x : Fin 4) (h : CW p x) : black p = x := by
-  have m0 := view_mem p 0
-  obtain ⟨a1, b1, c1, -⟩ := sup_turn m0
-  obtain ⟨a2, b2, -⟩ := sup_turn (turn_bound m0)
-  obtain ⟨a3, -⟩ := sup_turn (turn_bound (turn_bound m0))
-  have e1 : view p 1 = turn (size p) (view p 0) := view_turn p 0
-  have e2 : view p 2 = turn (size p) (view p 1) := view_turn p 1
-  have e3 : view p 3 = turn (size p) (view p 2) := view_turn p 2
-  obtain ⟨w0, w1, w2, w3⟩ := bl_win m0
-  rw [cw_iff] at h
-  apply Fin.ext
-  rw [black_val]
-  obtain rfl | rfl | rfl | rfl : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by clear h; revert x; decide
-  · exact w0 h
-  · exact w1 (by rwa [e1, a1] at h)
-  · exact w2 (by rwa [e2, e1, a2, b1] at h)
-  · exact w3 (by rwa [e3, e2, e1, a3, b2, c1] at h)
-
-lemma bl_join {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (hst : s + t ≤ 4) {c d : Six} (hc : c ∈ tuples s) (hd : d ∈ tuples t)
-    (h : bl t d = bl s c) : bl (s + t) (add6 c d) = bl s c := by
-  have h1 := black_all (bl s c) (bl_lt s c) s (by omega) hs t (by omega) ht
-  rw [checkB, List.all_eq_true] at h1
-  have h2 := h1 c (List.mem_filter.2 ⟨hc, beq_self_eq_true _⟩)
-  rw [List.all_eq_true] at h2
-  exact beq_iff_eq.1 (h2 d (List.mem_filter.2 ⟨hd, beq_iff_eq.2 h⟩))
-
-/-- **Deterministic rules, four alternatives**: up to four voters Black's rule is consistent on joins. -/
-theorem det4 {p q : Prof} (hp : 0 < size p) (hq : 0 < size q) (hN : size (p + q) ≤ 4) (h : black p = black q) :
+/-- Up to four voters: if two electorates elect the same alternative, so does their union. -/
+theorem black_cons {p q : Prof} (hp : 0 < size p) (hq : 0 < size q) (hN : size (p + q) ≤ 4) (h : black p = black q) :
     black (p + q) = black p := by
-  rw [size_add] at hN
-  have e := congrArg Fin.val h
-  rw [black_val, black_val] at e
-  apply Fin.ext
-  rw [black_val, black_val, size_add, view_add]
-  exact bl_join hp hq hN (view_mem p 0) (view_mem q 0) e.symm
+  have main : ∀ {p q : Prof}, 0 < size p → size p ≤ size q → size (p + q) ≤ 4 → black p = black q →
+      black (p + q) = black p := by
+    intro p q hp hpq hN h
+    rw [size_add] at hN
+    have h1 := black_all (black p) (size p) (by omega) hp (size q) (by omega) hpq
+    rw [checkB, List.all_eq_true] at h1
+    have h2 := h1 _ (List.mem_filter.2 ⟨view_mem p base, beq_self_eq_true _⟩)
+    rw [List.all_eq_true] at h2
+    have h3 := beq_iff_eq.1 (h2 _ (List.mem_filter.2 ⟨view_mem q base, beq_iff_eq.2 h.symm⟩))
+    rw [black, size_add, view_add]
+    exact h3
+  rcases le_total (size p) (size q) with l | l
+  · exact main hp l hN h
+  · have := main hq l (by rw [size_add] at hN ⊢; omega) h.symm
+    rw [add_comm p q, this, h]
+
+/-- Up to four voters with the added one: nobody is worse off by voting. -/
+theorem black_part {p : Prof} (i : Fin 24) (hN : size p + 1 ≤ 4) : rk i (black (p + voter i)) ≤ rk i (black p) := by
+  have v : view (voter i) 0 1 2 3 = vec i := by simp only [view, vec, pref_voter]
+  obtain ⟨j, hj, hcj⟩ := List.mem_flatMap.1 (view_mem p base)
+  have m : ∀ w : Fin 4, w ∈ [0, 1, 2, 3] := by decide
+  have h := black_ext (by omega : size p < 4) (List.mem_range.1 hj)
+  rw [checkP, List.all_eq_true] at h
+  have h1 := h _ (votes_mem i)
+  rw [List.all_eq_true] at h1
+  have h3 := h1 _ (m (black p))
+  rw [List.all_eq_true] at h3
+  have h2 := of_decide_eq_true (h3 _ (List.mem_filter.2 ⟨hcj, beq_self_eq_true _⟩))
+  rw [place_rk, place_rk] at h2
+  rw [black, size_add, size_voter, view_add, v]
+  exact h2
+
+/-- **Deterministic rules, four alternatives**: up to four voters there is a rule that elects the Condorcet winner, is
+consistent on joins and satisfies participation. -/
+theorem exists_det : ∃ W : Prof → Fin 4, (∀ p x, size p ≤ 4 → CW p x → W p = x) ∧
+    (∀ p q, 0 < size p → 0 < size q → size (p + q) ≤ 4 → W p = W q → W (p + q) = W p) ∧
+    ∀ p i, size p + 1 ≤ 4 → rk i (W (p + voter i)) ≤ rk i (W p) :=
+  ⟨black, black_cond, fun _ _ hp hq hN h => black_cons hp hq hN h, fun _ i hN => black_part i hN⟩
 
 end FourAlternatives
