@@ -16,7 +16,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 **Strategic information and the loss.**
 
-- **Ties of three** (`Strategy/TiesOfThreeCut.lean`). The weights of Proposition 1 as sums and the sharpness of Proposition 3 are in place. Open: that binomial tallies with lost marks follow the geometric law near the level in the limit of large electorates, which the note does not write out either. Medium, and a proof by hand comes first.
 - **Around the order of the ties** (*What a Leader Can Lose under Approval*; the order itself, Corollary 3 and the last clause of Proposition 4 are in `Alignment/TiesFromErrors.lean`). Log-concave and normal errors are in `Alignment/LogConcaveErrors.lean`. Open: that the polls which follow in Proposition 9 stay separated, which the note assumes as well.
 - **Self-confirming polls** (`Information/PivotLottery.lean`, `Information/PivotLimits.lean`). Corollary 2 and Proposition 3 are in place. Open: Corollary 4, by integrals of the normal density along three rays, large.
 

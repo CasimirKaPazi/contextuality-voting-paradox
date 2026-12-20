@@ -33,8 +33,8 @@ mean of all ahead.
   the order of the poll, with all tallies different, and in which the leader loses more than
   `1 - 1 / (2 * (n + 1)) - δ` per voter against the last candidate.
 
-Not here: that the tallies with lost marks follow the geometric law near the level in the limit of
-large electorates, which the note does not write out either.
+That the tallies with lost marks follow the geometric law near the level in the limit of large
+electorates is in `TiesOfThreeLimit.lean`.
 -/
 
 namespace TiesOfThree
