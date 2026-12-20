@@ -50,7 +50,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Consistency.**
 
-- ***A Table of Conflicts***, Section 3.5, tastes alike: the failure of P6 for the observer of `ParetoAlike.lean`, which needs finite divisions of the states, medium.
 - ***Consistency as an Extension Problem***, Section 3d: participation on the double covering at eight voters, which is computed; `DoubleCover8.lean` has consistency on both copies.
 
 **Symmetry.**

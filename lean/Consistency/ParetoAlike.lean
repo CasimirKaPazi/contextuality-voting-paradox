@@ -33,8 +33,8 @@
     two consequences, and some pair of consequences that both order alike, an observer exists
     exactly when they order all consequences alike.
 
-  Not here: that the lexicographic observer fails Savage's P6 where the beliefs differ (by hand
-  in the note); state spaces that are not finite.
+  That the lexicographic observer fails Savage's P6 where the beliefs differ is in
+  `Consistency/DivisibilityFails.lean`. Not here: state spaces that are not finite.
 -/
 
 module
