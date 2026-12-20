@@ -1,6 +1,6 @@
 /-
-  Propositions 2 and 4 of *The Ballot Polytope*
-  (`notes/strategy/strategic-information/ballot-polytope.md`, Sections 2 and 4), in
+  Propositions 2, 3 and 4 of *The Ballot Polytope*
+  (`notes/strategy/strategic-information/ballot-polytope.md`, Sections 2 to 4), in
   the linear regime: the value of a ballot is g · τ(b) for the gradient g, a
   linear function on the space E of count vectors, and S is the finite set of
   count vectors of the ballots. The ballot polytope is the convex hull of S;
@@ -48,6 +48,10 @@
     hypothesis speaks only of gradients with a unique best reply; at a
     gradient with several best replies, such as g = 0, the best ballots for g
     and −g do not all add up to one vector.
+  * `prop3_voter`, `prop3` (Proposition 3): for two methods whose polytopes have
+    the same vertices up to a factor k > 0, every voter with a unique best reply
+    adds the same count vector under both up to k, so the strategic counts agree
+    up to k, and with them the outcome and the poll, which do not see the factor.
 
   Not here: corners (best replies step by step on faces).
 -/
@@ -519,5 +523,56 @@ theorem prop4_conv_sym {S : Finset E} {c : E}
   exact convexHull_min (t := {x : E | c - x ∈ convexHull ℝ
       ((convexHull ℝ (S : Set E)).extremePoints ℝ)})
     (fun v hv => subset_convexHull ℝ _ (hvert v hv)) hconv' hx
+
+/-! ### Proposition 3 -/
+
+open scoped Pointwise
+
+/-- If the vertices of T's polytope are k times those of S's, so are the polytopes. -/
+lemma hull_smul {S T : Finset E} {k : ℝ} (hv : (convexHull ℝ (T : Set E)).extremePoints ℝ =
+    k • (convexHull ℝ (S : Set E)).extremePoints ℝ) :
+    convexHull ℝ (T : Set E) = k • convexHull ℝ (S : Set E) := by
+  rw [← convexHull_extremePoints T, hv, convexHull_smul, convexHull_extremePoints]
+
+/-- **Proposition 3, one voter.** Two methods whose ballot polytopes have the same vertices up to a
+factor k > 0: the unique best reply under the first, times k, is the unique best reply under the
+second. -/
+theorem prop3_voter {S T : Finset E} {k : ℝ} (hk : 0 < k)
+    (hv : (convexHull ℝ (T : Set E)).extremePoints ℝ =
+      k • (convexHull ℝ (S : Set E)).extremePoints ℝ) {g : E →ₗ[ℝ] ℝ} {s : E}
+    (h : IsUniqueMax g S s) : IsUniqueMax g T (k • s) := by
+  have hks : k • s ∈ (convexHull ℝ (T : Set E)).extremePoints ℝ := by
+    rw [hv]; exact Set.smul_mem_smul_set (prop2_unique h)
+  refine ⟨by exact_mod_cast extremePoints_convexHull_subset hks, fun t ht hne => ?_⟩
+  by_contra hle
+  have htT : t ∈ convexHull ℝ (T : Set E) := subset_convexHull ℝ _ ht
+  rw [hull_smul hv] at htT
+  obtain ⟨x, hx, rfl⟩ := Set.mem_smul_set.1 htT
+  refine hne ?_
+  rw [eq_of_unique h hx ?_]
+  rw [not_lt, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hle
+  exact le_of_mul_le_mul_left hle hk
+
+lemma IsUniqueMax.eq {S : Finset E} {g : E →ₗ[ℝ] ℝ} {s t : E} (hs : IsUniqueMax g S s)
+    (ht : IsUniqueMax g S t) : s = t := by
+  by_contra hne
+  exact lt_asymm (hs.2 t ht.1 (Ne.symm hne)) (ht.2 s hs.1 hne)
+
+/-- **Proposition 3.** Voters v with weights w and gradients g v, each with a unique best reply under both
+methods: every voter adds the same count vector under both, up to the factor; so do all together; and
+whatever is read off the count without regard to a positive factor, such as the outcome or the belief
+about the shares that the poll reports, is the same. -/
+theorem prop3 {V O : Type*} [Fintype V] {S T : Finset E} {k : ℝ} (hk : 0 < k)
+    (hv : (convexHull ℝ (T : Set E)).extremePoints ℝ =
+      k • (convexHull ℝ (S : Set E)).extremePoints ℝ) (w : V → ℝ) {g : V → E →ₗ[ℝ] ℝ}
+    {s t : V → E} (hs : ∀ v, IsUniqueMax (g v) S (s v)) (ht : ∀ v, IsUniqueMax (g v) T (t v)) :
+    (∀ v, t v = k • s v) ∧ ∑ v, w v • t v = k • ∑ v, w v • s v ∧
+      ∀ F : E → O, (∀ r : ℝ, 0 < r → ∀ x, F (r • x) = F x) →
+        F (∑ v, w v • t v) = F (∑ v, w v • s v) := by
+  have h1 : ∀ v, t v = k • s v := fun v => (ht v).eq (prop3_voter hk hv (hs v))
+  have h2 : ∑ v, w v • t v = k • ∑ v, w v • s v := by
+    rw [smul_sum]
+    exact sum_congr rfl fun v _ => by rw [h1 v, smul_comm]
+  exact ⟨h1, h2, fun F hF => by rw [h2, hF k hk]⟩
 
 end BallotPolytope

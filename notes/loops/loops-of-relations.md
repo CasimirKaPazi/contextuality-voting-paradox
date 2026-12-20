@@ -133,7 +133,7 @@ For the loop with an adversary, let the strategist answer c with a lottery β(c)
 
 ## 5a. Opponents who can vary their answers only jointly
 
-*(Propositions 7, 8, 9 and 11 are proved and checked in Lean, `lean/Loops/JointAnswers.lean`; Corollary 10 is proved with two cited facts. Propositions 7, 8 and 9 and the corollary are also computed in `scripts/strategy/joint_opponents.py`. The readings are marked.)*
+*(Propositions 7, 8, 9 and 11 are proved and checked in Lean, `lean/Loops/JointAnswers.lean`; Corollary 10 is checked there too, with the one cited fact that for odd margins there is one maximal lottery as a hypothesis (`margin_nonpos`, `margin_zero`, `margin_zero_unique`). Propositions 7, 8 and 9 and the corollary are also computed in `scripts/strategy/joint_opponents.py`. The readings are marked.)*
 
 Between a spliced family and one tied together by a group lies a family whose members can be chosen separately in some respects and not in others. The natural case is an opponent who cannot see everything. Divide the strategies into *cells*. The opponents see the cell of the strategy and not the strategy, so a plan of theirs gives one answer to each cell. In general, call a family *spliced over the cells* if, for every choice of a member for each cell, some member follows the chosen one on each cell. With cells of one point this is the spliced family of Section 5. With a single cell it is no condition at all.
 
@@ -165,7 +165,7 @@ So the guarantee runs from the best pure one (cells of one point: the largest, o
 
 **Corollary 10.** The guaranteed margin is at most zero. It is zero exactly when some maximal lottery has its support in one cell. If all margins are odd, this means that the support of *the* maximal lottery lies in one cell.
 
-*Proof.* The game of margins is symmetric and has the value zero, and fewer restrictions on the challenger give no more than that. By Proposition 9 with t = 0, zero is guaranteed exactly when a lottery inside a cell is beaten by no alternative on average. With odd margins the maximal lottery is unique (Laffond, Laslier and Le Breton 1997). ∎
+*Proof.* By Proposition 9 a guarantee t is kept by a lottery β inside one cell against every fixed alternative, hence on average against β itself. Margins change sign when the two sides are exchanged, so β against itself has the margin zero, and t ≤ 0. By Proposition 9 with t = 0, zero is guaranteed exactly when a lottery inside a cell is beaten by no alternative on average. With odd margins the maximal lottery is unique (Laffond, Laslier and Le Breton 1997). ∎
 
 | Condorcet electorate (abc, bca, cab, one third each): the challenger sees | guaranteed margin |
 |---|---|

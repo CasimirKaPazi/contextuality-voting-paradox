@@ -436,4 +436,50 @@ theorem walk_cycle (B : Fin 3 → Fin 3 → Bool) (hB : Tourn B)
 
 end Prop4
 
+/-! ### Proposition 2, the counts -/
+
+section Counts
+
+variable {V : Type*} [Fintype V]
+
+lemma sum_two (P : V → Prop) [DecidablePred P] (c : ℕ) :
+    ∑ v, (if P v then c else 0) = c * #{v | P v} := by
+  rw [← sum_filter, sum_const, smul_eq_mul, mul_comm]
+
+/-- **The Borda totals** with three candidates: 2N(a₁ > a₂), 2N(a₂ > a₁), and N for the third. -/
+theorem borda_totals (p : V → Fin 3 → ℕ) {a1 a2 x : Fin 3} (h12 : a1 ≠ a2) (hx1 : x ≠ a1)
+    (hx2 : x ≠ a2) :
+    ∑ v, bordaC (p v) a1 a2 a1 = 2 * #{v | p v a1 < p v a2} ∧
+      ∑ v, bordaC (p v) a1 a2 a2 = 2 * #{v | p v a2 < p v a1} ∧
+        ∑ v, bordaC (p v) a1 a2 x = Fintype.card V := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [bordaC_a1]; exact sum_two _ 2
+  · simp only [bordaC_a2 _ h12]; exact sum_two _ 2
+  · simp only [bordaC_third hx1 hx2 h12, sum_const, card_univ, smul_eq_mul, mul_one]
+
+/-- The score totals of the front-runners are k times the same two numbers of voters. -/
+theorem score_totals (k : ℕ) (p : V → Fin 3 → ℕ) {a1 a2 : Fin 3} (h12 : a1 ≠ a2) :
+    ∑ v, scoreC k (p v) a1 a2 a1 = k * #{v | p v a1 < p v a2} ∧
+      ∑ v, scoreC k (p v) a1 a2 a2 = k * #{v | p v a2 < p v a1} := by
+  constructor
+  · simp only [scoreC, ite_true]; exact sum_two _ k
+  · simp only [scoreC, h12.symm, ite_false]; exact sum_two _ k
+
+/-- So, for a given number of voters, the Borda count is a function of the score count. -/
+theorem borda_count_of_score {k : ℕ} (hk : 0 < k) {a1 a2 : Fin 3} (h12 : a1 ≠ a2) :
+    ∃ F : (Fin 3 → ℕ) → Fin 3 → ℕ, ∀ p : V → Fin 3 → ℕ,
+      (fun x => ∑ v, bordaC (p v) a1 a2 x) = F fun x => ∑ v, scoreC k (p v) a1 a2 x := by
+  refine ⟨fun s x => if x = a1 then 2 * (s a1 / k) else if x = a2 then 2 * (s a2 / k)
+    else Fintype.card V, fun p => ?_⟩
+  funext x
+  obtain ⟨e1, e2⟩ := score_totals k p h12
+  simp only [e1, e2, Nat.mul_div_cancel_left _ hk]
+  by_cases h1 : x = a1
+  · subst h1; simp only [bordaC_a1, ite_true]; exact sum_two _ 2
+  · by_cases h2 : x = a2
+    · subst h2; simp only [bordaC_a2 _ h12, h1, ite_true, ite_false]; exact sum_two _ 2
+    · simp only [(borda_totals p h12 h1 h2).2.2, h1, h2, ite_false]
+
+end Counts
+
 end BordaScore

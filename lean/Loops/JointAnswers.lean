@@ -27,8 +27,11 @@ every choice of a member for each cell is followed, on each cell, by one member.
 * `sure_bet`, `no_common_iff` (Proposition 11): for any family of channels on a finite set, no
   lottery is left in place by all exactly when some combination of bets wins at every value.
 
-The statement on maximal lotteries (Corollary 10) uses the value of a symmetric game and the
-uniqueness for odd margins, which are cited in the note.
+* `margin_nonpos`, `margin_zero`, `margin_zero_unique` (Corollary 10): for margins, a lottery
+  guarantees at most 0 against a challenger who sees the cell, and 0 exactly when some maximal
+  lottery has its support in one cell; where there is one maximal lottery, when its support lies in
+  one cell. That the value of the game is 0 is not needed; that there is one maximal lottery for odd
+  margins is cited in the note and is the hypothesis here.
 -/
 
 namespace JointAnswers
@@ -275,5 +278,52 @@ theorem no_common_iff [Nonempty Y] (K : F → Y → Y → ℝ) :
     rw [← sum_div, e]
 
 end Channels
+
+/-! ### Corollary 10: margins -/
+
+section Margins
+
+variable [Fintype Y] [Fintype S] [DecidableEq S]
+
+/-- A lottery that no alternative beats on average. -/
+def Maximal (u : Y → Y → ℝ) (β : Y → ℝ) : Prop :=
+  IsLottery β ∧ ∀ c, 0 ≤ ∑ b, β b * u b c
+
+/-- **Corollary 10**, the bound: the guaranteed margin is at most 0. Against itself a lottery has the
+margin 0. -/
+theorem margin_nonpos (σ : Y → S) {u : Y → Y → ℝ} (hu : ∀ b c, u b c = -u c b) {t : ℝ}
+    (h : ∃ β, IsLottery β ∧ ∀ g : S → Y, t ≤ ∑ b, β b * u b (g (σ b))) : t ≤ 0 := by
+  obtain ⟨s, β, hβ, -, h⟩ := (guarantee_cells σ u t).1 h
+  have h1 : t ≤ ∑ c, ∑ b, β c * (β b * u b c) := by
+    calc t = ∑ c, β c * t := by rw [← sum_mul, hβ.2, one_mul]
+      _ ≤ ∑ c, β c * ∑ b, β b * u b c :=
+          sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (h c) (hβ.1 c)
+      _ = _ := sum_congr rfl fun c _ => mul_sum _ _ _
+  have h2 : ∑ c, ∑ b, β c * (β b * u b c) = -∑ c, ∑ b, β c * (β b * u b c) := by
+    conv_lhs => rw [sum_comm]
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun b _ => ?_
+    rw [← sum_neg_distrib]
+    exact sum_congr rfl fun c _ => by rw [hu b c]; ring
+  linarith
+
+/-- **Corollary 10**: the margin 0 is guaranteed exactly when some maximal lottery has its support in
+one cell. -/
+theorem margin_zero (σ : Y → S) (u : Y → Y → ℝ) :
+    (∃ β, IsLottery β ∧ ∀ g : S → Y, 0 ≤ ∑ b, β b * u b (g (σ b))) ↔
+      ∃ s β, Maximal u β ∧ ∀ b, σ b ≠ s → β b = 0 :=
+  (guarantee_cells σ u 0).trans
+    ⟨fun ⟨s, β, h1, h2, h3⟩ => ⟨s, β, ⟨h1, h3⟩, h2⟩, fun ⟨s, β, h, h2⟩ => ⟨s, β, h.1, h2, h.2⟩⟩
+
+/-- Where p is the only maximal lottery, as for odd margins, this says that the support of p lies in one
+cell. -/
+theorem margin_zero_unique (σ : Y → S) {u : Y → Y → ℝ} {p : Y → ℝ} (hp : Maximal u p)
+    (h1 : ∀ β, Maximal u β → β = p) :
+    (∃ β, IsLottery β ∧ ∀ g : S → Y, 0 ≤ ∑ b, β b * u b (g (σ b))) ↔
+      ∃ s, ∀ b, σ b ≠ s → p b = 0 := by
+  rw [margin_zero]
+  exact exists_congr fun s => ⟨fun ⟨β, h, h2⟩ => h1 β h ▸ h2, fun h => ⟨p, hp, h⟩⟩
+
+end Margins
 
 end JointAnswers
