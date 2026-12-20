@@ -59,7 +59,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Consistency.**
 
-- ***Covers and Division***: the weak form after Proposition 4 (weakly compatible families are the mixtures of descents of sections of finite covers of the factor graph), used in *Four Levels*, Sections 2 and 5; `OverlapCovers.lean` with single variables in place of `IsOverlap`. Small to medium. The lemma on the presentation by overlaps, small in `Scenarios.lean`.
 - ***A Table of Conflicts***, Section 3.5, tastes alike: the failure of P6 for the observer of `ParetoAlike.lean`, which needs finite divisions of the states, medium.
 - ***Consistency as an Extension Problem***, Section 3d: participation on the double covering at eight voters, which is computed; `DoubleCover8.lean` has consistency on both copies.
 
