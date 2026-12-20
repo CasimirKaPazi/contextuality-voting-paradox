@@ -36,7 +36,8 @@ at the rate of the least tally (`least_hasDerivAt`), which gives the rate withou
   better than the mean of the others and nobody is first for half of them, there is exactly one end,
   and every play reaches it.
 
-Not here: that there is a play from every start, and the play in rounds.
+That there is a play from every start is in `Strategy/MeanMemoryStart.lean`. Not here: the play in
+rounds.
 -/
 
 namespace MeanMemory
