@@ -39,10 +39,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 - **Theorem 16 of *Equivariant Obstructions*** (`Symmetry/Permutohedron.lean`). `thm16` assumes that every slice is an automorphism (`hsl`), which is Theorem 10 with the first step of its proof and the independence of the degree from the context. Open with Theorem 10 (below, large).
 
-**Strategy.**
-
-- **Steps of *The rational diagonal on totally tight game forms*** that the note marks as proved and Lean does not have: the base cases (A) and (B) of Section 8, the position lemma for three outcomes, fact 2 of the reduction, and that removing repeated lines keeps (R). On `Strategy/SummaryAutomaton.lean` and `TotallyTight.chain`. Small to medium.
-
 **Alignment and consent.**
 
 - **The distance to the maximal lotteries** (*The Leader Rule with Memory as Fictitious Play*, Propositions 6 and 7; `Alignment/LeaderLayers.lean`). The bound on the margins against the lottery of past leaders, a constant over √t, is in place from the condition on the components. Open: that the distance of the frequencies from the set of maximal lotteries is at most a constant times the largest margin (Hoffman's bound for linear inequalities), which gives the rate for the frequencies themselves. Medium.

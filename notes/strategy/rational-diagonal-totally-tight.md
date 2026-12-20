@@ -100,11 +100,13 @@ The four configurations alternate between the players and between the two kinds.
 
 **Theorem for three outcomes.** Every non-dictatorial totally tight form with three outcomes has a working configuration, with Q the reverse of P or its rotation.
 
-*Proof.* Some player i does not force some outcome a. If its opponent does not force some outcome c ≠ a, apply the chain lemma. Otherwise the opponent forces both outcomes other than a. Then i forces no outcome, since a constant row would meet two constant columns with different outcomes. The opponent is not a dictator, so it does not force a. Apply the chain lemma to the opponent, a, and any c ≠ a. ∎ *(Checked in Lean, `lean/Strategy/TotallyTight.lean`, with (F1) entering as the hypothesis that the opponent does not force the bottom outcome; the conclusion there is that some player has a rational diagonal, and the kind of configuration is visible in the proof.)*
+*Proof.* Some player i does not force some outcome a. If its opponent does not force some outcome c ≠ a, apply the chain lemma. Otherwise the opponent forces both outcomes other than a. Then i forces no outcome, since a constant row would meet two constant columns with different outcomes. The opponent is not a dictator, so it does not force a. Apply the chain lemma to the opponent, a, and any c ≠ a. ∎ *(Checked in Lean, `lean/Strategy/TotallyTight.lean`, with (F1) entering as the hypothesis that the opponent does not force the bottom outcome; `three_outcomes_tt` has the kind of the opponent's order in the conclusion.)*
 
 **The position lemma for three outcomes.** The chain lemma also gives the position lemma of Section 8 for three outcomes. Take a line of j with outcome x, after which the form is still valid. Then j does not force some outcome a ≠ x; let b be the third outcome.
 - If the other player does not force some c ≠ a, the chain with i = j gives a configuration of j with top a, or one of the other player whose Q, (a, e, c) in both kinds, has x among its two lowest outcomes, since x ∈ {c, e}.
 - Otherwise the other player forces x and b. Then j forces nothing, and the chain applies with i the other player, top a and c = b. It gives a configuration of j with top b, or one of the other player whose Q is (b, x, a), with x among its two lowest outcomes.
+
+*(Checked in Lean, `lean/Strategy/ConstantLines.lean`: `chain_tops`, `position`, and `absorbed`, that some configuration works before and after the line.)*
 
 **Beyond totally tight forms: recombination.** Of the three facts, only (F3) uses total tightness, and only through the following property of a form.
 
@@ -118,7 +120,7 @@ Two classes of forms have (R):
   - If N belongs to the row player, let s′ follow s₀ below the branch that x takes at N, and s elsewhere; s₀ and s agree before N. Then (r, s′) plays out as x and (r₀, s′) as y.
   - If N belongs to the column player, build r′ from r and r₀ in the same way.
 
-  Removing repeated lines keeps (R). *(Checked in Lean, `lean/Strategy/GameTree.lean` (`recomb`), for trees with any number of branches and plans that choose at every position, so for the normal form with its repeated lines; that removing them keeps (R) is not checked.)*
+  Removing repeated lines keeps (R). *(Checked in Lean, `lean/Strategy/GameTree.lean` (`recomb`), for trees with any number of branches and plans that choose at every position, so for the normal form with its repeated lines, and `recomb_reduced`, `recomb_tree_reduced` in `lean/Strategy/ConstantLines.lean` for the form without them.)*
 
 Unlike total tightness, (R) is not inherited by subforms: subforms of a game tree's normal form can lose it.
 
@@ -243,7 +245,7 @@ So the middle outcomes have one of four forms, where [x] stands for at most one 
 - m_l [x] v [x], for β with γ;
 - m_l [x] v [x] m_j, for β with δ.
 
-A smallest counterexample therefore has at most seven outcomes, or six in the second and third forms and five in the first. Fact 2 excludes the first form for totally tight forms, but the bound does not need it, and fact 2 is the only step that uses total tightness: the reduction holds for every form, and so within every class closed under merging outcomes, games of perfect information among them. *(Checked in Lean, `lean/Strategy/ChainReduction.lean`: the saddle value, facts 1, 3 and 4, that merging keeps a safe line safe under both rules (`safe1_merge`), the choice of the outcomes to merge (`choose_merge`), and the reduction for any class closed under merging (`reduction`). With the chain for totally tight forms with at most seven outcomes as the one hypothesis, which the structure theorem and the two searches give, it yields the theorem of Section 1 (`prop5'`). Fact 2 is not formalised, since nothing needs it.)*
+A smallest counterexample therefore has at most seven outcomes, or six in the second and third forms and five in the first. Fact 2 excludes the first form for totally tight forms, but the bound does not need it, and fact 2 is the only step that uses total tightness: the reduction holds for every form, and so within every class closed under merging outcomes, games of perfect information among them. *(Checked in Lean, `lean/Strategy/ChainReduction.lean`: the saddle value, facts 1, 3 and 4, that merging keeps a safe line safe under both rules (`safe1_merge`), the choice of the outcomes to merge (`choose_merge`), and the reduction for any class closed under merging (`reduction`). With the chain for totally tight forms with at most seven outcomes as the one hypothesis, which the structure theorem and the two searches give, it yields the theorem of Section 1 (`prop5'`). Nothing needs fact 2 there; it is (F3) for any number of outcomes, `F3` in `lean/Strategy/TotallyTight.lean`.)*
 
 **Stopping games (proved, with a computer search for five to seven outcomes).** On stopping games the conjecture reduces to a finite search. Rename the outcomes so that P = (0, 1, …, k − 1), and swap players if needed so that i is player 0. Then only the four configurations of the chain matter. The summary search of Section 3, tracking only these four, covers every stopping game with k outcomes, of any size. It is exact: states are stored in full, without hashing, and the symmetry that swaps the players and reverses the outcomes halves them.
 
@@ -335,6 +337,8 @@ In both kinds the lowest outcome of Q is the top of P. A refuted row has an outc
 **The base cases (proved).** Build a form from a single cell by adding constant lines, and consider the first line (j, x) after which the form is valid. Before it, the form had at most two outcomes or a dictator. A dictator must be the other player: if j forced every outcome before, it would still do so afterwards. In both cases a configuration of j with Q the reverse of P works afterwards.
 - *(A) Two outcomes before, x new.* Since j is not a dictator afterwards, j did not force both old outcomes. Let u be an old outcome that j did not force, v the other, and P = (u, x, v). The new row has type (x, u), and j prefers u to x, so the row is refuted. An old row has favourite v or u. It is not u: u is the lowest outcome of Q = (v, x, u), and a row with favourite u would be constant, but j did not force u. So it is v, and after the line the row has an outcome at least as good as x, which is better than v.
 - *(B) The other player was a dictator.* Its constant columns meet every row of j, so every row of j contains every old outcome. Take any P whose top and bottom both differ from x. Every old row's favourite is then the bottom of P, and the line gives the row x, which is better. The new row has type (x, best present outcome), and x is not the top.
+
+*(Survival and both base cases are checked in Lean, `lean/Strategy/ConstantLines.lean`: `survives1`, `survives1_only`, `survives2`, `base_A`, `base_B`.)*
 
 Both rules were checked at every base transition of stopping games up to seven nodes with three outcomes and six with four: 16,524 and 12,018 orders, with no failure. For forms with a core, the core itself is already valid; it is the base, and the search of Section 4 covers it.
 

@@ -411,18 +411,17 @@ lemma ord3_rot {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
 /-- The configuration (1, (t, m, w), reverse): player 1 ranks t, m, w, player 2
     the reverse. It works when player 2 does not force w, player 1 does not
     force t, and every row inside {t, m} holding m reaches t from m. -/
-lemma works_rev {g : A → B → X} {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
+lemma works_rev_at {g : A → B → X} {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
     (hcov : ∀ x, x = t ∨ x = m ∨ x = w) (h2w : ¬ ∃ s, ∀ r, g r s = w)
     (h1t : ¬ ∃ r, ∀ s, g r s = t)
     (hC : ∀ r, (∀ s, g r s = t ∨ g r s = m) → (∃ s, g r s = m) →
       ∃ s, g r s = m ∧ ∃ r', g r' s = t) :
-    KindDiagonal1 g := by
+    ∀ r, ∃ s, BR2 g (ord3 w m t) r s ∧ ¬ BR1 g (ord3 t m w) r s := by
   have covv : ∀ x, x = w ∨ x = m ∨ x = t := fun x => by
     rcases hcov x with e | e | e <;> tauto
   obtain ⟨u1, u2, u3⟩ := ord3_val htm htw hmw
   obtain ⟨v1, v2, v3⟩ := ord3_val hmw.symm htw.symm htm.symm
-  refine ⟨ord3 t m w, ord3 w m t, ord3_inj htm htw hmw hcov,
-    ord3_inj hmw.symm htw.symm htm.symm covv, Or.inl (ord3_rev htm htw hmw hcov), fun r => ?_⟩
+  intro r
   by_cases hw : ∃ s, g r s = w
   · -- player 2's favourite in the row is w, and no column is constant w
     obtain ⟨s, hs⟩ := hw
@@ -466,23 +465,32 @@ lemma works_rev {g : A → B → X} {t m w : X} (htm : t ≠ m) (htw : t ≠ w) 
       push Not at hm
       exact absurd ⟨r, fun s => (hin s).resolve_right (hm s)⟩ h1t
 
+lemma works_rev {g : A → B → X} {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
+    (hcov : ∀ x, x = t ∨ x = m ∨ x = w) (h2w : ¬ ∃ s, ∀ r, g r s = w)
+    (h1t : ¬ ∃ r, ∀ s, g r s = t)
+    (hC : ∀ r, (∀ s, g r s = t ∨ g r s = m) → (∃ s, g r s = m) →
+      ∃ s, g r s = m ∧ ∃ r', g r' s = t) :
+    KindDiagonal1 g :=
+  ⟨ord3 t m w, ord3 w m t, ord3_inj htm htw hmw hcov,
+    ord3_inj hmw.symm htw.symm htm.symm fun x => by rcases hcov x with e | e | e <;> tauto,
+    Or.inl (ord3_rev htm htw hmw hcov), works_rev_at htm htw hmw hcov h2w h1t hC⟩
+
 /-- The configuration (2, (u, t, v), rotation), with player 1's order (t, v, u).
     It works when player 2 does not force u, every column holding t reaches u
     from t, and every column inside {u, v} holding v leaves v. -/
-lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) (huv : u ≠ v)
+lemma works_rot_at {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) (huv : u ≠ v)
     (hcov : ∀ x, x = t ∨ x = u ∨ x = v) (h2u : ¬ ∃ s, ∀ r, g r s = u)
     (hS1 : ∀ s, (∃ r, g r s = t) → ∃ r, g r s = t ∧ ∃ s', g r s' = u)
     (hS2 : ∀ s, (∀ r, g r s = u ∨ g r s = v) → (∃ r, g r s = v) →
       ∃ r, g r s = v ∧ ∃ s', g r s' ≠ v) :
-    KindDiagonal2 g := by
+    ∀ s, ∃ r, BR1 g (ord3 t v u) r s ∧ ¬ BR2 g (ord3 u t v) r s := by
   have cov1 : ∀ x, x = t ∨ x = v ∨ x = u := fun x => by
     rcases hcov x with e | e | e <;> tauto
   have cov2 : ∀ x, x = u ∨ x = t ∨ x = v := fun x => by
     rcases hcov x with e | e | e <;> tauto
   obtain ⟨u1, u2, u3⟩ := ord3_val htv htu huv.symm
   obtain ⟨v1, v2, v3⟩ := ord3_val htu.symm huv htv
-  refine ⟨ord3 t v u, ord3 u t v, ord3_inj htv htu huv.symm cov1,
-    ord3_inj htu.symm huv htv cov2, Or.inr (ord3_rot htu.symm huv htv cov2), fun s => ?_⟩
+  intro s
   by_cases ht : ∃ r, g r s = t
   · -- player 1's favourite in the column is t; its row holds u
     obtain ⟨r, hr, s', hs'⟩ := hS1 s ht
@@ -520,6 +528,19 @@ lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) 
     · -- otherwise the column is constant u
       push Not at hv
       exact absurd ⟨s, fun r => (hin r).resolve_right (hv r)⟩ h2u
+
+lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) (huv : u ≠ v)
+    (hcov : ∀ x, x = t ∨ x = u ∨ x = v) (h2u : ¬ ∃ s, ∀ r, g r s = u)
+    (hS1 : ∀ s, (∃ r, g r s = t) → ∃ r, g r s = t ∧ ∃ s', g r s' = u)
+    (hS2 : ∀ s, (∀ r, g r s = u ∨ g r s = v) → (∃ r, g r s = v) →
+      ∃ r, g r s = v ∧ ∃ s', g r s' ≠ v) :
+    KindDiagonal2 g := by
+  have cov2 : ∀ x, x = u ∨ x = t ∨ x = v := fun x => by
+    rcases hcov x with e | e | e <;> tauto
+  exact ⟨ord3 t v u, ord3 u t v,
+    ord3_inj htv htu huv.symm fun x => by rcases hcov x with e | e | e <;> tauto,
+    ord3_inj htu.symm huv htv cov2, Or.inr (ord3_rot htu.symm huv htv cov2),
+    works_rot_at htu htv huv hcov h2u hS1 hS2⟩
 
 /-- The core of Theorem A: if player 2 forces no single outcome and player 1
     does not force an outcome t that occurs, then some player has a rational
