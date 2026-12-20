@@ -19,7 +19,8 @@ utility of `b` less the expected utility under `p`. The note's loss per voter is
 the number of voters, for the `b` with the largest total.
 
 * `lemma1`: **Lemma 1**, the loss against `b` is at most `Σ_x p_x · cnt b x`. The other half, that
-  the bound is approached by some utilities that fit the rankings, is not here.
+  the bound is approached by some utilities that fit the rankings, is in `WindowMemory.lean`, with
+  Proposition 5.
 * `prop2`, `prop2_maximal`: **Proposition 2**, the loss against `b` is at most
   `(n (1 − p_b) + Σ_x p_x (cnt b x − cnt x b))/2`, and so at most `n/2` for a lottery against
   which no candidate has a positive margin. `sharp`: the family of `k + 1` and `k` voters, where
