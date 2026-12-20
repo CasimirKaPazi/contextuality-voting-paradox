@@ -24,9 +24,8 @@
     with b and c with d (`sw`, `sw_rk`), no rule that commutes with that renaming elects
     anybody, since the renaming fixes no alternative.
 
-  Not here: the existence side (a lottery rule in halves up to six voters and a deterministic
-  rule up to four, found by `scripts/consistency/four_alternatives.py`), that no deterministic
-  rule exists from five voters (computed only), that there are six stars and none within six
+  The existence side (a lottery rule up to six voters and a deterministic rule up to four) is in
+  `FourAlternativesRules.lean`. Not here: that no deterministic rule exists from five voters (computed only), that there are six stars and none within six
   voters (computed), and that a neutral rule exists for one voter.
 -/
 
