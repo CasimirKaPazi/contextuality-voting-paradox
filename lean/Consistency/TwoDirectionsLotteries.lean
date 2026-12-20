@@ -13,8 +13,9 @@
   * `ceva`: weights of three pairs that come from one weight per voter have the
     product of ratios 1.
 
-  What is not here: the lotteries themselves, the condition on agendas, and
-  weights that vanish.
+  The lotteries themselves, the condition on agendas and the other direction of
+  `ceva` are in `Consistency/WeightsAcrossElectorates.lean`. Not here: weights that
+  vanish.
 -/
 
 module
