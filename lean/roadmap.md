@@ -55,9 +55,7 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 - ***The Pair Lottery*** (`notes/alignment/pair-lottery.md`; `Alignment/PairLottery.lean` has Propositions 1 to 4). Open: the convergence of the motion in Proposition 2 (d), from `motion_toward`; needs the differential equation set up, large.
 - ***An Urn with K Draws*** (`notes/alignment/urn-with-samples.md`; `Alignment/UrnDraws.lean` has Propositions 1 to 3). Open: that an equilibrium exists for K ≥ 3, which needs a fixed point theorem (Brouwer or Kakutani), large if Mathlib has none.
 - ***The Leader Rule with Memory as Fictitious Play***, Propositions 1 and 2 (continuous time), which need the continuous play set up, large; the remark that the weights of a cycle of three are the Pfaffians (`Symmetry/Pfaffian.lean`), small. Proposition 5 (existence by Kakutani's theorem) is not planned.
-- ***Where Strategic Reports Can Rest***: the third example of Section 4, that the uniform lottery is then maximal and at rest, small in `RestExamples.lean`; the second sentence of Proposition 6 (2), small.
-- ***Cooperation and Regard***, O9 (the successor of a program with a stronger proof system): a sketch in the note; on `ProofSystem` and `Fair` of `ProgramCooperation.lean` with two systems. Small.
-- ***Power and Rest with Lotteries***: Proposition 2 for the strong core, small beside `two_candidates`. ***Advice When a Conflict of Interests Is Possible***: Proposition 6 (b) to (d) and that the sound adviser does best by recommending what it reads, a finite case analysis that the script does by trying all; small in `MixedDecision.lean`.
+- ***Where Strategic Reports Can Rest***: the third example of Section 4, that the uniform lottery is the maximal lottery of the cycle (that it rests is `ex3_rest` in `RestExamples.lean`), small; the second sentence of Proposition 6 (2), small.
 
 **Consent and CORE** (*CORE and the Formal Results*, unless named).
 

@@ -19,8 +19,9 @@
     (`ex3`), by the note's argument: against a lottery that is not sure, each voter's expected
     utility is at least v, and the three add up to 1 + v.
 
-  Not here: that the uniform lottery of the third example is at rest, which depends on the rule
-  and is computed by the script.
+    For v ≤ 1/2 the sincere reports are at rest against all coalitions, with the uniform lottery
+    as outcome, under every Condorcet-consistent rule that gives the uniform lottery when the
+    reports have no Condorcet winner (`ex3_rest`).
 -/
 
 module
@@ -255,6 +256,59 @@ theorem ex3 {v : ℝ} (hv0 : 0 < v) (hv1 : v < 1) :
     rw [card_singleton] at hc
     simp only [Fintype.card_fin] at hx
     omega
+
+/-- The sincere reports abc, bca, cab. -/
+def R3 : Fin 3 → Rk (Fin 3) :=
+  ![rk ![0, 1, 2] (by decide), rk ![2, 0, 1] (by decide), rk ![1, 2, 0] (by decide)]
+
+lemma ex3_cycle : ∀ x, ¬ CW R3 x := by
+  unfold CW count R3 rk
+  decide
+
+/-- A voter ranks the candidate before their favourite in the cycle above the next one. -/
+lemma R3_above : ∀ i x : Fin 3, i ≠ x → ¬ (R3 i).1 x < (R3 i).1 (x + 2) := by
+  unfold R3 rk
+  decide
+
+/-- The uniform lottery, as an outcome. -/
+noncomputable def unifL : Lot (Fin 3) :=
+  ⟨unif, fun _ => by norm_num [unif], by norm_num [unif, Fin.sum_univ_three]⟩
+
+/-- **The third example, the uniform lottery rests**: for v ≤ 1/2 the sincere reports are at rest
+against all coalitions, under every Condorcet-consistent rule that gives the uniform lottery when
+the reports of the three voters have no Condorcet winner. Only the voter whose favourite is x
+prefers x to the uniform lottery, and alone that voter cannot make x the Condorcet winner. -/
+theorem ex3_rest {v : ℝ} (hv0 : 0 ≤ v) (hv : v ≤ 1/2) {F : (Fin 3 → Rk (Fin 3)) → Lot (Fin 3)}
+    (hF : CondCons sureL F) (hU : ∀ R, (∀ x, ¬ CW R x) → F R = unifL) :
+    F R3 = unifL ∧ AtRest (better (u3 v)) F (Fintype.card (Fin 3)) R3 := by
+  refine ⟨hU R3 ex3_cycle, fun C hC _ R' hR' h => ?_⟩
+  rw [hU R3 ex3_cycle] at h
+  by_cases hx : ∃ x, CW R' x
+  · obtain ⟨x, hx⟩ := hx
+    rw [hF R' x hx] at h
+    have only : ∀ i ∈ C, i = x := fun i hi => by
+      have h1 : eu unif (u3 v i) < eu (sure x) (u3 v i) := h i hi
+      rw [eu3] at h1
+      have h2 : eu (sure x) (u3 v i) = u3 v i x := by simp [eu, sure]
+      rw [h2] at h1
+      by_contra hne
+      unfold u3 unif at h1
+      rw [ite_eq_right (Ne.symm hne)] at h1
+      split_ifs at h1 <;> linarith
+    have h3 := hx (x + 2) ((by decide : ∀ y : Fin 3, y + 2 ≠ y) x)
+    have h4 : count R' x (x + 2) ≤ 1 := by
+      refine (card_le_card (t := {x}) fun i hi => ?_).trans (card_singleton x).le
+      rw [mem_singleton]
+      by_contra hne
+      have hlt := (mem_filter.1 hi).2
+      rw [hR' i fun hiC => hne (only i hiC)] at hlt
+      exact R3_above i x hne hlt
+    rw [Fintype.card_fin] at h3
+    omega
+  · obtain ⟨i, hi⟩ := hC
+    have h1 := h i hi
+    rw [hU R' fun x hx' => hx ⟨x, hx'⟩] at h1
+    exact lt_irrefl _ h1
 
 end Ex3
 

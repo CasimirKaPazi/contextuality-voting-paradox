@@ -43,6 +43,8 @@
   which the system proves that it cooperates wherever it is provable.
   * `Fair.self`, `Fair.mutual`: a fair program cooperates with itself, and two fair programs
     with each other.
+  * `Fair.successor`: a fair program and a successor that cooperates on proof in a second system
+    cooperate with each other, if the first system proves that the second proves whatever it proves.
   * `Fair.unexploited`: a fair program is not exploited.
   * `Fair.exploits_reverser`: it defects against the opponent that reverses it, which
     cooperates.
@@ -348,6 +350,22 @@ variable {run S} {c : P → P → F}
 theorem Fair.self (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb : P} (h : Fair run S c fb) :
     run fb fb = true :=
   (hc fb fb).1 (S.sound (S.loeb (h.does fb)))
+
+/-- **The successor of a program.** The old program is fair for the system S. The new one cooperates with
+an opponent wherever a second system proves that the opponent cooperates with it, `box'` being provability
+there, and S proves that it does. If S proves that the second system proves whatever S proves, the old
+and the new program cooperate with each other. Only S is asked to be sound, and Löb's theorem is used
+only in S. -/
+theorem Fair.successor (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {old new : P}
+    (h : Fair run S c old) (box' : F → F) (sub : ∀ A, S.Provable (S.imp (S.box A) (box' A)))
+    (h' : ∀ q, S.Provable (S.imp (box' (c q new)) (c new q))) :
+    run old new = true ∧ run new old = true := by
+  have h1 : S.Provable (S.imp (S.box (S.and (c old new) (c new old))) (c old new)) :=
+    S.imp_trans S.box_and_right (h.does new)
+  have h2 : S.Provable (S.imp (S.box (S.and (c old new) (c new old))) (c new old)) :=
+    S.imp_trans (S.imp_trans S.box_and_left (sub _)) (h' old)
+  have h3 := S.holds_and.1 (S.sound (S.loeb (S.and_intro h1 h2)))
+  exact ⟨(hc _ _).1 h3.1, (hc _ _).1 h3.2⟩
 
 /-- Two fair programs cooperate with each other. -/
 theorem Fair.mutual (hc : ∀ p q, S.holds (c p q) ↔ run p q = true) {fb₁ fb₂ : P}

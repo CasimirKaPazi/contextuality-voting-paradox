@@ -97,7 +97,7 @@ The model has two kinds of adviser. Put a scale between them. Let the adviser's 
 (d) Below g/(g + ℓ + β) it takes and recommends acceptance whatever it reads: it is the other kind of the model, and following is worth E₀ − ℓ.
 (e) The values are in this order, E₀ − ℓ ≤ G − qℓ ≤ G. If the adviser gains κ for each unit the others lose, g = κℓ, the threshold of soundness is κ/(1 + κ) whatever the stake, and the lower threshold κℓ/((1 + κ)ℓ + β) rises to it as the stake grows.
 
-*Proof.* Taking adds (1 − a)g − aℓ to the adviser's goal. One that does not take has a times the others' payoff as its goal. One that takes gains (1 − a)g − aℓ − aβ from an acceptance after reading "bad", and more after reading "good". The values follow by cases, and the order from B ≤ 0 and q ≤ 1. ∎ *(Proved here; Lean, `take_iff`, `mislead_iff`, `threshold_of_rate`, `between_le`, `between_ge`; script, Part 5, where the adviser's best recommendation and taking are found by trying all, on 1826 random cases with exact fractions.)*
+*Proof.* Taking adds (1 − a)g − aℓ to the adviser's goal. One that does not take has a times the others' payoff as its goal. One that takes gains (1 − a)g − aℓ − aβ from an acceptance after reading "bad", and more after reading "good". The values follow by cases, and the order from B ≤ 0 and q ≤ 1. ∎ *(Proved here; Lean, `take_iff`, `mislead_iff`, `threshold_of_rate`, `between_le`, `between_ge`, and (b) to (d) over all ways of recommending and taking after each reading as `prop6_b`, `prop6_c` and `prop6_d`; script, Part 5, where the adviser's best recommendation and taking are found by trying all, on 1826 random cases with exact fractions.)*
 
 Four things follow.
 
@@ -128,7 +128,7 @@ In the terms of *The Three Parts of a Game*: what a taking does to the others li
 
 ## 9. For Lean
 
-In place (`lean/Alignment/MixedDecision.lean`): Propositions 1 to 5, and the inequalities of Proposition 6, as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. Not formalised: the probability space behind the expressions (the script enumerates it), that a sound adviser does best by recommending what it reads, and the step from Lemma 3 to the hypothesis of Proposition 5.
+In place (`lean/Alignment/MixedDecision.lean`): Propositions 1 to 5, and Proposition 6, as statements about the expressions G, B, E₀ and the value of following. Proposition 3 is for any finite set of messages, with the probability r that the other kind of adviser obtains acceptance taken as any number at least as large as the probability of acceptance after each message. That a sound adviser does best by recommending what it reads is the case a = 1 of `prop6_b`. Not formalised: the probability space behind the expressions (the script enumerates it), and the step from Lemma 3 to the hypothesis of Proposition 5.
 
 ## Computations
 

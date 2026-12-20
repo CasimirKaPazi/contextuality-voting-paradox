@@ -42,7 +42,8 @@ something every member strictly prefers (`Blocks`); the core is what no coalitio
   lottery and the first three voters block it, so no acceptable lottery is in the core.
 * `two_candidates`: **Proposition 2.** With two candidates, a supporters of A and n − a of B,
   and n/2 < k ≤ n, the core is the sure election of A if a ≥ k, of B if n − a ≥ k, and otherwise
-  the single lottery that gives A the chance a/n.
+  the single lottery that gives A the chance a/n. `two_candidates_strong`: the strong core is the
+  same, for every threshold.
 
 Differences from the note. The maximum is of the product rather than of the sum of the
 logarithms; they are the same lotteries, the product being positive at the maximum. In
@@ -532,6 +533,29 @@ theorem two_candidates (side : V → Bool) (k : ℕ) (hk : Fintype.card V < 2 * 
         have hsub : ((n - a : ℕ) : ℝ) = n - a := by rw [Nat.cast_sub (by omega)]
         rw [hsub, sub_div, div_self hn0.ne'] at hle
         have := hBs i₀ hi₀ ((hmemB i₀).1 (hs hi₀)); rw [hpf, hval_p] at this; nlinarith
+
+omit [DecidableEq V] in
+/-- **Proposition 2 for the strong core.** With two candidates a coalition that blocks weakly blocks:
+with members of both sides it would need a lottery whose two chances add up to more than 1. So the
+strong core is the core, for every threshold. -/
+theorem two_candidates_strong (side : V → Bool) (k : ℕ) (p : Bool → ℝ) :
+    InStrongCore (u2 side) k p ↔ InCore (u2 side) k p := by
+  refine ⟨strong_core_sub _ _, fun h => ⟨h.1, ?_⟩⟩
+  rintro T ⟨r, hr, hle, i, hi, hlt⟩
+  refine h.2 T ⟨⟨i, hi⟩, r, hr, fun j hj => ?_⟩
+  simp only [val_u2] at hle hlt ⊢
+  by_cases hs : side j = side i
+  · rw [hs]; exact hlt
+  · exfalso
+    have e : ∀ q : Bool → ℝ, Lottery q → q (side j) + q (side i) = 1 := fun q hq => by
+      have h1 := hq.2
+      rw [Fintype.sum_bool] at h1
+      revert hs
+      cases side j <;> cases side i <;> intro hs <;> first | exact absurd rfl hs | linarith
+    have h1 := hle j hj
+    have h2 : coef k T * r (side j) + coef k T * r (side i) = coef k T := by
+      rw [← mul_add, e r hr, mul_one]
+    linarith [e p h.1, coef_le_one k T]
 
 end Two
 

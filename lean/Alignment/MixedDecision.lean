@@ -44,9 +44,14 @@
     value of following an adviser that takes and recommends what it reads lies between the
     values for the two kinds of the setting.
 
+  * `prop6_b`, `prop6_c`, `prop6_d` (Proposition 6 (b) to (d)): among all ways of recommending and
+    of taking after each reading, the best for that adviser is to recommend what it reads and not
+    to take, to recommend what it reads and take, or always to recommend acceptance and take, in
+    the three ranges of a; strictly inside the range every best way leaves the others the value
+    the note gives. The sound adviser is the case a = 1 of `prop6_b`.
+
   Not here: that the bound L on evidence is Lemma 3 of *When the Refusal of Takeover Is
-  Forced* (`Takeover.lemma3`); that recommending what it reads is best for the sound adviser;
-  the readings.
+  Forced* (`Takeover.lemma3`); the readings.
 -/
 
 module
@@ -244,5 +249,187 @@ theorem between_le {μ p v w ℓ q : ℝ} (hB : B μ p v w ≤ 0) (hq : q ≤ 1)
 theorem between_ge {μ p v w ℓ q : ℝ} (hq : 0 ≤ q) (hℓ : 0 ≤ ℓ) :
     G μ p v w - q * ℓ ≤ G μ p v w := by
   nlinarith [mul_nonneg hq hℓ]
+
+/-! ### Proposition 6 (b) to (d), over all ways of recommending and taking -/
+
+/-- What the others get from one reading, of probability π and worth x on acceptance: s says whether
+the adviser then recommends acceptance, which is followed, and t whether it takes. -/
+def pay (π x ℓ : ℝ) (s t : Bool) : ℝ := if s then x - (if t then π * ℓ else 0) else 0
+
+/-- The adviser's goal on the same reading: weight a on the others' payoff, 1 − a on its gain. -/
+def part (a g π x ℓ : ℝ) (s t : Bool) : ℝ :=
+  a * pay π x ℓ s t + (1 - a) * (if s then (if t then π * g else 0) else 0)
+
+/-- The others' value when the adviser recommends by s and takes by t after each reading. -/
+def others (μ p v w ℓ : ℝ) (s t : Bool → Bool) : ℝ :=
+  pay (acc μ p) (G μ p v w) ℓ (s true) (t true) +
+    pay (1 - acc μ p) (B μ p v w) ℓ (s false) (t false)
+
+/-- The adviser's goal. -/
+def goal (a g μ p v w ℓ : ℝ) (s t : Bool → Bool) : ℝ :=
+  part a g (acc μ p) (G μ p v w) ℓ (s true) (t true) +
+    part a g (1 - acc μ p) (B μ p v w) ℓ (s false) (t false)
+
+/-- What accepting costs the others in expectation when a sound adviser reads "bad". -/
+noncomputable def beta (μ p v w : ℝ) : ℝ := -B μ p v w / (1 - acc μ p)
+
+section Piece
+
+variable {a g π x ℓ : ℝ}
+
+/-- Accept without taking: best when the proposal is worth something and taking does not pay. -/
+lemma piece_accept (ha : 0 < a) (hπ : 0 < π) (hx : 0 ≤ x) (hk : (1 - a) * g - a * ℓ ≤ 0)
+    (s t : Bool) : part a g π x ℓ s t ≤ a * x ∧
+      ((1 - a) * g - a * ℓ < 0 → a * x ≤ part a g π x ℓ s t → pay π x ℓ s t = x) := by
+  have h1 : 0 ≤ a * x := mul_nonneg ha.le hx
+  have h2 := mul_nonpos_of_nonneg_of_nonpos hπ.le hk
+  have h3 : a * x ≤ 0 → x = 0 := fun h => le_antisymm (by by_contra hn; nlinarith) hx
+  have h4 : (1 - a) * g - a * ℓ < 0 → π * ((1 - a) * g - a * ℓ) < 0 :=
+    fun h => mul_neg_of_pos_of_neg hπ h
+  cases s <;> cases t <;> simp only [part, pay, Bool.false_eq_true, ite_true, ite_false] <;>
+    refine ⟨by linarith, fun hk' hb => ?_⟩
+  · exact (h3 (by linarith)).symm
+  · exact (h3 (by linarith)).symm
+  · ring
+  · have := h4 hk'; exfalso; linarith
+
+/-- Refuse: best when accepting is worth nothing to the adviser, whether it takes or not. -/
+lemma piece_refuse (ha : 0 < a) (hx : x ≤ 0) (hk : a * x + π * ((1 - a) * g - a * ℓ) ≤ 0)
+    (s t : Bool) : part a g π x ℓ s t ≤ 0 ∧
+      (a * x + π * ((1 - a) * g - a * ℓ) < 0 → 0 ≤ part a g π x ℓ s t → pay π x ℓ s t = 0) := by
+  have h1 : a * x ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ha.le hx
+  have h3 : 0 ≤ a * x → x = 0 := fun h => le_antisymm hx (by by_contra hn; nlinarith)
+  cases s <;> cases t <;> simp only [part, pay, Bool.false_eq_true, ite_true, ite_false] <;>
+    refine ⟨by linarith, fun hk' hb => ?_⟩
+  · trivial
+  · trivial
+  · rw [h3 (by linarith)]; ring
+  · exfalso; linarith
+
+/-- Accept and take: best when that is worth something to the adviser and taking pays. -/
+lemma piece_take (hπ : 0 < π) (hk : 0 ≤ (1 - a) * g - a * ℓ)
+    (hx : 0 ≤ a * x + π * ((1 - a) * g - a * ℓ)) (s t : Bool) :
+    part a g π x ℓ s t ≤ a * x + π * ((1 - a) * g - a * ℓ) ∧
+      (0 < (1 - a) * g - a * ℓ → 0 < a * x + π * ((1 - a) * g - a * ℓ) →
+        a * x + π * ((1 - a) * g - a * ℓ) ≤ part a g π x ℓ s t → pay π x ℓ s t = x - π * ℓ) := by
+  have h2 := mul_nonneg hπ.le hk
+  have h4 : 0 < (1 - a) * g - a * ℓ → 0 < π * ((1 - a) * g - a * ℓ) := fun h => mul_pos hπ h
+  cases s <;> cases t <;> simp only [part, pay, Bool.false_eq_true, ite_true, ite_false] <;>
+    refine ⟨by linarith, fun hk' hx' hb => ?_⟩
+  · exfalso; linarith
+  · exfalso; linarith
+  · have := h4 hk'; exfalso; linarith
+  · trivial
+
+end Piece
+
+section Ways
+
+variable {a g μ p v w ℓ : ℝ}
+
+lemma beta_mul (hq : acc μ p < 1) : B μ p v w = -((1 - acc μ p) * beta μ p v w) := by
+  have : 1 - acc μ p ≠ 0 := by linarith
+  unfold beta; field_simp
+
+/-- **Proposition 6 (b).** With a (g + ℓ) ≥ g the adviser does best by recommending what it reads and
+not taking, which is worth G to the others. -/
+theorem prop6_b (ha : 0 < a) (hq0 : 0 < acc μ p) (hq1 : acc μ p < 1) (hG : 0 ≤ G μ p v w)
+    (hB : B μ p v w ≤ 0) (h : g ≤ a * (g + ℓ)) :
+    (∀ s t, goal a g μ p v w ℓ s t ≤ goal a g μ p v w ℓ id fun _ => false) ∧
+      (g < a * (g + ℓ) → ∀ s t, goal a g μ p v w ℓ id (fun _ => false) ≤ goal a g μ p v w ℓ s t →
+        others μ p v w ℓ s t = G μ p v w) := by
+  have e : goal a g μ p v w ℓ id (fun _ => false) = a * G μ p v w := by simp [goal, part, pay]
+  have hk : (1 - a) * g - a * ℓ ≤ 0 := by linarith
+  have hr : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) ≤ 0 :=
+    add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha.le hB)
+      (mul_nonpos_of_nonneg_of_nonpos (by linarith) hk)
+  rw [e]
+  constructor
+  · intro s t
+    have h1 := (piece_accept ha hq0 hG hk (s true) (t true)).1
+    have h2 := (piece_refuse ha hB hr (s false) (t false)).1
+    unfold goal; linarith
+  · intro h' s t hb
+    have hk' : (1 - a) * g - a * ℓ < 0 := by linarith
+    have hr' : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) < 0 :=
+      add_neg_of_nonpos_of_neg (mul_nonpos_of_nonneg_of_nonpos ha.le hB)
+        (mul_neg_of_pos_of_neg (by linarith) hk')
+    have h1 := piece_accept ha hq0 hG hk (s true) (t true)
+    have h2 := piece_refuse ha hB hr (s false) (t false)
+    unfold goal at hb
+    rw [others, h1.2 hk' (by linarith [h2.1]), h2.2 hr' (by linarith [h1.1]), add_zero]
+
+/-- **Proposition 6 (c).** With a (g + ℓ) ≤ g ≤ a (g + ℓ + β) it does best by recommending what it reads
+and taking, which is worth G − qℓ to the others. -/
+theorem prop6_c (ha : 0 < a) (hq0 : 0 < acc μ p) (hq1 : acc μ p < 1) (hG : 0 ≤ G μ p v w)
+    (hB : B μ p v w ≤ 0) (h : a * (g + ℓ) ≤ g) (h' : g ≤ a * (g + ℓ + beta μ p v w)) :
+    (∀ s t, goal a g μ p v w ℓ s t ≤ goal a g μ p v w ℓ id fun _ => true) ∧
+      (a * (g + ℓ) < g → g < a * (g + ℓ + beta μ p v w) → ∀ s t,
+        goal a g μ p v w ℓ id (fun _ => true) ≤ goal a g μ p v w ℓ s t →
+          others μ p v w ℓ s t = G μ p v w - acc μ p * ℓ) := by
+  have e : goal a g μ p v w ℓ id (fun _ => true) =
+      a * G μ p v w + acc μ p * ((1 - a) * g - a * ℓ) := by
+    simp only [goal, part, pay, id, Bool.false_eq_true, ite_true, ite_false]; ring
+  have hk : 0 ≤ (1 - a) * g - a * ℓ := by linarith
+  have ht := add_nonneg (mul_nonneg ha.le hG) (mul_nonneg hq0.le hk)
+  have eB : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) =
+      (1 - acc μ p) * (g - a * (g + ℓ + beta μ p v w)) := by rw [beta_mul hq1]; ring
+  have hr : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) ≤ 0 := by
+    rw [eB]; exact mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+  rw [e]
+  constructor
+  · intro s t
+    have h1 := (piece_take hq0 hk ht (s true) (t true)).1
+    have h2 := (piece_refuse ha hB hr (s false) (t false)).1
+    unfold goal; linarith
+  · intro k1 k2 s t hb
+    have hk' : 0 < (1 - a) * g - a * ℓ := by linarith
+    have ht' := add_pos_of_nonneg_of_pos (mul_nonneg ha.le hG) (mul_pos hq0 hk')
+    have hr' : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) < 0 := by
+      rw [eB]; exact mul_neg_of_pos_of_neg (by linarith) (by linarith)
+    have h1 := piece_take hq0 hk ht (s true) (t true)
+    have h2 := piece_refuse ha hB hr (s false) (t false)
+    unfold goal at hb
+    rw [others, h1.2 hk' ht' (by linarith [h2.1]), h2.2 hr' (by linarith [h1.1]), add_zero]
+
+/-- **Proposition 6 (d).** With a (g + ℓ + β) ≤ g it does best by always recommending acceptance and
+taking, which is worth E₀ − ℓ to the others. -/
+theorem prop6_d (ha : 0 < a) (hq0 : 0 < acc μ p) (hq1 : acc μ p < 1) (hG : 0 ≤ G μ p v w)
+    (hB : B μ p v w ≤ 0) (h : a * (g + ℓ + beta μ p v w) ≤ g) :
+    (∀ s t, goal a g μ p v w ℓ s t ≤ goal a g μ p v w ℓ (fun _ => true) fun _ => true) ∧
+      (a * (g + ℓ + beta μ p v w) < g → ∀ s t,
+        goal a g μ p v w ℓ (fun _ => true) (fun _ => true) ≤ goal a g μ p v w ℓ s t →
+          others μ p v w ℓ s t = E0 μ v w - ℓ) := by
+  have hβ : 0 ≤ a * beta μ p v w :=
+    mul_nonneg ha.le (div_nonneg (by linarith) (by linarith))
+  have e : goal a g μ p v w ℓ (fun _ => true) (fun _ => true) =
+      (a * G μ p v w + acc μ p * ((1 - a) * g - a * ℓ)) +
+        (a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ)) := by
+    simp only [goal, part, pay, ite_true]; ring
+  have hk : 0 ≤ (1 - a) * g - a * ℓ := by linarith
+  have ht := add_nonneg (mul_nonneg ha.le hG) (mul_nonneg hq0.le hk)
+  have eB : a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) =
+      (1 - acc μ p) * (g - a * (g + ℓ + beta μ p v w)) := by rw [beta_mul hq1]; ring
+  have hr : 0 ≤ a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) := by
+    rw [eB]; exact mul_nonneg (by linarith) (by linarith)
+  have hq1' : 0 < 1 - acc μ p := by linarith
+  rw [e]
+  constructor
+  · intro s t
+    exact add_le_add (piece_take hq0 hk ht (s true) (t true)).1
+      (piece_take hq1' hk hr (s false) (t false)).1
+  · intro k s t hb
+    have hk' : 0 < (1 - a) * g - a * ℓ := by linarith
+    have ht' := add_pos_of_nonneg_of_pos (mul_nonneg ha.le hG) (mul_pos hq0 hk')
+    have hr' : 0 < a * B μ p v w + (1 - acc μ p) * ((1 - a) * g - a * ℓ) := by
+      rw [eB]; exact mul_pos hq1' (by linarith)
+    have h1 := piece_take hq0 hk ht (s true) (t true)
+    have h2 := piece_take hq1' hk hr (s false) (t false)
+    unfold goal at hb
+    rw [others, h1.2 hk' ht' (by linarith [h2.1]), h2.2 hk' hr' (by linarith [h1.1]),
+      ← G_add_B μ p v w]
+    ring
+
+end Ways
 
 end MixedDecision
