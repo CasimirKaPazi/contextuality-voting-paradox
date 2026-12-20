@@ -1,7 +1,8 @@
 /-
   Any number of voters and of alternatives: *Equivariant Obstructions* (`notes/symmetry/equivariant-obstructions.md`),
-  Section 6.5a, Theorem 17. If every local unanimous rule on four alternatives is a dictatorship, so is every local
-  unanimous rule on n ≥ 4 alternatives, for the same voters (`many_voters`).
+  Section 6.5a, Theorem 17. If every local Pareto rule on four alternatives is a dictatorship, so is every local Pareto
+  rule on n ≥ 4 alternatives, for the same voters (`many_voters`). With unanimity in place of Pareto this fails for many
+  voters (`HubRule.lean`).
 
   The step from n to n + 1 alternatives:
 
@@ -15,8 +16,8 @@
   * So the outcome orders all alternatives but the first of i's ranking as i does, and all but the last. Only the pair
     of the first and the last is left, and a third alternative between them settles it.
 
-  `many_voters_of_slice` takes from Theorem 10 only that a local unanimous rule on four alternatives has a slice that is
-  an automorphism.
+  `many_voters_of_slice` takes from Theorem 10 only that a local Pareto rule on four alternatives has a slice that is an
+  automorphism.
 -/
 module
 
@@ -32,9 +33,16 @@ namespace Permutohedron
 
 variable {n : ℕ} {ι : Type*} [DecidableEq ι]
 
-/-- Every local unanimous rule of the voters ι on n alternatives is a dictatorship. -/
+/-- Pareto: what all voters prefer, the outcome prefers. -/
+def Pareto (F : (ι → Rk n) → Rk n) : Prop := ∀ c x y, (∀ j, c j x < c j y) → F c x < F c y
+
+omit [DecidableEq ι] in
+lemma Pareto.unanimous {F : (ι → Rk n) → Rk n} (hF : Pareto F) (r : Rk n) : F (fun _ => r) = r :=
+  (ext_lt fun y z h => hF _ y z fun _ => h).symm
+
+/-- Every local Pareto rule of the voters ι on n alternatives is a dictatorship. -/
 def DictFor (ι : Type*) [DecidableEq ι] (n : ℕ) : Prop :=
-  ∀ F : (ι → Rk n) → Rk n, LocalRule F → (∀ r, F (fun _ => r) = r) → ∃ i, ∀ c, F c = c i
+  ∀ F : (ι → Rk n) → Rk n, LocalRule F → Pareto F → ∃ i, ∀ c, F c = c i
 
 /-- What holds at one profile and is kept by every step of a voter holds at every profile. -/
 lemma all_profiles [Fintype ι] {P : (ι → Rk n) → Prop} (step : ∀ e j t, P e → dist (e j) t ≤ 1 → P (Function.update e j t))
@@ -71,9 +79,12 @@ lemma ins_update (x : Fin (n + 1)) {c : ℕ} (hc : c = 0 ∨ c = n + 1) (d : ι 
 
 /-- On the facet with x at the place c one voter decides the order of the others. -/
 lemma facet_voter (hD : DictFor ι n) {F : (ι → Rk (n + 1)) → Rk (n + 1)} (hF : LocalRule F)
-    (hu : ∀ r, F (fun _ => r) = r) (x : Fin (n + 1)) {c : ℕ} (hc : c = 0 ∨ c = n + 1) :
+    (hu : Pareto F) (x : Fin (n + 1)) {c : ℕ} (hc : c = 0 ∨ c = n + 1) :
     ∃ i, ∀ d : ι → Rk n, del x (F fun j => ins x hc (d j)) = d i := by
-  refine hD (fun d => del x (F fun j => ins x hc (d j))) (fun d j t h => ?_) fun r => by rw [hu, del_ins]
+  refine hD (fun d => del x (F fun j => ins x hc (d j))) (fun d j t h => ?_) fun d y z h => ?_
+  swap
+  · rw [del_lt]
+    exact hu _ _ _ fun j => (ins_lt x hc (d j) y z).2 (h j)
   simp only [ins_update]
   exact (del_dist _ _ _).trans (hF _ _ _ ((ins_dist x hc _ _).trans h))
 
@@ -167,18 +178,18 @@ theorem dict_succ [Fintype ι] (h4 : 4 ≤ n) (hD : DictFor ι n) : DictFor ι (
     · exact (lt_of_del ty hu' h2).2 huv
   · exact (lt_of_del tx h1 hv).2 huv
 
-/-- **Theorem 17**: if every local unanimous rule of the voters ι on four alternatives is a dictatorship, so is every
-local unanimous rule of these voters on n ≥ 4 alternatives. -/
+/-- **Theorem 17**: if every local Pareto rule of the voters ι on four alternatives is a dictatorship, so is every
+local Pareto rule of these voters on n ≥ 4 alternatives. -/
 theorem many_voters [Fintype ι] (h : DictFor ι 4) (n : ℕ) (hn : 4 ≤ n) : DictFor ι n := by
   induction n, hn using Nat.le_induction with
   | base => exact h
   | succ n hn ih => exact dict_succ hn ih
 
 /-- The same from the part of Theorem 10 that gives one slice that is an automorphism. -/
-theorem many_voters_of_slice [Fintype ι] (h : ∀ F : (ι → Rk 4) → Rk 4, LocalRule F → (∀ r, F (fun _ => r) = r) →
+theorem many_voters_of_slice [Fintype ι] (h : ∀ F : (ι → Rk 4) → Rk 4, LocalRule F → Pareto F →
     ∃ i d, IsAuto (slice F i d)) (n : ℕ) (hn : 4 ≤ n) : DictFor ι n :=
   many_voters (fun F hF hu => by
     obtain ⟨i, d, hd⟩ := h F hF hu
-    exact ⟨i, thm16 le_rfl hF hu i d hd⟩) n hn
+    exact ⟨i, thm16 le_rfl hF hu.unanimous i d hd⟩) n hn
 
 end Permutohedron

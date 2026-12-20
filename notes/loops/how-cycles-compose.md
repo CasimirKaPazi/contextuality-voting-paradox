@@ -119,7 +119,7 @@ The loss of these shares is 0.177 nats in all. Any five of the six alternatives 
 1. **Ties between cycles in the glued case.** At which margins on the tournament of seven does the uniform lottery give way to smaller cycles, and to which? The walls are the Pfaffians of its groups of four and six.
 2. **Larger tournaments in which every k alternatives have a common superior.** For k = 2 the cycles form a torus at the smallest size. Whether the next ones have a form as plain is not known here. The smallest for k = 3 has 19 alternatives †.
 3. **A program on a surface.** A loop inside a system was a program applied to itself. On a torus there are two independent ways around. *Answered* (*More than Loops*, Section 1a): two commuting loops say more than each alone. Each can have a section and the two none in common, and the turns that close are a lattice that the single loops do not determine. In a system with a program for each and none for both, each program's account of the other is a section that the other does not hold.
-4. **More than two voters and five or more alternatives** for the sphere. For unanimous local rules *answered* (*Equivariant Obstructions*, Theorem 17): they are dictatorships. For local rules that are not unanimous, Conjecture 13 there is open.
+4. **More than two voters and five or more alternatives** for the sphere. For local Pareto rules *answered* (*Equivariant Obstructions*, Theorem 17): they are dictatorships. Without Pareto this fails for many voters (Proposition 18 there), and Conjecture 13 there is open.
 
 ## References
 
