@@ -276,7 +276,7 @@ Given Corollary 12, the proof of Theorem 10 needs two more facts for general m: 
 
 **Two voters.** For two voters the induction can be carried out, and it gives more than a degree.
 
-**Proposition 14.** For every m ≥ 4, every local unanimous rule of two voters is a dictatorship. *(Proved by induction on m, starting from the case of four alternatives computed in Section 6.5.)*
+**Proposition 14.** For every m ≥ 4, every local unanimous rule of two voters is a dictatorship. *(Proved by induction on m, starting from the case of four alternatives computed in Section 6.5; checked in Lean with that case as a hypothesis, `lean/Symmetry/TwoVoters.lean` (`prop14`), with the shorter end given after the proof.)*
 
 *Proof.* Let F be a local unanimous rule of two voters on m ≥ 5 alternatives, and assume the statement for m − 1. Write d for the distance between rankings.
 
@@ -292,6 +292,13 @@ Given Corollary 12, the proof of Theorem 10 needs two more facts for general m: 
    - *Case |v| = 1.* Reversing every ranking turns F into a local unanimous rule F′(s, t) = rev F(rev s, rev t), for which steps 1 to 3 hold with "first" and "last" exchanged. It turns the pair into one of the case k = 1.
 
 So there is no counterexample, and F is voter 1's dictatorship. ∎
+
+*A shorter end.* Steps 4 to 7 can be replaced by the following, which uses only step 3 and m ≥ 4 (`core` in the Lean file).
+
+- *The pair exchanged.* Let F(s, t) be one step from s, let a be the first and b the last alternative of t. Then b is directly above a in s, and F(s, t) is s with these two exchanged. For let p and q be exchanged, p directly above q in s. Let z be s with a moved to the top. Then F(z, t) = z by step 3, so F(s, t) is no farther from z than s is, and z ranks q above p. Since z differs from s only in the place of a, q = a. In the same way, with b moved to the bottom, p = b.
+- *A minimal counterexample.* Let F(s, t) ≠ s with d = d(s, t) minimal. A step of t towards s shows that F(s, t) is one step from s, and so for every pair at distance d. Let c be directly above b or directly below a in s, and let x be s with c put between b and a, one step from s. Then F(s, t) is two steps from x.
+- *A good step.* Some step of t towards x gives a ranking t′ whose last alternative is not directly above its first in x. On the way down t from c to b there are neighbours that x orders the other way. Exchanging them gives such a t′, unless they are c and b themselves. Then take the way from a to c, which serves unless a and c are neighbours as well, and then t has only the three alternatives a, c, b.
+- So d(x, t′) ≤ d and F(x, t′) = x, hence F(x, t) is at most one step from x. In x the alternative c stands between b and a, so F(x, t) = x. But then F(s, t) is at most one step from x. Contradiction.
 
 The steps of the proof are checked mechanically on every relevant pair for m = 5, 6 and 7 (`scripts/symmetry/two_voter_proof_check.py`). Independently, arc consistency with only (A), (B) and unanimity imposed leaves the dictatorship as the only rule for m = 5 and 6 (`scripts/symmetry/two_voter_local.py`).
 
