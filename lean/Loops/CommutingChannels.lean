@@ -14,7 +14,7 @@
   * `none`: Proposition 4 (c). Two channels that send everything to one value each, and not to the same, leave no
     lottery in place together.
 
-  Part (d) on noncontextual fractions is in `Loops/TorusFraction.lean`; part (e) is not here.
+  Part (d) on noncontextual fractions is in `Loops/TorusFraction.lean`; part (e) in `Loops/CopiesFraction.lean`.
 -/
 module
 
