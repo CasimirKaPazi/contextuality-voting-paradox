@@ -59,7 +59,7 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Symmetry.**
 
-- ***The Global Form***, Section 8: the stack of degrees (the coefficients as degrees on faces, neutral lotteries as finite differences, the top degree of positional rules), medium.
+- ***The Global Form***, Section 8: that the coefficients of the stack are degrees on the faces of the permutohedron, which needs the degree for spheres of every dimension, large. The coefficients themselves are in `Symmetry/DegreeStack.lean`.
 
 **Loops.**
 
