@@ -23,7 +23,7 @@ Let K players each name an alternative. A voter drawn at random takes her favour
 
 **Proposition 1.** (a) F_K(p)_a = K · p_a · W_a(p). So Σ_a p_a W_a(p) = 1/K, and for λ = 1 the mean motion of the urn is μ_a′ = μ_a (K·W_a(μ) − 1): an alternative grows in the urn exactly when naming it against the urn wins more often than one time in K. This is the replicator equation of the game.
 (b) A lottery p is a symmetric equilibrium of the game exactly when W_a(p) ≤ 1/K for every a. One exists, and it is a resting point of the urn for λ = 1.
-*(Proved. Lean: `prop1a`, `total_win`, `motion`, `prop1b`, `rests`. There (a) is shown without the binomial sum: the favourite among K draws is one of the draws, and each of the K draws is equally often the one that is a and wins. The sum is `binomial`.)*
+*(Proved. Lean: `prop1a`, `total_win`, `motion`, `prop1b`, `rests`; the existence is `exists_eq` in `lean/Alignment/UrnEquilibrium.lean`, from a covering lemma for the simplex proved in `lean/Alignment/SimplexCover.lean`. There (a) is shown without the binomial sum: the favourite among K draws is one of the draws, and each of the K draws is equally often the one that is a and wins. The sum is `binomial`.)*
 
 *Proof.* (a) For a voter for whom the alternatives below a have weight w under p, the favourite among K draws is a when all draws are a or below and not all are below: (w + p_a)^K − w^K. The player naming a wins against i others naming a and K − 1 − i naming something below, with share 1/(i + 1): Σ_i C(K − 1, i) p_a^i w^(K−1−i)/(i + 1) = ((w + p_a)^K − w^K)/(K p_a). Average over the voters. (b) Against p every name wins at most as often as the average, which is 1/K by (a). Existence is Nash's theorem for symmetric games. ∎
 
@@ -50,7 +50,7 @@ So the number of draws runs from the maximal lottery to the random ballot throug
 **Proposition 3.** (a) Σ_a p_a W_a(p) = E[1/K] for every p, and a symmetric equilibrium exists: a lottery p with W_a(p) ≤ E[1/K] for every a.
 (b) Let p be such an equilibrium and D = K − 1. For every alternative a, the expected share of voters who prefer a to each of D draws from p is at most E[1/(D + 1)]. This is the defining inequality of a random-size stable lottery (Shah 2026, Definition 3).
 (c) The urn in which a voter is shown K draws, K with chances π(K), has at λ = 1 the mean motion μ_a′ = μ_a (E_π[K · W_a^K(μ)] − 1), where W^K is the chance of winning among exactly K names. Its resting points of the kind in (a) are the equilibria of the namers' game with ρ(K) proportional to K · π(K).
-*(Proved; checked on 40 random profiles with the distribution of Shah's rule, `scripts/strategy/urn_random_draws.py`. Lean: `prop3a` to `prop3c`, without existence.)*
+*(Proved; checked on 40 random profiles with the distribution of Shah's rule, `scripts/strategy/urn_random_draws.py`. Lean: `prop3a` to `prop3c`, existence `exists_random`.)*
 
 *Proof.* (a) For a given K, the K names are drawn alike and one of them wins, shares counted, so the chances of winning add up to one and the average over a drawn from p is 1/K; average over K. Existence is Nash's theorem for symmetric games, and at an equilibrium no name wins more often than the average. (b) The share who prefer a to all of D draws is the chance that a namer of a wins alone, which is at most W_a(p). (c) Proposition 1 (a) for each K, averaged with π. A resting point with μ_a > 0 has E_π[K · W_a^K] = 1; divided by E_π[K] this reads E_ρ[W_a^K] = E_ρ[1/K]. ∎
 

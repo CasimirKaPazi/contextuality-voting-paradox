@@ -20,7 +20,7 @@
     the bound of the note.
   * `prop3a`, `prop3b`, `prop3c`: **Proposition 3**, a random number of draws.
 
-  Not here: existence of an equilibrium for K ≥ 3 (Nash's theorem); for K = 2 it is
+  Existence of an equilibrium for every K is in `UrnEquilibrium.lean`; for K = 2 it is also
   `MaximalLotteries.exists_maxL`. Nothing about the urn with λ < 1 or about attraction.
 -/
 module
@@ -528,7 +528,7 @@ noncomputable def WR (r : V → C → ℕ) (p : C → ℝ) (N : Finset ℕ) (ρ 
 /-- E[1/K]. -/
 noncomputable def inv (N : Finset ℕ) (ρ : ℕ → ℝ) : ℝ := ∑ n ∈ N, ρ n * (1 / ((n : ℝ) + 1))
 
-/-- **Proposition 3 (a)**, the average. Existence is by Nash's theorem and is not shown. -/
+/-- **Proposition 3 (a)**, the average. Existence is in `UrnEquilibrium.lean`. -/
 theorem prop3a [Nonempty V] {r : V → C → ℕ} (hr : ∀ v, Function.Injective (r v)) {p : C → ℝ}
     (hp : IsLot p) (N : Finset ℕ) (ρ : ℕ → ℝ) : ∑ a, p a * WR r p N ρ a = inv N ρ := by
   unfold WR inv
