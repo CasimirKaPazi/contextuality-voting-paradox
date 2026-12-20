@@ -106,7 +106,7 @@ The same construction works for Gibbard–Satterthwaite. A rule now sends each p
 
 Along the loop abc → bac → bca → cba → cab → acb → abc, the six swaps raise b over a, c over a, c over b, a over b, a over c and b over c. The permitted moves of the outcome are therefore a → b, a → c, b → c, b → a, c → a and c → b. They go alternately forward and backward on the triangle.
 
-**Lemma 5 (invariance and sum).** For an SP rule, the degree of a voter does not depend on the context, and the degrees sum to the winding of the diagonal staircase. Under unanimity the sum is 1. *(Proved; checked in Lean for any finite set of voters, `lean/Symmetry/GlobalFormSP.lean`.)*
+**Lemma 5 (invariance and sum).** For an SP rule, the degree of a voter does not depend on the context, and the degrees sum to the winding of the diagonal staircase. Under unanimity the sum is 1. *(Proved; checked in Lean for any finite set of voters, `lean/Symmetry/GlobalFormSP.lean`, and as a case of Proposition 2 of* Flat Squares, *`lean/Symmetry/FlatVoters.lean`.)*
 - **Squares.** In a square of one step of voter i and one of voter j, the two steps of each voter swap the same pair in opposite directions, so their permitted moves go in opposite senses. At most two of the four moves go the same way. A closed walk on the triangle with net displacement at most 2 has winding 0.
 - **Staircase.** Successive swaps of the same pair by different voters can move the outcome at most once, from x to y, never back. So the staircase follows the tops of the diagonal rankings. The map that sends a ranking to its top takes the hexagon once around the triangle.
 
