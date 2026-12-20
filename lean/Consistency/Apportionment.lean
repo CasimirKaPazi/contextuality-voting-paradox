@@ -33,8 +33,9 @@
     paradox with a. So in every family of distributions with the same marginal at `popA`, each
     value at `popA` has probability zero: there is no empirical model.
 
-  Not here: the scenario written out in the frame of `Scenarios.lean` with `Level1` as the
-  conclusion; the two theorems are its content. Nor the computations of the note for four
+  The star is written out in the frame of `Scenarios.lean`, with `Level1` as the conclusion, in
+  `StarScenario.lean`. Not here: the same for the two populations, where the theorem is the
+  content, since the one context has no admissible value. Nor the computations of the note for four
   states without the order condition (`scripts/contextuality/apportionment_levels.py`).
 -/
 

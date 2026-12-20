@@ -90,7 +90,7 @@ The priority rules are in $\mathcal{F}$, with $t \ge m - 1$. The geometric rules
 
 *Proof of Corollary 2 from Theorem 1.* A neutral rule gives probability one half to each vote of a mixed pair, so no alternative wins for certain against another, $t = 0$, and exchanging the two alternatives of a pair forces $r = 1$. A deterministic member of $\mathcal{F}$ has no pair that is decided by chance, so at most one alternative lies below the chain. For the third item, $\varphi_{2n}(2k) = \varphi_n(k)$ for $0 < k < n$ only if $r = 1$. $\blacksquare$
 
-*(Items 1 and 3 checked in Lean, `lean/Consistency/RepConsistency.lean` (`cor2_neutral`, `cor2_copies`), with neutrality as invariance under every renaming of the alternatives; for item 1 the proof there compares the pairs and applies Lemma 2 directly, and item 3 needs only the double of a profile, $\varphi_4(2) = \varphi_2(1)$ forcing $r = 1$, as $r = 0$ would decide a pair below the chain for certain.)*
+*(Checked in Lean: items 1 and 3 in `lean/Consistency/RepConsistency.lean` (`cor2_neutral`, `cor2_copies`), item 2 from Theorem 1 in `lean/Consistency/RepDeterministic.lean` (`cor2_deterministic`, `prio_fam`, `prio_isRule`), with neutrality as invariance under every renaming of the alternatives; for item 1 the proof there compares the pairs and applies Lemma 2 directly, and item 3 needs only the double of a profile, $\varphi_4(2) = \varphi_2(1)$ forcing $r = 1$, as $r = 0$ would decide a pair below the chain for certain.)*
 
 ### 4.1 The rules of the family are consistent
 

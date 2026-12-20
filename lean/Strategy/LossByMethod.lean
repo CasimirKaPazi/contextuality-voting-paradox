@@ -15,7 +15,10 @@ utilities `u i x` between 0 and 1.
   ties of `b` with any third candidate are no likelier than those of `a`, a voter who votes for `a`
   has `(S b + P a b) * u b ≤ (S a + P a b) * u a`, with `S x` the sum of the ties of `x`; so `a` loses at
   most one less its tally times the ratio `ρ` of the two stakes.
-* `plurality_trap` (Proposition 2): two camps of any shares whose common favourite `b` gets no vote.
+* `plurality_trap`, `plurality_trap_other`, `plurality_trap_loss` (Proposition 2): two camps of any
+  shares whose common favourite `b` gets no vote, and what the leader loses. `honest_start`: with
+  a favourite of its own in every camp, the leader of the honest poll loses nearly one less the
+  share of its camp.
 * `irv_L`, `irv_R` (Lemma 3): under instant runoff with three candidates, where `L` is expected to
   beat `R` and `b` to beat both: who puts `L` first does not prefer `b` to `L`, if the final of `L`
   and `R` is tied often enough; who puts `R` first prefers `b` to `L` by at most `ψ = φ / (1 + φ)`.
@@ -97,6 +100,44 @@ theorem plurality_trap {p q s h : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (hs : 0 ≤ s
   constructor
   · nlinarith
   · nlinarith [mul_pos hp h0, mul_nonneg hq (sub_nonneg.2 h1)]
+
+/-- **Proposition 2, the other camp.** It values r at h and b at 1, and votes for r and not for b as soon
+as h exceeds the same quotient of stakes taken for r. -/
+theorem plurality_trap_other {p q s h : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (hs : 0 ≤ s) (h0 : 0 < h)
+    (h1 : h ≤ 1) (hh : 2 * s + q < h * (p + 2 * s)) :
+    let P : Fin 3 → Fin 3 → ℝ := ![![0, p, q], ![p, 0, s], ![q, s, 0]]
+    gain P ![0, h, 1] 2 < gain P ![0, h, 1] 1 ∧ gain P ![0, h, 1] 0 < gain P ![0, h, 1] 2 := by
+  intro P
+  simp only [gain, P, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  constructor
+  · nlinarith
+  · nlinarith [mul_pos hp h0]
+
+/-- **Proposition 2, the loss.** With the camp of a of share t, the leader a loses 1 − th per voter
+against b, which is 1 − h/2 for a camp of one half, and nearly that for one of nearly one half. -/
+theorem plurality_trap_loss (t h : ℝ) :
+    t * (1 - h) + (1 - t) * (1 - 0) = 1 - t * h ∧ 1 - t * h - (1 - h / 2) = (1 / 2 - t) * h :=
+  ⟨by ring, by ring⟩
+
+/-- **The honest start.** Camps j with shares w j, each with a candidate of its own at 1; all value b at
+1 − δ and the candidates of the others at most at ε. The candidate of camp j loses at least
+1 − δ − ε − w j per voter against b: with k camps of nearly equal size, nearly 1 − 1/k. -/
+theorem honest_start {J : Type*} [Fintype J] [DecidableEq J] {w : J → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (hw1 : ∑ i, w i = 1) {δ ε : ℝ} (hε : 0 ≤ ε) {u : J → J → ℝ} (hown : ∀ i, u i i = 1)
+    (hoth : ∀ i j, i ≠ j → u i j ≤ ε) (j : J) :
+    1 - δ - ε - w j ≤ ∑ i, w i * ((1 - δ) - u i j) := by
+  have h : ∀ i, w i * (1 - δ - ε) - (if i = j then w i else 0) ≤ w i * ((1 - δ) - u i j) := by
+    intro i
+    by_cases hij : i = j
+    · subst hij
+      rw [hown, ite_eq_left rfl]
+      nlinarith [mul_nonneg (hw i) hε]
+    · rw [ite_eq_right hij, sub_zero]
+      exact mul_le_mul_of_nonneg_left (by linarith [hoth i j hij]) (hw i)
+  have h2 := sum_le_sum fun i (_ : i ∈ univ) => h i
+  rw [sum_sub_distrib, ← sum_mul, hw1, sum_ite_eq' univ j] at h2
+  simp only [mem_univ, ite_true] at h2
+  linarith
 
 /-! ### Instant runoff
 
