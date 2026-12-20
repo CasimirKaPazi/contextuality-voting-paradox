@@ -75,7 +75,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 - ***What Amplitudes Hold***, Proposition 2: the step from "below both effects" to the two conditions, D ≥ c·|ψ⟩⟨ψ| for the top eigenvector and c·|ψ⟩⟨ψ| ≤ E± exactly when c⟨ψ, E±⁻¹ψ⟩ ≤ 1; needs operators, on Mathlib's matrices over ℂ. Medium. Proposition 1, small after it; the second construction of Proposition 3, large.
 - ***Where the Fixed Point Goes***: the theorem on bets for any family of maps with finite lotteries, by a separation theorem for bounded functions, building on `JointAnswers.no_common_iff` for the finite case; large.
-- ***A tight form without a rational diagonal***: the check that does not depend on the size behind the result for five outcomes (every witness stays unrefuted on the subform; the count of the lines kept), small to medium on `Subforms.lean`; ultimatums, small on `DemandsConcession.lean`.
 
 ### Proved for a fixed number, where the general statement matters
 
