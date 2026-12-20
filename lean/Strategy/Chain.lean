@@ -31,12 +31,14 @@
     outcomes occur admits a rational diagonal for some player, under a
     configuration of the chain. The proof is the note's, as for three
     outcomes (`TotallyTight.three_outcomes`).
+    `theorem_of_chain_kind` includes the kind of the opponent's order
+    (`TwoPlayer.KindDiagonal1`): the reverse, or the top moved to the bottom.
   * `two_outcomes`: the hypothesis of three outcomes is needed. The stopping
     game `stop2` (player 1 stops with y or passes, player 2 then chooses x
     or y) is totally tight and non-dictatorial, and neither player has a
     rational diagonal.
 
-  With three outcomes the chain is `TotallyTight.chain`, whose
+  With three outcomes the chain is `TotallyTight.chain_kind`, whose
   configurations are those listed here for P = (a, e, c). The reduction of
   the chain to at most seven outcomes is in `ChainReduction.lean`.
 -/
@@ -121,15 +123,53 @@ lemma exists_order [Fintype X] [DecidableEq X] {n : ℕ} (hcard : Fintype.card X
   simp only [Equiv.trans_apply, h1a]
   exact Equiv.swap_apply_of_ne_of_ne h1c.symm hl
 
+/-- rev P is the reverse of P, and P of rev P. -/
+lemma rev_P {n : ℕ} (e : X ≃ Fin (n + 2)) : Rev (fun x => uP n (e x)) fun x => uR n (e x) := by
+  intro x y
+  have := (e x).isLt; have := (e y).isLt
+  simp only [uP, uR]; omega
+
+lemma rev_R {n : ℕ} (e : X ≃ Fin (n + 2)) : Rev (fun x => uR n (e x)) fun x => uP n (e x) := by
+  intro x y
+  have := (e x).isLt; have := (e y).isLt
+  simp only [uP, uR]; omega
+
+/-- rev P is P* with its top moved to the bottom. -/
+lemma rot_Ps {n : ℕ} (e : X ≃ Fin (n + 2)) : Rot (fun x => uPs n (e x)) fun x => uR n (e x) := by
+  have h0 : ∀ x, x ≠ e.symm 0 → (e x).val ≠ 0 := fun x hx h =>
+    hx (by rw [Equiv.eq_symm_apply]; exact Fin.ext h)
+  have ht : (e (e.symm 0)).val = 0 := by simp
+  refine ⟨e.symm 0, fun x hx => ?_, fun x hx => ?_, fun x y hx hy => ?_⟩
+  · have := h0 x hx; have := (e x).isLt
+    simp only [uPs, ht]; split_ifs <;> omega
+  · have := h0 x hx
+    simp only [uR, ht]; omega
+  · have := h0 x hx; have := h0 y hy
+    simp only [uPs, uR]; split_ifs <;> omega
+
+/-- P is (rev P)* with its top moved to the bottom. -/
+lemma rot_Rs {n : ℕ} (e : X ≃ Fin (n + 2)) : Rot (fun x => uRs n (e x)) fun x => uP n (e x) := by
+  have h0 : ∀ x, x ≠ e.symm (Fin.last (n + 1)) → (e x).val ≠ n + 1 := fun x hx h =>
+    hx (by rw [Equiv.eq_symm_apply]; exact Fin.ext h)
+  have ht : (e (e.symm (Fin.last (n + 1)))).val = n + 1 := by simp
+  refine ⟨e.symm (Fin.last (n + 1)), fun x hx => ?_, fun x hx => ?_, fun x y hx hy => ?_⟩
+  · have := h0 x hx; have := (e x).isLt
+    simp only [uRs, ht]; split_ifs <;> omega
+  · have := h0 x hx; have := (e x).isLt
+    simp only [uP, ht]; omega
+  · have := h0 x hx; have := h0 y hy; have := (e x).isLt; have := (e y).isLt
+    simp only [uRs, uP]; split_ifs <;> omega
+
 /-- **The theorem of Section 1, from the chain.** With finitely many outcomes,
     at least three, all occurring, if the chain holds for g with either
     player as i, a non-dictatorial form admits a rational diagonal for some
-    player. -/
-theorem theorem_of_chain [Fintype X] [DecidableEq X] {g : A → B → X}
+    player, at which the opponent's order is the reverse of that player's, or
+    that player's with the top moved to the bottom. -/
+theorem theorem_of_chain_kind [Fintype X] [DecidableEq X] {g : A → B → X}
     (h1 : ChainFor g) (h2 : ChainFor (transpose g))
     (three : ∃ x y z : X, x ≠ y ∧ x ≠ z ∧ y ≠ z) (honto : ∀ x, ∃ r s, g r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g := by
+    KindDiagonal1 g ∨ KindDiagonal2 g := by
   obtain ⟨x, y, z, hxy, hxz, hyz⟩ := three
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card X = n + 2 := by
     have : 2 < Fintype.card X := by
@@ -156,10 +196,10 @@ theorem theorem_of_chain [Fintype X] [DecidableEq X] {g : A → B → X}
       (fun ⟨r, hr⟩ => h1a ⟨r, fun s => e.injective ((hr s).trans hea.symm)⟩)
       (fun ⟨s, hs⟩ => h2c ⟨s, fun r => e.injective ((hs r).trans hec.symm)⟩)
     rcases hw with h | h | h | h
-    · exact Or.inl ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uR_inj n) e), h⟩
-    · exact Or.inr ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uR_inj n) e), h⟩
-    · exact Or.inl ⟨_, _, (inj_comp (uPs_inj n) e), (inj_comp (uR_inj n) e), h⟩
-    · exact Or.inr ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uRs_inj n) e), h⟩
+    · exact Or.inl ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uR_inj n) e), Or.inl (rev_P e), h⟩
+    · exact Or.inr ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uR_inj n) e), Or.inl (rev_R e), h⟩
+    · exact Or.inl ⟨_, _, (inj_comp (uPs_inj n) e), (inj_comp (uR_inj n) e), Or.inr (rot_Ps e), h⟩
+    · exact Or.inr ⟨_, _, (inj_comp (uP_inj n) e), (inj_comp (uRs_inj n) e), Or.inr (rot_Rs e), h⟩
   · -- player 2 forces every outcome but a; then player 1 forces nothing
     push Not at hc
     obtain ⟨a', ha'⟩ := hnd2
@@ -185,10 +225,18 @@ theorem theorem_of_chain [Fintype X] [DecidableEq X] {g : A → B → X}
       (fun ⟨s, hs⟩ => h2a ⟨s, fun r => e.injective ((hs r).trans hea.symm)⟩)
       (fun ⟨r, hr⟩ => h1u ⟨r, fun s => e.injective ((hr s).trans heu.symm)⟩)
     rcases hw with h | h | h | h
-    · exact Or.inr ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uP_inj n) e), h⟩
-    · exact Or.inl ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uP_inj n) e), h⟩
-    · exact Or.inr ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uPs_inj n) e), h⟩
-    · exact Or.inl ⟨_, _, (inj_comp (uRs_inj n) e), (inj_comp (uP_inj n) e), h⟩
+    · exact Or.inr ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uP_inj n) e), Or.inl (rev_P e), h⟩
+    · exact Or.inl ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uP_inj n) e), Or.inl (rev_R e), h⟩
+    · exact Or.inr ⟨_, _, (inj_comp (uR_inj n) e), (inj_comp (uPs_inj n) e), Or.inr (rot_Ps e), h⟩
+    · exact Or.inl ⟨_, _, (inj_comp (uRs_inj n) e), (inj_comp (uP_inj n) e), Or.inr (rot_Rs e), h⟩
+
+/-- The same without the kind of the opponent's order. -/
+theorem theorem_of_chain [Fintype X] [DecidableEq X] {g : A → B → X}
+    (h1 : ChainFor g) (h2 : ChainFor (transpose g))
+    (three : ∃ x y z : X, x ≠ y ∧ x ≠ z ∧ y ≠ z) (honto : ∀ x, ∃ r s, g r s = x)
+    (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
+    RationalDiagonal1 g ∨ RationalDiagonal2 g :=
+  (theorem_of_chain_kind h1 h2 three honto hnd1 hnd2).imp KindDiagonal1.rd KindDiagonal2.rd
 
 /-! ### Two outcomes are not enough -/
 

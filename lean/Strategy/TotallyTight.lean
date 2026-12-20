@@ -17,7 +17,7 @@
   * `F2`, `F3`: the facts (F2) and (F3) of the note, (F3) from (R). Fact (F1)
     enters through the hypotheses of `ThreeOutcomes.works_rev`, which asks
     that the opponent does not force the bottom outcome.
-  * `chain` (the chain lemma): with outcomes a, c, e, if player 1 does not
+  * `chain_kind` (the chain lemma): with outcomes a, c, e, if player 1 does not
     force a and player 2 does not force c, one of the four configurations
     (1, (a, e, c), reverse), (2, (c, a, e), rotation), (1, (a, c, e),
     rotation), (2, (c, e, a), reverse) works, each step using the failure of
@@ -103,10 +103,10 @@ variable [DecidableEq X]
 
 /-- **The chain lemma.** With three outcomes a, c, e, if player 1 does not force
     a and player 2 does not force c, one of four configurations works. -/
-theorem chain {g : A → B → X} (hR : Recomb g) {a c e : X} (hac : a ≠ c) (hae : a ≠ e)
+theorem chain_kind {g : A → B → X} (hR : Recomb g) {a c e : X} (hac : a ≠ c) (hae : a ≠ e)
     (hce : c ≠ e) (hcov : ∀ x, x = a ∨ x = c ∨ x = e) (ha : ∃ r s, g r s = a)
     (hc : ∃ r s, g r s = c) (h1a : ¬ ∃ r, ∀ s, g r s = a) (h2c : ¬ ∃ s, ∀ r, g r s = c) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g := by
+    KindDiagonal1 g ∨ KindDiagonal2 g := by
   have cov1 : ∀ x, x = a ∨ x = e ∨ x = c := fun x => by
     rcases hcov x with h | h | h <;> tauto
   have cov3 : ∀ x, x = c ∨ x = a ∨ x = e := fun x => by
@@ -125,20 +125,22 @@ theorem chain {g : A → B → X} (hR : Recomb g) {a c e : X} (hac : a ≠ c) (h
   have f3 := (F3 hR (v := a) (w := c)).resolve_right h2
   by_cases h3 : ∀ r, (∀ s, g r s = a ∨ g r s = e) → (∃ s, g r s = e) →
       ∃ s, g r s = e ∧ ∃ r', g r' s ≠ e
-  · exact Or.inl ((rd2_iff (transpose g)).mp
+  · exact Or.inl ((kd2_iff (transpose g)).mp
       (works_rot (g := transpose g) hac.symm hce hae cov3 h1a f3 h3))
   -- 4. (2, (c, e, a), reverse), with (F2) on the transpose
   obtain ⟨r0, s0, h0⟩ := hc
   have f4 := (F2 (g := transpose g) hac hce ⟨s0, r0, h0⟩).resolve_right h3
-  exact Or.inr ((rd2_iff g).mpr
+  exact Or.inr ((kd2_iff g).mpr
     (works_rev (g := transpose g) hce hac.symm hae.symm cov4 h1a h2c f4))
 
 /-- **The theorem for three outcomes.** Every non-dictatorial form with (R) and
-    three outcomes, all occurring, admits a rational diagonal for some player. -/
-theorem three_outcomes {g : A → B → X} (hR : Recomb g) {a b c : X} (hab : a ≠ b) (hac : a ≠ c)
+    three outcomes, all occurring, admits a rational diagonal for some player,
+    at which the opponent's order is the reverse of that player's, or that
+    player's with the top moved to the bottom. -/
+theorem three_outcomes_kind {g : A → B → X} (hR : Recomb g) {a b c : X} (hab : a ≠ b) (hac : a ≠ c)
     (hbc : b ≠ c) (hcov : ∀ x, x = a ∨ x = b ∨ x = c) (honto : ∀ x, ∃ r s, g r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g := by
+    KindDiagonal1 g ∨ KindDiagonal2 g := by
   have others : ∀ t : X, ∃ u v : X, t ≠ u ∧ t ≠ v ∧ u ≠ v ∧ ∀ x, x = t ∨ x = u ∨ x = v := by
     intro t
     rcases hcov t with rfl | rfl | rfl
@@ -167,19 +169,26 @@ theorem three_outcomes {g : A → B → X} (hR : Recomb g) {a b c : X} (hab : a 
         · exact hts
         · exact ⟨su, hsu⟩
         · exact ⟨sv, hsv⟩
-      rcases chain (g := transpose g) (recomb_transpose hR) htu htv huv hc
+      rcases chain_kind (g := transpose g) (recomb_transpose hR) htu htv huv hc
           (by obtain ⟨r, s, h⟩ := honto t; exact ⟨s, r, h⟩)
           (by obtain ⟨r, s, h⟩ := honto u; exact ⟨s, r, h⟩) h2t (h1 u) with h | h
-      · exact Or.inr ((rd2_iff g).mpr h)
-      · exact Or.inl ((rd2_iff (transpose g)).mp h)
-    · exact chain hR htv htu huv.symm cov' (honto t) (honto v) h1t hv
-  · exact chain hR htu htv huv hc (honto t) (honto u) h1t hu
+      · exact Or.inr ((kd2_iff g).mpr h)
+      · exact Or.inl ((kd2_iff (transpose g)).mp h)
+    · exact chain_kind hR htv htu huv.symm cov' (honto t) (honto v) h1t hv
+  · exact chain_kind hR htu htv huv hc (honto t) (honto u) h1t hu
+
+/-- The same without the kind of the opponent's order. -/
+theorem three_outcomes {g : A → B → X} (hR : Recomb g) {a b c : X} (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) (hcov : ∀ x, x = a ∨ x = b ∨ x = c) (honto : ∀ x, ∃ r s, g r s = x)
+    (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
+    RationalDiagonal1 g ∨ RationalDiagonal2 g :=
+  (three_outcomes_kind hR hab hac hbc hcov honto hnd1 hnd2).imp KindDiagonal1.rd KindDiagonal2.rd
 
 /-- **Totally tight forms with three outcomes.** -/
 theorem three_outcomes_tt {g : A → B → X} (hT : IsTotallyTight g) {a b c : X} (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) (hcov : ∀ x, x = a ∨ x = b ∨ x = c)
     (honto : ∀ x, ∃ r s, g r s = x) (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x)
-    (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) : RationalDiagonal1 g ∨ RationalDiagonal2 g :=
-  three_outcomes (recomb_of_totallyTight hT) hab hac hbc hcov honto hnd1 hnd2
+    (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) : KindDiagonal1 g ∨ KindDiagonal2 g :=
+  three_outcomes_kind (recomb_of_totallyTight hT) hab hac hbc hcov honto hnd1 hnd2
 
 end TotallyTight

@@ -446,15 +446,16 @@ theorem reduction_tt
 
 /-- **Proposition 5′ for totally tight forms, from the chain for at most seven
     outcomes.** The hypothesis is what the structure theorem of Boros,
-    Gurvich, Makino and Papp and the two exact searches of the note give. -/
+    Gurvich, Makino and Papp and the two exact searches of the note give. The
+    conclusion includes the kind of the opponent's order (`KindDiagonal1`). -/
 theorem prop5'
     (H : ∀ (A B : Type) (n : ℕ), n ≤ 5 → ∀ g : A → B → Fin (n + 2),
       TotallyTight.IsTotallyTight g → ChainHyp g)
     {X : Type} [Fintype X] [DecidableEq X] {g : A → B → X} (hT : TotallyTight.IsTotallyTight g)
     (three : ∃ x y z : X, x ≠ y ∧ x ≠ z ∧ y ≠ z) (honto : ∀ x, ∃ r s, g r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g :=
-  theorem_of_chain (fun n e => reduction_tt (H A B) n _ (tt_comp hT e))
+    KindDiagonal1 g ∨ KindDiagonal2 g :=
+  theorem_of_chain_kind (fun n e => reduction_tt (H A B) n _ (tt_comp hT e))
     (fun n e => reduction_tt (H B A) n _ (tt_comp (tt_transpose hT) e)) three honto hnd1 hnd2
 
 /-! ### Games of perfect information -/
@@ -514,8 +515,8 @@ theorem prop5'_tree
     {X : Type} [Fintype X] [DecidableEq X] (T : GameTree.Tree X)
     (three : ∃ x y z : X, x ≠ y ∧ x ≠ z ∧ y ≠ z) (honto : ∀ x, ∃ r s, GameTree.nf T r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, GameTree.nf T r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, GameTree.nf T r s = x) :
-    RationalDiagonal1 (GameTree.nf T) ∨ RationalDiagonal2 (GameTree.nf T) := by
-  refine theorem_of_chain (fun n e => ?_) (fun n e => ?_) three honto hnd1 hnd2
+    KindDiagonal1 (GameTree.nf T) ∨ KindDiagonal2 (GameTree.nf T) := by
+  refine theorem_of_chain_kind (fun n e => ?_) (fun n e => ?_) three honto hnd1 hnd2
   · have := reduction_tree H n (relabel e T)
     rwa [nf_relabel] at this
   · have := reduction_tree H n (relabel e (swapT T))

@@ -41,7 +41,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 **Strategy.**
 
-- **The kind of the opponent's order** (*Walls and Strategy*, Proposition 5′; *A tight form without a rational diagonal*, Theorem A). `theorem_of_chain`, `prop5'`, `prop5'_tree` and `ThreeOutcomes.thmA` conclude that some player has a rational diagonal. Open: the statements with the order of the opponent in the conclusion (the reverse, or the top moved to the bottom), which the proofs produce. Small: a second definition beside `RationalDiagonal1` and the proofs restated.
 - **Steps of *The rational diagonal on totally tight game forms*** that the note marks as proved and Lean does not have: the base cases (A) and (B) of Section 8, the position lemma for three outcomes, fact 2 of the reduction, and that removing repeated lines keeps (R). On `Strategy/SummaryAutomaton.lean` and `TotallyTight.chain`. Small to medium.
 
 **Alignment and consent.**

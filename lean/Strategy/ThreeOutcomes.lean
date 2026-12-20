@@ -389,6 +389,25 @@ theorem thmB {g : A → B → X} {a b c : X} (h : Veto3 g a b c) :
 
 /-! ### Theorem A: no common veto -/
 
+/-- (w, m, t) is the reverse of (t, m, w). -/
+lemma ord3_rev {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
+    (hcov : ∀ x, x = t ∨ x = m ∨ x = w) : Rev (ord3 t m w) (ord3 w m t) := by
+  obtain ⟨u1, u2, u3⟩ := ord3_val htm htw hmw
+  obtain ⟨v1, v2, v3⟩ := ord3_val hmw.symm htw.symm htm.symm
+  intro x y
+  rcases hcov x with rfl | rfl | rfl <;> rcases hcov y with rfl | rfl | rfl <;> omega
+
+/-- (m, w, t) is (t, m, w) with the top moved to the bottom. -/
+lemma ord3_rot {t m w : X} (htm : t ≠ m) (htw : t ≠ w) (hmw : m ≠ w)
+    (hcov : ∀ x, x = t ∨ x = m ∨ x = w) : Rot (ord3 t m w) (ord3 m w t) := by
+  obtain ⟨u1, u2, u3⟩ := ord3_val htm htw hmw
+  obtain ⟨v1, v2, v3⟩ := ord3_val hmw htm.symm htw.symm
+  refine ⟨t, fun x hx => ?_, fun x hx => ?_, fun x y hx hy => ?_⟩
+  · rcases hcov x with rfl | rfl | rfl <;> first | omega | exact absurd rfl hx
+  · rcases hcov x with rfl | rfl | rfl <;> first | omega | exact absurd rfl hx
+  · rcases hcov x with rfl | rfl | rfl <;> rcases hcov y with rfl | rfl | rfl <;>
+      first | omega | exact absurd rfl hx | exact absurd rfl hy
+
 /-- The configuration (1, (t, m, w), reverse): player 1 ranks t, m, w, player 2
     the reverse. It works when player 2 does not force w, player 1 does not
     force t, and every row inside {t, m} holding m reaches t from m. -/
@@ -397,13 +416,13 @@ lemma works_rev {g : A → B → X} {t m w : X} (htm : t ≠ m) (htw : t ≠ w) 
     (h1t : ¬ ∃ r, ∀ s, g r s = t)
     (hC : ∀ r, (∀ s, g r s = t ∨ g r s = m) → (∃ s, g r s = m) →
       ∃ s, g r s = m ∧ ∃ r', g r' s = t) :
-    RationalDiagonal1 g := by
+    KindDiagonal1 g := by
   have covv : ∀ x, x = w ∨ x = m ∨ x = t := fun x => by
     rcases hcov x with e | e | e <;> tauto
   obtain ⟨u1, u2, u3⟩ := ord3_val htm htw hmw
   obtain ⟨v1, v2, v3⟩ := ord3_val hmw.symm htw.symm htm.symm
   refine ⟨ord3 t m w, ord3 w m t, ord3_inj htm htw hmw hcov,
-    ord3_inj hmw.symm htw.symm htm.symm covv, fun r => ?_⟩
+    ord3_inj hmw.symm htw.symm htm.symm covv, Or.inl (ord3_rev htm htw hmw hcov), fun r => ?_⟩
   by_cases hw : ∃ s, g r s = w
   · -- player 2's favourite in the row is w, and no column is constant w
     obtain ⟨s, hs⟩ := hw
@@ -455,7 +474,7 @@ lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) 
     (hS1 : ∀ s, (∃ r, g r s = t) → ∃ r, g r s = t ∧ ∃ s', g r s' = u)
     (hS2 : ∀ s, (∀ r, g r s = u ∨ g r s = v) → (∃ r, g r s = v) →
       ∃ r, g r s = v ∧ ∃ s', g r s' ≠ v) :
-    RationalDiagonal2 g := by
+    KindDiagonal2 g := by
   have cov1 : ∀ x, x = t ∨ x = v ∨ x = u := fun x => by
     rcases hcov x with e | e | e <;> tauto
   have cov2 : ∀ x, x = u ∨ x = t ∨ x = v := fun x => by
@@ -463,7 +482,7 @@ lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) 
   obtain ⟨u1, u2, u3⟩ := ord3_val htv htu huv.symm
   obtain ⟨v1, v2, v3⟩ := ord3_val htu.symm huv htv
   refine ⟨ord3 t v u, ord3 u t v, ord3_inj htv htu huv.symm cov1,
-    ord3_inj htu.symm huv htv cov2, fun s => ?_⟩
+    ord3_inj htu.symm huv htv cov2, Or.inr (ord3_rot htu.symm huv htv cov2), fun s => ?_⟩
   by_cases ht : ∃ r, g r s = t
   · -- player 1's favourite in the column is t; its row holds u
     obtain ⟨r, hr, s', hs'⟩ := hS1 s ht
@@ -509,7 +528,7 @@ lemma works_rot {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) 
 lemma thmA_core {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) (huv : u ≠ v)
     (hcov : ∀ x, x = t ∨ x = u ∨ x = v) (ht : ∃ r s, g r s = t)
     (h2 : ∀ x, ¬ ∃ s, ∀ r, g r s = x) (h1t : ¬ ∃ r, ∀ s, g r s = t) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g := by
+    KindDiagonal1 g ∨ KindDiagonal2 g := by
   have cov' : ∀ x, x = t ∨ x = v ∨ x = u := fun x => by
     rcases hcov x with e | e | e <;> tauto
   by_cases hCu : ∀ r, (∀ s, g r s = t ∨ g r s = u) → (∃ s, g r s = u) →
@@ -542,14 +561,15 @@ lemma thmA_core {g : A → B → X} {t u v : X} (htu : t ≠ u) (htv : t ≠ v) 
     obtain ⟨r1, s1, hs1⟩ := ht
     exact hv_out s1 (hall s1) r1 hs1
 
-/-- **Theorem A.** Let a form with three outcomes, all occurring, be
+/-- **Theorem A**, with the kind of the opponent's order. Let a form with three outcomes, all occurring, be
     non-dictatorial, with no outcome forced by both players. Then some player
-    has a rational diagonal. -/
-theorem thmA {g : A → B → X} {a b c : X} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    has a rational diagonal at which the opponent's order is the reverse of its
+    own, or its own with the top moved to the bottom. -/
+theorem thmA_kind {g : A → B → X} {a b c : X} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hcov : ∀ x, x = a ∨ x = b ∨ x = c) (honto : ∀ x, ∃ r s, g r s = x)
     (hveto : ¬ ∃ x, (∃ r, ∀ s, g r s = x) ∧ ∃ s, ∀ r, g r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
-    RationalDiagonal1 g ∨ RationalDiagonal2 g := by
+    KindDiagonal1 g ∨ KindDiagonal2 g := by
   -- the two other outcomes, for any outcome t
   have others : ∀ t : X, ∃ u v : X, t ≠ u ∧ t ≠ v ∧ u ≠ v ∧ ∀ x, x = t ∨ x = u ∨ x = v := by
     intro t
@@ -577,8 +597,16 @@ theorem thmA {g : A → B → X} {a b c : X} (hab : a ≠ b) (hac : a ≠ c) (hb
     obtain ⟨r0, s0, h0⟩ := honto t
     rcases thmA_core (g := transpose g) htu htv huv hc ⟨s0, r0, h0⟩ h1
       (by push Not; exact ht) with h | h
-    · exact Or.inr ((rd2_iff g).mpr h)
-    · exact Or.inl ((rd2_iff (transpose g)).mp h)
+    · exact Or.inr ((kd2_iff g).mpr h)
+    · exact Or.inl ((kd2_iff (transpose g)).mp h)
+
+/-- **Theorem A.** Some player has a rational diagonal. -/
+theorem thmA {g : A → B → X} {a b c : X} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hcov : ∀ x, x = a ∨ x = b ∨ x = c) (honto : ∀ x, ∃ r s, g r s = x)
+    (hveto : ¬ ∃ x, (∃ r, ∀ s, g r s = x) ∧ ∃ s, ∀ r, g r s = x)
+    (hnd1 : ¬ ∀ x, ∃ r, ∀ s, g r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, g r s = x) :
+    RationalDiagonal1 g ∨ RationalDiagonal2 g :=
+  (thmA_kind hab hac hbc hcov honto hveto hnd1 hnd2).imp KindDiagonal1.rd KindDiagonal2.rd
 
 /-! ### Proposition 5‴ -/
 

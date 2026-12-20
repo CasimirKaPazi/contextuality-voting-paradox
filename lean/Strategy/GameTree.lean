@@ -2,7 +2,7 @@
   Games of perfect information have the recombination property (R) of
   *The rational diagonal on totally tight game forms*
   (`notes/strategy/rational-diagonal-totally-tight.md`, Section 7), and so, by
-  `TotallyTight.three_outcomes`, every non-dictatorial game of perfect
+  `TotallyTight.three_outcomes_kind`, every non-dictatorial game of perfect
   information with three outcomes, all occurring, admits a rational diagonal
   for some player.
 
@@ -215,11 +215,12 @@ theorem recomb (T : Tree X) : Recomb (nf T) :=
 
 /-- **Three outcomes on trees.** Every non-dictatorial game of perfect
     information with three outcomes, all occurring, admits a rational diagonal
-    for some player. -/
+    for some player, with the kind of the opponent's order as in
+    `TwoPlayer.KindDiagonal1`. -/
 theorem three_outcomes_tree [DecidableEq X] (T : Tree X) {a b c : X} (hab : a ≠ b) (hac : a ≠ c)
     (hbc : b ≠ c) (hcov : ∀ x, x = a ∨ x = b ∨ x = c) (honto : ∀ x, ∃ r s, nf T r s = x)
     (hnd1 : ¬ ∀ x, ∃ r, ∀ s, nf T r s = x) (hnd2 : ¬ ∀ x, ∃ s, ∀ r, nf T r s = x) :
-    RationalDiagonal1 (nf T) ∨ RationalDiagonal2 (nf T) :=
-  TotallyTight.three_outcomes (recomb T) hab hac hbc hcov honto hnd1 hnd2
+    KindDiagonal1 (nf T) ∨ KindDiagonal2 (nf T) :=
+  TotallyTight.three_outcomes_kind (recomb T) hab hac hbc hcov honto hnd1 hnd2
 
 end GameTree

@@ -64,6 +64,42 @@ def StrictNash2 (g : A → B → X) (u v : X → Nat) (b : B) : Prop :=
 def RationalDiagonal2 (g : A → B → X) : Prop :=
   ∃ u v : X → Nat, Injective u ∧ Injective v ∧ ∀ b, ∃ a, BR1 g u a b ∧ ¬ BR2 g v a b
 
+/-- The two orders are the reverse of each other. -/
+def Rev (u v : X → Nat) : Prop := ∀ x y, u x < u y ↔ v y < v x
+
+/-- The order of v is the order of u with its top moved to the bottom. -/
+def Rot (u v : X → Nat) : Prop :=
+  ∃ t, (∀ x, x ≠ t → u x < u t) ∧ (∀ x, x ≠ t → v t < v x) ∧
+    ∀ x y, x ≠ t → y ≠ t → (u x < u y ↔ v x < v y)
+
+/-- A rational diagonal for player 1 at which the opponent's order is the reverse of player 1's, or
+    player 1's with its top moved to the bottom. -/
+def KindDiagonal1 (g : A → B → X) : Prop :=
+  ∃ u v : X → Nat, Injective u ∧ Injective v ∧ (Rev u v ∨ Rot u v) ∧
+    ∀ a, ∃ b, BR2 g v a b ∧ ¬ BR1 g u a b
+
+/-- The same for player 2, whose order is v. -/
+def KindDiagonal2 (g : A → B → X) : Prop :=
+  ∃ u v : X → Nat, Injective u ∧ Injective v ∧ (Rev v u ∨ Rot v u) ∧
+    ∀ b, ∃ a, BR1 g u a b ∧ ¬ BR2 g v a b
+
+theorem KindDiagonal1.rd {g : A → B → X} : KindDiagonal1 g → RationalDiagonal1 g :=
+  fun ⟨u, v, hu, hv, _, h⟩ => ⟨u, v, hu, hv, h⟩
+
+theorem KindDiagonal2.rd {g : A → B → X} : KindDiagonal2 g → RationalDiagonal2 g :=
+  fun ⟨u, v, hu, hv, _, h⟩ => ⟨u, v, hu, hv, h⟩
+
+/-- In both kinds the favourite outcome of the player is the opponent's least favourite. -/
+theorem top_is_bottom {u v : X → Nat} (h : Rev u v ∨ Rot u v) {t : X}
+    (ht : ∀ x, x ≠ t → u x < u t) : ∀ x, x ≠ t → v t < v x := by
+  rcases h with h | ⟨t', h1, h2, -⟩
+  · exact fun x hx => (h x t).1 (ht x hx)
+  · have : t = t' := by
+      by_contra hne
+      exact Nat.lt_asymm (h1 t hne) (ht t' fun h => hne h.symm)
+    subst this
+    exact h2
+
 /-- Player 1 has no rational diagonal exactly when, under every pair of strict
     preferences, it has a strict Nash strategy. -/
 theorem not_rd1_iff (g : A → B → X) :
@@ -97,6 +133,10 @@ theorem strictNash2_iff (g : A → B → X) (u v : X → Nat) (b : B) :
 /-- Player 2's rational diagonal is player 1's in the transpose. -/
 theorem rd2_iff (g : A → B → X) : RationalDiagonal2 g ↔ RationalDiagonal1 (transpose g) :=
   ⟨fun ⟨u, v, hu, hv, h⟩ => ⟨v, u, hv, hu, h⟩, fun ⟨v, u, hv, hu, h⟩ => ⟨u, v, hu, hv, h⟩⟩
+
+theorem kd2_iff (g : A → B → X) : KindDiagonal2 g ↔ KindDiagonal1 (transpose g) :=
+  ⟨fun ⟨u, v, hu, hv, hk, h⟩ => ⟨v, u, hv, hu, hk, h⟩,
+    fun ⟨v, u, hv, hu, hk, h⟩ => ⟨u, v, hu, hv, hk, h⟩⟩
 
 theorem not_rd2_iff (g : A → B → X) :
     ¬ RationalDiagonal2 g ↔
