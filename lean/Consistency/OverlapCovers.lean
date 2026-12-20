@@ -25,8 +25,8 @@
 
   Proposition 3 (3), that every empirical model is a mixture of such descents, and with it the
   direction "only if" of part 1 of the corollary and part 3, are in `OverlapMixtures.lean`. Part 2
-  of the corollary (a group acting freely on a cover) uses coverings of graphs and is not checked;
-  for loops it is `LoopScenario.cover_level3`. The sections here are stated directly on the
+  of the corollary (a group acting freely on a cover) is in `ConverseDivision.lean`; for loops it is
+  `LoopScenario.cover_level3`. The sections here are stated directly on the
   contexts and overlaps of the scenario; the lemma on the presentation by overlaps, and the covers of
   the factor graph, are in `WeakCovers.lean`.
 -/
