@@ -81,7 +81,7 @@ Together, for faithful rules, at least three alternatives and enough voters:
 
 ## 4a. Rules that give lotteries
 
-*(Proved here; Propositions 6 and 7 are checked in Lean, `lean/Consistency/WeightsAcrossElectorates.lean` and `lean/Consistency/TwoDirectionsLotteries.lean`, Theorem 2 is not; computed in `scripts/contextuality/two_directions_lotteries.py`. For the corner of Arrow's theorem with lotteries there is a known theorem (Pattanaik and Peleg 1986), on which Theorem 2 rests; Propositions 6 and 7 do not.)*
+*(Proved here; Propositions 6 and 7 are checked in Lean, `lean/Consistency/WeightsAcrossElectorates.lean` and `lean/Consistency/TwoDirectionsLotteries.lean`, and Theorem 2 from the cited theorem in `lean/Consistency/LotteriesBothDirections.lean`; computed in `scripts/contextuality/two_directions_lotteries.py`. For the corner of Arrow's theorem with lotteries there is a known theorem (Pattanaik and Peleg 1986), on which Theorem 2 rests; Propositions 6 and 7 do not.)*
 
 Let a rule now give every profile on every (N, B) one lottery on B. It is faithful if a single voter's first alternative is certain. Each direction again has a full form.
 
@@ -117,11 +117,11 @@ This is Luce's rule (1959 †), on the side of the voters: the chance of being d
 It remains to show the same on A itself, by induction on the number of voters; for one voter it is faithfulness. Let c be the lottery at a profile on (N, A), w = w_N, and T(x) the voters who put x first.
 
 - If a voter k with first alternative a has w(k) = 1: for x ≠ a take a third alternative y. On A without y the chance of x is 0, so c_x = 0.
-- Otherwise let k be any voter, with first alternative a. By "between" for k and the others, by induction and by proportion, c_x = τ_k w(T(x)) for all x ≠ a, with a number τ_k. Let Q be the alternatives with w(T(x)) > 0; there are at least two. An alternative outside Q has c_x = 0, by a voter with another first alternative.
+- Otherwise let k be any voter, with first alternative a. By "between" for k and the others, by induction and by proportion, c_x = τ_k w(T(x)) for all x ≠ a, with a number τ_k. Let Q be the alternatives with w(T(x)) > 0. An alternative outside Q has c_x = 0, by a voter whose first alternative is in Q. If Q has one member, it has c_x = 1 and all the weight.
 - If Q has two members a and b, then c_a + c_b = 1, and c_a is at most the chance of a on {a, b}, which is w(T(a)) since the voters with other first alternatives have no weight; likewise for b. So both are equal.
 - If Q has three or more, two voters k and l with different first alternatives in Q have τ_k = τ_l, by a third member of Q. So c_x = τ w(T(x)) for all x in Q with one number τ, and τ = 1 since the chances add up to 1. ∎
 
-*(Proved from the cited theorem, which was read in full. The paper shows by examples that its theorem needs four alternatives, and for the whole of A more alternatives than voters by two; "between" removes the second need, since the example there gives a chance to an alternative that nobody puts first.)*
+*(Proved from the cited theorem, which was read in full; checked in Lean with that theorem as a hypothesis, `theorem2`, with `pareto` and `regular` for its assumptions, `proportional` and `whole`. The paper shows by examples that its theorem needs four alternatives, and for the whole of A more alternatives than voters by two; "between" removes the second need, since the example there gives a chance to an alternative that nobody puts first.)*
 
 **Three alternatives.** The theorem fails. Let V have three voters, and let the rule draw with equal chances among the first alternatives that are named, however many voters name each. It is faithful, anonymous and neutral and satisfies both conditions in full, and it is not the random ballot: two voters for a and one for b give a and b the chance 1/2 each. With four voters this rule is no longer "between". *(Script, Part 5: checked for all profiles; a linear programme over all rules for three voters with equal weights on the pairs shows the chance at such a profile free between 1/2 and 2/3. Whether rules other than those of Proposition 7 exist for three alternatives and four or more voters is not settled here.)*
 
