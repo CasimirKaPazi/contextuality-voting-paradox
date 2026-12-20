@@ -23,9 +23,8 @@
     answers within k rounds, growing and bounded, converge at every value, and the limit is a
     lottery that solves the equation; with `fixed_unique` it is the only solution.
 
-  Not here: that the solution is the sum of the series Σ_t ε(1 − ε)^t g K^t (it is found as
-  the limit of the rounds instead, which is the same sum taken in order), and the limit of
-  the solution as ε goes to zero.
+  That the solution is the sum of the series Σ_t ε(1 − ε)^t g K^t is in `Loops.LargestReturn`.
+  Not here: the limit of the solution as ε goes to zero.
 -/
 
 module

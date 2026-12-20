@@ -34,7 +34,7 @@
     the law returns with probability at least the weight of `ν`. With `returning_below`, the
     largest weight below the model (the noncontextual fraction) is the largest probability of
     return. Corollary 11 is this, read for a program whose law of what it produces is `ν`;
-    that the largest value is attained (a linear programme) is not formalised. The converse
+    that the largest value is attained is in `Loops.LargestReturn`. The converse
     needs only that the tables agree on the inner variables, not that the loop closes.
   * `chain`, `lottery_chain`, `closes_iff`: **Proposition 5**, the first statement in both
     directions: the lotteries carried along the channels are `π₀` times the product of the

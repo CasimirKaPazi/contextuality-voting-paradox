@@ -1,6 +1,6 @@
 /-
   *Loops of Relations* (`notes/loops/loops-of-relations.md`), Section 5b, Proposition 12 (a)
-  and (b) and Proposition 13 (a) and (b).
+  and (b) and Proposition 13.
 
   Setting of Proposition 12. A family of maps F q of a set X, one for each q in Q, and a
   naming ν : X → Q; x is at rest under ν when F (ν x) x = x. In the note X is the set of
@@ -29,8 +29,13 @@
     place by every K̂_w exactly when no candidate has a positive margin over a candidate of its
     support. Of skew symmetry only M w w = 0 is used (a candidate does not beat itself).
 
-  Not here: Proposition 12 (c), which needs the theorems of Brouwer and Kakutani; Proposition
-  13 (c), which is `LotteryChannel.prop1` for K and is not set up for K̂; Proposition 13 (d).
+  * `diag_Kmaj`, `prop13c`: **Proposition 13 (c)** for the signs. With the challenger drawn from
+    μ itself the weight of y grows by μ_y Σ_x sgn(M y x) μ_x, so μ is at rest on the diagonal of
+    K̂ exactly when it is a maximal lottery of the signs of the margins on its support. For K
+    this is `LotteryChannel.prop1` with `prop1_support`.
+  * `prop13d`: **Proposition 13 (d)**, for the cycle of three with margins 1/3.
+
+  Not here: Proposition 12 (c), which needs the theorems of Brouwer and Kakutani.
 -/
 module
 
@@ -235,5 +240,70 @@ theorem prop13b {M : C → C → ℝ} (hM : Skew M) {μ : C → ℝ} (hμ : ∀ 
   refine ⟨fun h w y hy hw => hy.ne' (h w y hw), fun h w y hw => ?_⟩
   by_contra hne
   exact h w y (lt_of_le_of_ne (hμ y) (Ne.symm hne)) hw
+
+/-- The signs of the margins. -/
+noncomputable def sgn (M : C → C → ℝ) (y x : C) : ℝ :=
+  (if 0 < M y x then 1 else 0) - if 0 < M x y then 1 else 0
+
+omit [Fintype C] [DecidableEq C] in
+lemma sgn_skew (M : C → C → ℝ) : Skew (sgn M) := fun x y => by unfold sgn; ring
+
+/-- With the challenger drawn from the lottery itself the weight of y grows by
+    μ_y Σ_x sgn(M y x) μ_x. -/
+theorem diag_Kmaj (M : C → C → ℝ) {μ : C → ℝ} (h1 : ∑ x, μ x = 1) (y : C) :
+    ∑ w, μ w * push μ (Kmaj M w) y = μ y + μ y * adv (sgn M) μ y := by
+  simp only [push_Kmaj, mul_add, sum_add_distrib]
+  have e1 : ∑ w, μ w * (if y = w then ∑ x ∈ univ.filter (fun x => 0 < M w x), μ x else 0) =
+      μ y * ∑ x, if 0 < M y x then μ x else 0 := by
+    rw [sum_eq_single y (fun w _ hw => by simp [Ne.symm hw]) (by simp)]
+    simp [sum_filter]
+  have e2 : ∑ w, μ w * (if 0 < M w y then 0 else μ y) =
+      μ y * (1 - ∑ w, if 0 < M w y then μ w else 0) := by
+    rw [← h1, ← sum_sub_distrib, mul_sum]
+    exact sum_congr rfl fun w _ => by split_ifs <;> ring
+  have e3 : adv (sgn M) μ y =
+      (∑ x, if 0 < M y x then μ x else 0) - ∑ w, if 0 < M w y then μ w else 0 := by
+    unfold adv sgn
+    rw [← sum_sub_distrib]
+    exact sum_congr rfl fun x _ => by split_ifs <;> ring
+  rw [e1, e2, e3]; ring
+
+/-- **Proposition 13 (c), for the signs.** A lottery is at rest on the diagonal of K̂ exactly when
+    it is a maximal lottery of the signs of the margins on its support. -/
+theorem prop13c (M : C → C → ℝ) {μ : C → ℝ} (hμ : IsLot μ) :
+    (∀ y, ∑ w, μ w * push μ (Kmaj M w) y = μ y) ↔
+      IsMaxL (fun a b : supp μ => sgn M a b) (fun a : supp μ => μ a) := by
+  rw [← prop1_support (sgn_skew M) hμ]
+  refine forall_congr' fun y => ?_
+  rw [diag_Kmaj M hμ.2]
+  constructor <;> intro h <;> linarith
+
+open Classical in
+/-- **Proposition 13 (d).** In the cycle abc, bca, cab the naming "a, unless the lottery is a for
+    sure, and then b" has no lottery at rest under K. -/
+theorem prop13d : ¬∃ μ : Fin 3 → ℝ, IsLot μ ∧
+    push μ (K (M3 (1 / 3) (1 / 3) (1 / 3)) (if μ = Pi.single 0 1 then 1 else 0)) = μ := by
+  rintro ⟨μ, hμ, h⟩
+  by_cases h0 : μ = Pi.single 0 1
+  · rw [ite_eq_left h0, K_rest] at h
+    have := h 0 (by decide)
+    rw [h0] at this
+    simp [share, M3] at this
+    norm_num at this
+  · rw [ite_eq_right h0, K_rest] at h
+    have h1 := h 1 (by decide)
+    have h2 := h 2 (by decide)
+    have s1 : share (M3 (1 / 3) (1 / 3) (1 / 3)) 0 1 ≠ 0 := by simp [share, M3]; norm_num
+    have s2 : share (M3 (1 / 3) (1 / 3) (1 / 3)) 0 2 ≠ 0 := by simp [share, M3]; norm_num
+    have m1 := (mul_eq_zero.1 h1).resolve_right s1
+    have m2 := (mul_eq_zero.1 h2).resolve_right s2
+    have m0 := hμ.2
+    rw [Fin.sum_univ_three, m1, m2] at m0
+    apply h0
+    funext i
+    fin_cases i
+    · simpa using m0
+    · simpa using m1
+    · simpa using m2
 
 end NamedMember
