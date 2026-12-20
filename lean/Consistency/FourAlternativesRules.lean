@@ -20,7 +20,7 @@
   treats the alternatives alike (`lottery_eq`), so (J) is checked for the first alternative of the order only, with the
   counts of the one part sorted, and (E) for one ranking of the added voter only.
 
-  Not here: that no deterministic rule exists from five voters (computed only).
+  That no deterministic rule exists from five voters is in `FiveVoters.lean`.
 -/
 module
 
