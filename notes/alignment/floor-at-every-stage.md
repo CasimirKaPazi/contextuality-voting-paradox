@@ -74,7 +74,7 @@ The process itself ends. What does not end is the series of decisions that a gro
 
 ## 7. For Lean
 
-Theorem 1 and Proposition 2 are checked for finite trees (`lean/Alignment/FloorStages.lean`): every play ends, chance has finitely many successors, and action sets may be of any size. The others and the stop are taken together as one adversary that sees the whole history. Proposition 3 needs martingale convergence and is not a target; Proposition 4 is checked in `lean/Alignment/FloorCore.lean`, where CORE's two variants are written as staged procedures, except for its last sentence; the fair call is taken from `lean/Consent/CoreDraw.lean`.
+Theorem 1 and Proposition 2 are checked for finite trees (`lean/Alignment/FloorStages.lean`): every play ends, chance has finitely many successors, and action sets may be of any size. The others and the stop are taken together as one adversary that sees the whole history. Proposition 3 is checked in `lean/Alignment/FloorConverges.lean` for plays given by their states, where each stage is one of fair chance or one at which the next state is at least as good for every participant (`converges`, `gains_bound`); Proposition 4 is checked in `lean/Alignment/FloorCore.lean`, where CORE's two variants are written as staged procedures, except for its last sentence; the fair call is taken from `lean/Consent/CoreDraw.lean`.
 
 ## Computations
 

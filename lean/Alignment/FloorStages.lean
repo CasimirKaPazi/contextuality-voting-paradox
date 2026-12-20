@@ -35,8 +35,7 @@
   * `consent`: **Proposition 2**: if every participant plays a safe action for their own utility,
     every participant weakly prefers the next state.
 
-  Not here: Proposition 3 (convergence along infinite plays) needs martingale convergence and is
-  not a target. Proposition 4, Theorem 1 applied to CORE's two variants, is in `FloorCore.lean`.
+  Proposition 3, on plays without end, is in `FloorConverges.lean`. Proposition 4, Theorem 1 applied to CORE's two variants, is in `FloorCore.lean`.
 -/
 
 module
