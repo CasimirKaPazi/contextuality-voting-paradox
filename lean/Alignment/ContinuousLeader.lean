@@ -29,7 +29,7 @@
     chances has margin zero against every candidate, the identity keeps every score in place, while the leader
     would have to move; a cycle of three is the first case (`no_play_cycle`).
 
-  Not here: which starts have a play.
+  Which starts have a play, for three candidates in a cycle, is in `LeaderPlayExists.lean`.
 -/
 module
 

@@ -28,10 +28,6 @@ These come first. In each the note's proof has a step where a mistake could be, 
 
 Statements that the notes prove in the text and that no Lean file has, by note. For each: the step where a mistake could hide, what it would build on, and its size.
 
-**Alignment.**
-
-- ***The Leader Rule with Memory as Fictitious Play***: Propositions 1 and 2 are in place for a given play (`Alignment/ContinuousLeader.lean`), and a tie of all candidates in a cycle has none (`no_play`). Open: that a start from which three candidates never tie has a play; the changes of lead might pile up at one time, which the note does not exclude either, so a proof by hand comes first.
-
 **Consistency.**
 
 - ***Consistency as an Extension Problem***, Section 3d: participation on the double covering at eight voters, which is computed; `DoubleCover8.lean` has consistency on both copies.
@@ -52,6 +48,7 @@ Results that Lean has for a fixed number of alternatives, voters or steps, and w
 
 - Reports at rest on the uniform lottery under the maximal lottery, three candidates (`Alignment/MaximalRest.lean`, `theorem9`).
 - The leader rule in rounds, a strong component of four or more (`LeaderThree.lean`, `LeaderLayers.lean`).
+- Which starts have a play of the leader rule in continuous time, for four and more candidates; for three in a cycle they are known (`LeaderPlayExists.lean`).
 - The pivot lottery, three candidates (`Information/PivotLottery.lean`); the rule of the mean and ties of three, three candidates.
 - Degrees for more than three alternatives (`LocalPareto.lean`, `SPDegree.lean`, `Gibbard1977.lean`, `ContextualFraction.lean`), partly listed under "Large" and "Not planned".
 - The rational diagonal for six or more outcomes (`ThreeOutcomes.lean`, `FourOutcomes.lean`, `ChainReduction.lean`).
