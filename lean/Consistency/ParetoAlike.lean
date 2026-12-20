@@ -19,8 +19,11 @@
   Results.
   * `lex_observer`: if the members order the consequences alike and their weights are not
     negative, the lexicographic observer is an observer. Further, it satisfies Savage's P2
-    (`lex_p2`), P3 for every event that is not null to it (`lex_p3`, with `Null`), and Pareto
-    indifference (`lex_pareto_indifference`).
+    (`lex_p2`), P3 for every event that is not null to it (`lex_p3`, with `Null`), Pareto
+    indifference (`lex_pareto_indifference`), the weak Pareto condition (`lex_weak_pareto`), P5
+    unless the members are indifferent between all consequences (`lex_p5`), and P7 in both
+    directions (`lex_p7`), since among the consequences of an act on an event one is best and one
+    worst for all members.
   * `no_observer`: two members, an event A that the first finds as likely as its complement
     and the second more likely, an event A′ with the members exchanged, a pair of consequences
     that both order alike and a pair that they order oppositely: no observer. This is the
@@ -30,8 +33,8 @@
     two consequences, and some pair of consequences that both order alike, an observer exists
     exactly when they order all consequences alike.
 
-  Not here: that the lexicographic observer fails Savage's P6 where the beliefs differ, and P7
-  (both by hand in the note); state spaces that are not finite.
+  Not here: that the lexicographic observer fails Savage's P6 where the beliefs differ (by hand
+  in the note); state spaces that are not finite.
 -/
 
 module
@@ -400,6 +403,97 @@ theorem lex_observer {L : List ι} {m : ι → Member S X} (h : Alike L m)
         mul_nonneg (P_nonneg (hp i hi) _) (sub_nonneg.mpr (h1 i hi).le)
   p4 := fun x y x' y' E F hxy hxy' => lex_p4 h hp x y x' y' E F hxy hxy'
   pareto := lex_pareto L m
+
+/-! ### P5, P7 and the weak Pareto condition -/
+
+omit [DecidableEq S] in
+/-- The weak Pareto condition. -/
+theorem lex_weak_pareto {L : List ι} (hL : L ≠ []) (m : ι → Member S X) (f g : S → X)
+    (h : ∀ i ∈ L, EU (m i) g < EU (m i) f) : LexR L m f g ∧ ¬ LexR L m g f :=
+  lex_pareto L m f g (fun i hi => (h i hi).le)
+    ⟨L.head hL, List.head_mem hL, h _ (List.head_mem hL)⟩
+
+omit [DecidableEq S] in
+/-- **P5.** Unless the members are indifferent between all consequences, the lexicographic observer
+prefers some consequence to another. -/
+theorem lex_p5 {L : List ι} {m : ι → Member S X} (h : Alike L m)
+    (hp : ∀ i ∈ L, ∀ s, 0 ≤ (m i).p s) {i : ι} (hi : i ∈ L) (hT : 0 < (m i).P Finset.univ)
+    {x y : X} (hxy : (m i).u y < (m i).u x) :
+    LexR L m (const x : S → X) (const y) ∧ ¬ LexR L m (const y : S → X) (const x) := by
+  have hd : ∀ j, EU (m j) (const x : S → X) - EU (m j) (const y) =
+      (m j).P Finset.univ * ((m j).u x - (m j).u y) := fun j => EU_const_sub (m j) x y
+  refine lex_pareto L m _ _ (fun j hj => ?_) ⟨i, hi, ?_⟩
+  · have := mul_nonneg (P_nonneg (hp j hj) Finset.univ) (sub_nonneg.mpr (h i hi j hj y x hxy).le)
+    linarith [hd j]
+  · have := mul_pos hT (sub_pos.mpr hxy)
+    linarith [hd i]
+
+/-- The act g on the event E, the act h elsewhere. -/
+def on (g : S → X) (E : Finset S) (h : S → X) : S → X := fun s => if s ∈ E then g s else h s
+
+/-- If all members find the consequence x at least as good as everything g gives on E, each finds x
+on E at least as good as g on E. -/
+theorem EU_on_le {m : Member S X} (hp : ∀ s, 0 ≤ m.p s) {g : S → X} {E : Finset S} {x : X}
+    (hx : ∀ s ∈ E, m.u (g s) ≤ m.u x) (h : S → X) : EU m (on g E h) ≤ EU m (mix x E h) := by
+  refine Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left ?_ (hp s)
+  unfold on mix
+  split_ifs with hs
+  · exact hx s hs
+  · exact le_rfl
+
+/-- The same downwards. -/
+theorem EU_le_on {m : Member S X} (hp : ∀ s, 0 ≤ m.p s) {g : S → X} {E : Finset S} {x : X}
+    (hx : ∀ s ∈ E, m.u x ≤ m.u (g s)) (h : S → X) : EU m (mix x E h) ≤ EU m (on g E h) := by
+  refine Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left ?_ (hp s)
+  unfold on mix
+  split_ifs with hs
+  · exact hx s hs
+  · exact le_rfl
+
+omit [Fintype S] [DecidableEq S] in
+/-- Among the consequences of g on E one is best for all members who order the consequences alike. -/
+theorem exists_best {L : List ι} {m : ι → Member S X} (h : Alike L m) (g : S → X) {E : Finset S}
+    (hE : E.Nonempty) : ∃ s ∈ E, ∀ i ∈ L, ∀ t ∈ E, (m i).u (g t) ≤ (m i).u (g s) := by
+  rcases L with _ | ⟨i, L⟩
+  · obtain ⟨s, hs⟩ := hE
+    exact ⟨s, hs, by simp⟩
+  · obtain ⟨s, hs, hmax⟩ := E.exists_max_image (fun s => (m i).u (g s)) hE
+    refine ⟨s, hs, fun j hj t ht => ?_⟩
+    by_contra hlt
+    exact absurd (hmax t ht) (not_le.2 (h j hj i (by simp) _ _ (not_le.1 hlt)))
+
+omit [Fintype S] [DecidableEq S] in
+/-- And one is worst for all. -/
+theorem exists_worst {L : List ι} {m : ι → Member S X} (h : Alike L m) (g : S → X) {E : Finset S}
+    (hE : E.Nonempty) : ∃ s ∈ E, ∀ i ∈ L, ∀ t ∈ E, (m i).u (g s) ≤ (m i).u (g t) := by
+  rcases L with _ | ⟨i, L⟩
+  · obtain ⟨s, hs⟩ := hE
+    exact ⟨s, hs, by simp⟩
+  · obtain ⟨s, hs, hmin⟩ := E.exists_min_image (fun s => (m i).u (g s)) hE
+    refine ⟨s, hs, fun j hj t ht => ?_⟩
+    by_contra hlt
+    exact absurd (hmin t ht) (not_le.2 (h j hj i (by simp) _ _ (not_le.1 hlt)))
+
+/-- **P7.** If f is, given E, at least as good as every consequence that g takes on E, it is at least as
+good as g given E; and in the same way downwards. By P2 the act h outside E does not matter. -/
+theorem lex_p7 {L : List ι} {m : ι → Member S X} (h : Alike L m)
+    (hp : ∀ i ∈ L, ∀ s, 0 ≤ (m i).p s) (f g k : S → X) (E : Finset S) :
+    ((∀ s ∈ E, LexR L m (on f E k) (mix (g s) E k)) → LexR L m (on f E k) (on g E k)) ∧
+      ((∀ s ∈ E, LexR L m (mix (g s) E k) (on f E k)) → LexR L m (on g E k) (on f E k)) := by
+  rcases E.eq_empty_or_nonempty with rfl | hE
+  · have e : on f ∅ k = on g ∅ k := by funext s; simp [on]
+    rw [e]
+    have := lex_pareto_indifference L m (on g ∅ k) (on g ∅ k) fun _ _ => rfl
+    exact ⟨fun _ => this, fun _ => this⟩
+  · constructor
+    · intro hf
+      obtain ⟨s, hs, hb⟩ := exists_best h g hE
+      exact lexR_trans L m _ _ _ (hf s hs)
+        (lex_of_nonneg L _ fun i hi => sub_nonneg.2 (EU_on_le (hp i hi) (hb i hi) k))
+    · intro hf
+      obtain ⟨s, hs, hb⟩ := exists_worst h g hE
+      exact lexR_trans L m _ _ _
+        (lex_of_nonneg L _ fun i hi => sub_nonneg.2 (EU_le_on (hp i hi) (hb i hi) k)) (hf s hs)
 
 /-! ### A pair ordered oppositely -/
 

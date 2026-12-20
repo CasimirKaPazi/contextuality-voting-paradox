@@ -25,6 +25,11 @@
   * `ewind_eq`, `exists_draws`: along a voter loop whose steps are all
     compatible, joint draws exist, and every family of them has expected
     winding `GlobalFormReal.rdeg`, the real degree.
+  * `rdeg_pinned`, `rdeg_unit`: under the Pareto condition (`Paretian`) the real
+    degree lies in [0, 1] (*Equivariant Obstructions*,
+    `notes/symmetry/equivariant-obstructions.md`, the remark on lotteries after
+    Lemma 2), at the context where all others hold abc, and so at every
+    context if it does not depend on the context.
 -/
 
 module
@@ -238,5 +243,102 @@ theorem exists_draws {μ : (ι → Fin 6) → Fin 6 → ℝ} (h0 : ∀ π y, 0 �
     ∃ J, Draws μ i c J :=
   ⟨fun k => drawOf (pairOf k) (μ (setS {i} k c)) (μ (setS {i} (k + 1) c)),
     fun k => exists_draw (h0 _) (h0 _) (hc k)⟩
+
+/-! ### The Pareto condition confines the real degree -/
+
+/-- The Pareto condition for lotteries over rankings: a comparison on which all voters agree is the
+social one with certainty. -/
+def Paretian (μ : (ι → Fin 6) → Fin 6 → ℝ) : Prop :=
+  ∀ π e b, (∀ j, bit e (π j) = b) → ∀ y, bit e y ≠ b → μ π y = 0
+
+omit [Fintype ι] in
+/-- **The real degree lies in [0, 1]** for a lottery rule with the Pareto condition, at the context
+where all others hold abc: it is the probability of bac with the voter at bac less that with the
+voter one step further. -/
+theorem rdeg_pinned {μ : (ι → Fin 6) → Fin 6 → ℝ} (h0 : ∀ π y, 0 ≤ μ π y)
+    (hP : Paretian μ) (i : ι)
+    (hc : ∀ k, Compatible (pairOf k) (μ (setS {i} k fun _ => 0))
+      (μ (setS {i} (k + 1) fun _ => 0)))
+    (h1 : ∀ π, ∑ y, μ π y = 1) :
+    0 ≤ rdeg μ i (fun _ => 0) ∧ rdeg μ i (fun _ => 0) ≤ 1 := by
+  have z : ∀ k y : Fin 6, (∃ e, bit e k = true ∧ bit e y = false) →
+      μ (setS {i} k fun _ => 0) y = 0 := by
+    rintro k y ⟨e, hk, hy⟩
+    refine hP _ e true (fun j => ?_) y (by simp [hy])
+    unfold setS
+    split_ifs
+    · exact hk
+    · exact (by decide : ∀ e : Fin 3, bit e 0 = true) e
+  have z01 := z 0 1 (by decide)
+  have z02 := z 0 2 (by decide)
+  have z03 := z 0 3 (by decide)
+  have z04 := z 0 4 (by decide)
+  have z05 := z 0 5 (by decide)
+  have z12 := z 1 2 (by decide)
+  have z13 := z 1 3 (by decide)
+  have z14 := z 1 4 (by decide)
+  have z15 := z 1 5 (by decide)
+  have z23 := z 2 3 (by decide)
+  have z24 := z 2 4 (by decide)
+  have z25 := z 2 5 (by decide)
+  have z41 := z 4 1 (by decide)
+  have z42 := z 4 2 (by decide)
+  have z43 := z 4 3 (by decide)
+  have z51 := z 5 1 (by decide)
+  have z52 := z 5 2 (by decide)
+  have z53 := z 5 3 (by decide)
+  have z54 := z 5 4 (by decide)
+  have c : ∀ k y, _ := fun k y => hc k y
+  have c01 := c 0 0
+  have c03 := c 0 3
+  have c11 := c 1 1
+  have c14 := c 1 4
+  have c22 := c 2 2
+  have c25 := c 2 5
+  have c30 := c 3 0
+  have c33 := c 3 3
+  have c41 := c 4 1
+  have c44 := c 4 4
+  have c52 := c 5 2
+  have c55 := c 5 5
+  have c02 := c 0 2
+  have c05 := c 0 5
+  have c10 := c 1 0
+  have c13 := c 1 3
+  have c21 := c 2 1
+  have c24 := c 2 4
+  have c32 := c 3 2
+  have c35 := c 3 5
+  have c40 := c 4 0
+  have c43 := c 4 3
+  have c51 := c 5 1
+  have c54 := c 5 4
+  have n10 := h0 (setS {i} 1 fun _ => 0) 0
+  have n11 := h0 (setS {i} 1 fun _ => 0) 1
+  have n21 := h0 (setS {i} 2 fun _ => 0) 1
+  have n22 := h0 (setS {i} 2 fun _ => 0) 2
+  have s1 := h1 (setS {i} 1 fun _ => 0)
+  have b : ∀ k y, partner (pairOf k) y = ![![1, 0, 2, 4, 3, 5], ![0, 2, 1, 3, 5, 4],
+      ![5, 1, 3, 2, 4, 0], ![1, 0, 2, 4, 3, 5], ![0, 2, 1, 3, 5, 4], ![5, 1, 3, 2, 4, 0]] k y := by
+    decide
+  simp only [b] at c01 c03 c11 c14 c22 c25 c30 c33 c41 c44 c52 c55
+  simp only [b] at c02 c05 c10 c13 c21 c24 c32 c35 c40 c43 c51 c54
+  unfold rdeg disp
+  simp only [Fin.sum_univ_six, flipDir_tbl] at s1 ⊢
+  simp at c01 c03 c11 c14 c22 c25 c30 c33 c41 c44 c52 c55
+  simp at c02 c05 c10 c13 c21 c24 c32 c35 c40 c43 c51 c54
+  simp [pairOf, fdT]
+  constructor <;> linarith
+
+omit [Fintype ι] in
+/-- So at every context, if the real degree does not depend on the context. -/
+theorem rdeg_unit {μ : (ι → Fin 6) → Fin 6 → ℝ} (h0 : ∀ π y, 0 ≤ μ π y)
+    (h1 : ∀ π, ∑ y, μ π y = 1) (hP : Paretian μ) (i : ι)
+    (hc : ∀ k, Compatible (pairOf k) (μ (setS {i} k fun _ => 0))
+      (μ (setS {i} (k + 1) fun _ => 0)))
+    (hi : ∀ c, rdeg μ i c = rdeg μ i fun _ => 0) (c : ι → Fin 6) :
+    0 ≤ rdeg μ i c ∧ rdeg μ i c ≤ 1 := by
+  rw [hi c]
+  exact rdeg_pinned h0 hP i hc h1
 
 end RealDegreeWinding
