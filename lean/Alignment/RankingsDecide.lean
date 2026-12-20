@@ -15,7 +15,7 @@
   * `prop6_2`: **part 2**: p is majority-stable for some agreeing utilities exactly when no
     candidate is ranked above the rest of S by more than half of the voters. The utilities are
     `util` with each voter's best candidate in S as threshold, and every candidate below it is
-    valued at less than half the chance of that best one under p.
+    valued at less than half the chance of that best one under p (`prop6_2_low`).
   * `prop6_1`: **part 1**: with an odd number of voters, p is majority-stable for all agreeing
     utilities exactly when p is the sure election of the sincere Condorcet winner.
   * `prop6_3`: **part 3**: the support of a maximal lottery of the sincere margins satisfies the
@@ -176,6 +176,85 @@ lemma util_iff (r : Rk A) (c : A) {η η' : ℝ} (hη : 0 < η) (hη2 : η ≤ 1
 /-! ### Part 2 -/
 
 omit [DecidableEq V] in
+/-- **Proposition 6, part 2, the utilities**: if no candidate is ranked above the rest of the support by
+more than half of the voters, utilities that agree with the rankings and make p majority-stable can be
+taken so that each voter values every candidate below their best one in the support at less than the
+chance, under p, of that best one. -/
+theorem prop6_2_low (R : V → Rk A) {p : A → ℝ} (hp : Lottery p)
+    (hno : ∀ x, ¬ Fintype.card V < 2 * (votersAbove R (supp p) x).card) :
+    ∃ u, Agrees R u ∧ Stable u p ∧ ∀ i, ∃ b ∈ supp p, (∀ y ∈ supp p, (R i).1 b ≤ (R i).1 y) ∧
+      ∀ x, (R i).1 b < (R i).1 x → u i x < p b := by
+  classical
+  -- each voter's best candidate in the support
+  have hne : (supp p).Nonempty := by
+    obtain ⟨y, hy⟩ := lottery_supp_nonempty hp
+    exact ⟨y, hy⟩
+  have hb : ∀ i, ∃ b ∈ supp p, ∀ y ∈ supp p, (R i).1 b ≤ (R i).1 y := fun i =>
+    (supp p).exists_min_image (R i).1 hne
+  choose b hbS hbmin using hb
+  let u : V → A → ℝ := fun i => util (R i) (b i) (1/2) (p (b i))
+  have hpb : ∀ i, 0 < p (b i) := fun i => mem_supp.mp (hbS i)
+  have hpb1 : ∀ i, p (b i) ≤ 1 := fun i => by
+    have := single_le_sum (fun y _ => hp.1 y) (mem_univ (b i))
+    rw [hp.2] at this
+    exact this
+  have hu : Agrees R u := fun i x y =>
+    util_iff (R i) (b i) (by norm_num) le_rfl (hpb i) (hpb1 i) x y
+  have hlow : ∀ i, ∃ b ∈ supp p, (∀ y ∈ supp p, (R i).1 b ≤ (R i).1 y) ∧
+      ∀ x, (R i).1 b < (R i).1 x → u i x < p b := fun i => by
+    refine ⟨b i, hbS i, hbmin i, fun x hx => ?_⟩
+    refine lt_of_le_of_lt (util_lower (R i) (b i) (η := 1/2) (hpb i) hx).2 ?_
+    rw [div_lt_iff₀ (by positivity)]
+    have : (0 : ℝ) ≤ (R i).1 x := Nat.cast_nonneg _
+    nlinarith [hpb i]
+  refine ⟨u, hu, fun x hx => hno x (lt_of_lt_of_le hx
+    (Nat.mul_le_mul_left 2 (card_le_card fun i hi => ?_))), hlow⟩
+  simp only [above, mem_filter, mem_univ, true_and] at hi
+  simp only [votersAbove, mem_filter, mem_univ, true_and]
+  -- the voter prefers x to p only if x is at or above the best member of the support
+  have hxb : (R i).1 x ≤ (R i).1 (b i) := by
+    by_contra hlt
+    push Not at hlt
+    have hu0 : ∀ y, 0 ≤ u i y := fun y => by
+      by_cases hy : (R i).1 y ≤ (R i).1 (b i)
+      · have := util_upper (R i) (b i) (η' := p (b i)) (by norm_num : (0:ℝ) < 1/2) hy
+        show 0 ≤ util _ _ _ _ _
+        linarith
+      · exact (util_lower (R i) (b i) (η := 1/2) (hpb i) (not_le.mp hy)).1.le
+    have hge : p (b i) * u i (b i) ≤ eu p (u i) :=
+      single_le_sum (f := fun y => p y * u i y) (fun y _ => mul_nonneg (hp.1 y) (hu0 y))
+        (mem_univ (b i))
+    have hub : 1/2 ≤ u i (b i) := by
+      have := util_upper (R i) (b i) (η' := p (b i)) (by norm_num : (0:ℝ) < 1/2) le_rfl
+      show 1/2 ≤ util _ _ _ _ _
+      linarith
+    have hux := (util_lower (R i) (b i) (η := 1/2) (hpb i) hlt).2
+    have h3 : p (b i) / ((R i).1 x + 2) ≤ p (b i) / 3 := by
+      apply div_le_div_of_nonneg_left (hpb i).le (by norm_num)
+      have : (1 : ℝ) ≤ (R i).1 x := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (by omega))
+      linarith
+    have := hpb i
+    have : u i x ≤ p (b i) / 3 := le_trans hux h3
+    nlinarith
+  refine ⟨?_, fun y hy hyx => ?_⟩
+  · -- the support is not x alone, since otherwise p is the sure election of x
+    by_contra hall
+    push Not at hall
+    have hpx : ∀ y, y ≠ x → p y = 0 := fun y hyx => by
+      by_contra h
+      exact hyx (hall y (mem_supp.mpr (lt_of_le_of_ne (hp.1 y) (Ne.symm h))))
+    have hpx1 : p x = 1 := by
+      rw [← hp.2, sum_eq_single x (fun y _ hy => hpx y hy) (by simp)]
+    have : eu p (u i) = u i x := by
+      unfold eu
+      rw [sum_eq_single x (fun y _ hy => by rw [hpx y hy, zero_mul]) (by simp), hpx1, one_mul]
+    linarith
+  · have := hbmin i y hy
+    rcases lt_or_eq_of_le (le_trans hxb this) with h | h
+    · exact h
+    · exact absurd ((R i).2 h).symm hyx
+
+omit [DecidableEq V] in
 /-- **Proposition 6, part 2**: p is majority-stable for some utilities that agree with the
 rankings exactly when no candidate x is ranked above the rest of the support by more than half
 of the voters. -/
@@ -191,67 +270,8 @@ theorem prop6_2 (R : V → Rk A) {p : A → ℝ} (hp : Lottery p) :
     simp only [above, mem_filter, mem_univ, true_and]
     exact pref_of_aboveRest hu hp hi
   · intro hno
-    -- each voter's best candidate in the support
-    have hne : (supp p).Nonempty := by
-      obtain ⟨y, hy⟩ := lottery_supp_nonempty hp
-      exact ⟨y, hy⟩
-    have hb : ∀ i, ∃ b ∈ supp p, ∀ y ∈ supp p, (R i).1 b ≤ (R i).1 y := fun i =>
-      (supp p).exists_min_image (R i).1 hne
-    choose b hbS hbmin using hb
-    let u : V → A → ℝ := fun i => util (R i) (b i) (1/2) (p (b i))
-    have hpb : ∀ i, 0 < p (b i) := fun i => mem_supp.mp (hbS i)
-    have hpb1 : ∀ i, p (b i) ≤ 1 := fun i => by
-      have := single_le_sum (fun y _ => hp.1 y) (mem_univ (b i))
-      rw [hp.2] at this
-      exact this
-    have hu : Agrees R u := fun i x y =>
-      util_iff (R i) (b i) (by norm_num) le_rfl (hpb i) (hpb1 i) x y
-    refine ⟨u, hu, fun x hx => hno x (lt_of_lt_of_le hx
-      (Nat.mul_le_mul_left 2 (card_le_card fun i hi => ?_)))⟩
-    simp only [above, mem_filter, mem_univ, true_and] at hi
-    simp only [votersAbove, mem_filter, mem_univ, true_and]
-    -- the voter prefers x to p only if x is at or above the best member of the support
-    have hxb : (R i).1 x ≤ (R i).1 (b i) := by
-      by_contra hlt
-      push Not at hlt
-      have hu0 : ∀ y, 0 ≤ u i y := fun y => by
-        by_cases hy : (R i).1 y ≤ (R i).1 (b i)
-        · have := util_upper (R i) (b i) (η' := p (b i)) (by norm_num : (0:ℝ) < 1/2) hy
-          show 0 ≤ util _ _ _ _ _
-          linarith
-        · exact (util_lower (R i) (b i) (η := 1/2) (hpb i) (not_le.mp hy)).1.le
-      have hge : p (b i) * u i (b i) ≤ eu p (u i) :=
-        single_le_sum (f := fun y => p y * u i y) (fun y _ => mul_nonneg (hp.1 y) (hu0 y))
-          (mem_univ (b i))
-      have hub : 1/2 ≤ u i (b i) := by
-        have := util_upper (R i) (b i) (η' := p (b i)) (by norm_num : (0:ℝ) < 1/2) le_rfl
-        show 1/2 ≤ util _ _ _ _ _
-        linarith
-      have hux := (util_lower (R i) (b i) (η := 1/2) (hpb i) hlt).2
-      have h3 : p (b i) / ((R i).1 x + 2) ≤ p (b i) / 3 := by
-        apply div_le_div_of_nonneg_left (hpb i).le (by norm_num)
-        have : (1 : ℝ) ≤ (R i).1 x := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (by omega))
-        linarith
-      have := hpb i
-      have : u i x ≤ p (b i) / 3 := le_trans hux h3
-      nlinarith
-    refine ⟨?_, fun y hy hyx => ?_⟩
-    · -- the support is not x alone, since otherwise p is the sure election of x
-      by_contra hall
-      push Not at hall
-      have hpx : ∀ y, y ≠ x → p y = 0 := fun y hyx => by
-        by_contra h
-        exact hyx (hall y (mem_supp.mpr (lt_of_le_of_ne (hp.1 y) (Ne.symm h))))
-      have hpx1 : p x = 1 := by
-        rw [← hp.2, sum_eq_single x (fun y _ hy => hpx y hy) (by simp)]
-      have : eu p (u i) = u i x := by
-        unfold eu
-        rw [sum_eq_single x (fun y _ hy => by rw [hpx y hy, zero_mul]) (by simp), hpx1, one_mul]
-      linarith
-    · have := hbmin i y hy
-      rcases lt_or_eq_of_le (le_trans hxb this) with h | h
-      · exact h
-      · exact absurd ((R i).2 h).symm hyx
+    obtain ⟨u, hu, hst, -⟩ := prop6_2_low R hp hno
+    exact ⟨u, hu, hst⟩
 
 /-! ### Part 1 -/
 

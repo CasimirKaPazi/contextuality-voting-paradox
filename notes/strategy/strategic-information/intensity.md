@@ -31,7 +31,7 @@ What a voter reveals by casting N_K(c) is the set of all directions c for which 
 
 **Proposition 3.** If K is a polytope with V vertices, the ballot reveals one of V sets of directions, at most log₂ V bits. A ballot reveals the direction of c itself, which at the symmetric belief is the whole utility vector up to Proposition 1, exactly when no two directions have the same furthest point: when the boundary of K has no corners (and no flat pieces, so that the furthest point is always one point). With three or more candidates no method with finitely many ballots does this (with two, the mean-zero vectors have only two directions), and adding ballots between the vertices of K, such as intermediate scores, changes nothing (*The Ballot Polytope*, Proposition 3).
 
-*Proof.* The directions with a given furthest point form its normal cone; at a vertex of a polytope the cone has an inside, and at a point where the boundary is smooth it is a single direction. ∎ *(Proved. Checked in Lean for polytopes, for the ball and for finitely many ballots, `lean/Information/Intensity.lean` (`prop3_vertices`, `prop3_round`, `prop3_finite`); the general statement about corners is not.)*
+*Proof.* The directions with a given furthest point form its normal cone; at a vertex of a polytope the cone has an inside, and at a point where the boundary is smooth it is a single direction. ∎ *(Proved. Checked in Lean for polytopes, for the ball and for finitely many ballots, `lean/Information/Intensity.lean` (`prop3_vertices`, `prop3_inside` for the inside of the cone, `prop3_round`, `prop3_finite`). For other convex sets nothing is left to check once a corner is a point that is furthest in two directions.)*
 
 Two consequences.
 

@@ -38,10 +38,9 @@ its member's ideal, its random ballot; a group of two or more without `i` adopts
 
 Differences from the note.
 
-* *That i can secure no more* (items 1 and 2) is shown for the behaviour that attains the bound
-  against `i`'s refusal. The note's further step, that the others can refuse wherever `i` is
-  present so that accepting does not help `i`, is not formalised: `i`'s other strategies are not
-  modelled.
+* *That i can secure no more* is shown for item 1 in `no_more`: the others refuse wherever `i` is
+  present, and then it makes no difference what `i` accepts. For item 2 it is shown for the
+  behaviour that attains the bound against `i`'s refusal.
 * *Groups of one* have no loss: they enact their member's ideal. The note's "a group of one harms
   nobody" holds in this sense; with the note's definition of δ read literally, a single
   participant indifferent between the ideal and another outcome would have a loss (as in
@@ -172,6 +171,58 @@ theorem floor_any (U : V → X → ℝ) (ideal : V → X) (g : V → G) (i : V) 
     split_ifs with h
     · simp [result, h, eu]
     · rw [eu_result_other ideal g i _ c h]
+
+/-- What group `c` ends with: the proposal if every member accepts it, the random ballot otherwise. -/
+noncomputable def first (ideal : V → X) (g : V → G) (prop : G → X → ℝ) (acc : V → Prop)
+    (c : G) : X → ℝ := by
+  classical
+  exact if ∀ k ∈ members g c, acc k then prop c else rb ideal (members g c)
+
+/-- What is enacted: the proposal M of the second stage if everyone accepts it, the fallback otherwise. -/
+noncomputable def second (g : V → G) (R : G → X → ℝ) (M : X → ℝ) (acc : V → Prop) : X → ℝ := by
+  classical
+  exact if ∀ k, acc k then M else fallback g R
+
+/-- **Proposition 5 (1), "and no more".** Let the other members of `i`'s group refuse, the other groups of
+two or more adopt `i`'s worst outcome, groups of one enact their member's ideal, and everyone else
+refuse at the second stage. Then `i`'s value is the bound of `floor_any`, whatever is proposed to `i`
+and whether `i` accepts or refuses at either stage. -/
+theorem no_more (U : V → X → ℝ) (ideal : V → X) (g : V → G) (i : V) (x₀ : X)
+    (prop : G → X → ℝ) (M : X → ℝ) (acc acc' : V → Prop) (hn : ∃ j, j ≠ i)
+    (h1 : ∀ k, k ≠ i → g k = g i → ¬ acc k) (h2 : ∀ k, k ≠ i → ¬ acc' k)
+    (h3 : ∀ c, i ∉ members g c → 2 ≤ (members g c).card →
+      (∀ k ∈ members g c, acc k) ∧ prop c = fun x => if x = x₀ then 1 else 0)
+    (h4 : ∀ c, (members g c).card = 1 → prop c = rb ideal (members g c)) :
+    eu (second g (first ideal g prop acc) M acc') (U i)
+      = ∑ c, share g c * (if i ∉ members g c ∧ 2 ≤ (members g c).card then U i x₀
+          else avg (members g c) (fun k => U i (ideal k))) := by
+  classical
+  obtain ⟨j, hj⟩ := hn
+  unfold second
+  rw [ite_eq_right fun h => h2 j hj (h j), eu_fallback]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  by_cases h : i ∉ members g c ∧ 2 ≤ (members g c).card
+  · obtain ⟨ha, hp⟩ := h3 c h.1 h.2
+    unfold first
+    rw [ite_eq_left h, ite_eq_left ha, hp]
+    simp [eu]
+  rw [ite_eq_right h]
+  rcases Nat.eq_zero_or_pos (members g c).card with h0 | h0
+  · simp [share, h0]
+  congr 1
+  rw [← eu_rb]
+  congr 1
+  unfold first
+  split_ifs with ha
+  · rcases Nat.lt_or_ge (members g c).card 2 with hc | hc
+    · exact h4 c (by omega)
+    · -- `i`'s own group has another member, who refuses
+      have hi : i ∈ members g c := by by_contra hi; exact h ⟨hi, hc⟩
+      obtain ⟨k, hk, hki⟩ := Finset.exists_mem_ne (by omega : 1 < (members g c).card) i
+      have e1 : g k = c := by simpa [members] using hk
+      have e2 : g i = c := by simpa [members] using hi
+      exact absurd (ha k hk) (h1 k hki (e1.trans e2.symm))
+  · rfl
 
 /-- **Proposition 5 (2).** Let `i` refuse everything, and let every group of two or more without
 `i` adopt a lottery its members accept. Then `i`'s value is at least the endowment less the

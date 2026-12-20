@@ -30,15 +30,16 @@
   * Proposition 3 (corners and roundness), in three parts: for a polytope
     with finitely many count vectors every unique best reply is a vertex, so
     there are at most as many such ballots as vertices (`prop3_vertices`,
-    from `BallotPolytope.prop2_unique`); on a ball the best ballot is unique
+    from `BallotPolytope.prop2_unique`), and the directions with a given
+    unique best reply form an open set (`prop3_inside`); on a ball the best ballot is unique
     and proportional to c, so it reveals the direction (`prop3_round`); with
     three candidates a method with finitely many ballots gives the same
     ballot to two mean-zero vectors that are not positive multiples of each
     other (`prop3_finite`). With two candidates the mean-zero vectors have
     only two directions, and plurality tells them apart. Not here: the
-    general equivalence of the note, that a convex set reveals the direction
-    exactly when its boundary has no corners and no flat pieces; only the
-    polytope and the ball are checked.
+    statement for other convex sets, that the direction is revealed exactly
+    where the boundary has no corners; with a corner taken as a point that is
+    furthest in two directions it says no more than the definition.
 -/
 
 module
@@ -184,6 +185,23 @@ theorem prop3_vertices {E : Type*} [AddCommGroup E] [Module ℝ E] (S : Finset E
       (S : Set E) ∩ Set.extremePoints ℝ (convexHull ℝ (S : Set E)) := by
   rintro s ⟨g, hg⟩
   exact ⟨hg.1, BallotPolytope.prop2_unique hg⟩
+
+/-- **At a vertex the cone has an inside**: if the ballot s is the unique best reply for the direction c,
+    it is the unique best reply for every direction near c. So a method with finitely many ballots does
+    not tell c from its neighbours, wherever the best reply is unique. -/
+theorem prop3_inside {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {S : Finset E}
+    {s c : E} (hs : ∀ t ∈ S, t ≠ s → inner ℝ t c < inner ℝ s c) :
+    ∃ ε > 0, ∀ c', ‖c' - c‖ < ε → ∀ t ∈ S, t ≠ s → inner ℝ t c' < inner ℝ s c' := by
+  classical
+  have h : ∀ᶠ c' in nhds c, ∀ t ∈ S.erase s, inner ℝ t c' < inner ℝ s c' := by
+    refine (Filter.eventually_all_finset _).2 fun t ht => ?_
+    have h1 : Continuous fun c' : E => (inner ℝ t c' : ℝ) := by fun_prop
+    have h2 : Continuous fun c' : E => (inner ℝ s c' : ℝ) := by fun_prop
+    exact h1.continuousAt.eventually_lt h2.continuousAt
+      (hs t (Finset.mem_of_mem_erase ht) (Finset.ne_of_mem_erase ht))
+  obtain ⟨ε, hε, hb⟩ := Metric.eventually_nhds_iff.1 h
+  exact ⟨ε, hε, fun c' hc' t ht hts =>
+    hb (by rwa [dist_eq_norm]) t (Finset.mem_erase.2 ⟨hts, ht⟩)⟩
 
 /-- Round ballots reveal the direction: on the sphere of radius r, the best ballot for c ≠ 0 is
     unique and is r c / ‖c‖. -/

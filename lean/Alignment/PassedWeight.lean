@@ -30,7 +30,9 @@
   Drift of the body under passing (*Consent across Levels of Delegation*, Proposition 9):
   `shift_le`, a change of a lottery changes an expectation by at most the range times the total
   variation distance; `drift_le`, final holders distributed as `a` times the first holders plus
-  `1 − a` times any lottery differ from them by at most `1 − a`. `shift_attained`: some utility with
+  `1 − a` times any lottery differ from them by at most `1 − a`; `drift_le_passed`, the views of first
+  and final holders differ by at most the probability that a seat is passed across views, hence by at
+  most the probability that it is passed. `shift_attained`: some utility with
   values 0 and 1 changes by exactly the total variation distance. `no_drift_iff`: for 0 < a < 1 the
   final holders are distributed as the members exactly when the columns of the rule add up to one.
 -/
@@ -391,6 +393,48 @@ theorem drift_le {a : ℝ} (ha : a ≤ 1) (π u q : X → ℝ) (h : ∀ x, π x 
     rw [abs_le]; constructor <;> linarith [hu x, hq x]
   calc ∑ x, |π x - u x| ≤ ∑ x, (1 - a) * (q x + u x) := Finset.sum_le_sum fun x _ => h1 x
     _ = 2 * (1 - a) := by rw [← Finset.mul_sum, Finset.sum_add_distrib, su, sq]; ring
+
+/-- **The drift is bounded by how often seats are passed.** Let J be the joint law of the first and the final
+holder of a uniformly drawn seat, or of any seat, and `view` the view of a holder. The views of first
+and final holders differ in total variation by at most the probability that the two have different
+views, hence by at most the probability that the seat is passed at all. -/
+theorem drift_le_passed {H B : Type*} [Fintype H] [DecidableEq H] [Fintype B] [DecidableEq B]
+    (view : H → B) {J : H → H → ℝ} (hJ : ∀ i j, 0 ≤ J i j) :
+    (∑ b, |∑ i, ∑ j, J i j * (if view j = b then 1 else 0)
+        - ∑ i, ∑ j, J i j * (if view i = b then 1 else 0)|) / 2
+      ≤ ∑ i, ∑ j, J i j * (if view i = view j then 0 else 1) ∧
+    ∑ i, ∑ j, J i j * (if view i = view j then 0 else 1)
+      ≤ ∑ i, ∑ j, J i j * (if i = j then 0 else 1) := by
+  constructor
+  · rw [div_le_iff₀ two_pos]
+    have h1 : ∀ b, |∑ i, ∑ j, J i j * (if view j = b then 1 else 0)
+        - ∑ i, ∑ j, J i j * (if view i = b then 1 else 0)| ≤
+        ∑ i, ∑ j, J i j * |(if view j = b then (1 : ℝ) else 0) - if view i = b then 1 else 0| := by
+      intro b
+      rw [← Finset.sum_sub_distrib]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [← Finset.sum_sub_distrib]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+      rw [← mul_sub, abs_mul, abs_of_nonneg (hJ i j)]
+    refine (Finset.sum_le_sum fun b _ => h1 b).trans ?_
+    rw [Finset.sum_comm, Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [Finset.sum_comm, Finset.sum_mul]
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [← Finset.mul_sum, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (hJ i j)
+    by_cases h : view i = view j
+    · simp [h]
+    · rw [ite_eq_right h, one_mul]
+      calc ∑ b, |(if view j = b then (1 : ℝ) else 0) - if view i = b then 1 else 0|
+          ≤ ∑ b, ((if view j = b then (1 : ℝ) else 0) + if view i = b then 1 else 0) :=
+            Finset.sum_le_sum fun b _ => by split_ifs <;> norm_num
+        _ = 2 := by rw [Finset.sum_add_distrib]; simp; norm_num
+  · refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+      mul_le_mul_of_nonneg_left ?_ (hJ i j)
+    by_cases h : i = j
+    · simp [h]
+    · rw [ite_eq_right h]; split_ifs <;> norm_num
 
 end Drift
 

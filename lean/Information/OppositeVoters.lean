@@ -17,6 +17,10 @@
     is, the odd functions in V have dimension d − e, not counting constants.
   * `odd_lt`: if some member of V is not odd, the odd functions in V have
     smaller dimension than V.
+  * `prop6` (Proposition 6): if all pairs of opposite voters add the same vector
+    to the count and the summary of a poll does not change with it, profiles
+    with the same odd part have the same summary. `prop6_fails`: if two pairs
+    add different vectors, the count tells such profiles apart.
 -/
 
 module
@@ -135,5 +139,99 @@ theorem odd_lt [Nonempty T] (V : Submodule ℚ (T → ℚ)) (h1 : (1 : T → ℚ
       have := congr_fun h (Classical.arbitrary T)
       simp at this
   omega
+
+/-! ### Proposition 6: the worst case sees what the count sees -/
+
+section Pairs
+
+variable {R Y : Type*}
+
+/-- The strategic count of a profile with n t voters of type t, who each add the column `col t`. -/
+def count (col : T → R → ℚ) (n : T → ℤ) (r : R) : ℚ := ∑ t, (n t : ℚ) * col t r
+
+/-- A number of pairs of opposite voters is even as a number of voters. -/
+lemma even_sum {opp : T → T} (hinv : ∀ t, opp (opp t) = t) (hfix : ∀ t, opp t ≠ t) {d : T → ℤ}
+    (hd : ∀ t, d (opp t) = d t) : ∃ k : ℤ, ∑ t, d t = 2 * k := by
+  have h : ((∑ t, d t : ℤ) : ZMod 2) = 0 := by
+    push_cast
+    refine Finset.sum_involution (fun t _ => opp t) (fun t _ => ?_) (fun t _ _ => hfix t)
+      (fun t _ => Finset.mem_univ _) fun t _ => hinv t
+    rw [hd t, ← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
+  obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 h
+  exact ⟨k, by exact_mod_cast hk⟩
+
+/-- **Proposition 6.** If every pair of opposite voters adds the same vector w to the count, and adding w does
+not change the summary that a poll reports, then two profiles with the same odd part, the
+same numbers n t − n (opp t), have the same summary at the poll. So whether the poll is
+self-confirming, and who wins at it, depends on the profile only through its odd part. -/
+theorem prop6 {opp : T → T} (hinv : ∀ t, opp (opp t) = t) (hfix : ∀ t, opp t ≠ t)
+    {col : T → R → ℚ} {w : R → ℚ} (hw : ∀ t r, col t r + col (opp t) r = w r)
+    {summary : (R → ℚ) → Y} (hs : ∀ v, summary (v + w) = summary v) {n n' : T → ℤ}
+    (hodd : ∀ t, n t - n (opp t) = n' t - n' (opp t)) :
+    summary (count col n) = summary (count col n') := by
+  have hd : ∀ t, n (opp t) - n' (opp t) = n t - n' t := fun t => by linarith [hodd t]
+  obtain ⟨k, hk⟩ := even_sum hinv hfix (d := fun t => n t - n' t) hd
+  have hz : ∀ (k : ℤ) v, summary (v + (k : ℚ) • w) = summary v := by
+    intro k
+    induction k using Int.induction_on with
+    | zero => intro v; simp
+    | succ i ih =>
+      intro v
+      rw [show v + (((i : ℤ) + 1 : ℤ) : ℚ) • w = (v + ((i : ℤ) : ℚ) • w) + w by
+        push_cast; rw [add_smul, one_smul, add_assoc], hs, ih]
+    | pred i ih =>
+      intro v
+      rw [← hs, show v + ((-(i : ℤ) - 1 : ℤ) : ℚ) • w + w = v + ((-(i : ℤ) : ℤ) : ℚ) • w by
+        push_cast; rw [sub_smul, one_smul, add_assoc, sub_add_cancel], ih]
+  have key : count col n = count col n' + (k : ℚ) • w := by
+    funext r
+    let e : T ≃ T := ⟨opp, opp, hinv, hinv⟩
+    have h1 : ∑ t, ((n t : ℚ) - n' t) * col t r = ∑ t, ((n t : ℚ) - n' t) * col (opp t) r := by
+      rw [← Equiv.sum_comp e]
+      refine Finset.sum_congr rfl fun t _ => ?_
+      have : ((n (opp t) : ℚ) - n' (opp t)) = n t - n' t := by exact_mod_cast hd t
+      change ((n (opp t) : ℚ) - n' (opp t)) * col (opp t) r = _
+      rw [this]
+    have h2 : ∑ t, ((n t : ℚ) - n' t) * col t r + ∑ t, ((n t : ℚ) - n' t) * col (opp t) r =
+        2 * k * w r := by
+      rw [← Finset.sum_add_distrib, Finset.sum_congr rfl fun t _ => by rw [← mul_add, hw t r],
+        ← Finset.sum_mul]
+      congr 1
+      exact_mod_cast hk
+    have h3 : count col n r - count col n' r = ∑ t, ((n t : ℚ) - n' t) * col t r := by
+      simp only [count, sub_mul, Finset.sum_sub_distrib]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linarith
+  rw [key, hz]
+
+/-- The converse direction: if two pairs of opposite voters add different vectors, the count differs between
+two profiles with the same odd part. -/
+theorem prop6_fails [DecidableEq T] {opp : T → T} (hinv : ∀ t, opp (opp t) = t)
+    {col : T → R → ℚ} {t t' : T}
+    (hne : (fun r => col t r + col (opp t) r) ≠ fun r => col t' r + col (opp t') r) (n : T → ℤ) :
+    ∃ m m' : T → ℤ, (∀ s, m s - m (opp s) = n s - n (opp s)) ∧
+      (∀ s, m' s - m' (opp s) = n s - n (opp s)) ∧ (∀ s, n s ≤ m s ∧ n s ≤ m' s) ∧
+      count col m ≠ count col m' := by
+  let pr : T → T → ℤ := fun a s => (if s = a then 1 else 0) + if s = opp a then 1 else 0
+  have hpr : ∀ a s, pr a (opp s) = pr a s := fun a s => by
+    have e1 : opp s = a ↔ s = opp a := ⟨fun h => by rw [← h, hinv], fun h => by rw [h, hinv]⟩
+    have e2 : opp s = opp a ↔ s = a := ⟨fun h => by rw [← hinv s, h, hinv], fun h => by rw [h]⟩
+    simp only [pr, e1, e2]
+    ring
+  have hc : ∀ a, count col (fun s => n s + pr a s) =
+      fun r => count col n r + (col a r + col (opp a) r) := fun a => by
+    funext r
+    simp [count, pr, add_mul, Finset.sum_add_distrib]
+  have h0 : ∀ a s, 0 ≤ pr a s := fun a s => by simp only [pr]; split_ifs <;> norm_num
+  refine ⟨fun s => n s + pr t s, fun s => n s + pr t' s, fun s => ?_, fun s => ?_,
+    fun s => ⟨by linarith [h0 t s], by linarith [h0 t' s]⟩, fun h => hne ?_⟩
+  · dsimp only; rw [hpr]; ring
+  · dsimp only; rw [hpr]; ring
+  · rw [hc, hc] at h
+    funext r
+    have := congrFun h r
+    simpa using this
+
+end Pairs
 
 end OppositeVoters
