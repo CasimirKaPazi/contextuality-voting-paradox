@@ -4,7 +4,8 @@
 
   A motion (`Motion`) is a lottery μ(t) for every t ≥ 0, continuous, never a sure candidate, with
   μ_a′ = μ_a ((Mμ)_a − μ_a + |μ|²) / (1 − |μ|²) for t > 0, which is the chance that the favourite of two different
-  draws is a, less μ_a (`rate_eq`). It is taken as given; that one exists from every start is not shown here.
+  draws is a, less μ_a (`rate_eq`). It is taken as given; that one exists from every start is in
+  `PairMotionStart.lean`.
 
   * `pos`: a candidate with a positive chance at the start keeps one.
   * `V_deriv`: V = Σ p_a log(p_a/μ_a) falls at least at the rate |p − μ|² (from `PairLottery.motion_toward`).
