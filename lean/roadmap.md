@@ -74,10 +74,8 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 **Loops.**
 
 - ***What Amplitudes Hold***, Proposition 2: the step from "below both effects" to the two conditions, D ≥ c·|ψ⟩⟨ψ| for the top eigenvector and c·|ψ⟩⟨ψ| ≤ E± exactly when c⟨ψ, E±⁻¹ψ⟩ ≤ 1; needs operators, on Mathlib's matrices over ℂ. Medium. Proposition 1, small after it; the second construction of Proposition 3, large.
-- ***Where the Fixed Point Goes***: the theorem on bets for any family of maps with finite lotteries, by a separation theorem for bounded functions, building on `JointAnswers.no_common_iff` for the finite case; large. The loss of the staircase, small.
+- ***Where the Fixed Point Goes***: the theorem on bets for any family of maps with finite lotteries, by a separation theorem for bounded functions, building on `JointAnswers.no_common_iff` for the finite case; large.
 - ***A tight form without a rational diagonal***: the check that does not depend on the size behind the result for five outcomes (every witness stays unrefuted on the subform; the count of the lines kept), small to medium on `Subforms.lean`; ultimatums, small on `DemandsConcession.lean`.
-
-- ***The Maximal Lottery as a Model of a Loop*** (`notes/loops/maximal-lottery-as-model.md`; `Loops/LotteryChannel.lean`). In place apart from: the dimension of the space of circulations and the example of five candidates (Section 3), small.
 
 ### Proved for a fixed number, where the general statement matters
 

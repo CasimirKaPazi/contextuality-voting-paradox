@@ -90,8 +90,8 @@
     between b, d: p = (1/2, 0, 1/2, 0) and q = (0, 1/2, 0, 1/2) are maximal, N_p = N_q = 0,
     and J(x, y) = M y x / 4, so 1/4 on each step b → a → d → c → b of the cycle.
 
-  Not here: the dimension of the space of circulations and the example of five candidates
-  (Section 3), and everything that Section 4 of the note lists as not shown.
+  The dimension of the space of circulations and the example of five candidates (Section 3) are in
+  `CirculationSpace.lean`. Not here: everything that Section 4 of the note lists as not shown.
 -/
 
 module
