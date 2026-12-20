@@ -43,7 +43,7 @@ Proposition 4 the note's "a candidate outside the polls never rises to second pl
 by an argument for every candidate that does not lead in the period: its score grows by its
 margin each period and stays below half of `r`, which is constant.
 
-Not here: Propositions 1 and 2 (continuous time) and Proposition 5 (Kakutani's theorem).
+Elsewhere: Propositions 1 and 2 (continuous time) in `ContinuousLeader.lean`, Proposition 5 in `PollExistence.lean`.
 -/
 
 open Finset
