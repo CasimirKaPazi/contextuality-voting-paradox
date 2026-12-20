@@ -16,7 +16,7 @@ It answers as A does with chance η and by a fair coin otherwise. Two questions 
 
 **Proposition 1.** Every model of every system of contexts in which the views agree on shared variables is produced by unsharp questions, in every state, on a system of any size.
 
-*Proof.* Let every effect be a number times the identity: the effect of an answer its chance in the model, the effect of a joint answer its joint chance. They are positive, add up as required because the views agree, and give the model in every state. ∎
+*Proof.* Let every effect be a number times the identity: the effect of an answer its chance in the model, the effect of a joint answer its joint chance. They are positive, add up as required because the views agree, and give the model in every state. ∎ *(Lean: `every_model` in `lean/Loops/CoinEffects.lean`, for a model whose views agree on single variables; if they agree on all shared variables, so do the joint effects, `every_model_full`.)*
 
 Such questions have sharpness zero. They are coins, and the state has no part in them. So "what do amplitudes hold with unsharp questions" has no content until the sharpness is fixed. For the triangle the known form of this is the inequality of Liang, Spekkens and Wiseman: if each question answers from a whole with chance η and from noise otherwise, then R ≤ 1 − η/3. *(Cited, through the account in Kunjwal and Ghosh 2014.)*
 
