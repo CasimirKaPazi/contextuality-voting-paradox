@@ -45,7 +45,8 @@ the matrix of tallies `T`, the shares `sh`, `fS`, `lS`, `kS` read off the utilit
   Proposition 4 of *Ties of Three*, which is about three camps; the argument by a chain of
   inequalities covers every cycle.
 
-Not here: Proposition 3 (2) beyond the rate (the passage to the limit, the existence of an end).
+The existence of an end and the passage from the rate to the limit (Proposition 3) are in
+`Strategy/MeanMemoryPlay.lean`.
 -/
 
 namespace MeanMemory
