@@ -79,7 +79,8 @@
   line of classes by putting neighbouring classes on one level" is stated as the heights that
   are a monotone function of `finest`, which for a line is the same thing. That the
   finest heights depend only on which margins are positive needs no statement: they are defined
-  from the claims alone. Not here: Proposition 23 (c), (d).
+  from the claims alone. Proposition 23 (c) and (d)
+  are in `Loops.TieRules`.
 -/
 module
 
