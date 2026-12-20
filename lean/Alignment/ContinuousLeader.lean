@@ -25,7 +25,11 @@
     led stands still; as the share of y tends to a positive number, x has been above c/2 only for a short time
     against t.
 
-  Not here: that there is a play from every start.
+  * `no_play`: not every start has a play. If all scores are equal, no margin is zero and a lottery with positive
+    chances has margin zero against every candidate, the identity keeps every score in place, while the leader
+    would have to move; a cycle of three is the first case (`no_play_cycle`).
+
+  Not here: which starts have a play.
 -/
 module
 
@@ -390,5 +394,68 @@ theorem correction (h : Play m Z L R) (hm : Skew m) (hL : Measurable L) {p : C �
     linarith [sub_nonneg.2 s1]
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (b0 t) ht.le), div_lt_iff₀ ht]
   nlinarith [mul_pos hε ht]
+
+/-! ### A start without a play -/
+
+/-- **From a tie of all candidates there is no play**, if a lottery that gives everybody a positive chance has
+margin zero against every candidate and no two candidates are level. -/
+theorem no_play (hm : Skew m) (hne : ∀ a b, a ≠ b → m a b ≠ 0) {p : C → ℝ} (hp : ∀ x, 0 < p x)
+    (hp0 : ∀ y, ∑ x, p x * m x y = 0) (hL : Measurable L) (htie : ∀ x y, Z 0 x = Z 0 y) :
+    ¬ Play m Z L R := by
+  intro h
+  have hh : ∀ x, Z 0 x = half Z L R := fun x => by
+    unfold half; rw [htie (R 0) (L 0), htie x (L 0)]; ring
+  -- the scores stay where they are
+  have stay : ∀ T, 0 < T → ∀ x, Z T x = half Z L R := fun T hT => by
+    have e1 : ∑ x, p x * U m L T x = 0 := by
+      have e : ∀ x, U m L T x = T * ∑ y, freq L T y * m x y := fun x => by
+        rw [margin_eq m hL]; field_simp
+      simp only [e, mul_sum]
+      rw [sum_comm]
+      refine sum_eq_zero fun y _ => ?_
+      have : ∑ x, p x * (T * (freq L T y * m x y)) = T * freq L T y * ∑ x, p x * m x y := by
+        rw [mul_sum]; exact sum_congr rfl fun x _ => by ring
+      rw [this, hp0, mul_zero]
+    have hU : ∀ x, U m L T x ≤ 0 := fun x => by
+      have := (leader_highest h hm hT.le).2 x
+      rw [hh x, min_self] at this; linarith
+    have hU0 : ∀ x, U m L T x = 0 := fun x => by
+      have := (sum_eq_zero_iff_of_nonpos fun x _ =>
+        mul_nonpos_of_nonneg_of_nonpos (hp x).le (hU x)).1 e1 x (mem_univ x)
+      exact (mul_eq_zero.1 this).resolve_left (hp x).ne'
+    have hge : ∀ x, half Z L R ≤ Z T x := fun x => by
+      have := margins h hm hT.le x
+      rw [hU0, hh x, min_self, zero_add] at this
+      rw [this]; exact min_le_left _ _
+    have hR := le_antisymm (other_le h hm hT.le (h.ne T hT.le).symm) (hge (R T))
+    intro x
+    by_cases hx : x = L T
+    · have := top_two h hm hT.le
+      have e : Z 0 (L 0) + Z 0 (R 0) = 2 * half Z L R := by unfold half; ring
+      rw [hx]; linarith
+    · exact le_antisymm (other_le h hm hT.le hx) (hge x)
+  -- but the leader moves
+  have hev : ∀ᵐ t : ℝ, t ∉ Set.Ioi (0 : ℝ) := by
+    filter_upwards [h.moves] with t ht h0
+    have h0' : (0 : ℝ) < t := h0
+    have h1 := ht h0'.le (L t)
+    rw [ite_eq_left rfl] at h1
+    have h2 : (fun s => Z s (L t)) =ᶠ[𝓝 t] fun _ => half Z L R := by
+      filter_upwards [lt_mem_nhds h0'] with s hs using stay s hs _
+    exact hne _ _ (h.ne t h0'.le)
+      ((h1.congr_of_eventuallyEq h2.symm).unique (hasDerivAt_const t (half Z L R)))
+  have h3 := measure_eq_zero_iff_ae_notMem.2 hev
+  simp at h3
+
+/-- The margins of a cycle of three. -/
+def cyc (a b : Fin 3) : ℝ := if b = a + 1 then 1 else if a = b + 1 then -1 else 0
+
+/-- **A cycle of three from equal scores** has no play in continuous time. -/
+theorem no_play_cycle {Z : ℝ → Fin 3 → ℝ} {L R : ℝ → Fin 3} (hL : Measurable L)
+    (htie : ∀ x y, Z 0 x = Z 0 y) : ¬ Play cyc Z L R := by
+  refine no_play (p := fun _ => 1) ?_ ?_ (fun _ => one_pos) ?_ hL htie
+  · intro a b; fin_cases a <;> fin_cases b <;> simp [cyc]
+  · intro a b; fin_cases a <;> fin_cases b <;> simp [cyc]
+  · intro y; fin_cases y <;> simp [cyc, Fin.sum_univ_three]
 
 end ContinuousLeader

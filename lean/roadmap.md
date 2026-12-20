@@ -45,7 +45,7 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 - ***The Pair Lottery*** (`notes/alignment/pair-lottery.md`; `Alignment/PairLottery.lean` has Propositions 1 to 4). Open: the convergence of the motion in Proposition 2 (d), from `motion_toward`; needs the differential equation set up, large.
 - ***An Urn with K Draws*** (`notes/alignment/urn-with-samples.md`; `Alignment/UrnDraws.lean` has Propositions 1 to 3). Open: that an equilibrium exists for K ≥ 3, which needs a fixed point theorem (Brouwer or Kakutani), large if Mathlib has none.
-- ***The Leader Rule with Memory as Fictitious Play***: that there is a continuous play from every start (`Alignment/ContinuousLeader.lean` takes the play as given), perhaps in the way of `Strategy/MeanMemoryStart.lean`, medium. Proposition 5 (existence by Kakutani's theorem) is not planned.
+- ***The Leader Rule with Memory as Fictitious Play***: Propositions 1 and 2 are in place for a given play (`Alignment/ContinuousLeader.lean`), and a tie of all candidates in a cycle has none (`no_play`). Open: that a start from which three candidates never tie has a play; the changes of lead might pile up at one time, which the note does not exclude either, so a proof by hand comes first. Proposition 5 (existence by Kakutani's theorem) is not planned.
 
 **Consistency.**
 
