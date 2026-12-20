@@ -26,9 +26,9 @@
   * `median_veil`: **the proposition**: for odd n ≥ 3 and 0 ≤ p ≤ 1 the median is at most the
     random ballot, with equality exactly for p = 0 and p = 1.
 
-  Not here: that `dist n p j` is the expected distance, that is, the expected order statistics of
-  independent uniform ideals (the note's "given that b of the others lie below p, they are
-  uniform on [0, p] …"), which needs integrals. The proposition is checked for the closed form.
+  That `dist n p j` is the expected distance for independent uniform ideals is in
+  `Consent/VeilDistances.lean` (`expected`), with the proposition for the expected distances
+  themselves (`median_expected`).
 -/
 module
 
