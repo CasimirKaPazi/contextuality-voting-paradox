@@ -11,7 +11,7 @@
     s ↦ G(s, t) is such a map, and it sends u to t.
   * `one_slice`: if for one choice of the others a voter's slice of a local rule is an automorphism, the rule depends
     on this voter only. `thm16`: so a local unanimous rule with one such slice is a dictatorship (**Theorem 16**, from
-    the part of Theorem 10 that says that there is such a slice).
+    the part of Theorem 10 that says that there is such a slice; `ParetoFour.lean` has it for Pareto rules without this).
 -/
 module
 
