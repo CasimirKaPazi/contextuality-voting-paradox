@@ -30,13 +30,14 @@
     half the number of variables.
   * `nae_not_sum`, `sum_rule`: Section 8b. "Not all equal" is not a sum; for sums
     the views of n voters can be added variable by variable.
-  * `rev`, `Cyc`, `rev_cycles`, `rev_adjacent`, `rev_rev`, `rev_named`: **Proposition 17**, on
+  * `rev`, `Cyc`, `rev_cycles`, `rev_adjacent`, `rev_rev`, `rev_named`,
+    `rev_one_between`: **Proposition 17**, on
     `Fin m`. After the claim between the places i < j of a ranking is reversed, the cycles of
     three are exactly those of i, j and a place between them; for neighbours there is none; a
     cycle that does not use a pair is untouched by reversing it (`cyc_rev_of_not`); reversing
     the claim again repairs everything; and with two or more places between, the reversed
-    claim is the only single claim whose reversal leaves no cycle. Not here: for one place
-    between, that reversing either of the two other claims of the cycle repairs it.
+    claim is the only single claim whose reversal leaves no cycle; with one place between,
+    these are exactly the three claims of the one cycle.
   * `totals_vanish`, `located`: Section 8a, variables in three or more contexts. What
     any assignment shows is zero on every total; with five or more alternatives a
     triple is the intersection of the sets of four that contain it.
@@ -419,6 +420,49 @@ theorem rev_named {i j : Fin m} (hij : i < j) (hn : i.val + 3 ≤ j.val) (u v : 
     simp only [Cyc] at hc ⊢
     rw [rev_rev huv, rev_rev huv, rev_rev huv] at hc
     exact hc
+
+/-- Claims that are those of heights have no cycle. -/
+lemma no_cyc_of_heights {A : Fin m → Fin m → Prop} (h : Fin m → ℕ) (hA : ∀ x y, A x y → h x < h y)
+    (x y z : Fin m) : ¬ Cyc A x y z := fun hc => by
+  have h1 := hA _ _ hc.1
+  have h2 := hA _ _ hc.2.1
+  have h3 := hA _ _ hc.2.2
+  omega
+
+/-- **Proposition 17, one place between**: after the claim between `i` and `i + 2` is reversed, the
+single claims whose reversal leaves no cycle are exactly the three of the one cycle. With `k` between
+them, reversing `i`, `k` gives the ranking k, j, i, and reversing `k`, `j` the ranking j, i, k. -/
+theorem rev_one_between {i k j : Fin m} (hk : k.val = i.val + 1) (hj : j.val = i.val + 2)
+    (u v : Fin m) :
+    (∀ x y z, ¬ Cyc (rev (rev (· < ·) i j) u v) x y z) ↔
+      ((u = i ∧ v = j) ∨ (u = j ∧ v = i)) ∨ ((u = i ∧ v = k) ∨ (u = k ∧ v = i)) ∨
+        ((u = k ∧ v = j) ∨ (u = j ∧ v = k)) := by
+  have hij : i < j := by rw [Fin.lt_def]; omega
+  constructor
+  · intro h
+    by_contra hne
+    have c : Cyc (rev (· < ·) i j) j i k :=
+      (rev_cycles hij j i k).2 (Or.inl ⟨rfl, rfl, by rw [Fin.lt_def]; omega, by
+        rw [Fin.lt_def]; omega⟩)
+    refine h j i k ((cyc_rev_of_not ?_ ?_ ?_).2 c) <;>
+      · simp only [Fin.ext_iff] at hne ⊢
+        omega
+  · rintro (huv | huv | huv)
+    · intro x y z hc
+      apply no_cyc_lt x y z
+      simp only [Cyc] at hc ⊢
+      rw [rev_rev huv, rev_rev huv, rev_rev huv] at hc
+      exact hc
+    · refine no_cyc_of_heights (fun x => if x.val = i.val then i.val + 2
+        else if x.val = i.val + 1 then i.val else if x.val = i.val + 2 then i.val + 1 else x.val)
+        fun x y hxy => ?_
+      simp only [rev_iff, Fin.ext_iff, Fin.lt_def] at hxy huv
+      split_ifs <;> omega
+    · refine no_cyc_of_heights (fun x => if x.val = i.val then i.val + 1
+        else if x.val = i.val + 1 then i.val + 2 else if x.val = i.val + 2 then i.val else x.val)
+        fun x y hxy => ?_
+      simp only [rev_iff, Fin.ext_iff, Fin.lt_def] at hxy huv
+      split_ifs <;> omega
 
 end Reversal
 

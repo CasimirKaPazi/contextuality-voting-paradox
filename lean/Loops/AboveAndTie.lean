@@ -1,6 +1,6 @@
 /-
   "Above" and the tie: *More than Loops* (`notes/loops/more-than-loops.md`, Section 8f),
-  Propositions 21 (b), 22 (b) and 23 (a), (b).
+  Propositions 21, 22 and 23 (a), (b).
 
   Proposition 23, in the encoding of `Symmetry.EqualityVA`: three alternatives `Fin 3`
   (a, b, c are 0, 1, 2), profiles as multisets of ballots (so rules are anonymous), `ValidP`
@@ -41,6 +41,13 @@
   * `meets_iff_coarsening`: **Proposition 21 (b)**. Heights meet the claims exactly when they
     are a coarsening of `finest`: `finest y ≤ finest x → h y ≤ h x`, that is, `h` is a
     monotone function of the position in the line of classes.
+  * `above_iff`: **Proposition 21 (a)**. Heights that also put every strict step above exist
+    exactly when no closed chain has a strict step, which for a complete relation is
+    transitivity (`no_strict_back_iff_trans`).
+  * `top_iff`, `top_cycle`: the top level is the top cycle, the least non-empty set whose
+    members strictly beat everyone outside it.
+  * `finest_perm`, `level_iff_back`: **Proposition 21 (c)**. The finest heights are renamed with
+    the alternatives; with x beating y the two are level exactly when a chain leads back.
 
   Proposition 22 (b), on the maximal lotteries `ClonesMaximal.IsMaxL` of a skew-symmetric real
   margin matrix `G` on `Fin 3` (x, y, z are `G 0 1`, `G 1 2`, `G 2 0`).
@@ -56,6 +63,9 @@
     satisfies p_a (x + y + z) = y, p_b (x + y + z) = z, p_c (x + y + z) = x, from
     z A + x B + y C = 0 for the three conditions A, B, C ≥ 0; the other zero margins are turned
     into the first by `isMaxL_perm`; existence is `MaximalLotteries.exists_maxL`.
+  * `NoHeights`, `prop22a`: **Proposition 22 (a)**. The set B is the two closed cycle cones
+    without the origin. `prop22c_cycles`, `prop22c_ties`, `prop22c_both`: **Proposition 22 (c)**,
+    B without U, U without B, and what they share.
 
   Differences from the note. Proposition 22 (b) is stated for any skew-symmetric real margins,
   not only those of profiles, and as the complement of U (the note's set U is where the
@@ -67,9 +77,9 @@
   (b): "closed chain" is mutual reachability under `ReflTransGen R` (for a complete relation
   `R x x` holds, so this is the same with `TransGen`); "the orders with ties that arise from the
   line of classes by putting neighbouring classes on one level" is stated as the heights that
-  are a monotone function of `finest`, which for a line is the same thing. Not here:
-  Proposition 21 (a) and (c), that the top level is the top cycle, Proposition 22 (a) and (c),
-  Proposition 23 (c), (d).
+  are a monotone function of `finest`, which for a line is the same thing. That the
+  finest heights depend only on which margins are positive needs no statement: they are defined
+  from the claims alone. Not here: Proposition 23 (c), (d).
 -/
 module
 
@@ -474,6 +484,92 @@ theorem meets_iff_coarsening [Fintype α] (hc : Complete R) {β : Type*} [Preord
   simp only [finest_le_iff hc]
   exact meets_iff_reach h
 
+/-! ### Proposition 21 (a) and (c), and the top level -/
+
+/-- Heights that also put every strict step above exist only if no closed chain has one. -/
+theorem no_strict_back {β : Type*} [Preorder β] {h : α → β} (H : ∀ x y, R x y → h y ≤ h x)
+    (Hs : ∀ x y, R x y → ¬ R y x → h y < h x) {x y : α} (hxy : R x y) (hyx : ¬ R y x) :
+    ¬ Reach R y x := fun hr =>
+  (Hs x y hxy hyx).not_ge ((meets_iff_reach h).mp H y x hr)
+
+/-- **Proposition 21 (a).** Heights that meet "above" in full exist exactly when no closed chain
+has a strict step. -/
+theorem above_iff [Fintype α] (hc : Complete R) :
+    (∃ h : α → ℕ, (∀ x y, R x y → h y ≤ h x) ∧ ∀ x y, R x y → ¬ R y x → h y < h x) ↔
+      ∀ x y, R x y → ¬ R y x → ¬ Reach R y x := by
+  constructor
+  · rintro ⟨h, H, Hs⟩ x y hxy hyx
+    exact no_strict_back H Hs hxy hyx
+  · intro h
+    exact ⟨finest R, finest_meets hc, fun x y hxy hyx =>
+      not_le.1 fun hle => h x y hxy hyx ((finest_le_iff hc y x).1 hle)⟩
+
+/-- For a relation in which every pair is compared the condition is transitivity. -/
+theorem no_strict_back_iff_trans (hc : Complete R) :
+    (∀ x y, R x y → ¬ R y x → ¬ Reach R y x) ↔ ∀ x y z, R x y → R y z → R x z := by
+  constructor
+  · intro h x y z hxy hyz
+    by_contra hxz
+    exact h z x ((hc x z).resolve_left hxz) hxz
+      ((Relation.ReflTransGen.single hxy).tail hyz)
+  · intro h x y hxy hyx hr
+    apply hyx
+    clear hyx hxy
+    induction hr with
+    | refl => exact (hc y y).elim id id
+    | tail _ hbc ih => exact h _ _ _ ih hbc
+
+/-- The top level of the finest heights: those who reach everybody. -/
+theorem top_iff [Fintype α] (hc : Complete R) (x : α) :
+    (∀ y, finest R y ≤ finest R x) ↔ ∀ y, Reach R x y :=
+  forall_congr' fun y => finest_le_iff hc x y
+
+/-- **The top level is the top cycle**: it is not empty, every member strictly beats every other
+alternative, and it lies in every non-empty set with that property. -/
+theorem top_cycle [Fintype α] [Nonempty α] (hc : Complete R) :
+    (∃ x, ∀ y, Reach R x y) ∧
+      (∀ x y, (∀ z, Reach R x z) → (¬ ∀ z, Reach R y z) → R x y ∧ ¬ R y x) ∧
+      ∀ S : Set α, S.Nonempty → (∀ x ∈ S, ∀ y ∉ S, R x y ∧ ¬ R y x) →
+        ∀ x, (∀ y, Reach R x y) → x ∈ S := by
+  refine ⟨?_, fun x y hx hy => ?_, fun S ⟨s, hs⟩ hS x hx => ?_⟩
+  · obtain ⟨x, hx⟩ := Finite.exists_max (finest R)
+    exact ⟨x, (top_iff hc x).1 hx⟩
+  · have hn : ¬ R y x := fun h => hy fun z => (Relation.ReflTransGen.single h).trans (hx z)
+    exact ⟨(hc x y).resolve_right hn, hn⟩
+  · by_contra hxS
+    have key : ∀ z, Reach R x z → z ∉ S := fun z hz => by
+      induction hz with
+      | refl => exact hxS
+      | tail _ hbc ih => exact fun hcS => (hS _ hcS _ ih).2 hbc
+    exact key s (hx s) hs
+
+/-- **Proposition 21 (c).** With `x` beating `y`, the two are level exactly when some chain leads
+back. -/
+theorem level_iff_back [Fintype α] (hc : Complete R) {x y : α} (hxy : R x y) :
+    finest R x = finest R y ↔ Reach R y x := by
+  rw [finest_eq_iff hc]
+  exact and_iff_right (Relation.ReflTransGen.single hxy)
+
+/-- **Proposition 21 (c).** The finest heights are renamed with the alternatives. -/
+theorem finest_perm [Fintype α] (τ : Equiv.Perm α) (x : α) :
+    finest (fun a b => R (τ a) (τ b)) x = finest R (τ x) := by
+  classical
+  have key : ∀ a b, Reach (fun a b => R (τ a) (τ b)) a b ↔ Reach R (τ a) (τ b) := fun a b => by
+    constructor
+    · intro h
+      exact Relation.ReflTransGen.lift (p := R) τ (fun _ _ h => h) _ _ h
+    · intro h
+      have := Relation.ReflTransGen.lift (p := fun a b => R (τ a) (τ b)) τ.symm
+        (fun u v (huv : R u v) => by
+          change R (τ (τ.symm u)) (τ (τ.symm v))
+          simpa using huv) _ _ h
+      simpa [Function.onFun] using this
+  unfold finest
+  refine Finset.card_bij (fun z _ => τ z) (fun z hz => ?_) (fun _ _ _ _ h => τ.injective h)
+    fun z hz => ⟨τ.symm z, ?_, by simp⟩
+  · simpa [key] using hz
+  · simpa [key] using hz
+
 end Classes
 
 /-! ### Proposition 22 (b): where the maximal lottery is unique -/
@@ -735,6 +831,101 @@ theorem prop22b {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
       · exact mul_right_cancel₀ hs (p0.trans q0.symm)
       · exact mul_right_cancel₀ hs (p1.trans q1.symm)
       · exact mul_right_cancel₀ hs (p2.trans q2.symm)
+
+/-! ### Proposition 22 (a) and (c): the two sets of profiles -/
+
+/-- The claims of a profile with the margins `G`: `x` is not below `y`. -/
+def claims (G : Fin 3 → Fin 3 → ℝ) (x y : Fin 3) : Prop := 0 ≤ G x y
+
+lemma claims_complete {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) : Complete (claims G) := fun x y => by
+  unfold claims
+  rw [hG y x]
+  rcases le_total 0 (G x y) with h | h
+  · exact Or.inl h
+  · exact Or.inr (by linarith)
+
+/-- The set B: "above" in full has no heights. -/
+def NoHeights (G : Fin 3 → Fin 3 → ℝ) : Prop :=
+  ¬∃ h : Fin 3 → ℕ, (∀ x y, claims G x y → h y ≤ h x) ∧
+    ∀ x y, claims G x y → ¬ claims G y x → h y < h x
+
+lemma trans_three {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    (∀ x y z, claims G x y → claims G y z → claims G x z) ↔
+      (0 ≤ G 0 1 → 0 ≤ G 1 2 → G 2 0 ≤ 0) ∧ (0 ≤ G 1 2 → 0 ≤ G 2 0 → G 0 1 ≤ 0) ∧
+      (0 ≤ G 2 0 → 0 ≤ G 0 1 → G 1 2 ≤ 0) ∧ (G 0 1 ≤ 0 → G 1 2 ≤ 0 → 0 ≤ G 2 0) ∧
+      (G 1 2 ≤ 0 → G 2 0 ≤ 0 → 0 ≤ G 0 1) ∧ (G 2 0 ≤ 0 → G 0 1 ≤ 0 → 0 ≤ G 1 2) := by
+  have h00 : G 0 0 = 0 := by linarith [hG 0 0]
+  have h11 : G 1 1 = 0 := by linarith [hG 1 1]
+  have h22 : G 2 2 = 0 := by linarith [hG 2 2]
+  have h10 := hG 1 0; have h21 := hG 2 1; have h02 := hG 0 2
+  unfold claims
+  constructor
+  · intro h
+    refine ⟨fun a b => ?_, fun a b => ?_, fun a b => ?_, fun a b => ?_, fun a b => ?_, fun a b => ?_⟩
+    · have := h 0 1 2 a b; linarith
+    · have := h 1 2 0 a b; linarith
+    · have := h 2 0 1 a b; linarith
+    · exact h 2 1 0 (by linarith) (by linarith)
+    · exact h 0 2 1 (by linarith) (by linarith)
+    · exact h 1 0 2 (by linarith) (by linarith)
+  · rintro ⟨a, b, c, d, e, f⟩ x y z
+    fin_cases x <;> fin_cases y <;> fin_cases z <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, h00, h11, h22, h10, h21, h02] <;>
+      grind
+
+/-- **Proposition 22 (a).** "Above" in full has no heights exactly on the two closed cycle cones
+without the origin. -/
+theorem prop22a {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    NoHeights G ↔ ((0 ≤ G 0 1 ∧ 0 ≤ G 1 2 ∧ 0 ≤ G 2 0) ∨ (G 0 1 ≤ 0 ∧ G 1 2 ≤ 0 ∧ G 2 0 ≤ 0)) ∧
+      ¬(G 0 1 = 0 ∧ G 1 2 = 0 ∧ G 2 0 = 0) := by
+  unfold NoHeights
+  rw [above_iff (claims_complete hG), no_strict_back_iff_trans (claims_complete hG), trans_three hG]
+  grind
+
+lemma beats_three {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    (∃ a, ∀ b, b ≠ a → 0 < G a b) ↔ (0 < G 0 1 ∧ G 2 0 < 0) ∨ (0 < G 1 2 ∧ G 0 1 < 0) ∨
+      (0 < G 2 0 ∧ G 1 2 < 0) := by
+  have h10 := hG 1 0; have h21 := hG 2 1; have h02 := hG 0 2
+  constructor
+  · rintro ⟨a, ha⟩
+    fin_cases a
+    · exact Or.inl ⟨ha 1 (by decide), by have := ha 2 (by decide); simp at this; linarith⟩
+    · exact Or.inr (Or.inl ⟨ha 2 (by decide), by have := ha 0 (by decide); simp at this; linarith⟩)
+    · exact Or.inr (Or.inr ⟨ha 0 (by decide), by have := ha 1 (by decide); simp at this; linarith⟩)
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · refine ⟨0, fun b hb => ?_⟩
+      have : b = 1 ∨ b = 2 := by omega
+      rcases this with rfl | rfl <;> linarith
+    · refine ⟨1, fun b hb => ?_⟩
+      have : b = 0 ∨ b = 2 := by omega
+      rcases this with rfl | rfl <;> linarith
+    · refine ⟨2, fun b hb => ?_⟩
+      have : b = 0 ∨ b = 1 := by omega
+      rcases this with rfl | rfl <;> linarith
+
+/-- **Proposition 22 (c), B without U**: the strict cycles. -/
+theorem prop22c_cycles {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    (NoHeights G ∧ ∃! π, IsMaxL G π) ↔
+      (0 < G 0 1 ∧ 0 < G 1 2 ∧ 0 < G 2 0) ∨ (G 0 1 < 0 ∧ G 1 2 < 0 ∧ G 2 0 < 0) := by
+  rw [prop22a hG, prop22b hG, beats_three hG]
+  grind
+
+/-- **Proposition 22 (c), U without B**: the full tie, and two alternatives that tie and both beat
+the third. -/
+theorem prop22c_ties {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    (¬ NoHeights G ∧ ¬∃! π, IsMaxL G π) ↔
+      (G 0 1 = 0 ∧ G 1 2 = 0 ∧ G 2 0 = 0) ∨ (G 0 1 = 0 ∧ 0 < G 1 2 ∧ G 2 0 < 0) ∨
+        (G 1 2 = 0 ∧ 0 < G 2 0 ∧ G 0 1 < 0) ∨ (G 2 0 = 0 ∧ 0 < G 0 1 ∧ G 1 2 < 0) := by
+  rw [prop22a hG, prop22b hG, beats_three hG]
+  grind
+
+/-- **Proposition 22 (c), what B and U share**: the faces and edges of the cycle cones. -/
+theorem prop22c_both {G : Fin 3 → Fin 3 → ℝ} (hG : Skew G) :
+    (NoHeights G ∧ ¬∃! π, IsMaxL G π) ↔
+      ((0 ≤ G 0 1 ∧ 0 ≤ G 1 2 ∧ 0 ≤ G 2 0) ∨ (G 0 1 ≤ 0 ∧ G 1 2 ≤ 0 ∧ G 2 0 ≤ 0)) ∧
+        (G 0 1 = 0 ∨ G 1 2 = 0 ∨ G 2 0 = 0) ∧ ¬(G 0 1 = 0 ∧ G 1 2 = 0 ∧ G 2 0 = 0) := by
+  rw [prop22a hG, prop22b hG, beats_three hG]
+  grind
 
 end Unique
 
