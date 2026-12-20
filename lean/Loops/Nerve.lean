@@ -16,6 +16,13 @@
     closed surface, and the three that reverse them give an orientable one.
     With χ = 3 − 9 + 6 = 0 these are the Klein bottle and the torus.
     The gluing ij ↦ ji (reverse every preference) is one of the orientable ones.
+  * A path on the glued surface goes from triangle to triangle through common
+    edges and carries an orientation along (`Path`). Under a gluing that
+    respects the reference orientations a closed path comes back with the other
+    orientation exactly when it crosses the seam an odd number of times, and
+    under the other three gluings never (`closed_path`, the corollary to
+    Proposition 5); a closed path that crosses the seam once exists
+    (`path_once`).
   * N(V), the nerve with both cycles filled in, is a closed orientable surface
     with χ = 6 − 12 + 8 = 2 (a sphere).
   * Identifying only the two filled-in cycle triangles does not give a surface:
@@ -193,6 +200,84 @@ theorem seam :
       ((allDir tris s).filter (fun e => inA e.1 e.2)).all fun e =>
         (allDir tris s).contains (g.apply e.1, g.apply e.2) == respectsReference g) = true := by
   decide +kernel
+
+/-! ### Closed paths and the seam -/
+
+/-- The i-th triangle of N(U). -/
+def tri (i : Fin 6) : List Vtx := tris.getD i.val []
+
+/-- From triangle `t` with orientation `f` through a common edge inside the annulus to triangle `t'`
+    with the orientation `f'` carried along: the edge is run through in opposite directions. -/
+def inner (t t' : Fin 6) (f f' : Bool) : Bool :=
+  t != t' && (dirEdges (tri t) f).any fun e => (dirEdges (tri t') f').contains (e.2, e.1)
+
+/-- The same through an edge of the seam, from the side of cycle A to the side of cycle B. -/
+def seamAB (g : Gluing) (t t' : Fin 6) (f f' : Bool) : Bool :=
+  (dirEdges (tri t) f).any fun e =>
+    inA e.1 e.2 && (dirEdges (tri t') f').contains (g.apply e.2, g.apply e.1)
+
+/-- A path through triangles that carries an orientation along and crosses the seam `k` times. -/
+inductive Path (g : Gluing) (t₀ : Fin 6) (f₀ : Bool) : Fin 6 → Bool → Nat → Prop where
+  | nil : Path g t₀ f₀ t₀ f₀ 0
+  | inner {t t' f f' k} : Path g t₀ f₀ t f k → inner t t' f f' = true → Path g t₀ f₀ t' f' k
+  | seamAB {t t' f f' k} : Path g t₀ f₀ t f k → seamAB g t t' f f' = true →
+      Path g t₀ f₀ t' f' (k + 1)
+  | seamBA {t t' f f' k} : Path g t₀ f₀ t f k → seamAB g t' t f' f = true →
+      Path g t₀ f₀ t' f' (k + 1)
+
+/-- The triangles as listed in `tris` are coherently oriented, so that an orientation of a triangle
+    is told by whether it is flipped against the list. -/
+theorem listed_coherent :
+    coherent tris [false, false, false, false, false, false] = true := by
+  decide +kernel
+
+/-- Inside the annulus the carried orientation is flipped exactly when the first one is. -/
+theorem inner_keeps : ∀ t t' : Fin 6, ∀ f f' : Bool, inner t t' f f' = true → f' = f := by
+  decide +kernel
+
+/-- Across the seam the flip changes exactly when the gluing respects the reference
+    orientations. -/
+theorem seam_turns : ∀ g ∈ gluings, ∀ t t' : Fin 6, ∀ f f' : Bool, seamAB g t t' f f' = true →
+    f' = (f ^^ respectsReference g) := by
+  decide +kernel
+
+/-- What can be carried across a common edge with one orientation can be carried with the other. -/
+theorem carried : ∀ g ∈ gluings, ∀ t t' : Fin 6, ∀ f f' : Bool,
+    (inner t t' f f' = true → inner t t' (!f) (!f') = true) ∧
+    (seamAB g t t' f f' = true → seamAB g t t' (!f) (!f') = true) := by
+  decide +kernel
+
+theorem path_flip {g : Gluing} (hg : g ∈ gluings) {t₀ t : Fin 6} {f₀ f : Bool} {k : Nat}
+    (p : Path g t₀ f₀ t f k) : f = (f₀ ^^ (respectsReference g && k % 2 == 1)) := by
+  induction p with
+  | nil => simp
+  | inner _ h ih => rw [inner_keeps _ _ _ _ h, ih]
+  | @seamAB t t' f f' k _ h ih =>
+    rw [seam_turns g hg _ _ _ _ h, ih]
+    rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;>
+      cases respectsReference g <;> simp [Nat.add_mod, hk]
+  | @seamBA t t' f f' k _ h ih =>
+    have h1 := seam_turns g hg _ _ _ _ h
+    have h2 : f' = (f ^^ respectsReference g) := by
+      rw [h1]; cases respectsReference g <;> simp
+    rw [h2, ih]
+    rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;>
+      cases respectsReference g <;> simp [Nat.add_mod, hk]
+
+/-- **Corollary to Proposition 5.** A closed path comes back with the other orientation exactly when
+    the gluing respects the reference orientations (a Klein bottle) and the path crosses the
+    seam an odd number of times. -/
+theorem closed_path {g : Gluing} (hg : g ∈ gluings) {t : Fin 6} {f f' : Bool} {k : Nat}
+    (p : Path g t f t f' k) : f' ≠ f ↔ respectsReference g = true ∧ k % 2 = 1 := by
+  rw [path_flip hg p]
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;> rw [hk] <;>
+    cases respectsReference g <;> cases f <;> simp
+
+/-- On the Klein bottle of the reference gluing a closed path crosses the seam once: from the order
+    1 ≺ 2 ≺ 3 across the seam to 1 ≺ 3 ≺ 2 and back inside the annulus. -/
+theorem path_once : Path referenceGluing 0 false 0 true 1 :=
+  .inner (t := 1) (f := true) (.seamAB (t' := 1) (f' := true) .nil (by decide +kernel))
+    (by decide +kernel)
 
 /-! ### Realised cycles: the sphere N(V) and the projective plane -/
 
