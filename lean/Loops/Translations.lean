@@ -59,7 +59,7 @@
   Difference from the note: the hypotheses used are n ≥ 3 (not n' ≥ 3, which follows) and that
   T has no section; that S has no section is not needed (it follows from a translation, since
   sections are carried forwards). The value sets are to be non-empty. Constants are left out of
-  the definition of a translation. Not here: the remarks on what is preserved and on steps that
+  the definition of a translation; `Loops.ArrangementTranslations` has Proposition 10 with them. Not here: the remarks on what is preserved and on steps that
   are not one-to-one (by hand, and computed in `scripts/contextuality/translations.py`).
 -/
 module

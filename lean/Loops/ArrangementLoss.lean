@@ -30,7 +30,7 @@ outside the context (`rest v x`), so that all contexts have the same type of val
 The connectedness of the whole arrangement is a hypothesis beside that without a context. For three or
 more contexts it follows, for two it does not: two contexts without a common variable.
 
-Not here: Propositions 5 and 6, which use translations between arrangements.
+Propositions 5 and 6, on translations between arrangements, are in `Loops.ArrangementTranslations`.
 -/
 
 namespace ArrangementLoss
