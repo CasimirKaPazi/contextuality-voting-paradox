@@ -28,7 +28,7 @@ where u_t(a) is what a earns at stage t and ⟨p_t, u_t⟩ the mean under the lo
 
 *Proof.* Let W_t be the sum over a of exp(η U_t(a)). Then W_{T+1}/W_1 is at least exp(η max_a U_{T+1}(a))/m. And W_{t+1}/W_t is the mean of exp(η u_t(a)) under p_t, which is at most exp(η ⟨p_t, u_t⟩ + η²/8) for values between 0 and 1 (Hoeffding's lemma †). Taking logarithms, η max_a U_{T+1}(a) − ln m ≤ η Σ ⟨p_t, u_t⟩ + η² T/8. ∎ *(Computed on 552 sequences: random ones, ones with payoffs 0 and 1 only, and answers that see the lottery of the stage and give nothing to its likeliest action; the largest share of the bound that was used was 0.82. Lean: `prop1` for every η > 0 with the term ln m/η + ηT/8, `prop1_tuned` for the η above with m ≥ 2 and T ≥ 1; `weights_past`, that the lottery of a stage depends only on the earlier payoffs, so a statement for all sequences covers answers that see it.)*
 
-The inequality is about numbers, not chances: u_t may depend on everything before the draw of stage t. What is drawn differs from the mean under the lotteries by an amount of order √T with high probability (Azuma and Hoeffding †), which is not proved here.
+The inequality is about numbers, not chances: u_t may depend on everything before the draw of stage t. What is drawn differs from the mean under the lotteries by an amount of order √T with high probability (Azuma and Hoeffding †): over T stages the payoffs drawn fall short of the means by s or more with chance at most exp(−2s²/T), also when the payoffs depend on the earlier draws. So with the η above they fall short of the best constant action by √(T ln m/2) + s or more with at most this chance. *(Lean: `azuma`, `drawn_weights` in `lean/Alignment/DrawnAgainstMean.lean`.)*
 
 **Corollary 2 (a floor along the course).** Under the rule of weights the mean over the first T stages is at least v_i − √(ln m / (2T)), whatever the others do. More: it is at least what the best single action would have earned against what the others did on average, less the same term.
 
@@ -116,7 +116,7 @@ So without draws a participant is above its pure floor exactly as far as it is n
 
 ## For Lean
 
-Checked (`lean/Alignment/WhoComputesWhom.lean`): Proposition 1, for any sequence of payoff vectors and with the lottery computed from the earlier ones, with Hoeffding's lemma taken from Mathlib; Proposition 3; Proposition 5. In `lean/Alignment/FloorOnCourse.lean`: Corollary 2, Proposition 4 and Proposition 6. Not checked: everything about what is drawn as against the lotteries.
+Checked (`lean/Alignment/WhoComputesWhom.lean`): Proposition 1, for any sequence of payoff vectors and with the lottery computed from the earlier ones, with Hoeffding's lemma taken from Mathlib; Proposition 3; Proposition 5. In `lean/Alignment/FloorOnCourse.lean`: Corollary 2, Proposition 4 and Proposition 6. In `lean/Alignment/DrawnAgainstMean.lean`: what is drawn against the mean under the lotteries, for Proposition 1. Not checked: the same for the other propositions.
 
 ## Computations
 

@@ -44,7 +44,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 
 **Alignment.**
 
-- ***Who Can Compute Whom*** (`notes/alignment/who-computes-whom.md`; `Alignment/WhoComputesWhom.lean` and `Alignment/FloorOnCourse.lean` have the numbered statements). Open: the bound for what is drawn (Azuma and Hoeffding), medium.
 - ***The Pair Lottery*** (`notes/alignment/pair-lottery.md`; `Alignment/PairLottery.lean` has Propositions 1 to 4). Open: the convergence of the motion in Proposition 2 (d), from `motion_toward`; needs the differential equation set up, large.
 - ***An Urn with K Draws*** (`notes/alignment/urn-with-samples.md`; `Alignment/UrnDraws.lean` has Propositions 1 to 3). Open: that an equilibrium exists for K ≥ 3, which needs a fixed point theorem (Brouwer or Kakutani), large if Mathlib has none.
 - ***The Leader Rule with Memory as Fictitious Play***, Propositions 1 and 2 (continuous time), which need the continuous play set up, large. Proposition 5 (existence by Kakutani's theorem) is not planned.
