@@ -48,10 +48,6 @@ Statements that the notes prove in the text and that no Lean file has, by note. 
 - ***An Urn with K Draws*** (`notes/alignment/urn-with-samples.md`; `Alignment/UrnDraws.lean` has Propositions 1 to 3). Open: that an equilibrium exists for K ≥ 3, which needs a fixed point theorem (Brouwer or Kakutani), large if Mathlib has none.
 - ***The Leader Rule with Memory as Fictitious Play***, Propositions 1 and 2 (continuous time), which need the continuous play set up, large. Proposition 5 (existence by Kakutani's theorem) is not planned.
 
-**Consent and CORE** (*CORE and the Formal Results*, unless named).
-
-- *Consent across Levels*, Proposition 8, item 3, which extends `line_mean` and `line_efficient` to states with seats; medium.
-
 **Consistency.**
 
 - ***A Table of Conflicts***, Section 3.5, tastes alike: the failure of P6 for the observer of `ParetoAlike.lean`, which needs finite divisions of the states, medium.
