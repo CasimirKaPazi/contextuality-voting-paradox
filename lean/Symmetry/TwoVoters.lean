@@ -1,8 +1,8 @@
 /-
   Two voters: *Equivariant Obstructions* (`notes/symmetry/equivariant-obstructions.md`), Section 6.5a,
   Proposition 14. For every number of alternatives from four on, every local unanimous rule of two voters is a
-  dictatorship, given the case of four alternatives, which the note computes (`prop14`, with that case as a
-  hypothesis).
+  dictatorship, given the case of four alternatives (`prop14`). That case is in `DictatorFour.lean`, with the
+  proposition without a hypothesis (`two_voters`).
 
   * `core`: let n ≥ 4, let F be local and unanimous, and let F(s, t) = s whenever s and t have the same first or
     the same last alternative. Then F(s, t) = s always. This replaces steps 4 to 7 of the note by a shorter
