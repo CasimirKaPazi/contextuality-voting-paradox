@@ -246,6 +246,44 @@ Where the two sides' payoffs are opposed, the lotteries at rest are those that s
 
 **Where the diagonal does not fit.** In two places. First, the map μ ↦ μ G_μ is not a channel: it is of second degree in μ, a channel from pairs of candidates applied to two independent draws from μ. So it is not a member of the family spliced by values, and Propositions 5 to 8, which are about channels, say nothing of it; it is a member only of the family spliced over lotteries, in Proposition 12. Second, every sure candidate is at rest on the diagonal of G, so that Brouwer's theorem gives nothing there; what singles out the maximal lottery among the lotteries at rest is the bound of the last table, not an equation. For the channel that answers best, in place of the one that answers with a drawn voter, the sure candidates are at rest only when unbeaten, the map jumps, and Kakutani's theorem is needed. *(Proved in the notes named; the placement is a reading.)*
 
+## 5c. What each side sees: floors, sections and contextuality in one game
+
+*(Propositions 14 to 16 are proved here and checked in Lean, `lean/Loops/WhatEachSideSees.lean`; computed, `scripts/contextuality/what_each_side_sees.py`. The table and the reading are marked.)*
+
+Section 5a divides what the first side chooses into cells that the other side sees. Divide the other side's choices as well. The first side chooses b and gets u(b, c). It sees the cell of c before it draws b, and the other side sees the cell of the draw before it settles on c inside the cell it has shown.
+
+**Proposition 14.** What the first side can secure is the least, over the cells of c, of the largest, over the cells of b, of the value of the game played between the two cells with nothing seen.
+
+*Proof.* For a fixed cell of c this is Proposition 9. The other side shows the cell that is worst. ∎
+
+So seeing more never hurts the side that sees. The cases differ in u and in the two divisions *(a way of ordering statements proved where named)*:
+
+| | b | c | the first side sees | the other sees | secured |
+|---|---|---|---|---|---|
+| a floor | strategies | answers | nothing | nothing | the value of the game |
+| a strategy right against everything | strategies, u = 1 if best against c | answers | nothing | b | 1 only if some strategy is dominant |
+| a section | assignments, u = 1 if admissible in c | contexts | nothing | b | 1 exactly if there is a section |
+| local consistency | the same | contexts | c | either | 1 exactly if every context can be satisfied |
+| contextuality of a model | assignments | guesses, see below | nothing | nothing | the noncontextual fraction |
+
+The rational opponent of *Loops inside a System*, Section 10, is outside this table. There the lottery decides which answers are allowed, as in Section 5b, and what it does is steer and not hide.
+
+**Contextuality is a floor.** Let a model e give the chances e_C(s) of the values s in the context C. The first side draws an assignment. The other names a context and values in it, without seeing the draw, and is paid 1/e_C(s) if the assignment shows them: a bet at the fair odds of the model. If the first side saw the context it could draw from e_C, and every bet would return exactly 1 on average.
+
+**Proposition 15.** Without seeing the context the first side can hold every bet to 1/λ on average exactly when the model has a noncontextual part of weight λ. So the least it can hold them to is 1 over the noncontextual fraction, and nothing if that is zero.
+
+*Proof.* A weighting ν of the assignments with weight λ that lies below e is λ times a lottery μ with μ(C shows s) ≤ e_C(s)/λ, which says that the bet on s in C returns at most 1/λ. ∎ *(This is the linear programme that defines the fraction, read as a game. The reading was not found in one search.)*
+
+**How much has to be told.** By Proposition 14 a division of the contexts repairs a scenario when each cell taken alone is without obstruction. For a loop two cells are enough, however they are chosen, since every proper part of a loop is made of lines, and a model on a line comes from one lottery (`LoopModels.line_law`). So one bit about the question removes every contextuality of a loop, where telling the turns apart costs log k. For the electorates the same holds beyond loops, and also where no cover helps:
+
+**Proposition 16.** For m ≥ 3 alternatives and any number of voters there are m − 1 rules that elect every Condorcet winner, such that every join of two electorates is consistent under at least one of them.
+
+*Proof.* Let z be the last alternative. A profile without a Condorcet winner has an alternative that z does not beat; let t be the first such one, in a fixed order, and let rule i elect the alternative i places after t, counted around the m − 1 alternatives other than z. Take electorates p and q. If both have a Condorcet winner, the same one, it wins the union. If only one has, the rules elect m − 1 ≥ 2 different alternatives at the other, so under some rule the two winners differ and nothing is asked. If neither has and t differs, the winners differ under every rule. If t is the same, z does not beat it in the union either, and still beats those before it. So the union has the same t, or a Condorcet winner other than z, which is what some rule elects at p and q. ∎
+
+For three alternatives this is two rules, "a unless c beats a, then b" and the other way round, for profiles without a Condorcet winner. One rule is not enough from eight voters on. From nine on there is no model and no cover with a section (*Four Levels*, Theorems 2 and 4), and one bit about the join is still enough. What is lost is that a profile no longer has one winner: it depends on which join is being asked about. Whether m − 1 is the least number for four or more alternatives, and whether participation can be had as well, is not examined.
+
+*Reading.* Contextuality is a lack of information on the side of the one who answers: a floor that falls short because the question is not seen. A cover tells apart copies of the variables and needs models to exist; telling the question apart needs only that each question can be answered. It is also the cheap way out and gives up the most, since answers that depend on who asks are what consistency was to exclude. For the alignment argument the two directions are opposite in kind. What a side secures against others who see its choice is a floor in the sense of the overview. What it can show when it sees the question is worth nothing to those who want one whole. *(Interpretation.)*
+
 ## 6. Open questions
 
 The frame is continued in *Loops inside a System*, which places the loop inside a system of programs: a section exists exactly when some system can go around the loop on its own diagonal, and Proposition 3 becomes the diagonal lemma with the opponents' edge inside an allowed relation.

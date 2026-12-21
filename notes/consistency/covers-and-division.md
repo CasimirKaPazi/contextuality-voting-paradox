@@ -118,7 +118,7 @@ A double covering is the shape of the Liar, which closes after two turns. So the
 | 8 | three arms from one profile that meet in one join | no loop |
 | 9 and more | one profile, every winner excluded by joins with fixed members | a single profile |
 
-**What the double covering then says.** Its two copies are not two turns of a loop: each loop of joins, taken alone, closes after one. The crossings are needed because the sections of the loops cannot be chosen together. So the electorates belong with the scenarios of *More than Loops* and not with the Liar, although both are repaired by two copies. That two copies suffice is a statement about the repair and not about the kind of obstruction. *(Reading.)*
+**What the double covering then says.** Its two copies are not two turns of a loop: each loop of joins, taken alone, closes after one. The crossings are needed because the sections of the loops cannot be chosen together. So the electorates belong with the scenarios of *More than Loops* and not with the Liar, although both are repaired by two copies. That two copies suffice is a statement about the repair and not about the kind of obstruction. *(Reading.)* Another repair does not need models: for every number of voters two rules suffice such that each join is consistent under one of them (*Loops of Relations*, Proposition 16).
 
 ## 5. Readings
 
