@@ -391,6 +391,7 @@ For three alternatives write x, y, z for the margins of a against b, of b agains
 
 - Arrangements in which a variable lies in three or more contexts are taken up in Section 8a for sums. Not covered there: a formula for the loss when the least miss cannot be spread evenly, the converse for turns, values that are not a field, and amplitudes.
 - Relations in place of sums, beyond Sections 8b, 8d and 8e: relations that are neither sums nor bounds.
+- A scenario of the same relation outside Arrow's: the joins of electorates at eight voters, where every loop closes and three arms that meet in one join do not (*Covers and Division*, Section 4a). Tests in the manner of the table for such figures.
 - The product of a claim with itself as an arrangement (Section 8c, end). The degree and the totals are one notion as cycles read against claims (Section 8c); that one voter carries the degree is not a fact about totals.
 
 ## References

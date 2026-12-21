@@ -177,6 +177,8 @@ Neither certificate uses a cover of an electorate by more than two parts, or ove
 
 The lottery certificate also has the form of a fixed-point count. Each candidate's contribution at q is forced to zero, while the contributions must add up to one, the Euler characteristic of the simplex of lotteries. This is the bounded line of *Cycles and Twists* in additive form, and a candidate for the fixed-point index asked for in *Four Levels*, open problem 3. *(Interpretation.)*
 
+That no loop of joins shows the obstruction at eight voters either, and what does, is in *Covers and Division*, Section 4a.
+
 ## 3e. Whole electorates as contexts
 
 The contexts of Sections 3c and 3d are single joins. A cover of an electorate by more than two sub-electorates, or by overlapping ones, is not among them. This section takes the largest contexts the problem allows and finds that the level at eight voters changes.
