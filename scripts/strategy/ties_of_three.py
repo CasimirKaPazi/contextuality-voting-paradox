@@ -14,8 +14,10 @@ independently. A voter who approves one of the two first asks whether to approve
    for random shares and v below and above one half, and the exact replies for one of them.
 5. An electorate with a Condorcet winner and no resting poll under the rule of the mean, and its
    exact replies with and without memory.
+6. The second need not fall (rho_2 > 1 at the level): the exact weight of the leader goes to 1 as the
+   electorate grows, and at the boundary rho_2 = 1 it goes there slowly.
 
-Needs numpy and scipy. Takes seconds.
+Needs numpy and scipy. Takes about a minute.
 """
 import itertools
 import sys
@@ -189,9 +191,25 @@ def part5():
               f" polls (c, z, r) {[lead.count(i) for i in range(3)]}", flush=True)
 
 
+def part6():
+    d = 20
+    eps = 1 / d
+    set_rate(d)
+    r = lambda T, t: t * eps / ((T - t) * (1 - eps))
+    T1, T3 = .55, .43
+    t13 = brentq(lambda t: log(r(T1, t)) + log(r(T3, t)), 1e-9, T3 - 1e-12)
+    for sh in ((.55, .44, .43), (.6, .445, .44), (T1, t13 / (1 - eps), T3)):
+        print(f"6. eps 1/{d}, shares {tuple(round(x, 4) for x in sh)}, rho_2 at the level {rates(sh, eps)[1]:.3f}:"
+              " weight of the leader, voters of the leader and of the second", flush=True)
+        for n in (500, 1000, 2000, 4000, 8000):
+            c = [round(s * n) for s in sh]
+            print(f"   {n} voters: {cut(c, {0}, 2, 0):.4f} {1 - cut(c, {1}, 2, 1):.4f}", flush=True)
+
+
 if __name__ == '__main__':
     part1()
     part2()
     part3()
     part4(np.random.default_rng(1))
     part5()
+    part6()

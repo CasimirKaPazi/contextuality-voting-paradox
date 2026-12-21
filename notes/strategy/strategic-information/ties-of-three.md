@@ -1,6 +1,6 @@
 # Ties of Three
 
-*Working note, part of [Strategic Information](README.md). The notes of this folder let voters weigh ties of two candidates and take ties of three as rare. In the model of uncounted marks (Laslier 2009) that is wrong for a candidate behind two others: it comes into play only when both fall to its level, and then, most of the time, all three are level. This note asks what a voter does who counts such ties. The answer is simple. She compares the candidate with a weighted mean of those ahead of it (Proposition 1), and if marks are rarely lost, with their plain mean: with the lottery that the tie would be without her (Corollary 2). So the tie of three is a lottery of three, and it enters as the thing to be compared with. From this follow a sharp bound on what a leader can lose (Proposition 3), a rule for which majority cycles come to rest and which keep turning (Proposition 4), and electorates in which a Condorcet winner cannot be held (Proposition 5). Propositions 3 to 5 are checked in Lean (`lean/Strategy/TiesOfThree.lean`), with the gain from joining a tie; the limit in Proposition 1 is argued here and agrees with exact counting; the rest is computed in `scripts/strategy/ties_of_three.py`.*
+*Working note, part of [Strategic Information](README.md). The notes of this folder let voters weigh ties of two candidates and take ties of three as rare. In the model of uncounted marks (Laslier 2009) that is wrong for a candidate behind two others: it comes into play only when both fall to its level, and then, most of the time, all three are level. This note asks what a voter does who counts such ties. The answer is simple. She compares the candidate with a weighted mean of those ahead of it (Proposition 1), and if marks are rarely lost, with their plain mean: with the lottery that the tie would be without her (Corollary 2). So the tie of three is a lottery of three, and it enters as the thing to be compared with. When the second is not expected to reach the level of the third, the leader takes all the weight and the rule is the leader rule (Proposition 1b). From this follow a sharp bound on what a leader can lose (Proposition 3), a rule for which majority cycles come to rest and which keep turning (Proposition 4), and electorates in which a Condorcet winner cannot be held (Proposition 5). Propositions 3 to 5 are checked in Lean (`lean/Strategy/TiesOfThree.lean`), with the gain from joining a tie; the limit in Proposition 1 and its other side, Proposition 1b, are proved here, checked in Lean and agree with exact counting; the rest is computed in `scripts/strategy/ties_of_three.py`.*
 
 ## 1. Joining a tie
 
@@ -14,7 +14,7 @@ Candidate 3 matters only if 1 and 2 fall to its level. Near a level t below T_y,
 
   ρ_y = P(y has t − 1) / P(y has t) = tε / ((T_y − t)(1 − ε)),
 
-so seen from the level, 1 and 2 lie below it at geometric distances. The level itself is the one at which the meeting of all three is likeliest, ρ₁ρ₂ρ₃ = 1. It is a little below T₃, and ρ₁ < ρ₂ there. The following assumes ρ₂ < 1, which says that 2 has to fall as well.
+so seen from the level, 1 and 2 lie below it at geometric distances. The level itself is the one at which the meeting of all three is likeliest, ρ₁ρ₂ρ₃ = 1. It is a little below T₃, and ρ₁ < ρ₂ there. The following assumes ρ₂ < 1, which says that 2 has to fall as well; the other case is Proposition 1b.
 
 **Proposition 1 (the cut).** In the limit of large electorates the voter approves 3 exactly when u₃ is above a weighted mean of u₁ and u₂, with weights in the proportion
 
@@ -35,6 +35,28 @@ whichever of the two she approves. The leader has at least the weight of the sec
 | 1 in 20 | 0.55, 0.45, 0.43 | 0.181, 0.941 | 0.965 | 0.902, 0.889 |
 
 *(Computed. The two exact numbers are for voters who approve the leader and the second. They are counted with every tie and without the limit. In the last row the second hardly has to fall, ρ₂ is near 1, and the limit is slow.)*
+
+**Proposition 1b (when the second need not fall).** Let ρ₂ > 1 at the level instead. Then in the limit of large electorates the leader has all the weight: the voter approves 3 if u₃ > u₁ and not if u₃ < u₁, whichever of the two first she approves. This is the leader rule. *(Proved here; checked in Lean, `high_approves_at` and `high_rejects_at` in `lean/Strategy/TiesOfThreeLimitHigh.lean`, for any marks of the voter, and against exact counting, below.)*
+
+The condition says that the level of the three lies above (1 − ε)T₂, the tally that 2 is expected to keep, where ρ₂ = 1. So 2 is not in the race unless it is lucky, and the tie that counts is between 1 and 3 alone.
+
+*Proof.* Let s be the level at which ρ₁ρ₃ = 1, the likeliest meeting of 1 and 3. At the level t of the three, ρ₁ρ₃ = 1/ρ₂ < 1, and every ρ grows with the level, so s lies above t and ρ₂(s) > 1 as well; and ρ₁(s) < 1, since ρ₁ < ρ₃ at every level. Write p_y for the law of the tally of y and C_y(k) for the chance that it is below k. By the list of cases in the derivation, the expected gain is a sum of three groups of terms, all with the factor p₃ at the level k of 3.
+
+1. *1 on top, 2 below it*: p₁(k) C₂(k) and the same one level up, with the gain (u₃ − u₁)/2.
+2. *2 on top, 1 below it*: the same with 1 and 2 exchanged, with the gain (u₃ − u₂)/2.
+3. *Both on top*: p₁(k) p₂(k) and the same one level up, the ties of three.
+
+Near s the factor of p₂ from one level to the next is 1/ρ₂ < 1, so p₂(k)/C₂(k) tends to zero there and the factor of C₂ tends to 1 (the geometric series of step (2) of the limit, now summed towards the peak). So the terms of group 1 grow near a level by the factor 1/(ρ₁ρ₃), which passes 1 at s, and by step (1) of the limit the group lies near s up to a small part. Groups 2 and 3 are small against it. In each of their terms write p₂(k) as C₂(k + 1) times z = p₂(k)/C₂(k + 1), which lies between 0 and 1 and tends to zero near s. What remains, p₃ times p₁ or C₁ times C₂ one level up, lies near s as well, since C₁ grows there by the factor 1/ρ₁ (ρ₁ being below 1) and C₂ by the factor 1; and its sum stays in a bounded ratio to that of group 1. So near s the factor z makes these terms small, and away from s there is only a small part of the sum. So the expected gain is (u₃ − u₁)/2 times the sum of group 1, up to a small part of that sum. The voter's own marks for 1 or 2 shift their tallies, which changes none of these factors in the limit. ∎ More exactly, the gain divided by the chance that 1 is level with 3 and 2 below them tends to (1 + 1/ρ₁(s))(u₃ − u₁)/2, the terms one level up being 1/ρ₁(s) times as many (`high_limit`).
+
+The two cases join: as ρ₂ rises to 1 from below, the formula of Proposition 1 gives the leader a weight that tends to 1. At ρ₂ = 1 the meeting of the three happens at the expected tally of 2, and the ties of three are fewer than those of 1 and 3 alone by a factor of the order 1/√n; the weight of the leader still tends to 1, but slowly. That is argued here, not proved. Laslier (2009, Appendix A.2) shows that ties of three cannot be neglected when the level lies below the expected tally of the second; Proposition 1b is the other side, where they can.
+
+| marks lost | tallies (shares) | ρ₂ at the level | exact, 500 voters | 2000 | 8000 |
+|---|---|---|---|---|---|
+| 1 in 20 | 0.55, 0.44, 0.43 | 1.43 | 0.970, 0.955 | 0.998, 0.997 | 1.000, 1.000 |
+| 1 in 20 | 0.60, 0.445, 0.44 | 2.02 | 0.997, 0.994 | 1.000, 1.000 | 1.000, 1.000 |
+| 1 in 20 | 0.55, 0.448, 0.43 | 1.00 | 0.900, 0.877 | 0.939, 0.933 | 0.968, 0.966 |
+
+*(Computed, weight of the leader, as in the table above.)*
 
 **Corollary 2 (the rule of the mean).** If marks are lost rarely, so that all ρ are small, the cut for a candidate is the plain mean of all candidates ahead of it in the poll: *approve whoever is better than the lottery with equal chances among those ahead.* *(Argued here for any number of candidates; computed for a fourth candidate: weights 0.346, 0.337, 0.318 at ε = 1/20 and 0.334, 0.333, 0.333 at ε = 1/1000.)*
 
@@ -108,7 +130,7 @@ The rule of the mean has the honest approval ballot at one end: the cut at the m
 
 ## 7. What is not shown
 
-- **The limit in Proposition 1.** An estimate of the error; and the case ρ₂ ≥ 1, where the second need not fall.
+- **The limit in Proposition 1.** An estimate of the error, there and in Proposition 1b; and a proof for the boundary ρ₂ = 1, where the weight of the leader is argued to tend to 1 and computed to do so slowly.
 - **Other uncertainty.** With normal errors whose width is small against the gaps but large against one vote, ties of three have no weight of their own, though near ties of three do (*What a Leader Can Lose under Approval*, Section 3). Errors that go together between candidates, as with an unknown number of voters, are not treated.
 - **Four and more candidates away from the limit.** The weights for a candidate behind three or more at given ρ are computed and not written as a formula.
 - **Resting polls in general.** Proposition 4 covers cycles of three camps. Which electorates with three candidates and all six rankings have a resting poll under the cut of Proposition 1 is open, and so is the choice among several.
@@ -117,7 +139,7 @@ The rule of the mean has the honest approval ballot at one end: the cut at the m
 
 ## For Lean
 
-`lean/Strategy/TiesOfThree.lean`: `join_tie` (Section 1), `leader_weight_half` and `leader_weight_lt` (the weights of Proposition 1), `loss_mean` (Proposition 3), `cycle_rests`, `cycle_low`, `cycle_high` (Proposition 4; `cycle_rests` for the first of the three orders, the others being the same with the camps renamed), `no_rest` (Proposition 5); the tallies of Proposition 4 from the replies, with "no other order" and "at most two" (`cycle_tallies`, `cycle_rest_iff`, `cycle_rest_only`, `cycle_rest_two`, `cycle_rest_some`). `lean/Strategy/TiesOfThreeCut.lean`: the gain at each pair of levels and its sum, which gives the weights of Proposition 1 (`gain_eq`, `cut_sum`, `cut_sum_vote`, `cut_iff`), and the sharpness in Section 3 (`mean_sharp`). The small groups there are: for each k, voters who value the candidates in the places 2 to k + 1 at 1 and the others at 0, and a larger group for the leader alone. `lean/Strategy/TiesOfThreeLimit.lean`: the limit of large electorates in Proposition 1, from binomial tallies, for voters who have approved either of the two others or not (`cut_limit`, with `level_exists`).
+`lean/Strategy/TiesOfThree.lean`: `join_tie` (Section 1), `leader_weight_half` and `leader_weight_lt` (the weights of Proposition 1), `loss_mean` (Proposition 3), `cycle_rests`, `cycle_low`, `cycle_high` (Proposition 4; `cycle_rests` for the first of the three orders, the others being the same with the camps renamed), `no_rest` (Proposition 5); the tallies of Proposition 4 from the replies, with "no other order" and "at most two" (`cycle_tallies`, `cycle_rest_iff`, `cycle_rest_only`, `cycle_rest_two`, `cycle_rest_some`). `lean/Strategy/TiesOfThreeCut.lean`: the gain at each pair of levels and its sum, which gives the weights of Proposition 1 (`gain_eq`, `cut_sum`, `cut_sum_vote`, `cut_iff`), and the sharpness in Section 3 (`mean_sharp`). The small groups there are: for each k, voters who value the candidates in the places 2 to k + 1 at 1 and the others at 0, and a larger group for the leader alone. `lean/Strategy/TiesOfThreeLimit.lean`: the limit of large electorates in Proposition 1, from binomial tallies, for voters who have approved either of the two others or not (`cut_limit`, with `level_exists`). `lean/Strategy/TiesOfThreeLimitHigh.lean`: Proposition 1b, with the level s from the level of the three (`meet_exists`), the limit (`high_limit`) and the cut (`high_approves`, `high_rejects`, and `high_approves_at`, `high_rejects_at` with the hypothesis as stated).
 
 ## Computations
 
