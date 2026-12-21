@@ -119,12 +119,12 @@ In the terms of *The Three Parts of a Game*: what a taking does to the others li
 
 ## 8. What is not shown
 
-- **Others with knowledge of their own.** The others here know only the prior. Overseers with readings of their own could accept only when they agree with the recommendation, which lowers how often a taking succeeds and not what it takes. The joint rule of adviser and overseers, as in the weighted majority of *When the Refusal of Takeover Is Forced*, Section 3, is not worked out.
+- **Others with knowledge of their own.** The others here know only the prior. Overseers with readings of their own could accept only when they agree with the recommendation, which lowers how often a taking succeeds and not what it takes. The joint rule of adviser and overseers, as in the weighted majority of *When the Refusal of Takeover Is Forced*, Section 3, is not worked out. Others who see what is taken, and may be paid for their silence, are the subject of *Who Has to Be Silent*.
 - **An interest in either direction.** The adviser's possible interest favours acceptance, and the others know this. If it could as well favour the default, neither recommendation would prove soundness.
 - **Repetition.** One decision. Over many, a record forms, and an adviser with an interest of its own can build trust on small stakes and spend it on a large one. This is known for advice of this kind (Sobel 1985). It suggests that the bound has to be applied to each decision at its own stake, and it is not analysed here.
 - **Degrees of interest.** Section 6a puts one scale between the two kinds, with a taking that is all or nothing. An adviser that shares the common aim and also leans towards acceptance by degrees is the case of Crawford and Sobel (1982), where advice becomes coarse instead of being ignored. Private information of the adviser about a or about κ, and others who learn about a over several decisions, are not treated.
 - **Who sets ℓ.** What a decision could take is treated as known. Estimating it is itself a judgment on which the adviser may know more.
-- **Splitting a proposal.** That the common component can be decided apart from the private one is assumed in the reading, not modelled.
+- **Splitting a proposal.** That the common component can be decided apart from the private one is assumed in the reading, not modelled. What it is worth where others see the private one is in *Who Has to Be Silent*, Section 3.
 
 ## 9. For Lean
 
