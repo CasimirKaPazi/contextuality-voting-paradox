@@ -33,7 +33,7 @@ So the answer to "Banach or Brouwer" is: the count of the first and the generali
 | exactly 1 | undecided | undecided |
 | above 1 | runs away to one side | run away to one side |
 
-## 3. How much has to come from outside
+## 3. How much must not depend on the model
 
 Let a share ε of what comes about be given by a *ground* g that does not depend on the model: F_g(x) = εg + (1 − ε)F(x).
 
@@ -45,6 +45,8 @@ Let a share ε of what comes about be given by a *ground* g that does not depend
 *Proof.* Under F_g a change is confirmed to a degree of at most (1 − ε)c. For the second, multiply x − y = ε(g − g′) + (1 − ε)(F(x) − F(y)) by x − y. ∎
 
 Theorem 10 of *Runs, Models and Grounds of a Loop* is the case of channels. A channel never enlarges a difference of lotteries, in the sum of absolute differences, so there every ε > 0 is enough. Where the reaction confirms more than in full, a little ground is not enough, and the amount needed is the share 1 − 1/c.
+
+The ground need not be information from outside. It only must not depend on the model, and "I do not know" is a ground in this sense (*The Vow as a Floor*, `../alignment/the-vow-as-a-floor.md`, Section 3).
 
 **What fades and what stays.** In the picture of a camera pointed at its own screen, the image is εg + (1 − ε)F(x), with g the light from elsewhere. Without such light and with an amplification below 1 the screen goes blank. With it the screen shows the sum of all echoes of g. So following the recursion lets go of the start, always, if there is one resting point. It does not let go of the ground. For a pure mirror, F(x) = x, the resting point is the ground itself for every ε > 0, and with ε = 0 everything rests. If c is near 1/(1 − ε), a small change of the ground moves the result far.
 
@@ -86,7 +88,7 @@ The third answer is the hypothesis that all those considered are wrong, the *cat
 *Interpretation.* Three things follow for a participant that models itself, a person or an AI system.
 
 - **Being stuck has a condition.** Several self-models that each confirm themselves exist only where a change of the model is confirmed in full or more. What is reached then depends on the start, and nothing in the result shows it: each of the points is right about itself. An agent that finds its goal confirmed by what it does has learnt that it is at a resting point, and not that there is no other.
-- **The way out is a share from outside, and it has a size.** Below 1 − 1/c the start can still decide; above it, it cannot. What decides then is the ground, so it matters whose it is. This is a reason to let others in that does not assume that they know better.
+- **The way out is a share that does not depend on the model, and it has a size.** Below 1 − 1/c the start can still decide; above it, it cannot. The share can be a loosening of one's own hold, toward not knowing, or it can come from others. What decides then is the ground, so it matters which it is. Letting others in for this reason does not assume that they know better.
 - **Room for "neither" is what separates doubt from openness.** Even chances and an open answer look the same as long as one only weighs the two sides (*How Much Has to Be Let Go*). The difference is the weight kept for an answer that is not on the list. It can be arbitrarily small, and it cannot be none.
 
 ## 7. What is not shown

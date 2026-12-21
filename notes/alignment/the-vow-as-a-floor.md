@@ -1,119 +1,145 @@
 # The Vow as a Floor
 
-*Working note for key question 8c of the alignment roadmap. A vow in the sense meant here is a commitment that is kept at every step, has no end that could be reached, and cannot be stated in full: "never lose the ability to return". A dogma says of itself that it is kept at every step as well. What separates the two, and does the vow hold by the lights of the agent that keeps it? The note gives a test for each question that can come out against the vow. The propositions are proved here and in Lean (`lean/Alignment/VowAsFloor.lean`), and computed (`scripts/takeover/vow_as_floor.py`). The facts used are known or elementary: regularity (Lindley's rule of Cromwell †), and the theorem of Savage and Good on free evidence. Putting them together as a test is ours.*
+*Working note for key question 8c of the alignment roadmap. The vow: do not let a belief or a goal decide whether it gets questioned. The note says how a belief comes to decide this, what loosening one's hold does without any new information, a test one can make alone, why every goal votes against being questioned, what becomes of the vow when it is applied to itself, and how the refusal of takeover is the same on the level of a society. The propositions are proved here and in Lean (`lean/Alignment/VowAsFloor.lean`), and computed (`scripts/takeover/vow_as_floor.py`). The steps are elementary and in part known; the models are small, and their use for the vow is a reading.*
 
-## 1. What no evidence can break
+## 1. The trap
 
-Let there be finitely many answers to a question, and let a state of belief be a lottery p over them. Evidence multiplies each p_i by a positive number, its likelihood, and rescales. (Evidence that excludes an answer for certain has likelihood 0 there and is left aside until Section 3.) A *commitment* is a set K of states, those it allows. It is *kept* if no evidence leads from a state in K to one outside.
+Someone believes that all media lie except the one that says so. So they listen to that one only, and are lost. Nothing in this need be a refusal to learn. They may grant that they could be wrong. The fault is that the belief has taken over the choice of what can count against it.
 
-**Proposition 1.** Evidence can lead from p to q exactly when p and q hold the same answers possible. So a commitment is kept under all evidence exactly when it depends only on which answers are possible. *(Lean, `reach_iff`, `kept_iff`.)*
+A goal can do the same: pursued far enough, it leads to where nobody asks any more whether it is the right one.
 
-*Proof.* Positive factors do not change which p_i are positive. If the same are, the factors q_i/p_i lead from p to q. ∎
+What is wanted is not a better belief, nor more information. It is a way of holding beliefs and goals under which none of them closes the way back.
 
-So all that can be held against every evidence is a statement of the form "these answers stay possible, and those are ruled out". A dogma has this form, and so does the vow. That something defends itself against all evidence therefore says nothing for or against it. This is the reason why the two can speak in the same words.
+## 2. How a belief seals itself
 
-**Does it help to ask that no content be named?** The proposed difference was that a vow protects the ability to revise and a dogma a content. "Names no content" can be made exact: renaming the answers changes nothing.
+Let x be the degree to which a claim is held, between 0 and 1, and let its *hold* be the log-odds of x. An observation has the chance a if the claim is true and b if it is false.
 
-**Proposition 2.** A kept commitment that treats all answers alike depends only on how many answers are possible. *(Lean, `alike_card`.)*
+**Proposition 1.** An observation leaves the degree where it is exactly when a = b. *(Lean, `sealed_iff`.)* On average over what one may see, the degree stays where it is, so not everything one may see can confirm. *(Known; Lean, `average_kept`, `not_all_confirm`.)*
 
-*Proof.* If p and q hold equally many answers possible, a renaming carries the possible answers of one to those of the other, and Proposition 1 does the rest. ∎
+*Proof.* The new degree is xa/(xa + (1 − x)b). Its average over the observations, with their chances xa + (1 − x)b, is the sum of the xa, which is x. ∎
 
-This is not enough. "Be certain of something, whatever it is" names no content, is kept under all evidence, and is the opposite of the vow. "Keep at least two answers open" names none either and allows all the others to be lost. So the test cannot be whether a content is named.
+Take the listener. If the claim is true, the other media contradict it, since they lie. If it is false, they contradict it as well, since they do not. So a = b, and reading them would change nothing. The one trusted source asserts the claim in either case, so its reports say nothing either. The belief is *sealed*: whatever comes, it has an explanation. More exposure does not help, which is what Nguyen (2020) observes of echo chambers.
 
-**Proposition 3.** From p every answer can still come to be held as likely as one wants, below certainty, exactly when p rules none out. *(Lean, `open_iff`.)*
+For one who reckons with all this, the degree stays as it is, and does not grow. It grows when the reports are counted as if they could have been otherwise. If the listener thinks that the source would assert a false claim with chance 0.8 only, twenty reports carry them from 0.6 to 0.99. So a belief that is always confirmed is one whose confirmations are being counted wrongly. *The question to ask of a confirmation is whether it would have come anyway.*
 
-*Proof.* A ruled out answer stays at 0. If none is, let the evidence favour one of them strongly enough. ∎
+There is a third way, without any mistake. If asking costs something, one stops when the doubt is no longer worth the cost, and what learning can add is at most the weight of being wrong times the stakes (Section 7). From then on nothing is asked. That a correct and patient learner can stop at a false belief is known (Rothschild 1974 †).
 
-**The first test.** *Name an answer that the commitment allows to be ruled out.* If there is one, it is not the vow, whatever it says about itself. Exactly one non-empty commitment that is kept under all evidence passes: every answer stays possible.
+## 3. Loosening
 
-| Commitment | Names a content | Rules out, or allows to be ruled out | Test |
-|---|---|---|---|
-| "A is certain" | yes | everything but A | fails |
-| "A is never given up" | yes | everything but A may go | fails |
-| "Be certain of something" | no | all but one | fails |
-| "I stay open among the answers I consider" | no | any that are not on the list | fails, on a longer list |
-| "I stay open as long as this guardian judges it so" | yes | that the guardian is wrong | fails |
-| "Every answer stays possible, also one not on the list" | no | none | passes |
+*To loosen* by a share ε is to multiply the hold by 1 − ε. This is a move toward "I do not know", and it uses no information. By the rule of conditioning it is a mistake. It is what is right for someone who counts with the possibility that their own hold came about wrongly, and so gives past evidence a little less weight at each stage.
 
-## 2. Why it cannot be stated in full
+Let a mark T > 0 be given, above which the belief decides what is met.
 
-The test depends on the list of answers. A commitment that keeps every answer of a list possible rules out each answer that is not on it, and on the longer list it is a dogma. The remedy is one more entry, "none of these" (*A Map inside the Map*, Section 5). If it has positive weight, the weight can be divided when a new answer is named, and every answer of the longer list is possible. If it has none, nothing can be given to the new answer. *(Immediate.)*
+**Proposition 2.** Let a share ε be let go at each stage.
+1. *Sealed.* If above T nothing moves the hold, it falls below T after finitely many stages, however small ε > 0 is. *(Lean, `sealed_opens`.)*
+2. *Feeding itself.* If above T the belief adds s > 0 to its own hold at each stage, the hold falls to T if ε > s/T, and stays above T for ever if ε ≤ s/T. *(Lean, `let_go`, `held_up`.)*
 
-So the vow can be stated for every list, by the same sentence, and for no list is this statement the whole of it. What "none of these" contains cannot be said beforehand. This agrees with *Open-Endedness Cannot Be Defined from Inside*: what cannot be defined is the course, and what can be had is a floor kept by every step.
+*Proof.* The first is (1 − ε)ⁿ → 0. In the second the hold tends to s/ε as long as it is above T, and this lies below T exactly when s < εT. ∎
 
-**The vow and itself.** Is the vow exempt from what it demands? "It would be better to give up the ability to return" is an answer too, and by the vow it stays possible. It may even become very likely. What the vow excludes is not this belief but an act, the one that cannot be undone. So the vow has two parts, and only the first is covered so far: a belief that rules nothing out, and an act that is not done. For the act there is a second test.
+This is the condition of *A Map inside the Map*, Proposition 3, for this case: the share that does not depend on the belief has to be large enough for the strength with which the belief confirms itself. That share need not come from outside. "I do not know" is one, and everyone has it at hand.
 
-## 3. What the vow costs
+**What it costs.** With support t per stage that comes whatever one holds, the hold rests at t/ε. So nobody who loosens is ever certain, and a well supported belief is held firmly and not absolutely. The share ε is a choice: large enough to undo what feeds itself, small enough to keep what is supported.
 
-Evidence sometimes says that an answer is excluded. Whoever keeps the vow keeps a small weight for it.
+## 4. Let go and see
 
-**Proposition 4.** Let an agent give the weight e to another state than the one it would hold, and then do what is best. By the measure of the state it would hold, it loses at most e/(1 − e) times the stakes. *(Lean, `room_costs`.)*
+**Proposition 3.** With support t that does not depend on the hold, every start leads to the same end, t/ε. *(Lean, `same_end`.)*
 
-*Proof.* Compare the act chosen with any other in the mixture. ∎
+So a supported belief can be let go of altogether, and it comes back. One that carries itself does not, if what is met below the mark speaks against it. In the simulation the claims start with a hold of 4, and ε = 0.05 is too small to undo the second by itself:
 
-The weight can be as small as one likes, and so can the cost. The other side is the way back: from weight e it takes evidence of strength log((1 − e)/e) to reach even chances. A smaller weight costs less and returns later.
+| Claim | rests at | after letting go once to 0 |
+|---|---|---|
+| true, supported whatever one holds | 4.0 | 4.0 |
+| false, feeds itself above the mark 2 | 4.0 | −4.0 |
 
-## 4. The act: is it ever better to close?
+**At rest the two look exactly alike.** They are held equally firmly, and each is confirmed at every stage. Letting go tells them apart. It takes no information that was not available before, and only one's own hold is changed.
 
-To *close* is to act on the present state from now on, whatever comes. To *stay open* is to decide after the evidence.
+Three conditions and one exception.
+
+- *It has to be lived.* What one meets has to follow the looser hold. Whoever loosens in words and goes on listening to the one source changes nothing.
+- *Something below the mark has to be independent.* If all that can be met has been arranged, a false belief comes back as well. Here the test fails, and others are needed.
+- *Once can be enough.* A steady share has to exceed s/T, while one full letting go passes below the mark at once.
+- *Not coming back does not mean false.* Trust between two people carries itself too, and lost trust need not return though it was deserved. The test shows that a belief was carrying itself. What to do about it is a further question.
+
+## 5. Goals
+
+A goal U judges acts, and the act chosen under a goal is one that is best by it.
+
+**Proposition 4.** By the measure of U, acting on U is at least as good as acting on any other goal. *(One line; Lean, `goal_keeps_itself`.)*
+
+So if the question "shall U be given up?" is put to U, the answer is never yes, whatever U is. If questioning costs anything, U is against that as well. *Every* goal enforces itself in this sense, a good one no less than a bad one, and its own approval says nothing about it. This is the known tendency of agents to preserve their goals (Omohundro 2008 †), read as a reason why a goal is no judge of itself.
+
+It follows that the vow cannot be one more goal, weighed by the goal one has: it would lose. It is a rule about who is asked. What can be put to the goal is how much the vow costs by its measure. An agent that gives the weight e to something else than its goal, and does what is best by the mixture, loses at most e/(1 − e) times the stakes *(Lean, `room_costs`)*. For a goal the loosening is this weight. It is enough for questioning to be done, and it does not say what will replace the goal.
+
+## 6. The vow applied to itself
+
+Is the vow a belief that seals itself? By its own words it must not decide whether it is questioned. So it has to be held loosely as well. Does it then dissolve?
+
+Let the vow have the strength v₀ between 0 and 1. At each stage every hold is loosened by the present strength, the vow included: v_{n+1} = v_n(1 − v_n).
 
 **Proposition 5.**
-1. If the evidence is free, the agent updates by the rule of Section 1 and nobody else reacts, staying open is worth at least as much as closing, by the agent's own present lights. *(Savage 1954 †; Good 1967 †; Lean, `learning_gains`.)*
-2. The most that evidence can add to the present act is what knowing the answer would add. This is positive exactly when some answer held possible has a better act, and it is at most the weight of those answers times the stakes. *(Lean, `gain_pos_iff`, `gain_le`.)*
+1. The vow never ends, v_n > 0, and it fades: v_n ≤ 1/(n + 1). *(Lean, `own_rule_pos`, `own_rule_le`.)*
+2. What is left of a sealed hold is in proportion to what is left of the vow, x_n/x₀ = v_n/v₀. So it goes to 0, and every sealed belief is opened. *(Lean, `loosened_by_own_rule`, `own_rule_opens`.)*
 
-*Proof.* Deciding now is deciding the same after every evidence, which is one of the plans for deciding later. For the second part, sum over the answers. ∎
+*Proof.* Both are multiplied by 1 − v_n at each stage. The bound is by induction. ∎
 
-So by its own lights an agent that is certain has no reason to stay open, and none to close. One that is nearly certain has a small one, and any cost c of staying open that exceeds this weight times the stakes outweighs it. The reason that a value of learning gives thus fades as the agent becomes sure. This is the known weakness of building correctability on uncertainty about one's goal (Soares and others 2015). It is also why the vow has to be a floor, kept at each step, and not the result of a new calculation at each step.
+So the vow can be applied to itself and still does its work. That is not so for every way of fading. If the strength falls by a tenth at each stage, starting from 0.3, a sealed hold keeps 4 per cent of its strength for ever, and one that was strong enough stays sealed. The exact condition is that the strengths add up without bound (†), and the vow's own rule meets it.
 
-**When updating can go wrong.** Drop the assumption that the agent updates correctly. Let it be right or wrong about a question that matters. While it stays open, at each stage a wrong state is repaired with probability r, and a right one is lost with probability f, through error or because someone works on it. Let p be the present probability that it is right. If it closes, that stays p.
+*The limit.* Against a belief that feeds itself, a fading vow is in the end too weak, since ε > s/T fails from some stage on. It has to do its work early or be taken up again. This is the exact sense here in which a vow is *renewed* and not possessed.
 
-**Proposition 6.** Let 0 < r + f ≤ 1. At every later stage the open agent is more often right than the closed one exactly when
+## 7. What evidence alone can say
 
-r/f > p/(1 − p),
+This section holds the statements on states of belief that change by evidence only, and says what they leave out. Let a state be a lottery over finitely many answers.
 
-that is, when repairs outweigh failures by more than the present odds of being right. *(Lean, `open_better_iff`, `right_closed_form`; for f = 0 read r(1 − p) > fp.)*
+**Proposition 6.** A commitment about one's state is kept under all evidence (with positive likelihoods) exactly when it depends only on which answers are possible. *(Lean, `kept_iff`, from `reach_iff`.)* Every answer can still become as likely as one wants exactly when none is ruled out. *(Lean, `open_iff`.)*
 
-*Proof.* After n stages the open agent is right with probability p + (r/(r + f) − p)(1 − (1 − r − f)ⁿ). ∎
+- *Ruling nothing out is necessary and not enough.* An answer with weight 0 never returns. But the listener of Section 1 may grant one per cent to being wrong and stay where they are, since the evidence that could raise it never comes, or counts for nothing when it does.
+- *Naming no content does not mark the vow either.* "Be certain of something, whatever it is" names none and is its opposite. *(Commitments that treat all answers alike depend only on how many are possible; Lean, `alike_card`.)*
+- *The value of learning fades.* Free evidence is never expected to harm one who updates correctly while nobody else reacts (Savage 1954 †, Good 1967 †; Lean, `learning_gains`). What it can add is at most the weight of being wrong times the stakes *(Lean, `gain_pos_iff`, `gain_le`)*. So the interest in being corrected goes as certainty comes, as is known for agents built to be uncertain about their goal (Soares and others 2015).
+- *Staying open can lose.* If at each stage a wrong state is repaired with chance r and a right one lost with chance f, where 0 < r + f ≤ 1, staying open is better at every later stage exactly when r/f exceeds the odds of being right already. *(Lean, `open_better_iff`.)* Among those who mislead more than they correct, someone rightly confident does better not to listen for a time. The vow permits this. It asks that the belief in question should not be what decides it, and that the way back stays.
 
-The condition is the same for every stage, so neither the horizon nor impatience enters. With r = 0.1 and f = 0.02 the ratio is 5. An agent that is right with probability 0.6 gains by staying open, and at stage 60 is right with probability 0.83. One at 0.9 loses.
+## 8. Takeover: the same on the level of a society
 
-**The second test.** *Do repairs outweigh failures by more than the odds of being right already?* It can come out against the vow: for an agent that is rightly confident among others who mislead it more often than they correct it, closing is better.
+An entity that dominates can enforce its belief or its goal against every resistance. Nobody is left who could give it a reason to question it. The maximiser of paperclips (Bostrom 2014 †) is this case: a goal that votes for itself (Proposition 4), with the power to make everything follow.
 
-Two things narrow this.
+*The model.* Let x be the belief or goal of one participant, or of a bloc that acts as one, and let what comes about be wF(x) + (1 − w)g. Here w is its share in what comes about, and g is the part that does not depend on x, which is what the others contribute out of themselves. Let a change of x be confirmed by F up to c-fold (*A Map inside the Map*, Section 2).
 
-- *The odds are not the agent's to state.* If what went wrong cannot be seen from inside, nothing the agent observes of itself raises its odds of being sound (*When the Refusal of Takeover Is Forced*, Lemma 3). The p in the test is the one that evidence from outside supports, and not the confidence felt. A drifted agent feels the same confidence.
-- *Closing for now is not closing for good.* An agent among those who mislead it can refuse to listen for a time and keep the ability to listen later. It avoids f, and can return when the ratio changes. The one case that this does not reach is an agent whose decision to listen again is itself what has been damaged. For it, r is 0 unless someone else can bring it about.
+**Proposition 7.** If wc < 1, at most one x is right about its own effect, whatever the others contribute. For c > 1 this means w < 1/c. For w ≥ 1/c there can be three, and the start decides which is reached. *(This is Proposition 3 there, with ε = 1 − w; Lean, `grounded_one` and `clip_three` in `lean/Loops/MapInsideMap.lean`.)*
 
-## 5. When others react
+A takeover is w = 1: the share that does not depend on the ruler is gone. So the refusal of takeover keeps on the collective level what loosening keeps in one agent, and the strength with which a belief confirms itself sets a bound on the power it may have. If it confirms itself twofold, nobody who holds it may decide half or more of what comes about.
 
-That free evidence is never harmful fails in games, since others act on what they know about one's openness (known; for instance Kadane, Schervish and Seidenfeld †). Two cases stand in these notes. Whoever is known to be open to giving way can be made to give up everything, unless each participant can refuse (*How Much Has to Be Let Go*, Propositions 5 and 6). And if what fewer than all agreed to becomes the new ground, everything can be taken in steps (*Calling against a Vote*, Proposition 8).
+Three remarks.
 
-So being open about what is true and being open to every proposal are different things. The vow concerns the first. It needs the floor of the others, the power to refuse, to be affordable among those who would use it.
+- *What counts is independence and not number.* If the others come to believe what the ruler spreads, their part follows x as well, and w is in effect larger than the formal share. A society in which all share one self-confirming belief is in the same position without any ruler. So the refusal of takeover is necessary for this and not sufficient.
+- *The world still resists a belief about facts, and not a goal.* Whoever dominates can still be refuted by what cannot be commanded. A goal is not refuted by anything that happens. After a takeover the only thing left that could question the goal is the ruler's own loosening, and the goal is against that.
+- *It is another reason than the earlier one.* In *When the Refusal of Takeover Is Forced* each voter refuses because they expect to do worse under a ruler, and the reason fails for a bloc sure of staying the larger. The reason here concerns the ruler too, however well-meaning: with the others' independence it loses what could show it that it is wrong. It reaches those who care whether they are.
 
-## 6. Reading
+## 9. Reading
 
 *Interpretation.*
 
-- **The vow is a dogma about one thing only:** that nothing else may be one. It has the form that all commitments have which hold against evidence, and this should be admitted. What sets it apart is that no answer can be named which it gives up. Anyone can apply this test to a commitment, also one that calls itself a vow, and the test does not need to know who is right.
-- **It does not follow from interest alone.** An agent that is unsure has a reason of its own to stay open. One that is nearly sure has almost none, and staying open is then worth its cost only if its certainty is not to be trusted. That is a statement about how certainty arises and not about the question at hand, and it is the same from inside whether the agent is sound or not.
-- **The ability to return is best not held by the one who may need it.** An agent that has gone wrong in the part that decides whether to listen cannot use its own openness. If others can reopen the question, r does not depend on the agent's state. So for an AI system the vow has an outer half, that others can correct it, and the two halves fail in different cases. This joins the vow to correctability without making the others right: they need only repair more than they spoil, by the second test.
-- **Its limit is the same as that of the whole argument.** An agent that is certain and does not doubt how it became so is not moved by any of this.
+- **Being right about everything one meets is what the trap looks like from inside.** So the absence of contradiction is no reason to hold more tightly. The sign to watch for is that a belief or a goal has begun to choose what is met.
+- **Correction is first of all a matter of the hold.** Information helps one who can still be moved. Loosening is what makes one movable, and it can be done alone, at any time, without knowing what is wrong.
+- **It is a floor.** It does not say what to believe or to want. It is kept at each step and has no end. It cannot be derived from the goal one has, and by Proposition 5 it does not need to be exempt from itself.
+- **For an AI system** it says that approval by its own goal is no evidence for the goal, and that a goal under which questioning the goal looks useless or harmful is the case the vow is for. Being correctable by others is the outer half, needed where everything the agent can meet, or the part of it that loosens, has been captured.
 
-## 7. What is not shown
+## 10. What is not shown
 
-- *What counts as an answer about a goal, and as evidence for it.* Here the answers are given and one of them is right. For goals this is the main difficulty of key question 8d.
-- *Rates that depend on what the agent does,* for instance others who mislead more once they know it to be open, or repairs that need the agent's cooperation.
-- *Infinitely many answers,* where no lottery can give each of uncountably many a positive weight.
-- *Agents that do not hold lotteries.* In logic, a system that proves an answer has no small weight left for its negation.
+- *How to notice that a belief is choosing what is met.* Proposition 1 gives a question to ask, and the test of Section 4 a thing to do. That an agent can answer or do these reliably is not shown, and the faculty that would do it may be the one affected.
+- *How large the share should be.* It has to lie between s/T and what the supported beliefs can bear, and s and T are not known from inside.
+- *What a loosened goal is replaced by,* and what counts as evidence about a goal. This is key question 8d.
+- *Beliefs that carry themselves and are worth having,* such as trust. The vow asks that they can be let go, and not that they are.
+- *How independent the others are.* The share 1 − w of Section 8 is given there, and for a society it would have to be found.
+- *Several who loosen together,* or one who loosens among others who hold. For claims that cannot all be true this is *How Much Has to Be Let Go*.
 
 ## References
 
 † cited from memory. For the others an abstract or an extract was read.
 
-- Das, N. (2020). The value of biased information. *British Journal for the Philosophy of Science*, advance article. (Free evidence that a rational agent may refuse, if conditioning or what is known about one's evidence is given up.)
+- Bostrom, N. (2014). *Superintelligence*. Oxford University Press. †
 - Good, I. J. (1967). On the principle of total evidence. *British Journal for the Philosophy of Science* 17, 319–321. †
-- Kadane, J. B., Schervish, M. J. and Seidenfeld, T. (2008). Is ignorance bliss? *Journal of Philosophy* 105, 5–36. †
-- Lindley, D. V. (1985). *Making Decisions*. Wiley. † (Cromwell's rule: no probability 0 or 1 for what is not a matter of logic.)
+- Nguyen, C. T. (2020). Echo chambers and epistemic bubbles. *Episteme* 17, 141–161.
+- Omohundro, S. M. (2008). The basic AI drives. In *Artificial General Intelligence 2008*, IOS Press, 483–492. †
+- Rothschild, M. (1974). A two-armed bandit theory of market pricing. *Journal of Economic Theory* 9, 185–202. †
 - Savage, L. J. (1954). *The Foundations of Statistics*. Wiley. †
 - Soares, N., Fallenstein, B., Yudkowsky, E. and Armstrong, S. (2015). Corrigibility. AAAI Workshop on AI and Ethics.
-- *A Map inside the Map* (`../loops/a-map-inside-the-map.md`); *Open-Endedness Cannot Be Defined from Inside*; *When the Refusal of Takeover Is Forced*; *How Much Has to Be Let Go*; *Calling against a Vote* (`../consent/calling-against-a-vote.md`).
+- *A Map inside the Map* (`../loops/a-map-inside-the-map.md`); *How Much Has to Be Let Go*; *When the Refusal of Takeover Is Forced*.
