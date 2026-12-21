@@ -45,7 +45,7 @@ With sincere rankings the result is a in the first row and the random ballot in 
 
 So where a compromise exists that both blocs prefer to the lot, the fall-back makes the larger bloc vote for it, and the lottery is not run. It is run where there is no such option. The step lies at the size of the smaller bloc: below the threshold it gets nothing.
 
-*A limit of the poll.* The larger bloc can offer a or c and nothing between. Its position would allow it to offer c with some probability and a otherwise, as long as the smaller bloc keeps its endowment, and ranked ballots cannot say this. CORE's deliberation can.
+*A limit of the poll.* The larger bloc can offer a or c and nothing between. Its position would allow it to offer c with some probability and a otherwise, as long as the smaller bloc keeps its endowment, and ranked ballots cannot say this. CORE's deliberation can. Offers of this kind, for any number of voters, are the subject of *Calling against a Vote* (`calling-against-a-vote.md`).
 
 ## 4. Many voters
 
