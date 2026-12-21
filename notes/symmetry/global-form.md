@@ -155,7 +155,7 @@ Proof:
 
 The random top two is the average of two positional rules: the voter's top, of degree 1, and the voter's second choice, of degree −2. The voter's bottom has degree 1 again. The three degrees sum to 0, as they must, since the three positions together give every alternative once. Strategy-proofness admits the second choice only in this average, and the average is the one contextual vertex. *(Computed degrees; interpretation.)*
 
-So the contextuality of the random top two, which *Gibbard–Satterthwaite as a Scenario* shows by a linear program, is seen here as a degree outside the hull of the deterministic degrees, and its amount is measured by the degree. In Arrow's scenario the failure takes another form: the coin rule, which is not fully compatible, has no class at all. In the Gibbard–Satterthwaite scenario every model is compatible, and the obstruction is the sign of the degree. *(Interpretation.)*
+So the contextuality of the random top two, which *Gibbard–Satterthwaite as a Scenario* shows by a linear program, is seen here as a degree outside the hull of the deterministic degrees, and its amount is measured by the degree. As a run it closes after two turns with winding −1 (*Runs, Models and Grounds of a Loop*, Section 4a). In Arrow's scenario the failure takes another form: the coin rule, which is not fully compatible, has no class at all. In the Gibbard–Satterthwaite scenario every model is compatible, and the obstruction is the sign of the degree. *(Interpretation.)*
 
 ## 8. The stack of degrees (one voter)
 
