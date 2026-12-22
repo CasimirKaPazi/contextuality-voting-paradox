@@ -17,6 +17,13 @@ what to do.
 * `seen_by_dissent` (Proposition 2): in such a case another rule is right exactly if it disagrees.
 * `repair_computable`, `repair_wrong`, `never_done` (Proposition 3): correcting a rule in a case where it
   was wrong gives a rule that is wrong in the same cases but this one, and there is always one left.
+* `think_computable`, `think_right`, `no_bound` (Proposition 4): to act unless `n` steps of thought have
+  shown that acting does harm. Every such level is a rule; in every case with a harmless choice all levels
+  from some point on avoid harm; and no computable map says beforehand how much thought a case needs.
+* `pooled` (Proposition 5): a group that takes up what any of its members can show has thought as far as
+  the one who has thought furthest.
+* `something_left`, `idle` (Proposition 6): constraints in an order, each narrowing what the ones before
+  it leave, always leave something; where the first ones leave one thing, the later ones do not matter.
 -/
 
 namespace RulesAndExceptions
@@ -88,5 +95,103 @@ theorem never_done (f : Code → Bool) (hf : Computable f) (l : List Code) :
   induction l generalizing f with
   | nil => exact hf
   | cons c l ih => exact ih _ (repair_computable f hf c)
+
+section levels
+
+/-- `n` steps of thought have shown that acting does harm in the case `c`. -/
+def seen (n : ℕ) (c : Code) : Bool := (c.evaln n (Encodable.encode true)).isSome
+
+/-- To act unless `n` steps of thought have shown that it does harm. -/
+def think (n : ℕ) (c : Code) : Bool := !seen n c
+
+theorem seen_mono {m n : ℕ} (h : m ≤ n) (c : Code) (hm : seen m c = true) : seen n c = true := by
+  obtain ⟨x, hx⟩ := Option.isSome_iff_exists.1 hm
+  exact Option.isSome_iff_exists.2 ⟨x, Code.evaln_mono h hx⟩
+
+/-- What thought shows is so, and if acting does harm some amount of thought shows it. -/
+theorem harm_iff_seen (c : Code) : Harm c true ↔ ∃ n, seen n c = true := by
+  constructor
+  · intro h
+    obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 h
+    obtain ⟨n, hn⟩ := Code.evaln_complete.1 hx
+    exact ⟨n, Option.isSome_iff_exists.2 ⟨x, hn⟩⟩
+  · rintro ⟨n, hn⟩
+    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.1 hn
+    exact Part.dom_iff_mem.2 ⟨x, Code.evaln_sound hx⟩
+
+/-- **Proposition 4.** Every level is a rule, also if the amount of thought is computed from the case. -/
+theorem think_computable (N : Code → ℕ) (hN : Computable N) : Computable fun c => think (N c) c := by
+  have h : Computable fun c : Code => c.evaln (N c) (Encodable.encode true) :=
+    Code.primrec_evaln.to_comp.comp ((hN.pair Computable.id).pair (Computable.const _))
+  exact Primrec.not.to_comp.comp (Primrec.option_isSome.to_comp.comp h)
+
+/-- If one of the two choices does no harm, all levels from some point on do none. -/
+theorem think_right (c : Code) (h : ∃ b, ¬ Harm c b) : ∃ N, ∀ n ≥ N, ¬ Harm c (think n c) := by
+  by_cases ht : Harm c true
+  · obtain ⟨N, hN⟩ := (harm_iff_seen c).1 ht
+    refine ⟨N, fun n hn => ?_⟩
+    have : think n c = false := by simp [think, seen_mono hn c hN]
+    rw [this]
+    obtain ⟨b, hb⟩ := h
+    cases b
+    · exact hb
+    · exact absurd ht hb
+  · refine ⟨0, fun n _ => ?_⟩
+    have : think n c = true := by
+      by_contra hc
+      exact ht ((harm_iff_seen c).2 ⟨n, by simpa [think] using hc⟩)
+    rw [this]; exact ht
+
+/-- How much thought a case needs cannot be computed beforehand. -/
+theorem no_bound : ¬ ∃ N : Code → ℕ, Computable N ∧
+    ∀ c, (∃ b, ¬ Harm c b) → ¬ Harm c (think (N c) c) := by
+  rintro ⟨N, hN, h⟩
+  exact no_rule ⟨_, think_computable N hN, h⟩
+
+/-- **Proposition 5.** What some member has seen is what the one who has thought furthest has seen. -/
+theorem pooled {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (n : ι → ℕ) (c : Code) :
+    (∃ i ∈ s, seen (n i) c = true) ↔ seen (s.sup' hs n) c = true := by
+  constructor
+  · rintro ⟨i, hi, h⟩
+    exact seen_mono (s.le_sup' n hi) c h
+  · intro h
+    obtain ⟨i, hi, e⟩ := s.exists_mem_eq_sup' hs n
+    exact ⟨i, hi, e ▸ h⟩
+
+end levels
+
+section constraints
+
+variable {A : Type*}
+
+/-- What a constraint leaves: the options that break it least. -/
+def narrow (S : Finset A) (v : A → ℕ) : Finset A := {a ∈ S | ∀ b ∈ S, v a ≤ v b}
+
+theorem narrow_nonempty (S : Finset A) (hS : S.Nonempty) (v : A → ℕ) : (narrow S v).Nonempty := by
+  obtain ⟨a, ha, h⟩ := S.exists_min_image v hS
+  exact ⟨a, Finset.mem_filter.2 ⟨ha, h⟩⟩
+
+/-- **Proposition 6.** Constraints in an order always leave something. -/
+theorem something_left (l : List (A → ℕ)) (S : Finset A) (hS : S.Nonempty) :
+    (l.foldl narrow S).Nonempty := by
+  induction l generalizing S with
+  | nil => exact hS
+  | cons v l ih => exact ih _ (narrow_nonempty S hS v)
+
+/-- Where the first ones leave one option, the later ones do not matter. -/
+theorem idle (l l' : List (A → ℕ)) (S : Finset A) (a : A) (h : l.foldl narrow S = {a}) :
+    (l ++ l').foldl narrow S = {a} := by
+  rw [List.foldl_append, h]
+  induction l' with
+  | nil => rfl
+  | cons v l' ih =>
+    have : narrow {a} v = {a} := by
+      ext b; simp only [narrow, Finset.mem_filter, Finset.mem_singleton]
+      constructor
+      · exact fun h => h.1
+      · rintro rfl; exact ⟨rfl, fun b hb => hb ▸ le_rfl⟩
+    rw [List.foldl_cons, this]; exact ih
+
+end constraints
 
 end RulesAndExceptions
