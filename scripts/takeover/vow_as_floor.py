@@ -2,8 +2,8 @@
 
 1. Proposition 1: the listener who trusts one source: what each report does to the hold, for one who
    reckons with how the reports come about and for one who does not.
-2. Proposition 2: a hold that feeds itself above a mark, with a share let go at each stage and noise.
-3. Proposition 3: let go once and wait: which holds come back.
+2. Proposition 2: a hold that feeds itself above a mark, with a share fading at each stage and noise.
+3. Proposition 3: a hold lapses once: which come back.
 4. Proposition 5: a vow loosened by its own rule, and one that fades geometrically.
 5. Section 7: reachable states; the cost of a weight for something else; the value of evidence; staying
    open against closing.
@@ -55,9 +55,9 @@ def loosening():
     for name, feed in feeds().items():
         print(f"   {name}:", {share: float(np.round((run(4, share, feed) > 2).mean(), 3))
                               for share in (0, 0.02, 0.08, 0.12, 0.2)})
-    print("3. mean hold after letting go once to 0 and going on, share 0.05")
+    print("3. mean hold after lapsing once to 0 and going on, share 0.05")
     for name, feed in feeds().items():
-        print(f"   {name}: from 4 to {run(4, 0.05, feed).mean():.2f}, after letting go {run(0, 0.05, feed).mean():.2f}")
+        print(f"   {name}: from 4 to {run(4, 0.05, feed).mean():.2f}, after lapsing {run(0, 0.05, feed).mean():.2f}")
 
 
 def vows(stages=100000):

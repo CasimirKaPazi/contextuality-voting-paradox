@@ -66,9 +66,9 @@ That a no can be welcome to one who is unsure of the goal is known from the off-
 
 At first agreement gains weight and then it loses it again. With a = 0.8, b = 0.4 and one chance in a hundred of a common source, seven voices weigh 38 and a hundred weigh 2. That unanimity can be too good to be true is known (Gunn and others 2016). For goals the common source is above all the one who asks: consent from those who have taken over the goal is the goal's own approval, heard from outside. *What makes consent count is that some refuse where they would have reason to.*
 
-## 5. Letting go of a goal
+## 5. When a goal lapses
 
-The test of *The Vow as a Floor*, Section 4, carries over: hold the goal less tightly, live by that, and see whether it comes back. A goal needs an answer to one more question, namely *from what* it comes back.
+The test of *The Vow as a Floor*, Section 4, carries over: when the hold of a goal has lapsed, does it come back? A goal needs an answer to one more question, namely *from what* it comes back.
 
 - From habit, or from those who learned it from me: then it was carrying itself.
 - From what others ask for out of themselves: then it has support that does not depend on my hold, and by Proposition 3 there it returns from every start.
