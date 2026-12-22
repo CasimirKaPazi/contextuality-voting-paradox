@@ -98,6 +98,7 @@ Those to whom agreement is worth more let go of more. In the last row the most t
 
 *Missing.*
 
+- *Holding the questions less sharply* instead of the claims is taken up in *Widening until It Fits* (`../loops/widening-until-it-fits.md`). There too the total is at least 1.
 - *Hidden limits.* Participants who state a smaller limit than they have. Under the uniform rule this lowers one's own burden, since here everyone wants to bear as little as possible; its known safety against misreports is for participants with a most preferred share that is their own.
 - *Families of claims between Propositions 1 and 2,* where contradictions overlap. The sums over the smallest contradictions are necessary and, by the example in Section 2, not sufficient. When they are is a question about blocking polyhedra (Fulkerson 1971 †).
 - *Width and Blackwell's order.* A width under CORE (*Agreement and Width*) is a third way of holding less tightly. Whether an open limit corresponds to a coarser experiment in Blackwell's order is not worked out.
