@@ -1,20 +1,22 @@
 # What Counts as Evidence about a Goal
 
-*Working note for key question 8d of the alignment roadmap. Nothing that happens refutes a goal by itself. The note asks what could speak for or against one, and tests the candidate of the roadmap: what others consent to. The answer in short: a verdict counts only if it could have gone the other way, and consent does so when it is given against a fall-back by those who are free to refuse. Power empties a yes and leaves a no its full weight. The propositions are proved here and in Lean (`lean/Alignment/GoalEvidence.lean`), and computed (`scripts/takeover/goal_evidence.py`). They are elementary; which of them are known is said at each. That consent is the right thing to ask for is not proved and is a choice, as Section 1 explains.*
+*Working note for key question 8d of the alignment roadmap. There is no assumption here that a goal can be right. Within a context a goal can conflict more or less with its surroundings, and that is something one can find out. The note asks how, and tests the candidate of the roadmap: what others consent to. The answer in short: a verdict counts only if it could have gone the other way, and consent does so when it is given against a fall-back by those who are free to refuse. Power empties a yes and leaves a no its full weight. The propositions are proved here and in Lean (`lean/Alignment/GoalEvidence.lean`), and computed (`scripts/takeover/goal_evidence.py`). They are elementary; which of them are known is said at each.*
 
-## 1. Facts reach a goal only through a link
+## 1. Not whether a goal is right, but how much it conflicts
 
-Many goals are means. "Save money, in order to be safe" contains a claim about the world, and facts can refute it. What is left are goals held for their own sake. For these an observation says something only if there is a *link*: a statement of how likely it would be if the goal were right, and if it were not. Without one, everything is as likely either way, and nothing moves (*The Vow as a Floor*, Proposition 1).
+Many goals are means. "Save money, in order to be safe" contains a claim about the world, and facts can refute it. What is left are goals held for their own sake. Suppose one of two such goals were the right one. An observation would bear on this only through a *link*: a statement of how likely it is if the one is right, and if the other is.
 
-Can observation at least teach the link?
-
-**Proposition 1.** Let two goals be held equally likely. A link and the same link with the goals exchanged predict every observation with the same chance, and draw opposite conclusions from it. *(Lean, `bridge_swapped`.)*
+**Proposition 1.** Let two goals be held equally likely to be the right one. A link and the same link with the goals exchanged predict every observation with the same chance, and draw opposite conclusions from it. *(Lean, `bridge_swapped`.)*
 
 *Proof.* The observation has the chance (a + b)/2 in both cases. The first goal gets the degree a/(a + b) under one link and b/(a + b) under the other. ∎
 
-So no observation decides between the two. *What counts as evidence about a goal is not itself settled by evidence.* For inferring the goals of others from what they do this is known in a stronger form: observed behaviour does not separate goal and way of planning, simplicity does not help, and normative assumptions are needed (Armstrong and Mindermann 2018).
+So nothing that can be observed speaks for one goal being right that would not, read otherwise, speak for the other. For inferring the goals of others from what they do this is known in a stronger form: observed behaviour does not separate goal and way of planning, and normative assumptions are needed (Armstrong and Mindermann 2018). This does not prove that no goal is right. It shows that the word does no work here, and we do without it.
 
-The link is therefore chosen. One can still ask which links are of any use.
+**Conflict.** What can be observed is how a goal stands to its surroundings. Let a *context* be the others who are affected, each with what they want, V_j, and what they have if there is no agreement, the fall-back r_j. A goal *conflicts* with the context as far as acting on it leaves some of them below their fall-back, and the amount is what they are short of it, added up.
+
+- *It is a matter of degree,* and of the context. The same goal is in no conflict among those who share it, and in full conflict among those who want the opposite. So conflict belongs to the goal and its surroundings together.
+- *It is a fact,* and there can be evidence about it.
+- *It can disappear in two ways.* The goal can change, or the surroundings can be made to fit: the others are silenced, their fall-back is pushed down, or they are gone. So "as little conflict as possible" would be a poor goal, since a takeover reaches it. Little conflict says something only where the surroundings stay free to conflict.
 
 ## 2. A verdict that is fixed in advance is no evidence
 
@@ -28,21 +30,21 @@ Let a goal U lead to the act that is best by U, and let V be the goal of someone
 
 *Proof.* The first two say that a best act is best. For the third take U = V and U = −V. The fourth is immediate. ∎
 
-The goal as its own judge always says yes. A rival as judge can at most be content. Neither says much. The question that can be answered either way is the one asked by consent: *is this at least as good for you as what happens if we do not agree?* In random cases with five acts, a goal pursued without regard passes for one other person in 20 per cent of the cases when the fall-back is a draw between the two favourites, and always when the fall-back is the worst act.
+The goal as its own judge always says yes. A rival as judge can at most be content. Neither says much about the conflict between them. The question that can be answered either way is the one asked by consent: *is this at least as good for you as what happens if we do not agree?* In random cases with five acts, a goal pursued without regard passes for one other person in 20 per cent of the cases when the fall-back is a draw between the two favourites, and always when the fall-back is the worst act.
 
 So the fall-back carries the test. Whoever can push it down gets every consent. This is what a threat does.
 
 ## 3. What power does to a yes and to a no
 
-Let a right goal find consent with chance p and a wrong one with chance q < p. Let the one who asks have power, so that a no is turned into a yes with chance w.
+Let a goal that fits its context find consent with chance p, and one that conflicts with it with chance q < p. Let the one who asks have power, so that a no is turned into a yes with chance w.
 
 **Proposition 3.** A no keeps its full weight, (1 − p)/(1 − q), for every w < 1. A yes says less the larger w is, and at w = 1 it says nothing. *(Lean, `no_keeps_weight`, `yes_loses_weight`, `yes_empty`.)*
 
 *Proof.* The chance of a no is (1 − w)(1 − p) or (1 − w)(1 − q), and w cancels. The chance of a yes is p + w(1 − p) or q + w(1 − q), and the ratio falls to 1. ∎
 
-With p = 0.8 and q = 0.3 a free yes makes a goal 2.7 times as likely as before, against its opposite. At w = 0.9 it is 1.05 times. A no counts 3.5 against the goal in both cases, but it is heard ten times less often. *The powerful should hardly count a yes, and should count each no in full.*
+With p = 0.8 and q = 0.3 a free yes multiplies the odds that the goal fits by 2.7. At w = 0.9 it is 1.05 times. A no multiplies the odds of a conflict by 3.5 in both cases, but it is heard ten times less often. *The powerful should hardly count a yes, and should count each no in full.*
 
-**What it costs the one who asks.** Let the goal be held right with chance x. Acting on it gains a if it is right and loses b if it is wrong, and letting go is worth 0. Let the *worth of asking* be how much better one decides on average for having asked.
+**What it costs the one who asks.** Let x be the chance one gives to the goal fitting its context. Acting on it gains a if it fits and loses b if it conflicts, and letting go is worth 0. This is for someone to whom the conflict matters. Let the *worth of asking* be how much better one decides on average for having asked.
 
 **Proposition 4.**
 1. *Held.* If one would act on the goal unasked, the worth of asking is 1 − w times what it is without power. *(Lean, `asking_held`.)*
@@ -50,15 +52,15 @@ With p = 0.8 and q = 0.3 a free yes makes a goal 2.7 times as likely as before, 
 
 *Proof.* The expected gain of acting after a yes is w(xa − (1 − x)b) + (1 − w)(xap − (1 − x)bq). Since p > q, a yes never deters and a no never encourages. So in the first case only a no changes the decision, and it is heard 1 − w times as often. In the second only a yes does, and its value is (1 − w)K − wD, or 0. ∎
 
-In the example, someone who holds the goal right with chance 0.4 learns nothing of use from w = 0.41 on. So *the doubtful lose the use of others' answers long before their power is complete.* A takeover is w = 1.
+In the example, someone who gives the goal a chance of 0.4 to fit learns nothing of use from w = 0.41 on. So *the doubtful lose the use of others' answers long before their power is complete.* A takeover is w = 1.
 
 That a no can be welcome to one who is unsure of the goal is known from the off-switch game (Hadfield-Menell and others 2017). There the human is free to press the switch. Here it is asked what becomes of the answer when they are less free.
 
-**The assumption.** Pressure was taken as equal for right and wrong goals. If wrong goals are pressed harder, a no loses weight too: from 3.5 to 1.4 with pressure 0.5 and 0.8, and below 1, so that it misleads, with 0.2 and 0.9. If some refuse out of defiance, a no also says less, 1.4 if half of all consent is withheld. So the full weight of a no is not to be relied on where either is the case. Where everyone gives way, a yes says nothing in any case.
+**The assumption.** Pressure was taken as equal whether the goal fits or conflicts. If it is pressed harder where it conflicts, as is likely, a no loses weight too: from 3.5 to 1.4 with pressure 0.5 and 0.8, and below 1, so that it misleads, with 0.2 and 0.9. If some refuse out of defiance, a no also says less, 1.4 if half of all consent is withheld. So the full weight of a no is not to be relied on where either is the case. Where everyone gives way, a yes says nothing in any case.
 
 ## 4. Many who agree
 
-**Proposition 5.** Let n people all say yes, each with chance a to a right goal and b to a wrong one, independently, but with chance s > 0 all speaking from one source. As n grows, the weight of their agreement tends to a/b, that of a single voice. *(Lean, `one_source`.)*
+**Proposition 5.** Let n people all say yes, each with chance a to a goal that fits and b to one that conflicts, independently, but with chance s > 0 all speaking from one source. As n grows, the weight of their agreement tends to a/b, that of a single voice. *(Lean, `one_source`.)*
 
 *Proof.* It is (sa + (1 − s)aⁿ)/(sb + (1 − s)bⁿ), and the powers vanish. ∎
 
@@ -76,23 +78,24 @@ For goals that take each other into account in rounds, where each comes to rest 
 
 ## 6. The orthogonality thesis
 
-*Interpretation.* The thesis says that any goal can go with any degree of intelligence (Bostrom 2012 †). Intelligence is here the ability to draw the right conclusions from what is observed.
+*Interpretation.* The thesis says that any goal can go with any degree of intelligence (Bostrom 2012 †). Intelligence is here the ability to draw good conclusions from what is observed. The question is not whether intelligence leads to the right goal, since none is assumed. It is whether it leads to a goal that conflicts less with its surroundings.
 
-- *Without a link the thesis holds.* No amount of observation moves the goal, however well it is used. This does not take certainty about the goal; it is enough that nothing counts.
-- *With a link it does not hold as it stands.* What is learned moves the goal, and one who learns better is moved more reliably, toward where the link points. That may be good or bad.
-- *Intelligence does not bring the link.* By Proposition 1 observation does not decide which one is right, and by Proposition 2 the goal one has sees nothing in need of a judge.
+- *Where conflict does not count against a goal, the thesis holds.* No amount of observation moves the goal, however well it is used. An intelligent agent sees the conflict more clearly and keeps the goal.
+- *Where it does count, the thesis does not hold as it stands.* What is learned moves the goal, and one who learns better is moved more reliably, toward less conflict in the context it is in.
+- *Intelligence does not decide which of the two is the case.* By Proposition 2 the goal one has sees nothing in need of a judge. And an intelligent agent also finds the other way to be rid of a conflict, which is to change the surroundings.
 
-So the difference is not made by how intelligent an agent is, nor by which goal it has, but by whether anything is allowed to count against the goal. This is what the vow asks for, and what the roadmap means by the ability to leave an attractor. It gives no assurance that more intelligent agents have better goals. It says where to look: at who can still say no to them, and whether it is heard.
+So the difference is made by whether conflict is allowed to count against the goal. This is what the vow asks for, and what the roadmap means by the ability to leave an attractor. It gives no assurance that more intelligent agents have goals that conflict less. It says where to look: at who can still say no to them, and whether it is heard.
 
-**Why consent, if the link is a choice?** Three things speak for it. Its verdict is open. It comes from where one's own hold does not reach, as long as the others are free. And it can be asked for without knowing what is right. Other links share some of this, and none of it is a proof. One may also take the view that a goal which the others can accept freely is not a sign of a right goal but what "right" means between them. Then the link is a definition, and only the question whether they do accept it is left to evidence. The propositions hold for either view.
+**Why consent?** Because a refusal is the conflict, stated by the one who has it. It comes from where one's own hold does not reach, as long as the others are free, and it can be asked for without a view on which goals are good. That conflict should matter to an agent at all is not derived. By Proposition 2 it cannot be derived from the goal the agent has.
 
-**A connection with takeover.** The refusal of takeover keeps the fall-back from being pushed down (Proposition 2) and keeps w below 1 (Proposition 3). It protects the conditions under which consent says anything. The reason holds for the one who could take over too, though only if they doubt: whoever is certain loses nothing by no longer hearing a no.
+**A connection with takeover.** The refusal of takeover keeps the fall-back from being pushed down (Proposition 2) and keeps w below 1 (Proposition 3). It keeps the surroundings able to conflict, and so keeps the absence of conflict meaningful. The reason holds for the one who could take over too, though only if they doubt: whoever is certain loses nothing by no longer hearing a no.
 
 ## 7. What is not shown
 
-- *That consent is the right link.* It is a choice with reasons.
-- *Those who cannot be asked,* such as animals, future people, or those harmed far away. Everyone who is asked may consent to a wrong done to someone who is not.
-- *Where p and q come from.* If people consent to wrong goals as readily as to right ones, p = q, their answers say nothing, free or not.
+- *That conflict ought to count.* It is taken up as a commitment, and not proved.
+- *Those who cannot be asked,* such as animals, future people, or those harmed far away. The conflict with them is there and nobody states it, so what is heard is only a lower bound on the conflict there is.
+- *How well answers show conflict.* If people consent as readily to what leaves them below their fall-back as to what does not, p = q and their answers say nothing, free or not.
+- *One amount for several people.* Adding up what each is short of assumes that the amounts can be compared.
 - *How the powerful learn how large w is.* The answers they get do not tell them directly, since a yes given freely and one given under pressure look the same.
 - *Answers given with a view to their effect.* Here each answers for themselves; what they gain by a false no is the subject of the notes on consent.
 - *Goals revised by each other over time.* Only the single step is treated.

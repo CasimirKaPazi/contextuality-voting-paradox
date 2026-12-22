@@ -3,7 +3,7 @@
 1. Proposition 2: verdicts on random goals, by the goal itself, by another's best, against a fall-back.
 2. Propositions 3 and 4: weight of a yes and of a no, and the worth of asking, simulated answer by answer
    and against the closed forms, as the power w to turn a no into a yes grows.
-3. The assumption removed: the power is used more on wrong goals, or meets defiance.
+3. The assumption removed: the power is used more on goals that conflict, or meets defiance.
 4. Proposition 5: the weight of n yeses when all may speak from one source.
 Run: python3 goal_evidence.py   (numpy; seconds)
 """
@@ -30,23 +30,23 @@ def verdicts(cases=20000, acts=5):
 
 
 def worth(x, a, b, py, qy):
-    act = lambda right, wrong: max(x * a * right - (1 - x) * b * wrong, 0)
+    act = lambda fits, conflicts: max(x * a * fits - (1 - x) * b * conflicts, 0)
     return act(py, qy) + act(1 - py, 1 - qy) - act(1, 1)
 
 
 def power(p=0.8, q=0.3, people=400000):
-    print("2. chance of a yes 0.8 to a right goal, 0.3 to a wrong one; a gain or loss of 1 at stake")
+    print("2. chance of a yes 0.8 to a goal that fits, 0.3 to one that conflicts; a gain or loss of 1 at stake")
     for w in (0, 0.25, 0.5, 0.75, 0.9, 1):
-        right = random.random(people) < p
-        wrong = random.random(people) < q
+        fits = random.random(people) < p
+        conflicts = random.random(people) < q
         press = random.random((2, people)) < w
-        fr, fw = (right | press[0]).mean(), (wrong | press[1]).mean()
+        fr, fw = (fits | press[0]).mean(), (conflicts | press[1]).mean()
         no = f"{(1 - fw) / (1 - fr):.2f}" if w < 1 else "none given"
         print(f"   w {w}: simulated weight of a yes {fr / fw:.2f} ({yes(w, p) / yes(w, q):.2f}), of a no {no};"
-              f" worth of asking, held to 0.7: {worth(0.7, 1, 1, yes(w, p), yes(w, q)):.3f},"
-              f" held to 0.4: {worth(0.4, 1, 1, yes(w, p), yes(w, q)):.3f}")
+              f" worth of asking, chance 0.7 to fit: {worth(0.7, 1, 1, yes(w, p), yes(w, q)):.3f},"
+              f" chance 0.4 to fit: {worth(0.4, 1, 1, yes(w, p), yes(w, q)):.3f}")
     K, D = 0.4 * p - 0.6 * q, 0.2
-    print(f"   held to 0.4, nothing from w = {K / (K + D):.3f} on")
+    print(f"   chance 0.4 to fit, nothing from w = {K / (K + D):.3f} on")
     worst = 0
     for _ in range(20000):
         x, a, b, w = random.random(4)
@@ -62,15 +62,15 @@ def power(p=0.8, q=0.3, people=400000):
 
 def removed(p=0.8, q=0.3):
     print("3. weight of a no against the goal, 3.5 without power")
-    for right, wrong in ((0.5, 0.5), (0.5, 0.8), (0.2, 0.9)):
-        print(f"   pressed with {right} on a right goal and {wrong} on a wrong one:"
-              f" {(1 - yes(wrong, q)) / (1 - yes(right, p)):.2f}")
+    for fits, conflicts in ((0.5, 0.5), (0.5, 0.8), (0.2, 0.9)):
+        print(f"   pressed with {fits} on a goal that fits and {conflicts} on one that conflicts:"
+              f" {(1 - yes(conflicts, q)) / (1 - yes(fits, p)):.2f}")
     for d in (0.1, 0.5):
         print(f"   a yes withheld out of defiance with chance {d}: {(1 - q * (1 - d)) / (1 - p * (1 - d)):.2f}")
 
 
 def source(a=0.8, b=0.4):
-    print("4. weight of n yeses, each 0.8 to a right goal and 0.4 to a wrong one; one voice weighs 2")
+    print("4. weight of n yeses, each 0.8 to a goal that fits and 0.4 to one that conflicts; one voice weighs 2")
     n = np.arange(1, 200)
     for s in (0, 0.01, 0.1, 0.5):
         weight = (s * a + (1 - s) * a ** n) / (s * b + (1 - s) * b ** n)
