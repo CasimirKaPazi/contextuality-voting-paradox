@@ -153,6 +153,7 @@ The widths are taken as given. How they change in deliberation, which is where a
 - **Posterior means.** For a state on a line, the distributions of posterior means that some signal can induce are exactly the mean-preserving contractions of the prior (Gentzkow and Kamenica 2016, from Blackwell's theorem). Part 3 of the proposition in Section 3f of the CORE note is this statement with the random ballot as the prior.
 - **A floor for everyone in clustering.** Chen, Fain, Lyu and Munagala (2019) call a clustering with k centres proportional if no group of at least n/k points has a centre that all of them are closer to, and show by example how minimising total distance fails it. This is the nearest relative of the difference between the two lotteries. It has a fixed number of centres and no lotteries.
 - **Tolerance.** In the bounded-confidence model of Hegselmann and Krause (2002) † agents average only the opinions within a fixed distance of their own, and the population settles into several camps whose number falls as that distance grows. It is a model of how opinions move, with the tolerance fixed, where this note fixes the opinions and asks what can be agreed.
+- **Constraints in the mind.** Gradient symbolic computation, a continuous relative of optimality theory, seeks a state of greatest harmony while a second force of growing strength drives it to a discrete one (Smolensky, Goldrick and Mathis 2014). In a later version structures are drawn with probability proportional to exp(H/T), for a harmony H and a temperature T (Tupper, Smolensky and Cho 2018). As here, a landscape sharpens until an outcome stands out. There the discrete outcomes are given, and here the points come out of the ideals.
 - **Not found.** Annealing or rate-distortion with a constraint for every point, which is what the endowment lottery is. The searches were short, and absence from them is weak evidence.
 
 ## 8. Limits and open questions
@@ -180,6 +181,8 @@ Looked up (abstracts or short excerpts only):
 - Gentzkow, M. and Kamenica, E. (2016). A Rothschild-Stiglitz approach to Bayesian persuasion. *American Economic Review* 106(5), 597–601.
 - Lashkari, D. and Golland, P. (2007). Convex clustering with exemplar-based models. *Advances in Neural Information Processing Systems* 20.
 - Rose, K. (1998). Deterministic annealing for clustering, compression, classification, regression, and related optimization problems. *Proceedings of the IEEE* 86(11).
+- Smolensky, P., Goldrick, M. and Mathis, D. (2014). Optimization and quantization in gradient symbol systems: a framework for integrating the continuous and the discrete in cognition. *Cognitive Science* 38(6), 1102–1138.
+- Tupper, P., Smolensky, P. and Cho, P. W. (2018). Discrete symbolic optimization and Boltzmann sampling by continuous neural dynamics: gradient symbolic computation. arXiv:1801.03562.
 
 As cited in the CORE paper and the CORE note:
 
