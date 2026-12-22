@@ -90,11 +90,11 @@ theorem yes_loses_weight (v w p q : ℝ) (hv : 0 ≤ v) (hvw : v < w) (hq : 0 < 
 /-- At `w = 1` it says nothing. -/
 theorem yes_empty (p q : ℝ) : yes 1 p = yes 1 q := by unfold yes; ring
 
-/-- What the best decision is worth: `x` is the chance that the goal is right, acting on it gains `a` if
-it is and loses `b` if not, and letting go is worth 0. -/
+/-- What the best decision is worth: `x` is the chance that the goal fits its context, acting on it gains
+`a` if it does and loses `b` if it conflicts, and letting go is worth 0. -/
 def blind (x a b : ℝ) : ℝ := max (x * a - (1 - x) * b) 0
 
-/-- The same after asking, with the chance `p` of a yes to a right goal and `q` to a wrong one. -/
+/-- The same after asking, with the chance `p` of a yes to a goal that fits and `q` to one that conflicts. -/
 def asked (x a b w p q : ℝ) : ℝ :=
   max (x * a * yes w p - (1 - x) * b * yes w q) 0 +
     max (x * a * (1 - yes w p) - (1 - x) * b * (1 - yes w q)) 0
