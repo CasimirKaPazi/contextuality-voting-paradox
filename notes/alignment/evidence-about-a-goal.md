@@ -4,7 +4,7 @@
 
 ## 1. Not whether a goal is right, but how much it conflicts
 
-Many goals are means. "Save money, in order to be safe" contains a claim about the world, and facts can refute it. What is left are goals held for their own sake. Suppose one of two such goals were the right one. An observation would bear on this only through a *link*: a statement of how likely it is if the one is right, and if the other is.
+A goal is a model of how things should be, together with the readiness to change the world until it fits. Every goal rests on something: on other goals it serves, and on beliefs about the world, which facts can refute. We assume no final goal at which this ends, only goals that are not being questioned. Of such a goal one might still ask whether it is the right one. Suppose one of two goals were. An observation would bear on this only through a *link*: a statement of how likely it is if the one is right, and if the other is.
 
 **Proposition 1.** Let two goals be held equally likely to be the right one. A link and the same link with the goals exchanged predict every observation with the same chance, and draw opposite conclusions from it. *(Lean, `bridge_swapped`.)*
 
@@ -14,7 +14,7 @@ So nothing that can be observed speaks for one goal being right that would not, 
 
 **Conflict.** What can be observed is how a goal stands to its surroundings. Let a *context* be the others who are affected, each with what they want, V_j, and what they have if there is no agreement, the fall-back r_j. A goal *conflicts* with the context as far as acting on it leaves some of them below their fall-back, and the amount is what they are short of it, added up.
 
-- *It is a matter of degree,* and of the context. The same goal is in no conflict among those who share it, and in full conflict among those who want the opposite. So conflict belongs to the goal and its surroundings together.
+- *It is a matter of degree,* and of the context. The same goal is in no conflict among those who share it, and in full conflict among those who want the opposite. So conflict lies between goals and belongs to all of them: where acting on U leaves V short, U and V conflict, and either could give way. What is measured here is one side of it, what acting on the one costs the others.
 - *It is a fact,* and there can be evidence about it.
 - *It can disappear in two ways.* The goal can change, or the surroundings can be made to fit: the others are silenced, their fall-back is pushed down, or they are gone. So "as little conflict as possible" would be a poor goal, since a takeover reaches it. Little conflict says something only where the surroundings stay free to conflict.
 

@@ -62,7 +62,9 @@ Three conditions and one exception.
 
 ## 5. Goals
 
-A goal U judges acts, and the act chosen under a goal is one that is best by it.
+Belief and goal are not two things here. A goal is a model as well, of how the world should be, and where world and model differ it changes the world and not the model. So a goal held fast is a belief that makes itself true as far as it can. It seals itself by acting, where a belief does so by explaining.
+
+In its simplest form a goal U judges acts, and the act chosen under a goal is one that is best by it.
 
 **Proposition 4.** By the measure of U, acting on U is at least as good as acting on any other goal. *(One line; Lean, `goal_keeps_itself`.)*
 
@@ -110,8 +112,8 @@ A takeover is w = 1: the share that does not depend on the ruler is gone. So the
 Three remarks.
 
 - *What counts is independence and not number.* If the others come to believe what the ruler spreads, their part follows x as well, and w is in effect larger than the formal share. A society in which all share one self-confirming belief is in the same position without any ruler. So the refusal of takeover is necessary for this and not sufficient.
-- *The world still resists a belief about facts, and not a goal.* Whoever dominates can still be refuted by what cannot be commanded. A goal is not refuted by anything that happens. After a takeover the only thing left that could question the goal is the ruler's own loosening, and the goal is against that.
-- *It is another reason than the earlier one.* In *When the Refusal of Takeover Is Forced* each voter refuses because they expect to do worse under a ruler, and the reason fails for a bloc sure of staying the larger. The reason here concerns the ruler too, however well-meaning: with the others' independence it loses what could show it that it is wrong. It reaches those who care whether they are.
+- *The world still resists.* Whoever dominates can still be contradicted by what cannot be commanded, and a goal is contradicted wherever the world does not follow it. But a goal takes this as something left to be done and not as something about itself. After a takeover the only thing left that could question the goal is the ruler's own loosening, and the goal is against that.
+- *Whom the reason reaches.* The ruler too, however well-meaning, loses with the others' independence what could show it that it is wrong. This is the third of the reasons in the alignment roadmap (Section 3, "Whom the argument reaches"), in the form of a bound. It reaches those who care whether they are wrong.
 
 ## 9. Reading
 
