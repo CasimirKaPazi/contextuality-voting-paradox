@@ -126,7 +126,7 @@ Three remarks.
 
 - *How to notice that a belief is choosing what is met.* Proposition 1 gives a question to ask, and the test of Section 4 a thing to do. That an agent can answer or do these reliably is not shown, and the faculty that would do it may be the one affected.
 - *How large the share should be.* It has to lie between s/T and what the supported beliefs can bear, and s and T are not known from inside.
-- *What a loosened goal is replaced by,* and what counts as evidence about a goal. This is key question 8d.
+- *What a loosened goal is replaced by* is not said here. What can count as evidence about a goal is the subject of *What Counts as Evidence about a Goal* (`evidence-about-a-goal.md`).
 - *Beliefs that carry themselves and are worth having,* such as trust. The vow asks that they can be let go, and not that they are.
 - *How independent the others are.* The share 1 − w of Section 8 is given there, and for a society it would have to be found.
 - *Several who loosen together,* or one who loosens among others who hold. For claims that cannot all be true this is *How Much Has to Be Let Go*.
