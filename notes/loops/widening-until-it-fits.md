@@ -67,7 +67,7 @@ So here too there are levels that nobody has put in. They come from the loops, a
 
 ## 6. What is not shown
 
-- *Loops with steps that are not one-to-one,* such as the cycle "a above b, b above c, c above a". There some way round loses values, and Proposition 1 does not apply as it stands.
+- *Loops with steps that are not one-to-one,* such as the cycle "a above b, b above c, c above a". There some way round loses values, and Proposition 1 does not apply as it stands. This case is treated in [Widening the Majority Cycle](widening-the-majority-cycle.md).
 - *Several questions blurred, for more than two values.* The best way to share the loss is then a question about channels and not about numbers. Mixing with an even lottery is not the best way: at a single question it works only if nothing is left, while the reading by orbits may keep something.
 - *Views that do not form a loop,* and loops that share questions.
 - *How people come to widen.* The note says what is enough, and not what would bring anyone to it.
