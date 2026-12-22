@@ -10,13 +10,13 @@ public import Mathlib
 The statements of *The Vow as a Floor* (`notes/alignment/the-vow-as-a-floor.md`): do not let a belief
 or a goal decide whether it gets questioned. A hold on a claim is its log-odds.
 
-Beliefs that seal themselves, and loosening:
+Beliefs that seal themselves, and holds that fade:
 
 * `sealed_iff` (Proposition 1): an observation leaves a claim held to a degree `x` where it is exactly
   when it is as likely if the claim is false. `average_kept`, `not_all_confirm`: what one may see
   leaves the degree in place on average, so it cannot all confirm.
 * `sealed_opens` (Proposition 2): a hold that nothing moves falls below every positive mark if a share
-  of it is let go at each stage. `held_up`, `let_go`: one that adds `s` to itself at each stage
+  of it fades at each stage. `held_up`, `let_go`: one that adds `s` to itself at each stage
   above the mark `T` stays above it if `e T ≤ s` and falls below it if `s < e T`.
 * `same_end` (Proposition 3): with support `t` that does not depend on the hold, every start leads to
   `t / e`.
@@ -308,7 +308,7 @@ theorem not_all_confirm {Y : Type*} [Fintype Y] [Nonempty Y] (x : ℝ) (a b : Y 
   rw [average_kept x a b h0 h1 ha hb hs, ← sum_mul, sum_add_distrib, ← mul_sum, ← mul_sum, hs, ht] at e1
   linarith
 
-/-- **Proposition 2.** A hold that nothing moves falls below every mark if a share is let go each time. -/
+/-- **Proposition 2.** A hold that nothing moves falls below every mark if a share fades each time. -/
 theorem sealed_opens (e T x : ℝ) (he : 0 < e) (he1 : e ≤ 1) (hT : 0 < T) :
     ∃ n : ℕ, (1 - e) ^ n * x < T := by
   have h : Tendsto (fun n : ℕ => (1 - e) ^ n * x) atTop (𝓝 (0 * x)) :=
@@ -316,7 +316,7 @@ theorem sealed_opens (e T x : ℝ) (he : 0 < e) (he1 : e ≤ 1) (hT : 0 < T) :
   rw [zero_mul] at h
   exact ((tendsto_order.1 h).2 T hT).exists
 
-/-- A hold that adds `s` to itself above `T`, with a share `e` let go: it stays if `e T ≤ s`. -/
+/-- A hold that adds `s` to itself above `T`, with a share `e` fading: it stays if `e T ≤ s`. -/
 theorem held_up (e s T : ℝ) (he1 : e < 1) (hs : e * T ≤ s) (x d : ℕ → ℝ)
     (hd : ∀ n, T < x n → d n = s) (hx : ∀ n, x (n + 1) = (1 - e) * x n + d n) (h0 : T < x 0) (n : ℕ) :
     T < x n := by
