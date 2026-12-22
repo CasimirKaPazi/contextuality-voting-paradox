@@ -93,6 +93,8 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 *(d) The orthogonality thesis, last.* That any goal can go with any degree of intelligence (Bostrom 2012 †) is here read as neither plainly true nor plainly false. The difficulty was what counts as evidence about a goal, and the candidate what others consent to. *Answered in a first form* (*What Counts as Evidence about a Goal*, `evidence-about-a-goal.md`; Lean). No goal is taken to be right. Within a context a goal conflicts more or less with its surroundings, as far as acting on it leaves others below their fall-back, and a refusal is this conflict stated by the one who has it. A verdict that is fixed in advance is no evidence: a goal always approves of itself, and everything passes if the fall-back is low enough. Consent against a fall-back can go either way. Power that turns a no into a yes empties the yes and, if it presses alike whether a goal fits or conflicts, leaves the no its full weight; those in doubt lose the use of others' answers well before the power is complete. Where conflict does not count against a goal the thesis holds; where it does, the thesis does not hold as it stands; and intelligence alone does not decide which is the case. A conflict can also be ended by changing the surroundings, as in a takeover, so its absence says something only where they stay free. The outcome looked for is not an attractor but the ability to leave one. *Open:* those who cannot be asked; how the powerful can learn how free the answers are; goals that revise each other over time.
 
+*(e) Rules, their exceptions, and who decides on them.* "What to do?" has no answer beforehand for all cases, and in every case something is done. *Answered in a first form* (*Rules and Exceptions*, `rules-and-exceptions.md`; Lean). For every rule there is a case in which it does harm and the other choice would not. The mistake is seen by whoever disagrees there. Corrections make the rule better and never finish it. So exceptions are needed that are on no list; the one who acts has to act and cannot also be the one who decides whether it was an exception; that falls to the greater context, which can err as well and needs those who disagree. A highest principle has to be left undefined, since a definition that decides every case violates in some case what it defines. *Not captured:* the wanting to become better at this, which cannot be one of the rules.
+
 ### Can be finished soon
 
 - **T1.** Its open point: a precedent for the reading in Tarski's sense. Whether the barrier against rational others survives composition is answered for two stages (*What Cannot Be Defined from Inside*, Section 7a).
@@ -103,7 +105,7 @@ The first two are shared with the main roadmap (`notes/roadmap.md`, Section 1, K
 
 ### Longer, or open-ended
 
-- **Key questions 1, 3, 5, 7 and 8**, what remains of 2 and of 6. Of 8 all four parts have a first form.
+- **Key questions 1, 3, 5, 7 and 8**, what remains of 2 and of 6. Of 8 all parts have a first form.
 - **T2.** Level-2 obstructions beyond loops; which part of a symmetry a merging removes.
 - **T4.** Order and bracketing of participants (the conjecture of *A Ladder of Lost Properties*); the drift of an assembly under delegation, as a quantity.
 - **T6.** The remaining tight forms; randomised strategists; the call game with a proposed outcome.

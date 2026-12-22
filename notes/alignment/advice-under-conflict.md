@@ -10,7 +10,7 @@ Most decisions have both components, and the one who knows most about a proposal
 
 ## 2. The model
 
-There is one proposal, which the others accept or not. Not accepting is worth 0 to them.
+There is one proposal, which the others accept or not. Not accepting is worth 0 to them. This is the origin of the scale and does not mean that nothing happens: not accepting is a choice with consequences as well, and the good and the harm of accepting are measured against them.
 
 - **The common component.** The proposal is *good* with probability μ, and accepting it is then worth v > 0 to the others; otherwise it is *bad* and accepting costs them w > 0. Accepting without advice is worth E₀ = μv − (1 − μ)w. Throughout E₀ ≤ 0: without advice the others would not accept.
 - **The adviser.** With probability π the adviser is *sound*. It then wants what the others want, reads the proposal correctly with probability p > 1/2, and recommends acceptance when it reads "good".

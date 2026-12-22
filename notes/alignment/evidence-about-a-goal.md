@@ -93,10 +93,10 @@ So the difference is made by whether conflict is allowed to count against the go
 ## 7. What is not shown
 
 - *That conflict ought to count,* for an agent to whom it does not matter already.
-- *Those who cannot be asked,* such as animals, future people, or those harmed far away. The conflict with them is there and nobody states it, so what is heard is only a lower bound on the conflict there is.
+- *Those who cannot be asked,* such as animals, future people, or those harmed far away. The conflict with them is there and nobody states it. And consent with a fall-back does not settle what to do where the fall-back harms as well, since not acting is also something done (*Rules and Exceptions*, `rules-and-exceptions.md`).
 - *How well answers show conflict.* If people consent as readily to what leaves them below their fall-back as to what does not, p = q and their answers say nothing, free or not.
 - *How the powerful learn how large w is.* The answers they get do not tell them directly, since a yes given freely and one given under pressure look the same.
-- *Answers given with a view to their effect.* Here each answers for themselves; what they gain by a false no is the subject of the notes on consent.
+- *Answers given with a view to their effect.* To let each say for themselves how much a conflict hurts them does not escape the problem of social choice. Where the answer has an effect, it pays to exaggerate, and no rule that uses the answers avoids this without a dictator (Gibbard's theorem; *What Cannot Be Defined from Inside*). A yes or no against a fall-back asks for less, and there too a no can be a threat. The propositions here assume that answers are not given for their effect.
 - *Goals revised by each other over time.* Only the single step is treated.
 
 ## References
