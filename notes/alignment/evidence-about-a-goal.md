@@ -12,11 +12,11 @@ A goal is a model of how things should be, together with the readiness to change
 
 So nothing that can be observed speaks for one goal being right that would not, read otherwise, speak for the other. For inferring the goals of others from what they do this is known in a stronger form: observed behaviour does not separate goal and way of planning, and normative assumptions are needed (Armstrong and Mindermann 2018). This does not prove that no goal is right. It shows that the word does no work here, and we do without it.
 
-**Conflict.** What can be observed is how a goal stands to its surroundings. Let a *context* be the others who are affected, each with what they want, V_j, and what they have if there is no agreement, the fall-back r_j. A goal *conflicts* with the context as far as acting on it leaves some of them below their fall-back, and the amount is what they are short of it, added up.
+**Conflict.** What can be observed is how a goal stands to its surroundings. Let a *context* be the others who are affected, each with what they want, V_j, and what they have if there is no agreement, the fall-back r_j. A goal *conflicts* with the context as far as acting on it leaves some of them below their fall-back. How much that is, each of them says for themselves. The amounts are not added up: a sum would be a scale laid on them from outside.
 
 - *It is a matter of degree,* and of the context. The same goal is in no conflict among those who share it, and in full conflict among those who want the opposite. So conflict lies between goals and belongs to all of them: where acting on U leaves V short, U and V conflict, and either could give way. What is measured here is one side of it, what acting on the one costs the others.
 - *It is a fact,* and there can be evidence about it.
-- *It can disappear in two ways.* The goal can change, or the surroundings can be made to fit: the others are silenced, their fall-back is pushed down, or they are gone. So "as little conflict as possible" would be a poor goal, since a takeover reaches it. Little conflict says something only where the surroundings stay free to conflict.
+- *It can disappear in two ways.* The goal can change, or the surroundings can be made to fit: the others are silenced, their fall-back is pushed down, or they are gone. So a measured conflict, made as small as possible, would be one more fixed goal, and it could itself conflict with those it is meant to serve. A takeover reaches it. Little conflict says something only where the surroundings stay free to conflict.
 
 ## 2. A verdict that is fixed in advance is no evidence
 
@@ -86,16 +86,15 @@ For goals that take each other into account in rounds, where each comes to rest 
 
 So the difference is made by whether conflict is allowed to count against the goal. This is what the vow asks for, and what the roadmap means by the ability to leave an attractor. It gives no assurance that more intelligent agents have goals that conflict less. It says where to look: at who can still say no to them, and whether it is heard.
 
-**Why consent?** Because a refusal is the conflict, stated by the one who has it. It comes from where one's own hold does not reach, as long as the others are free, and it can be asked for without a view on which goals are good. That conflict should matter to an agent at all is not derived. By Proposition 2 it cannot be derived from the goal the agent has.
+**Why consent?** Because a refusal is the conflict, stated by the one who has it. It comes from where one's own hold does not reach, as long as the others are free, and it can be asked for without a view on which goals are good. That conflict should matter to an agent is not derived, and by Proposition 2 it cannot be derived from the goal the agent has. For beings that suffer it needs no derivation. Conflict is unpleasant to them, and they want less of it of their own accord. So no morality is prescribed here, and none is denied.
 
 **A connection with takeover.** The refusal of takeover keeps the fall-back from being pushed down (Proposition 2) and keeps w below 1 (Proposition 3). It keeps the surroundings able to conflict, and so keeps the absence of conflict meaningful. The reason holds for the one who could take over too, though only if they doubt: whoever is certain loses nothing by no longer hearing a no.
 
 ## 7. What is not shown
 
-- *That conflict ought to count.* It is taken up as a commitment, and not proved.
+- *That conflict ought to count,* for an agent to whom it does not matter already.
 - *Those who cannot be asked,* such as animals, future people, or those harmed far away. The conflict with them is there and nobody states it, so what is heard is only a lower bound on the conflict there is.
 - *How well answers show conflict.* If people consent as readily to what leaves them below their fall-back as to what does not, p = q and their answers say nothing, free or not.
-- *One amount for several people.* Adding up what each is short of assumes that the amounts can be compared.
 - *How the powerful learn how large w is.* The answers they get do not tell them directly, since a yes given freely and one given under pressure look the same.
 - *Answers given with a view to their effect.* Here each answers for themselves; what they gain by a false no is the subject of the notes on consent.
 - *Goals revised by each other over time.* Only the single step is treated.

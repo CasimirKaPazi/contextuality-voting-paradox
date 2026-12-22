@@ -150,9 +150,11 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Where strategic reports rest.* Burial can turn a sincere Condorcet winner into a reported cycle; is there a set of candidates that strategic reports never leave? Answered for all rules that elect a reported Condorcet winner, any number of candidates and any odd number of voters, by the size of the coalitions that can act (*Where Strategic Reports Can Rest*). Against coalitions of fewer than half, every candidate can be where the reports rest, also one that everyone ranks last. Against all coalitions and with a deterministic rule, the reports rest exactly on the sincere Condorcet winner, and nowhere if there is none (Sertel and Sanver 2004). With lotteries as outcomes they can rest only on lotteries to which no majority prefers a candidate; a sincere Condorcet winner rests if no majority would exchange it for a lottery, and otherwise, as in a cycle, the outcome turns on the voters' attitude to risk. Under maximal lotteries with three candidates the outcome at rest is the sincere Condorcet winner or the uniform lottery, so that strategy erases the margins. So the reported Smith set is not a protected object. Open: whether gainful changes lead to the profiles at rest, maximal lotteries with more candidates, and private preferences. The connection with T5 is stated there.
 
-#### T7. Measuring misalignment
+#### T7. Comparing measures of obstruction
 
-*Question.* If the obstruction can be measured, reducing conflict becomes a quantity rather than a slogan.
+*Question.* How far a procedure, or a set of views, is from fitting together can be measured in several ways. How do these measures compare?
+
+*What a measure is not for.* It describes procedures and does not say how much a conflict weighs for those who are in it. For beings that suffer, conflict is unpleasant, and they want to reduce it of their own accord. A measure of their conflict made from outside would be imposed on them, and as something to be made small it would be one more fixed goal, which can conflict with them and which silencing them also reaches.
 
 *Exists.* Degrees as real-valued classes; the contextual fraction for strategy-proof lotteries; the shortfall of the rational floor.
 
