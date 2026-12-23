@@ -164,7 +164,7 @@ The widths are taken as given. How they change in deliberation, which is where a
 1. The sequential variant with these utilities: the lotteries of every group with the call as disagreement point, who ends below the endowment, and whether the reward for a small stated width shrinks with the size of the group.
 2. Does the endowment lottery have a description of the kind Proposition 1 gives for the zero lottery, as a rate-distortion problem with a constraint for every participant?
 3. Is there a condition for the first split of the endowment lottery in the manner of Proposition 3? In the instances it lies above s₁.
-4. For which configurations of ideals do the zero lotteries at different widths form a chain in Blackwell's order?
+4. For which configurations of ideals do the zero lotteries at different widths form a chain in Blackwell's order? *For independent, evenly divided yes-or-no questions they do* (*Order from Splits*, `order-from-splits.md`, Propositions 2 and 3).
 5. The other rules of Section 3d of the CORE note with these utilities.
 6. Stated widths as strategies: is there an equilibrium, and how far from the true widths?
 7. Widths that change in the course of deliberation.
