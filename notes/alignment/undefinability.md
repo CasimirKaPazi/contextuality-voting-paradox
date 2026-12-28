@@ -1,6 +1,6 @@
 # What Cannot Be Defined from Inside
 
-*Working note for thread T1 of the alignment roadmap. It restates Theorems 3 and 6 of* Walls and Strategy *as a statement about shared goals, makes their hypotheses explicit, adds one elementary corollary on revising rules and, in Section 7a, two propositions on procedures of two stages against rational opponents, and marks what the statement does not reach. The theorems are cited from that draft; the corollary and the two propositions are proved here and checked in Lean (`lean/Alignment/Composition.lean`, `TwoStage.lean`); the reading in terms of goals and definability is interpretation.*
+*Working note for thread T1 of the alignment roadmap. The main statement is told, for readers from outside, in the draft* A Shared Goal Cannot Be Defined from Inside *(`papers/drafts/shared-goal.md`); this note keeps the details and the case of rational others. It restates Theorems 3 and 6 of* Walls and Strategy *as a statement about shared goals, makes their hypotheses explicit, adds a corollary on revising rules, without a bound on their number as long as the procedure ends, and, in Section 7a, two propositions on procedures of two stages against rational opponents, and marks what the statement does not reach. The theorems are cited from that draft; the corollary and the two propositions are proved here and checked in Lean (`lean/Alignment/Composition.lean`, `UnboundedRevision.lean`, `TwoStage.lean`); the reading in terms of goals and definability is interpretation.*
 
 ## 1. The claim to be made precise
 
@@ -32,7 +32,7 @@ These are the three placements of *Where the Symmetry Goes* at the level of proc
 
 ## 4. From inside and from outside
 
-The second way out is easy to misread. In a finite game the best-reply function is a definite mathematical object, and an analyst outside the game can list its equilibria. For any fixed tuple of halting programs the outcome is computed by running them. What does not exist is one program, run by a participant whose own computation is part of what is being predicted, that is right against every opponent (*Walls and Strategy*, "What the theorem does not say").
+The second way out is easy to misread. In a finite game the best-reply function is a definite mathematical object, and an analyst outside the game can list its equilibria. For any fixed tuple of halting programs the outcome is computed by running them. A participant who may wait for the others' answers, and is sure to get them, has a program that is right in every finite game (Canning 1992, Theorem 4); it is itself not sure to answer, and if all wait nobody does. What does not exist is one program, run by a participant whose own computation is part of what is being predicted, that is right against every opponent (*Walls and Strategy*, "What the theorem does not say").
 
 So the right course exists, but cannot be computed by those whose computation it concerns. This is the precise sense in which a goal may exist and yet not be definable: definable from outside, not from inside. The shape is that of Tarski's undefinability of truth, in which truth holds in a model and cannot be defined in a language that is part of it, rather than that of Gödel's incompleteness. *(Interpretation. Whether the analogy has been drawn before in the literature on computability and games is not checked.)*
 
@@ -55,7 +55,12 @@ A natural response is to let the participants revise the rule. The revision is i
 
 *Proof.* A strategy in the composite procedure is a strategy s_i in h together with a strategy t_i^j in each g_j, a contingency plan for every rule that may be selected. These sets are finite, and the composite assigns to each profile the outcome g_{h(s)}(t^{h(s)}), one of finitely many. So the composite procedure is a game form in Gibbard's sense, and Theorem 3 applies to it. For greater depth, compose repeatedly. ∎
 
-The composite can be dictatorial while no g_j is, for instance when h is decided by one participant. The corollary says only that the dichotomy survives at the level of the whole. It is the exact form, for fixed procedures, of "resolved at one level, reappearing one level up". A process with no bound on the depth of revision is not a game form in this sense, and the corollary says nothing about it.
+The composite can be dictatorial while no g_j is, for instance when h is decided by one participant. The corollary says only that the dichotomy survives at the level of the whole. It is the exact form, for fixed procedures, of "resolved at one level, reappearing one level up". 
+**Without a bound on the depth.** The dichotomy does not need a bound. Let the procedure go in stages, at each of which every participant names a number that all see, and let a computable rule say after each stage whether it has ended and with which of finitely many outcomes. Suppose that every play ends, however late, that at least three outcomes can come about, and that no participant is a dictator. Then there are a participant, a preference and programs of the others against which none of her programs gives a best reply: each returns nothing, or a strategy that is not a best reply to what the others return. *(Proved here; Lean, from programs in the sense of Mathlib's codes, `lean/Alignment/UnboundedRevision.lean`, `barrier`.)*
+
+*Proof.* Gibbard's theorem has no condition on the number of strategies, so some participant at some preference has no dominant strategy. For a strategy b that is not dominant there are a profile r of the others and a strategy b′ with g(b′, r) better than g(b, r). Both plays end, so r and b′ matter at finitely many histories only and can be replaced by strategies that are 0 elsewhere. A search over these ends. The others run the participant's program, whichever it is, search, and answer with what they find. ∎
+
+If the procedure need not end and going on for ever counts as an outcome, because things then stay as they are, Gibbard's theorem still applies and gives a dictator or a participant without a dominant strategy. With finitely many strategies the second half holds as well, since the table of outcomes can be written into the others' programs. With infinitely many the proof does not carry over, since a play that never ends is not found by a search. If nothing counts as the outcome, there is no game form.
 
 ## 7. Rational others, and two conditions under which the barrier can vanish
 
@@ -100,10 +105,13 @@ So the question whether the barrier survives composition has no single answer. W
 
 - **Changing goals.** Preferences are fixed during play. Goals that change through the interaction are outside the theorems.
 - **Open deliberation.** Outcomes and strategies are finite and given in advance. A deliberation in which proposals may introduce options that were on no list is not a game form. The theorems bound every way of formalising it as one, and say nothing about the open process itself (*CORE and the Formal Results*, Section 4).
-- **Unbounded revision.** The corollary of Section 6 covers any finite depth, not a process without bound. For tests of whether a process is done, revision by a rule without bound of depth is again one test (*Open-Endedness Cannot Be Defined from Inside*, statements 4 and 5); the corresponding statement for game forms was not examined.
+- **A process that need not end.** Section 6 covers revision without a bound if every play ends. For one that may go on for ever with infinitely many strategies only the half about dominant strategies is shown. The counterpart for tests of whether a process is done is in *Open-Endedness Cannot Be Defined from Inside*, statements 4 and 5.
 - **From goals to procedures.** That a goal shared by everyone must be a procedure over reports is assumed (Section 1).
 
-Nor does the statement say that no good outcome exists, that strategic behaviour is always harmful, or that chance is the right exit. It says that a fixed procedure cannot avoid all three costs, and that revising it by another fixed procedure does not change this.
+- **Goals of a limited kind.** Gibbard's theorem asks for a dominant strategy at every preference. Where preferences are known to be limited, for instance single-peaked on a line, or linear in money, there are procedures without a dictator in which everyone has one (Black 1948†, Moulin 1980†; Vickrey 1961†, Clarke 1971†, Groves 1973†). The limit is then an assumption about the participants that the procedure does not check.
+- **Two outcomes.** With two, majority rule is straightforward. That a matter has only two answers has been settled before.
+
+Nor does the statement say that no good outcome exists, that strategic behaviour is always harmful, or that chance is the right exit. It says that a fixed procedure cannot avoid all three costs unless something is assumed about the participants or the question, and that revising it by another fixed procedure does not change this.
 
 ## 9. Open points
 
@@ -119,8 +127,13 @@ References marked † were cited from memory and have not yet been checked again
 
 - Anderlini, L. (1990). Some notes on Church's thesis and the theory of games. *Theory and Decision* 29, 19–52.
 - Binmore, K. (1987). Modeling rational players, part I. *Economics and Philosophy* 3, 179–214.
+- Black, D. (1948). On the rationale of group decision-making. *Journal of Political Economy* 56, 23–34.†
 - Canning, D. (1992). Rationality, computability, and Nash equilibrium. *Econometrica* 60, 877–888.
+- Clarke, E. H. (1971). Multipart pricing of public goods. *Public Choice* 11, 17–33.†
 - Gibbard, A. (1973). Manipulation of voting schemes: a general result. *Econometrica* 41, 587–601.
 - Gibbard, A. (1978). Straightforwardness of game forms with lotteries as outcomes. *Econometrica* 46, 595–614.
+- Groves, T. (1973). Incentives in teams. *Econometrica* 41, 617–631.†
+- Moulin, H. (1980). On strategy-proofness and single peakedness. *Public Choice* 35, 437–455.†
 - Satterthwaite, M. A. (1975). Strategy-proofness and Arrow's conditions. *Journal of Economic Theory* 10, 187–217.†
 - Tarski, A. (1936). Der Wahrheitsbegriff in den formalisierten Sprachen. *Studia Philosophica* 1, 261–405.†
+- Vickrey, W. (1961). Counterspeculation, auctions, and competitive sealed tenders. *Journal of Finance* 16, 8–37.†

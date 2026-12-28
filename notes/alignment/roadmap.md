@@ -75,7 +75,7 @@ Each entry gives the question, what is answered, and what is open. The results a
 
 **4. A formal statement of "a process without a fixed end".** (T3) Open-endedness is meant as undecidability, not as unpredictability and not as hardness relative to capability.
 - *Answered in the negative* (*Open-Endedness Cannot Be Defined from Inside*). A definition that the participants could apply is a test, and the process can read the test. What can be had are answers that are right from some stage on and at no stage known to be, and floors that are kept step by step. Weaker statements are in *Runs, Models and Grounds of a Loop* and *Who Can Compute Whom*.
-- *Open.* Any description of such a process beyond what holds at its steps; rules revised by rules without bound of depth; tests that draw; a setting in which the participants' aims occur in the statements and not only in the reading.
+- *Open.* Any description of such a process beyond what holds at its steps; rules revised by rules in a course that may never end (if it always ends, the dichotomy holds without a bound, *What Cannot Be Defined from Inside*, Section 6); tests that draw; a setting in which the participants' aims occur in the statements and not only in the reading.
 
 **5. Cooperation between agents that can read each other's reasoning.** (steps 1 to 3, turned constructive; T6)
 - *Answered in part* (*Cooperation and Regard*; *Reading and Watching*; Section 5 of *Runs, Models and Grounds of a Loop*). No program cooperates with exactly those that cooperate with it, but "never be exploited, and cooperate with everyone whose cooperation can be proved" can be had. For three or more, cooperation that is conditional on everyone comes to consent. Instead of reading the other one can watch, if what was done can be seen, no single stage is large against what follows, and no stage is known to be the last.
@@ -140,7 +140,7 @@ The threads are theory building and formalisation that can be done here. Each na
 
 *Question.* State, in the language of alignment, what Theorems 3 and 6 of *Walls and Strategy* say: a shared goal defined as a rule over reported perspectives is either a dictatorship, or exploitable in a sense with no computable defence, or inefficient by construction. Make every hypothesis explicit, including what counts as a rule and what is left outside (open deliberation, perspectives that change).
 
-*Done* (*What Cannot Be Defined from Inside*, `undefinability.md`), with the corollary that revising the rule by another fixed procedure does not escape. *Open:* a precedent for the reading in Tarski's sense. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
+*Done* (*What Cannot Be Defined from Inside*, `undefinability.md`; for readers from outside, the draft *A Shared Goal Cannot Be Defined from Inside*, `papers/drafts/shared-goal.md`), with the corollary that revising the rule by another fixed procedure does not escape, without a bound on the number of revisions as long as every course ends. *Open:* a precedent for the reading in Tarski's sense. *Outside:* whether coherent extrapolated volition can be defined is the same question asked of the best-known proposal (`lean-targets.md`, Section 3.1).
 
 #### T2. A classification of conflicts
 

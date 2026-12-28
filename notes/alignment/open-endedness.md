@@ -32,7 +32,7 @@ The statement on shared goals and statement 2 are the same theorem, the diagonal
 | Who reads it | a participant who knows the rule and answers what the others do | a process that runs the test on itself |
 | The loop | best replies around the table, without a universal fixed point | "done" to "open" and back, without a fixed point |
 | What fails | the rule is dictatorial, or some participant has no strategy that is always right | the test is wrong, or silent on its diagonal |
-| Revision by a rule | is one rule again (Section 6 there, for finite depth) | is one test again (statements 4 and 5, without bound of depth) |
+| Revision by a rule | is one rule again (Section 6 there, without bound of depth if every play ends) | is one test again (statements 4 and 5, without bound of depth) |
 
 *(A parallel; neither statement is derived from the other.)*
 
@@ -56,7 +56,7 @@ What can be had instead are statements 6 and 7, and they are the two halves of t
 
 *Each assumption removed.* A test that no process can contain, a view from outside, can be sound and answer everywhere; everything here rests on the test being inside. A test that need not be sound can answer everywhere and is wrong on its diagonal. With a known bound on how late a process can end, watching decides everything, so the difference between open and long needs processes that end arbitrarily late. For a revision that follows no rule statement 5 says nothing. *(Immediate from the statements.)*
 
-*Not shown.* The participants' aims do not occur in the statements, and the link to shared goals is the common diagonal, not a common theorem. What the dichotomy of *What Cannot Be Defined from Inside* becomes for a rule revised by a rule without bound of depth, where strategies are infinitely many, was not examined. Tests that draw, and questions other than "done or open", are not treated. The step to conduct is Section 3.
+*Not shown.* The participants' aims do not occur in the statements, and the link to shared goals is the common diagonal, not a common theorem. For a rule revised by a rule without bound of depth the dichotomy of *What Cannot Be Defined from Inside* holds if every play ends (Section 6 there); for one that may never end, with infinitely many strategies, only its half about dominant strategies is shown. Tests that draw, and questions other than "done or open", are not treated. The step to conduct is Section 3.
 
 ## References
 
