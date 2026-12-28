@@ -105,6 +105,7 @@ In the third row nobody ranks b first and nobody ranks it last. The random ballo
 - **The urn.** Brandl and Brandt (2024) for two draws: the losing ball is relabelled with the winner, and the process approximates a maximal lottery. The urn of Proposition 2 (d) differs from it as said after that proposition. *(Abstract and the description of the process.)*
 - **Stable games.** That a game with z·Az < 0 for every z ≠ 0 of sum zero has one equilibrium which attracts under the replicator motion is known (Hofbauer and Sandholm 2009 †); the proof of Proposition 2 (d) is the usual one and is given in full.
 - **Scores from all paths.** (I − M)⁻¹ 1 has the form of Katz's index for the matrix of margins: one for every candidate, plus its margins, plus the margins against those weighted by theirs, and so on (Katz 1953 †). We did not find it used for margins of an electorate.
+- **Quantal response equilibrium.** By Proposition 2 (c) the pair lottery is the equilibrium of the game of margins with a penalty |p|²/2 on the lottery. With the entropy in place of the squares it is the logit equilibrium, which reaches the bound of Proposition 1 as well when its sharpness is m (*What Smoothing Keeps of the Maximal Lottery*, `what-smoothing-keeps.md`, Proposition 4).
 - *Not found:* the pair lottery, the urn with different draws, or a maximal lottery with a penalty of this kind. Four searches, in December 2026; absence from them is weak evidence.
 
 ## 8. What is not shown
