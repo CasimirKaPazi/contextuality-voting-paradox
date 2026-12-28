@@ -107,7 +107,7 @@ Each entry gives the question, what is answered, and what is open. The results a
 
 ### The next large piece: papers
 
-The results are to be turned into a series of papers with a reading order, each referring only to results of those before it. This needs, first, a judgement of what makes a paper: which results belong together, which carry the general idea, and which stay notes. No new topics are needed for it. A general theory of alignment in the abstract is not in hand; it is a long-term matter and may not be needed.
+The results that matter most for the argument are to be turned into a series of papers with a reading order, each referring only to results of those before it. Not every note becomes a paper. A result is taken up if a step of the argument (Section 3) would be missing without it; the others stay notes, and a paper that needs one of them states it and points there. Each paper has one main statement and is short: several small ones rather than a few that combine much. No new topics are needed for this. A general theory of alignment in the abstract is not in hand; it is a long-term matter and may not be needed.
 
 ### Can be finished soon
 
