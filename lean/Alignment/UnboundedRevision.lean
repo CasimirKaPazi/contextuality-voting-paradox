@@ -1,5 +1,5 @@
 /-
-  *A Shared Goal Cannot Be Defined from Inside* (`papers/drafts/shared-goal.md`), Theorem 2 (b),
+  *A Shared Goal Cannot Be Defined from Inside* (`papers/drafts/shared-goal.md`), Theorem 2,
   and Section 6 of *What Cannot Be Defined from Inside* (`notes/alignment/undefinability.md`):
   procedures without a bound on their length.
 
