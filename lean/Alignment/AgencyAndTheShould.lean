@@ -9,21 +9,26 @@ public import Mathlib
 
 The statements of *Agency and the Should* (`notes/alignment/agency-and-the-should.md`).
 
-A reason is what somebody wants, as far as it speaks for or against an action. An answer says for every
-reason whether it counts. The proofs are short. What carries the argument is in the definitions, and whether
-they mean what the words mean is not something Lean can check.
+An answer to the question who counts is given by how what I do depends on what everyone wants:
+`act : (Someone → Want) → Action`. Someone counts if a change in what they want can change what I do. There is
+a line between two if it changes what I do when they change places. So a line is drawn by leaving one of them
+out, and also by letting one count for less.
 
-* `no_objection_heard`, `nobody_objects_iff` (Proposition 1): no answer hears an objection against itself,
-  and nobody is left to object exactly when everything counts.
-* `three_ways` (Proposition 2): nothing counts, a line is drawn, or everything counts.
-* `left_out_only_if_shown`, `open_agent_is_responsible` (Proposition 3): an agent that asks openly leaves a
-  reason out only where a justification has been shown. `egoist_is_consistent`, `inert_is_consistent`:
-  neither condition can be dropped. `open_means_exchangeable`: where nothing has been shown, any two reasons
-  can be exchanged.
-* `mine_supports_both`, `mine_shows_nothing` (Proposition 4): "it is mine" supports a line and its opposite.
-* `only_me_conflict` (Section 7): two requests to be the only one who counts cannot both be met.
-* `equal_shares_iff`, `returned_iff`, `alone_owes_everyone`, `without_influence` (Proposition 6): what equal
-  shares in what comes about ask for, also where others regard nobody.
+* `unheard` (Proposition 1): whoever does not count changes nothing by what they want. `counts_through`: if
+  what someone who counts wants follows what another wants, the other counts through them.
+* `three_ways` (Proposition 2): nobody counts, a line is drawn, or everyone counts and there is no line.
+* `left_out_only_if_shown`, `everyone_counts` (Proposition 3): an agent that draws no line without a
+  justification leaves someone out only where one has been shown. `egoist_is_consistent`,
+  `inert_is_consistent`: neither condition can be dropped.
+* `mine_shows_nothing` (Proposition 4): "it is mine" is no justification if a justification holds whoever gives
+  it and does not support the opposite line as well. `relative_mine_is_consistent`: without the first of these
+  conditions it can be one.
+* `majority_of_three` (Section 9): a majority draws no line between voters, and whoever stands against two who
+  agree changes nothing.
+* `even_mixture`, `even_draw` (Proposition 6): if what someone wants makes the same difference, whoever they are
+  and whatever the others want, one of them is drawn and gets their way.
+* `equal_shares_iff` (Proposition 7): what equal shares in what comes about ask for where influence is unequal
+  and some keep theirs for themselves.
 
 Proposition 5 is Theorem 10 of *Runs, Models and Grounds of a Loop* for the loop that returns what one brings
 to it (`fixed_of_stationary` and `fixed_unique` in `Loops/GroundedLoop.lean`).
@@ -31,98 +36,110 @@ to it (`fixed_of_stationary` and `fixed_unique` in `Loops/GroundedLoop.lean`).
 
 namespace AgencyAndTheShould
 
-/-! ### What counts -/
+open Function
+
+/-! ### Who counts -/
 
 section answers
 
-variable {Reason : Type*}
+variable {Someone Want Action : Type*} [DecidableEq Someone]
 
-/-- Nothing counts. -/
-def NothingCounts (counts : Reason → Prop) : Prop := ∀ reason, ¬ counts reason
+/-- Someone counts if in some situation a change in what they want changes what I do. -/
+def Counts (act : (Someone → Want) → Action) (i : Someone) : Prop :=
+  ∃ (wants : Someone → Want) (other : Want), act (update wants i other) ≠ act wants
 
-/-- Some reasons count and others do not. -/
-def DrawsLine (counts : Reason → Prop) : Prop :=
-  ∃ included excluded, counts included ∧ ¬ counts excluded
+/-- There is a line between two if in some situation it changes what I do when they change places, each
+wanting what the other wanted. -/
+def LineBetween (act : (Someone → Want) → Action) (i j : Someone) : Prop :=
+  ∃ wants : Someone → Want, act (wants ∘ Equiv.swap i j) ≠ act wants
 
-/-- Everything counts. -/
-def AllCount (counts : Reason → Prop) : Prop := ∀ reason, counts reason
+variable {act : (Someone → Want) → Action} {i j : Someone}
 
-/-- What an answer leaves out would object to it. -/
-def WouldObject (counts : Reason → Prop) (reason : Reason) : Prop := ¬ counts reason
+/-- **Proposition 1, item 1.** Whoever does not count changes nothing by what they want, and so nothing by
+wanting to count. -/
+theorem unheard (leftOut : ¬ Counts act i) (wants : Someone → Want) (other : Want) :
+    act (update wants i other) = act wants :=
+  Classical.byContradiction fun h => leftOut ⟨wants, other, h⟩
 
-/-- An objection is heard if the reason behind it counts. -/
-def IsHeard (counts : Reason → Prop) (reason : Reason) : Prop := counts reason
+/-- **Proposition 1, item 2.** Let `i` count and `j` not, and let what `i` wants follow what `j` wants, so that
+some want of `j` leads to each want of `i`. Then `j` counts through `i`. -/
+theorem counts_through (different : i ≠ j) (counts : Counts act i) (leftOut : ¬ Counts act j)
+    (care : Want → Want) (follows : Surjective care) :
+    Counts (fun wants => act (update wants i (care (wants j)))) j := by
+  obtain ⟨wants, other, changes⟩ := counts
+  obtain ⟨before, hbefore⟩ := follows (wants i)
+  obtain ⟨after, hafter⟩ := follows other
+  refine ⟨update wants j before, after, ?_⟩
+  -- what `j` wants makes no difference by itself, only through `i`
+  have direct : ∀ own wish, act (update (update wants j own) i wish) = act (update wants i wish) := by
+    intro own wish
+    rw [update_comm different.symm, unheard leftOut]
+  simp only [update_idem, update_self, direct, hbefore, hafter, update_eq_self]
+  exact changes
 
-/-- **Proposition 1.** No answer hears an objection against itself. -/
-theorem no_objection_heard (counts : Reason → Prop) :
-    ¬ ∃ reason, WouldObject counts reason ∧ IsHeard counts reason :=
-  fun ⟨_, leftOut, heard⟩ => leftOut heard
-
-/-- **Proposition 1.** Nobody is left to object exactly when everything counts. -/
-theorem nobody_objects_iff (counts : Reason → Prop) :
-    (¬ ∃ reason, WouldObject counts reason) ↔ AllCount counts :=
-  ⟨fun nobody reason => Classical.byContradiction fun leftOut => nobody ⟨reason, leftOut⟩,
-   fun all ⟨reason, leftOut⟩ => leftOut (all reason)⟩
+/-- If someone counts and there is no line between them and another, the other counts as well: the same
+change makes the same difference once the two have changed places. -/
+theorem counts_of_no_line (noLine : ¬ LineBetween act i j) (counts : Counts act i) : Counts act j := by
+  have same : ∀ wants, act (wants ∘ Equiv.swap i j) = act wants := fun wants =>
+    Classical.byContradiction fun h => noLine ⟨wants, h⟩
+  obtain ⟨wants, other, changes⟩ := counts
+  refine ⟨wants ∘ Equiv.swap i j, other, ?_⟩
+  have places : update (wants ∘ Equiv.swap i j) j other = update wants i other ∘ Equiv.swap i j := by
+    rw [update_comp_equiv, Equiv.symm_swap, Equiv.swap_apply_left]
+  rw [places, same, same]
+  exact changes
 
 /-- **Proposition 2.** There are three ways to answer, and no fourth. -/
-theorem three_ways (counts : Reason → Prop) :
-    NothingCounts counts ∨ DrawsLine counts ∨ AllCount counts := by
-  by_cases somethingCounts : ∃ reason, counts reason
-  · by_cases somethingLeftOut : ∃ reason, ¬ counts reason
-    · obtain ⟨included, hin⟩ := somethingCounts
-      obtain ⟨excluded, hex⟩ := somethingLeftOut
-      exact Or.inr (Or.inl ⟨included, excluded, hin, hex⟩)
-    · exact Or.inr (Or.inr ((nobody_objects_iff counts).1 somethingLeftOut))
-  · exact Or.inl fun reason h => somethingCounts ⟨reason, h⟩
+theorem three_ways (act : (Someone → Want) → Action) :
+    (∀ i, ¬ Counts act i) ∨ (∃ i j, LineBetween act i j) ∨
+      ((∀ i, Counts act i) ∧ ∀ i j, ¬ LineBetween act i j) := by
+  by_cases somebody : ∃ i, Counts act i
+  · by_cases line : ∃ i j, LineBetween act i j
+    · exact Or.inr (Or.inl line)
+    · obtain ⟨i, counts⟩ := somebody
+      have noLine : ∀ i j, ¬ LineBetween act i j := fun i j h => line ⟨i, j, h⟩
+      exact Or.inr (Or.inr ⟨fun j => counts_of_no_line (noLine i j) counts, noLine⟩)
+  · exact Or.inl fun i counts => somebody ⟨i, counts⟩
 
-/-- Something counts, and what is done follows from it. -/
-def ActsAsAgent (counts : Reason → Prop) : Prop := ∃ reason, counts reason
+/-- Someone counts, so that what is done depends on what somebody wants. -/
+def ActsAsAgent (act : (Someone → Want) → Action) : Prop := ∃ i, Counts act i
 
-/-- No line without a justification. `shown a b`: it has been shown why `a` should count and `b` not. -/
-def AsksOpenly (shown : Reason → Reason → Prop) (counts : Reason → Prop) : Prop :=
-  ∀ included excluded, counts included → ¬ counts excluded → shown included excluded
+/-- No line without a justification. `shown i j`: it has been shown why `i` should count for more than `j`. -/
+def AsksOpenly (shown : Someone → Someone → Prop) (act : (Someone → Want) → Action) : Prop :=
+  ∀ i j, LineBetween act i j → shown i j ∨ shown j i
 
-/-- What others want counts. `fromOthers` marks the wants of others. -/
-def Responsible (fromOthers counts : Reason → Prop) : Prop :=
-  ∀ reason, fromOthers reason → counts reason
+variable {shown : Someone → Someone → Prop}
 
-variable {shown : Reason → Reason → Prop} {counts : Reason → Prop}
+/-- **Proposition 3**, the default: an agent that asks openly leaves someone out only where a justification has
+been shown between them and somebody who counts. -/
+theorem left_out_only_if_shown (agent : ActsAsAgent act) (openly : AsksOpenly shown act) (j : Someone) :
+    Counts act j ∨ ∃ i, Counts act i ∧ (shown i j ∨ shown j i) := by
+  obtain ⟨i, counts⟩ := agent
+  by_cases line : LineBetween act i j
+  · exact Or.inr ⟨i, counts, openly i j line⟩
+  · exact Or.inl (counts_of_no_line line counts)
 
-/-- **Proposition 3**, the default: what does not count has been shown not to. -/
-theorem left_out_only_if_shown (agent : ActsAsAgent counts) (openly : AsksOpenly shown counts)
-    (reason : Reason) : counts reason ∨ ∃ included, counts included ∧ shown included reason := by
-  obtain ⟨included, hin⟩ := agent
-  by_cases h : counts reason
-  · exact Or.inl h
-  · exact Or.inr ⟨included, hin, openly included reason hin h⟩
+/-- **Proposition 3.** As long as nothing has been shown, everyone counts, and nobody counts for less. -/
+theorem everyone_counts (nothingShown : ∀ i j, ¬ shown i j) (agent : ActsAsAgent act)
+    (openly : AsksOpenly shown act) : (∀ i, Counts act i) ∧ ∀ i j, ¬ LineBetween act i j := by
+  have noLine : ∀ i j, ¬ LineBetween act i j := fun i j line =>
+    (openly i j line).elim (nothingShown i j) (nothingShown j i)
+  obtain ⟨i, counts⟩ := agent
+  exact ⟨fun j => counts_of_no_line (noLine i j) counts, noLine⟩
 
-/-- **Proposition 3.** As long as nothing has been shown against others, what they want counts. -/
-theorem open_agent_is_responsible {fromOthers : Reason → Prop}
-    (nothingShown : ∀ included excluded, fromOthers excluded → ¬ shown included excluded)
-    (agent : ActsAsAgent counts) (openly : AsksOpenly shown counts) :
-    Responsible fromOthers counts := by
-  intro reason other
-  rcases left_out_only_if_shown agent openly reason with h | ⟨included, _, h⟩
-  · exact h
-  · exact absurd h (nothingShown included reason other)
-
-/-- Where nothing has been shown, any two reasons can be exchanged. For voters this is anonymity. -/
-theorem open_means_exchangeable (nothingShown : ∀ a b, ¬ shown a b) (openly : AsksOpenly shown counts)
-    (a b : Reason) : counts a ↔ counts b :=
-  ⟨fun ha => Classical.byContradiction fun hb => nothingShown a b (openly a b ha hb),
-   fun hb => Classical.byContradiction fun ha => nothingShown b a (openly b a hb ha)⟩
-
-/-- **Proposition 3**, asking openly cannot be dropped. `true` is one's own want, `false` that of another:
-an egoist is an agent, leaves the other out and does not contradict itself. -/
+/-- **Proposition 3**, asking openly cannot be dropped. `true` is me and `false` is somebody else: whoever does
+what they themselves want is an agent, leaves the other out and does not contradict themselves. -/
 theorem egoist_is_consistent :
-    ∃ counts : Bool → Prop, ActsAsAgent counts ∧ ¬ Responsible (· = false) counts :=
-  ⟨(· = true), ⟨true, rfl⟩, fun h => Bool.noConfusion (h false rfl)⟩
+    ∃ act : (Bool → Bool) → Bool, ActsAsAgent act ∧ ¬ Counts act false := by
+  refine ⟨fun wants => wants true, ⟨true, fun _ => false, true, by simp⟩, ?_⟩
+  rintro ⟨wants, other, changes⟩
+  exact changes (update_of_ne (by decide) other wants)
 
-/-- **Proposition 3**, being an agent cannot be dropped: a being for which nothing counts draws no line, and
-the other is left out all the same. -/
+/-- **Proposition 3**, being an agent cannot be dropped: whoever does the same whatever anyone wants draws no
+line, and nobody counts. -/
 theorem inert_is_consistent (shown : Bool → Bool → Prop) :
-    ∃ counts : Bool → Prop, AsksOpenly shown counts ∧ ¬ Responsible (· = false) counts :=
-  ⟨fun _ => False, fun _ _ h => h.elim, fun h => h false rfl⟩
+    ∃ act : (Bool → Bool) → Bool, AsksOpenly shown act ∧ ∀ i, ¬ Counts act i :=
+  ⟨fun _ => true, fun _ _ ⟨_, h⟩ => absurd rfl h, fun _ ⟨_, _, h⟩ => h rfl⟩
 
 end answers
 
@@ -130,34 +147,106 @@ end answers
 
 section mine
 
-variable {Reason Being : Type*}
+variable {Someone : Type*}
 
-/-- "It is mine", said by `speaker`: the first want is the speaker's own, the second is not. -/
-def SaysMine (owner : Reason → Being) (speaker : Being) (a b : Reason) : Prop :=
-  owner a = speaker ∧ owner b ≠ speaker
+/-- **Proposition 4.** `shown speaker i j`: by what `speaker` says it is shown why `i` should count for more
+than `j`. If this holds whoever says it, and never for a line and its opposite, and if "it is mine" shows it for
+everyone who says so, then there is only one. -/
+theorem mine_shows_nothing (shown : Someone → Someone → Someone → Prop)
+    (whoeverSaysIt : ∀ speaker other i j, shown speaker i j → shown other i j)
+    (oneWay : ∀ speaker i j, shown speaker i j → ¬ shown speaker j i)
+    (mine : ∀ i j, i ≠ j → shown i i j) (i j : Someone) : i = j := by
+  by_contra different
+  exact oneWay i i j (mine i j different) (whoeverSaysIt j i j i (mine j i (Ne.symm different)))
 
-/-- **Proposition 4.** Between wants of different owners it can be said in both directions. -/
-theorem mine_supports_both (owner : Reason → Being) {a b : Reason} (h : owner a ≠ owner b) :
-    (∃ speaker, SaysMine owner speaker a b) ∧ ∃ speaker, SaysMine owner speaker b a :=
-  ⟨⟨owner a, rfl, h.symm⟩, owner b, rfl, h⟩
-
-/-- **Proposition 4.** If it were a justification whoever says it, and no justification supported a line and
-its opposite, all wants would have one owner. -/
-theorem mine_shows_nothing (owner : Reason → Being) (shown : Reason → Reason → Prop)
-    (oneWay : ∀ a b, shown a b → ¬ shown b a)
-    (whoeverSaysIt : ∀ speaker a b, SaysMine owner speaker a b → shown a b) (a b : Reason) :
-    owner a = owner b := by
-  by_contra h
-  obtain ⟨⟨s, hs⟩, t, ht⟩ := mine_supports_both owner h
-  exact oneWay a b (whoeverSaysIt s a b hs) (whoeverSaysIt t b a ht)
-
-/-- Two requests to be the only one who counts cannot both be met. -/
-theorem only_me_conflict {first second : Being} (different : first ≠ second) (counts : Being → Prop)
-    (onlyFirst : ∀ being, counts being ↔ being = first)
-    (onlySecond : ∀ being, counts being ↔ being = second) : False :=
-  different ((onlySecond first).1 ((onlyFirst first).2 rfl))
+/-- Without the condition that it holds whoever says it, "it is mine" can be a justification for everyone, each
+for their own line. This is the position that for everyone their own wants count. -/
+theorem relative_mine_is_consistent :
+    ∃ shown : Someone → Someone → Someone → Prop,
+      (∀ speaker i j, shown speaker i j → ¬ shown speaker j i) ∧ ∀ i j, i ≠ j → shown i i j :=
+  ⟨fun speaker i j => i = speaker ∧ j ≠ speaker, fun _ _ _ h h' => h.2 h'.1, fun _ _ h => ⟨rfl, h.symm⟩⟩
 
 end mine
+
+/-! ### The same difference -/
+
+/-- Three voters decide by majority. -/
+def majorityOfThree (wants : Fin 3 → Bool) : Bool :=
+  (wants 0 && wants 1) || (wants 1 && wants 2) || (wants 0 && wants 2)
+
+/-- A majority draws no line between voters and lets each of them count. Still, where the first two agree, what
+the third one wants changes nothing. -/
+theorem majority_of_three :
+    (∀ i j, ¬ LineBetween majorityOfThree i j) ∧ (∀ i, Counts majorityOfThree i) ∧
+      ∀ wants other, wants 0 = wants 1 →
+        majorityOfThree (update wants 2 other) = majorityOfThree wants := by
+  unfold LineBetween Counts majorityOfThree
+  decide
+
+section draw
+
+variable {Someone Want : Type*} [Fintype Someone] [DecidableEq Someone]
+
+/-- What someone wants makes the same difference, whoever they are and whatever the others want. `act wants x`
+is the chance that `x` is done. If `i` in one situation and `j` in another want the same, and come to want the
+same other thing, then the chance of every `x` changes by the same amount. -/
+def SameDifference (act : (Someone → Want) → Want → ℝ) : Prop :=
+  ∀ (wants wants' : Someone → Want) (i j : Someone) (other : Want), wants i = wants' j →
+    ∀ x, act (update wants i other) x - act wants x = act (update wants' j other) x - act wants' x
+
+/-- Then what I do is the even mixture of what I would do if all wanted what the first wants, what the second
+wants, and so on. -/
+theorem even_mixture {act : (Someone → Want) → Want → ℝ} (same : SameDifference act)
+    (wants : Someone → Want) (x : Want) :
+    Fintype.card Someone * act wants x = ∑ i, act (fun _ => wants i) x := by
+  rcases isEmpty_or_nonempty Someone with empty | ⟨⟨someone⟩⟩
+  · rw [Fintype.card_eq_zero, Finset.univ_eq_empty, Finset.sum_empty, Nat.cast_zero, zero_mul]
+  -- everyone wants `start` at first, and one after the other comes to want what they want in the end
+  let start : Want := wants someone
+  let difference : Want → ℝ := fun w =>
+    act (update (fun _ => start) someone w) x - act (fun _ => start) x
+  have steps : ∀ (goal : Someone → Want) (changed : Finset Someone),
+      act (fun k => if k ∈ changed then goal k else start) x =
+        act (fun _ => start) x + ∑ i ∈ changed, difference (goal i) := by
+    intro goal changed
+    induction changed using Finset.induction_on with
+    | empty => simp only [Finset.notMem_empty, ite_false, Finset.sum_empty, add_zero]
+    | insert i changed fresh ih =>
+      have next : (fun k => if k ∈ insert i changed then goal k else start) =
+          update (fun k => if k ∈ changed then goal k else start) i (goal i) := by
+        funext k
+        by_cases h : k = i
+        · subst h
+          simp only [Finset.mem_insert_self, ite_true, update_self]
+        · simp only [Finset.mem_insert, h, false_or, ne_eq, not_false_eq_true, update_of_ne]
+      have step := same (fun k => if k ∈ changed then goal k else start) (fun _ => start) i someone
+        (goal i) (by simp only [fresh, ite_false]) x
+      rw [next, Finset.sum_insert fresh]
+      linarith
+  have all : ∀ goal : Someone → Want,
+      act goal x = act (fun _ => start) x + ∑ i, difference (goal i) := by
+    intro goal
+    have h := steps goal Finset.univ
+    simp only [Finset.mem_univ, ite_true] at h
+    exact h
+  have one : ∀ w, act (fun _ => w) x = act (fun _ => start) x + Fintype.card Someone * difference w := by
+    intro w
+    rw [all fun _ => w, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  rw [Finset.sum_congr rfl fun i _ => one (wants i), Finset.sum_add_distrib, Finset.sum_const,
+    Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, all wants, mul_add]
+
+/-- **Proposition 6.** If moreover what all want is done where all want the same, then everyone gets their way
+with chance 1/n: the chance of an outcome is the part of the n who want it. -/
+theorem even_draw [Nonempty Someone] [DecidableEq Want] {act : (Someone → Want) → Want → ℝ}
+    (same : SameDifference act) (unanimous : ∀ w x, act (fun _ => w) x = if w = x then 1 else 0)
+    (wants : Someone → Want) (x : Want) :
+    act wants x = (Finset.univ.filter fun i => wants i = x).card / Fintype.card Someone := by
+  have card_ne : (Fintype.card Someone : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  have mixture := even_mixture same wants x
+  rw [Finset.sum_congr rfl fun i _ => unanimous (wants i) x, Finset.sum_boole] at mixture
+  rw [eq_div_iff card_ne, mul_comm, mixture]
+
+end draw
 
 /-! ### Shares in what comes about -/
 
@@ -189,7 +278,7 @@ theorem card_mul_share (h : Spends influence follows)
   rw [← sum_share h, Finset.sum_congr rfl fun i _ => equal i j, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul]
 
-/-- **Proposition 6, item 1.** Let `kept i` be the part of its influence that `i` insists on keeping for its
+/-- **Proposition 7.** Let `kept i` be the part of its influence that `i` insists on keeping for its
 own want. All shares can be made equal exactly if nobody insists on more than 1/n. In the proof what is left
 goes where something is missing, `1/n - kept j` to `j`, everyone giving in proportion to what they have left. -/
 theorem equal_shares_iff (influence kept : Participant → ℝ) (influence_sum : ∑ i, influence i = 1)
@@ -268,44 +357,6 @@ theorem equal_shares_iff (influence kept : Participant → ℝ) (influence_sum :
         _ = influence i := by rw [left_mul]; ring
     · calc kept i = if i = i then kept i else 0 := (ite_eq_left rfl).symm
         _ ≤ follows i i := le_add_of_nonneg_right (given_nonneg i i)
-
-/-- **Proposition 6, item 2.** With equal influence all shares are equal exactly when each receives from the
-others, in total, what it gives them. -/
-theorem returned_iff [DecidableEq Participant] (h : Spends influence follows) (each : ℝ)
-    (sameInfluence : ∀ i, influence i = each) :
-    (∀ i j, share follows i = share follows j) ↔
-      ∀ j, ∑ i ∈ Finset.univ.erase j, follows i j = ∑ k ∈ Finset.univ.erase j, follows j k := by
-  have received : ∀ j, follows j j + ∑ i ∈ Finset.univ.erase j, follows i j = share follows j :=
-    fun j => Finset.add_sum_erase _ (fun i => follows i j) (Finset.mem_univ j)
-  have given : ∀ j, follows j j + ∑ k ∈ Finset.univ.erase j, follows j k = each :=
-    fun j => (Finset.add_sum_erase _ (fun k => follows j k) (Finset.mem_univ j)).trans
-      ((h.total j).trans (sameInfluence j))
-  constructor
-  · intro equal j
-    have card_ne : (Fintype.card Participant : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨j⟩).ne'
-    have total := card_mul_share h equal j
-    rw [Finset.sum_congr rfl fun i _ => sameInfluence i, Finset.sum_const, Finset.card_univ,
-      nsmul_eq_mul] at total
-    have := mul_left_cancel₀ card_ne total
-    linarith [received j, given j]
-  · intro returned i j
-    linarith [received i, given i, returned i, received j, given j, returned j]
-
-/-- **Proposition 6, item 3.** If one participant decides alone, the share of every want is what this one
-gives it, whatever the others would do. -/
-theorem alone_owes_everyone (h : Spends influence follows) (k : Participant)
-    (alone : ∀ i, i ≠ k → influence i = 0) (j : Participant) : share follows j = follows k j := by
-  refine Finset.sum_eq_single k (fun i _ hi => ?_) fun hk => absurd (Finset.mem_univ k) hk
-  exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ => h.nonneg i j).1
-    ((h.total i).trans (alone i hi)) j (Finset.mem_univ j)
-
-/-- **Proposition 6, item 4.** The share of one without influence is what the others give it. -/
-theorem without_influence [DecidableEq Participant] (h : Spends influence follows) (j : Participant)
-    (noInfluence : influence j = 0) : share follows j = ∑ i ∈ Finset.univ.erase j, follows i j := by
-  have own : follows j j = 0 := (Finset.sum_eq_zero_iff_of_nonneg fun k _ => h.nonneg j k).1
-    ((h.total j).trans noInfluence) j (Finset.mem_univ j)
-  rw [share, ← Finset.add_sum_erase _ (fun i => follows i j) (Finset.mem_univ j), own, zero_add]
 
 end shares
 
